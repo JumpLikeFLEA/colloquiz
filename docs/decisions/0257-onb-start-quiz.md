@@ -84,3 +84,28 @@ Each is scoped to the landing's "Start for free":
 - The partner changes the routes often enough that a commit per change hurts. Then the table moves
   to Studio.
 - PAY-002 adds prices.
+
+## Built: ONB-001 (lib/onboarding/), decided where the spec is silent
+
+Decided unattended under `--no-approval`; each is covered by a test in `lib/onboarding/*.test.ts`.
+
+1. **URL shape.** `?g=talk&g=work&l=2&talk=3`: 1-based numbers as in the spec, `g` repeated (what a
+   GET form sends for two ticked checkboxes), one key per goal for its Q3. Code is 0-based.
+2. **Keys that aren't the quiz's are ignored.** An in-app browser or a share can append `fbclid` or
+   `utm_*`; rejecting them would send a learner back to Q1. Any key named after a goal is the quiz's.
+3. **A stray Q3 answer drops all Q3 answers.** An answer for a goal not chosen, or for a goal the flow
+   does not ask at that level, resumes at the first Q3 (or at Q2 when no Q3 is asked). Dropping just
+   that answer could complete the result from partly valid input, which the card forbids. A missing or
+   invalid answer to an asked Q3 keeps the earlier ones and resumes there.
+4. **Changing the level or the goals keeps a Q3 answer only when the same goal still asks the same
+   branch** (`withLevel`, `withGoals`): travel's 3C and work's 3D carry across levels; talk's 3A → 3B
+   does not.
+5. **The songs note follows the work + A2 rule:** a candidate whenever fun is among the goals at A2,
+   even when another goal brought p1 (talk + fun at A2); shown only while no A2 song course is live.
+6. **The songs showcase is not a route.** It has no start course and no start link of its own; it lists
+   the live song courses, each linking to its course page. Because fun is last in Q1's list, it always
+   comes after the routes.
+7. **Song course titles** come from each authored file's `title` (the spec lists their slugs only).
+8. **The "nothing playable" fallback** is p1's first playable course in package order, then the
+   catalogue course; a route's own start course may be Coming soon while its start link goes to a later
+   course in the route that is playable.
