@@ -464,6 +464,7 @@ async function main() {
   const finalScreenId = await upsertUser(USERS.finalScreen);
   await seedFinalScreenFixture(finalScreenId);
   await seedNotebookFixture(finalScreenId, editorId);
+  await seedOnboardingFixture(editorId);
 
   console.log("Done.");
 }
@@ -959,6 +960,55 @@ async function seedNotebookFixture(learnerId: string, editorId: string): Promise
   );
   if (noteErr) throw new Error(`notebook note upsert failed: ${noteErr.message}`);
   console.log("Notebook fixture:", USERS.finalScreen, "course:", courseId);
+}
+
+
+// ONB-002 (docs/decisions/0257): three of the onboarding quiz's route-table courses, LISTED, so the
+// result's live states can be reached on the local stack. `no-way` (p1) is live with a lesson open
+// to anyone: the playable start. `tricky-pairs` (p4) is live with no lesson: a route with nothing
+// playable, which falls back to No way!. `songs-enjoy-the-silence` is live at B1 with no lesson: the
+// songs showcase's one live course. Every other slug in the table stays absent: Coming soon.
+async function seedOnboardingFixture(editorId: string): Promise<void> {
+  const courses = [
+    { slug: "no-way", title: "No way!", level: "A2", lesson: true },
+    { slug: "tricky-pairs", title: "Tricky Pairs", level: "A2", lesson: false },
+    { slug: "songs-enjoy-the-silence", title: "Learn English With Songs: Depeche Mode “Enjoy the Silence”", level: "B1", lesson: false },
+  ];
+  for (const c of courses) {
+    const { data, error } = await supabase
+      .from("courses")
+      .upsert(
+        {
+          slug: c.slug,
+          title: c.title,
+          subtitle: "A fixture course for the onboarding quiz",
+          subject: "english",
+          status: "published",
+          listed: true,
+          level: c.level,
+          cover_image_url: `${url}/storage/v1/object/public/lesson-images/fixture-cover.png`,
+          author_id: editorId,
+        },
+        { onConflict: "slug" },
+      )
+      .select("id")
+      .single();
+    if (error) throw new Error(`onboarding course upsert failed (${c.slug}): ${error.message}`);
+    if (c.lesson) {
+      await upsertLessons(data.id as string, [
+        {
+          slug: "first-steps",
+          title: "First steps",
+          description: "The lesson the quiz's Start for free opens.",
+          accessLevel: "anyone",
+          ordinal: 1,
+          document: VALID_DOCUMENT,
+          archived: false,
+        },
+      ]);
+    }
+  }
+  console.log("Onboarding fixture:", courses.map((c) => c.slug).join(", "));
 }
 
 main().catch((e) => {

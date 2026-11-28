@@ -137,6 +137,17 @@ const ROUTES: RouteBudget[] = [
   // catch it reaching a phone: `alsoForbid` names its signatures (0175 matched on both)
   // and a chunk containing either is a FAIL.
   { path: "/", budgetKB: 194, guardForbiddenSignatures: true, phone: true, alsoForbid: ["cascadeReach", "hexagon"] },
+  // ONB-002 (docs/decisions/0257): the onboarding quiz behind the landing's "Start for free". Server
+  // Components only, so the client JS is the English layout's shared chunks. Measured on the local
+  // stack: /start 166.3 KB (170,275 B) desktop and phone, the result URL 176.0 KB (180,261 B) (9.7 KB
+  // more than /start; not traced to a chunk). Budgets are the figure plus ~4.5%, rounded up,
+  // the PLAY-012 precedent (0057), and no higher than `/`'s own rows (202, 194). The result URL is
+  // one route's result (talk, A2, "I get lost"); it needs no seed, since a course that is not live
+  // shows Coming soon.
+  { path: "/start", budgetKB: 174, guardForbiddenSignatures: true },
+  { path: "/start", budgetKB: 174, guardForbiddenSignatures: true, phone: true },
+  { path: "/start?g=talk&l=1&talk=1", budgetKB: 184, guardForbiddenSignatures: true },
+  { path: "/start?g=talk&l=1&talk=1", budgetKB: 184, guardForbiddenSignatures: true, phone: true },
   // PLAY-006/PLAY-012 (docs/decisions/0056, 0057): a REAL authored lesson —
   // `future-imperfect`'s first lesson, `true-or-false` — not a synthetic
   // single-item fixture. Seeded from authored/courses/future-imperfect.json
@@ -382,7 +393,9 @@ async function measureRoute(
       return { path, ok: false, reason: `navigation returned ${response ? response.status() : "no response"}` };
     }
     // A redirect (a signed-out /my → /login) would measure another page.
-    const landed = new URL(page.url()).pathname;
+    const landedUrl = new URL(page.url());
+    // Path plus query, so a route written with a query string (/start?g=...) is compared whole (ONB-002).
+    const landed = path.includes("?") ? landedUrl.pathname + landedUrl.search : landedUrl.pathname;
     if (landed !== path) {
       return { path, ok: false, reason: `redirected to ${landed}` };
     }

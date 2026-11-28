@@ -3521,3 +3521,25 @@ Appended to in the same commit as the change it records. Referenced from
   measured: a phone, a real long-press, the phone's own handles and menu, iOS's selection tint. Do
   not put the control back in the strip, and do not attach the chip to the strip or the lesson tree:
   in `<body>` is what makes it follow the text without a scroll listener.
+- Onboarding quiz at `/start` (2026-11-28, ONB-002, docs/decisions/0257; spec docs/onboarding-quiz.md).
+  Both landing "Start for free" buttons open it (they linked to the first course's first open lesson
+  and fell back to `#catalogue`); `closingTitle` now reads "Find your first lesson in 30 seconds" /
+  «Найдём ваш первый урок за 30 секунд» (was "Your first lesson is one tap away" / «Первый урок — в
+  одно касание»). One English-surface page on grid paper in `/my/messages`' frame (`BandTopBar` with a
+  "Home" back link and the account pill for a signed-in learner), the saved EN/RU choice, no toggle.
+  Server Components, zero client JS; the answers are the URL. A step is a `PAPER_PANEL_CLASS` card under
+  a yellow "Question N" pill and a segmented progress bar (`role="progressbar"`, three segments until the
+  level is known). Q1 is a GET form of six `min-h-14` checkbox rows (a native 24px `accent-brand` box, the
+  row `has-[:checked]:bg-brand-subtle`) and a violet offset "Next"; Q2 and each Q3 are single-choice rows
+  that are links and advance on tap. A picked row (on a revisit) is a filled check disc, `bg-brand-subtle`
+  and `aria-current`, never colour alone. "Back" is an outlined link; a revisited step also offers
+  "Next" / "Show my route". Errors are a `destructive-subtle` line (`role="alert"`) and keep the picks.
+  The result is one `PAPER_PANEL_CLASS` card per route (level pill, display-face name, the "said" line, the
+  courses as rows with a yellow "Start here" badge and a muted "Coming soon" pill for a course that is not
+  live, the violet "Start for free" button), a songs card when fun led to it, then "Start over" and "See all
+  courses". No price, buy button or sign-in ask. Existing classes and tokens; no new colours. Measured at
+  360px in WebKit (iPhone 13) and Chromium (Pixel 7) with touch, `scrollWidth/innerWidth` 360/360 on Q1, Q2,
+  Q3, Q1 with the error, the result, talk + work, a route with nothing playable, the songs card, two routes
+  and Q1 in Russian (`e2e/onboardingQuiz.spec.ts`, 16 passed). Not measured: dark mode, a phone, an in-app
+  browser, every Russian result state. Copy: the Russian is the partner's, the English pending her review.
+  Do not make Q2/Q3 a form with a Next button (0257 default), and do not store the answers.
