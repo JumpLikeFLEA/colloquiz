@@ -149,6 +149,9 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
         {/* SHELL-039 (0251): an editor's way into Studio, after the notebook. A plain <a>:
             Studio is another root layout (0109), so the navigation is a full load anyway. */}
         {signedIn?.isEditor && (
+          // The rule reads Studio's @crumbs slot catch-all (0259) as a page of this app; the
+          // plain <a> is deliberate, see above.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a href="/studio" className={`${PAPER_CARD_CLASS} flex items-center gap-3 p-4 sm:p-5`} data-my="studio">
             <span className={ICON_TILE_CLASS}>
               <PenTool className="size-4" aria-hidden="true" />

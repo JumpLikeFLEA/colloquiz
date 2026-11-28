@@ -48,7 +48,6 @@ export default async function CourseRunsPage({ params }: { params: Promise<{ id:
     <div className="max-w-4xl mx-auto py-8 px-4">
       <RunsView
         courseId={id}
-        courseTitle={detail.course.title}
         format={detail.course.format}
         events={events}
         runs={runs.map((r) => ({

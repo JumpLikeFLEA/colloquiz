@@ -18,7 +18,8 @@ import { WriteLockProvider } from "./StudioWriteLock";
 // to learners. getCourseAccess() mirrors can_edit_course (029); the per-course
 // pages below still check can_edit_course(id) itself, and RLS underneath
 // both is the actual boundary.
-export default async function StudioLayout({ children }: { children: React.ReactNode }) {
+// `crumbs` is the @crumbs slot: the top bar's trail (docs/decisions/0259 Decision 3).
+export default async function StudioLayout({ children, crumbs }: { children: React.ReactNode; crumbs: React.ReactNode }) {
   const access = await getCourseAccess();
   if (!canEnterStudio(access)) notFound();
 
@@ -57,7 +58,7 @@ export default async function StudioLayout({ children }: { children: React.React
       {/* min-w-0: same reason as the Colloquiz (main) layout — a flex item
           otherwise refuses to shrink below its widest unbreakable content. */}
       <div className="flex min-w-0 min-h-svh flex-1 flex-col">
-        <StudioTopbar />
+        <StudioTopbar crumbs={crumbs} />
         <main className="flex-1 overflow-y-auto">
           <div className="max-w-6xl mx-auto px-5 py-8">
             {banner && <ReadOnlyBanner banner={banner} />}

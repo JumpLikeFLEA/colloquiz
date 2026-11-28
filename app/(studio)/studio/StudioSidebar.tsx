@@ -230,12 +230,13 @@ export function StudioSidebar({
   );
 }
 
-/** The phone-width way into the sidebar (it renders as a Sheet below md). */
-export function StudioTopbar() {
+/** The phone-width way into the sidebar (it renders as a Sheet below md),
+ * then the page's trail from the @crumbs slot (docs/decisions/0259). */
+export function StudioTopbar({ crumbs }: { crumbs: React.ReactNode }) {
   return (
-    <header className="flex items-center gap-3 px-5 py-3.5 border-b border-border bg-card shrink-0">
-      <SidebarTrigger className="size-8" aria-label="Toggle sidebar" />
-      <span className="text-sm font-medium text-foreground">Studio</span>
+    <header className="flex min-w-0 items-center gap-3 px-5 py-3.5 border-b border-border bg-card shrink-0">
+      <SidebarTrigger className="size-8 shrink-0" aria-label="Toggle sidebar" />
+      {crumbs}
     </header>
   );
 }

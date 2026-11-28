@@ -3648,3 +3648,31 @@ Appended to in the same commit as the change it records. Referenced from
 
   Not measured: the browser's Back button inside the app, which is not guarded. Do not make
   Preview a link to the last saved version again.
+- Studio top bar shows a trail (2026-11-28, ad hoc, docs/decisions/0259 Decision 3), replacing the
+  bar's fixed "Studio" text. The bar holds the sidebar trigger and then a server-rendered
+  `<nav aria-label="Breadcrumb">` from the `@crumbs` slot:
+  - links are `text-muted-foreground hover:text-foreground`;
+  - a `ChevronRight` separates them;
+  - the current page is `font-medium text-foreground` with `aria-current="page"`;
+  - every title truncates, and the first crumb (a section name) never does;
+  - below `sm` only the last two show.
+
+  Inside a course it reads "Courses › <course> › <lesson> › Preview / Visitor view", or "… ›
+  Runs and calls / Stats". Imports read "Courses › Imports". Other pages show their section
+  ("Inbox", "Learners", …). It REMOVES the in-page back links the trail covers: the lesson editor's
+  and the visitor view's "Back to course", the preview's "Back to editor", and the course-title
+  links on runs and stats. The course page, which had no way back to the list, now has one. No new
+  classes or tokens.
+
+  Measured (local stack, `next build` + `start`, Edge, a course and a lesson titled with a
+  67-character unbroken word):
+  - `scrollWidth/innerWidth` is 360/360 and 1280/1280, with the header 360/360 and 1024/1024, on
+    the inbox, courses, learners, the course page, runs, stats, the lesson editor, the visitor view
+    and the preview.
+  - Studio's `main` is 360/360 on all of them except the visitor view: 901/360, from its `h1`
+    ("Visitor view: <title>" has no break rule; the trail did not change it).
+  - A soft navigation from the editor to Learners, then to Courses, shows "Learners", then
+    "Courses".
+
+  Not measured: dark mode, a phone. Do not move the trail back into the pages, and do not drop the
+  slot's `[...catchAll]`: without it a soft navigation keeps the last page's trail.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { canEditCourse } from "@/lib/courseAccess";
 import { getAuthoredLessonRef } from "@/lib/courseAuthoring";
 import { LESSON_ACCESS_LEVEL_LABELS } from "@/lib/lessonAccessLevels";
@@ -88,14 +88,7 @@ export default async function LessonVisitorViewPage({
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
       <div>
-        <Link
-          href={`/studio/courses/${courseId}`}
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft size={12} />
-          Back to course
-        </Link>
-        <h1 className="text-2xl font-bold text-foreground mt-1">Visitor view: {ref.title}</h1>
+        <h1 className="text-2xl font-bold text-foreground">Visitor view: {ref.title}</h1>
         <p className="text-sm text-muted-foreground mt-1">
           {LESSON_ACCESS_LEVEL_LABELS[ref.accessLevel]}. This is what a visitor who isn&rsquo;t signed in sees at{" "}
           <span className="font-mono">{publicPath}</span>, read the same way the lesson page reads it.
