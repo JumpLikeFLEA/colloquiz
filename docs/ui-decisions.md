@@ -3543,3 +3543,42 @@ Appended to in the same commit as the change it records. Referenced from
   and Q1 in Russian (`e2e/onboardingQuiz.spec.ts`, 16 passed). Not measured: dark mode, a phone, an in-app
   browser, every Russian result state. Copy: the Russian is the partner's, the English pending her review.
   Do not make Q2/Q3 a form with a Next button (0257 default), and do not store the answers.
+- Lesson tables framed and at reading width; one exercise text size; matching slot states
+  (2026-11-28, ad hoc, docs/decisions/0258). This supersedes the table half of the 2026-09-26
+  "Lesson player: adaptive content width" entry and the "except `table`, which keeps its own FIT
+  band" of the 2026-10-07 "Lesson images and videos at reading width" entry.
+  - **Tables.** The wrapper is `rounded-xl border-2 border-ink bg-card`: the paper panel's outline
+    with no offset shadow, so grid lines no longer show through the cells. The header is `bg-muted`
+    with semibold text over a `border-ink/30` 2px line. Row lines are `border-ink/30`, and
+    `divide-x divide-ink/30` draws the column lines between EN and RU. Every table sits at reading
+    width, 672px at `lg`. `FIT_WIDTH_CLASS` and `lib/lessonPlayer/blockWidth.ts` are deleted; a
+    wider table scrolls inside its frame.
+  - **Exercise text.** Content text is `text-sm lg:text-base` (`PRACTICE_TEXT_CLASS`), the same
+    step as theory: options, statements, rows, chips, gaps and slots sentences. Controls (Check,
+    True / False) stay `text-sm`. A `<button>` carrying content takes `font-normal`, because the
+    base `button` rule (16px, medium) had made a placed matching answer 16px/500 beside its
+    14px/400 statement.
+  - **Matching slots before Check.**
+    - Selected: `border-brand bg-brand-subtle ring-2 ring-brand/30`.
+    - Filled: `border-brand bg-brand-subtle/40`.
+    - Drag over: `ring-2 ring-brand`.
+    - After Check: neutral.
+  - Existing tokens only; no new colours.
+  - **Measured** on the local stack: `next build` + `start`, Edge, a scratch course copied from
+    `no-way/no-way-the-truck` (4 tables, 2 matching), deleted after.
+    - Table widths at 1280: 907 / 672 / 992 / 907 before, 672 ×4 after.
+    - Lines: frame `2px rgb(30, 26, 58)` on `rgb(255, 255, 255)`, row and column lines 1px at
+      ink 30%.
+    - Matching statement / placed answer / bank chip / option: 14/400, 16/500, 14/500, 14/500
+      before. After: 16/400 for all four at 1280, 14/400 at 360.
+    - Filled slot border: `rgba(0, 0, 0, 0.1)` before, `rgb(91, 63, 217)` after.
+    - `scrollWidth/innerWidth`: 360/360 (`npm run viewport360 --expect="Show the text"`), and
+      1280/1280 light and dark.
+    - `npm run budget:local` before and after: true-or-false 266,218 → 266,144 B of 266,240;
+      applied-practice 294,686 → 294,755 of 296,960; every other route within 0.1 KB.
+      `/runs/…f1a1` is over its budget both times. The after run's server crashed (exit
+      0xC0000409) before its last two routes; re-measured with `--url` against a local-backed
+      server: identical to before.
+  - Not measured: a phone, Safari, bucket and slots chips in a browser (they share the class
+    change), the Studio preview.
+  - Do not put the "fit" band back, and do not change the base `button` rule to fix a renderer.

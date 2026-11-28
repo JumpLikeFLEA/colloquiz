@@ -50,17 +50,6 @@ export const READING_WIDTH_CLASS = "w-full lg:max-w-2xl lg:mx-auto";
  */
 export const HEADING_WIDTH_CLASS = "w-full lg:max-w-2xl lg:mx-auto lg:text-center";
 
-/**
- * `table`'s own width band (docs/decisions/0043): sized to its content,
- * clamped between the reading measure and the full column, centred. `42rem`
- * is the same figure as `READING_WIDTH_CLASS`'s `max-w-2xl` floor — a sparse
- * table (few short columns) sits at reading width; a table that needs more
- * room grows up to the column width, then `TableBlockView`'s own
- * `overflow-x-auto` takes over. Since docs/decisions/0079 this is the only
- * band wider than reading width: `image`/`video` moved to reading width.
- */
-export const FIT_WIDTH_CLASS = "lg:mx-auto lg:w-fit lg:min-w-[42rem] lg:max-w-full";
-
 /** The card every practice block renders inside (docs/decisions/0079 D6),
  * drawn once by `LessonPlayer` around the renderer rather than by each of
  * the six renderers: the landing's card shape (rounded-2xl, a resting

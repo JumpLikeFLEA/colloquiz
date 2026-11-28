@@ -19,3 +19,15 @@ export const SUBMIT_BUTTON_CLASS =
  * the card's title under the "Exercise N" pill. Margin stays per renderer
  * (ordering's prompt is followed by a hint line, not the options). */
 export const PROMPT_TEXT_CLASS = "text-sm font-semibold text-foreground sm:text-base";
+
+/** What an exercise offers and what the learner places (options, statements,
+ * rows, chips, gaps): the same step as theory body text
+ * (`THEORY_BODY_TEXT_CLASS`), so an exercise doesn't read smaller than the
+ * theory around it on a computer (docs/decisions/0258). Controls (Check,
+ * True / False) stay `text-sm`.
+ *
+ * A `<button>` that carries content also takes `font-normal`: the base layer
+ * gives every button `font-size: text-base; font-weight: medium`
+ * (app/globals.css), which made a placed matching answer 16px/500 beside its
+ * 14px/400 statement (measured in 0258). */
+export const PRACTICE_TEXT_CLASS = "text-sm lg:text-base";

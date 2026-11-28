@@ -92,7 +92,7 @@ function GapLayout({
   segments,
   gapCount,
   renderGap,
-  lineClassName = "mb-3 text-sm leading-8 text-foreground",
+  lineClassName = "mb-3 text-sm leading-8 text-foreground lg:text-base",
 }: {
   prompt: string;
   segments: string[] | null;
@@ -188,7 +188,7 @@ function gapControlClassName({
   correct: boolean | undefined;
 }): string {
   const base =
-    "relative mx-1 inline-flex min-h-11 min-w-20 items-center justify-center rounded-md border px-2 py-1 text-sm transition-colors align-middle";
+    "relative mx-1 inline-flex min-h-11 min-w-20 items-center justify-center rounded-md border px-2 py-1 text-sm font-normal transition-colors align-middle lg:text-base";
   if (!submitted) {
     return `${base} border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`;
   }
@@ -207,7 +207,7 @@ function gapControlClassName({
  * visual height" — the input LOOKS compact; it is not smaller to tap. */
 function typedGapInputClassName({ submitted, correct }: { submitted: boolean; correct: boolean | undefined }): string {
   const base =
-    "inline-block max-w-full rounded-sm border-0 border-b-2 bg-transparent px-1 py-2.5 -my-2.5 text-center text-sm leading-none align-baseline transition-colors focus:outline-none disabled:cursor-not-allowed";
+    "inline-block max-w-full rounded-sm border-0 border-b-2 bg-transparent px-1 py-2.5 -my-2.5 text-center text-sm leading-none align-baseline lg:text-base transition-colors focus:outline-none disabled:cursor-not-allowed";
   if (!submitted) {
     // The underline is the gap's only visible boundary, so it uses
     // muted-foreground (~5.4:1 on the card), not `border-border`, which is
@@ -260,7 +260,7 @@ function TypedSlots({
         prompt={prompt}
         segments={segments}
         gapCount={gaps.length}
-        lineClassName="mb-3 text-sm leading-[44px] text-foreground"
+        lineClassName="mb-3 text-sm leading-[44px] text-foreground lg:text-base"
         renderGap={(index) => {
           const gap = gaps[index];
           const subResult = subResultById.get(gap.id);
@@ -588,7 +588,7 @@ function BankChip({
       type="button"
       disabled={submitted}
       onClick={onTap}
-      className={`min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-sm transition-colors cursor-grab hover:border-brand/40 disabled:cursor-not-allowed ${
+      className={`min-h-11 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-normal transition-colors cursor-grab lg:text-base hover:border-brand/40 disabled:cursor-not-allowed ${
         isDragging ? "opacity-40" : ""
       }`}
       {...attributes}
@@ -603,7 +603,7 @@ function BankChip({
  * lifted, from either the bank or a gap. */
 function ChipPreview({ text }: { text: string }) {
   return (
-    <div className="min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-sm text-foreground shadow-lg">
+    <div className="min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-sm text-foreground shadow-lg lg:text-base">
       {text}
     </div>
   );

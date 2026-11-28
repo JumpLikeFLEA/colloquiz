@@ -249,7 +249,7 @@ function Bucket({
         type="button"
         onClick={onTapBucket}
         disabled={submitted}
-        className="min-h-11 rounded-md px-2 py-1 text-left text-sm font-medium text-foreground disabled:cursor-not-allowed"
+        className="min-h-11 rounded-md px-2 py-1 text-left text-sm font-semibold text-foreground disabled:cursor-not-allowed lg:text-base"
       >
         <MatchingContentView content={bucket.content} />
       </button>
@@ -354,7 +354,7 @@ function StatementChip({
         type="button"
         disabled={submitted}
         onClick={onTap}
-        className={`flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-left text-sm transition-colors disabled:cursor-not-allowed ${
+        className={`flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-left text-sm font-normal transition-colors disabled:cursor-not-allowed lg:text-base ${
           isDragging ? "opacity-40" : "cursor-grab"
         } ${feedbackBorderClassName({ submitted, correct: feedback?.correct })} ${
           !submitted && active ? "border-brand bg-brand-subtle" : ""
@@ -401,7 +401,7 @@ function feedbackBorderClassName({
  * is lifted, from either the pool or a bucket. */
 function ChipPreview({ content }: { content: MatchingContent }) {
   return (
-    <div className="min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-sm text-foreground shadow-lg">
+    <div className="min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-sm text-foreground shadow-lg lg:text-base">
       <MatchingContentView content={content} inline />
     </div>
   );

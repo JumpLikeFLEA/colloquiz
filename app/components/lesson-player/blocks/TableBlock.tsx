@@ -19,16 +19,22 @@ import { InlineContentView } from "../InlineContent";
  * A `collapsed` table (an audio script, docs/decisions/0220) sits closed in a
  * native `<details>`, so opening it needs no JS of ours; the label swaps with
  * CSS on the `open` state.
+ *
+ * The frame is the paper panel's ink outline on a card fill, without the
+ * offset shadow (docs/decisions/0258): on grid paper a fill-less table let the
+ * grid show through its cells, and `--border` (10% black) lines were close to
+ * invisible. Inner row and column lines are `ink/30`, the calendar's inner-line
+ * precedent (0193); the column lines are what separate an EN column from RU.
  */
 export function TableBlockView({ block }: { block: z.infer<typeof TableBlockSchema> }) {
   const table = (
     <figure className="space-y-1">
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="overflow-x-auto rounded-xl border-2 border-ink bg-card">
         <table className={`w-full min-w-max lg:min-w-0 ${THEORY_BODY_TEXT_CLASS}`}>
           <thead>
-            <tr className="bg-muted">
+            <tr className="divide-x divide-ink/30 border-b-2 border-ink/30 bg-muted">
               {block.header.map((cell, index) => (
-                <th key={index} scope="col" className="px-3 py-2 text-left align-top font-medium text-foreground">
+                <th key={index} scope="col" className="px-3 py-2 text-left align-top font-semibold text-foreground">
                   <InlineContentView content={cell} />
                 </th>
               ))}
@@ -36,7 +42,7 @@ export function TableBlockView({ block }: { block: z.infer<typeof TableBlockSche
           </thead>
           <tbody>
             {block.rows.map((row, rowIndex) => (
-              <tr key={rowIndex} className="border-t border-border">
+              <tr key={rowIndex} className="divide-x divide-ink/30 border-t border-ink/30 first:border-t-0">
                 {row.map((cell, cellIndex) => (
                   <td key={cellIndex} className="px-3 py-2 align-top text-foreground">
                     <InlineContentView content={cell} />

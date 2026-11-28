@@ -12,7 +12,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
-import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
+import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, MatchingItem } from "@/lib/items";
 import type { MatchingContent, MatchingElement } from "@/lib/items/matching";
@@ -211,8 +211,8 @@ function PairsMatchingRenderer({
                         the content's first line, not centred on a wrapped
                         statement (docs/ui-decisions.md, 2026-10-12). */}
                     <div className="flex min-w-0 flex-1 items-start gap-2">
-                      <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{index + 1}.</span>
-                      <MatchingContentView content={leftElement.content} className="min-w-0 flex-1 text-sm text-foreground" />
+                      <span className={`shrink-0 ${PRACTICE_TEXT_CLASS} tabular-nums text-muted-foreground`}>{index + 1}.</span>
+                      <MatchingContentView content={leftElement.content} className={`min-w-0 flex-1 ${PRACTICE_TEXT_CLASS} text-foreground`} />
                     </div>
                     {!pairedRightId && (
                       <SlotTarget
@@ -324,9 +324,9 @@ function SlotTarget({
   return (
     <span
       ref={setNodeRef}
-      className={`flex min-h-11 items-center justify-between gap-1 rounded-md border px-2 py-1 text-sm transition-colors ${
+      className={`flex min-h-11 items-center justify-between gap-1 rounded-md border px-2 py-1 transition-[color,background-color,border-color,box-shadow] ${PRACTICE_TEXT_CLASS} ${
         filled ? "w-full" : "w-28 shrink-0"
-      } ${!submitted && isOver ? "ring-2 ring-brand" : ""} ${!submitted && active ? "border-brand bg-brand-subtle" : "border-border bg-background"}`}
+      } ${slotStateClassName({ submitted, active, filled, isOver })}`}
     >
       {pairedRightId && pairedContent ? (
         <>
@@ -384,7 +384,7 @@ function DraggableSlotChip({
       type="button"
       disabled={submitted}
       onClick={onTap}
-      className={`min-w-0 flex-1 cursor-grab overflow-hidden text-left disabled:cursor-not-allowed ${
+      className={`min-w-0 flex-1 cursor-grab overflow-hidden text-left font-normal disabled:cursor-not-allowed ${PRACTICE_TEXT_CLASS} ${
         isDragging ? "opacity-40" : ""
       }`}
       {...attributes}
@@ -463,7 +463,7 @@ function BankChip({
       type="button"
       disabled={submitted}
       onClick={onTap}
-      className={`flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-left text-sm transition-colors cursor-grab hover:border-brand/40 disabled:cursor-not-allowed ${
+      className={`flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-left font-normal transition-colors cursor-grab hover:border-brand/40 disabled:cursor-not-allowed ${PRACTICE_TEXT_CLASS} ${
         isDragging ? "opacity-40" : ""
       }`}
       {...attributes}
@@ -486,10 +486,34 @@ function BankChip({
  * (from either the bank or a filled slot) is lifted. */
 function ChipPreview({ content }: { content: MatchingContent }) {
   return (
-    <div className="min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-sm text-foreground shadow-lg">
+    <div className={`min-h-11 rounded-md border border-brand bg-card px-3 py-1.5 text-foreground shadow-lg ${PRACTICE_TEXT_CLASS}`}>
       <MatchingContentView content={content} inline />
     </div>
   );
+}
+
+/** A slot's state, before Check (docs/decisions/0258): the slot the learner
+ * tapped, waiting for a chip, has a brand outline, fill and a soft brand halo;
+ * a filled slot keeps a thin brand outline on a faint fill, so a matched row
+ * reads apart from an unmatched one; a drag hovering over it draws the full
+ * ring. After Check the row's own success / destructive tint carries the
+ * result and the slot goes neutral. */
+function slotStateClassName({
+  submitted,
+  active,
+  filled,
+  isOver,
+}: {
+  submitted: boolean;
+  active: boolean;
+  filled: boolean;
+  isOver: boolean;
+}): string {
+  if (submitted) return "border-border bg-background";
+  if (isOver) return "border-brand bg-brand-subtle ring-2 ring-brand";
+  if (active) return "border-brand bg-brand-subtle ring-2 ring-brand/30";
+  if (filled) return "border-brand bg-brand-subtle/40";
+  return "border-border bg-background";
 }
 
 /** Border/background only — the row's outer container also holds the

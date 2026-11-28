@@ -11,7 +11,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Check, GripVertical, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
-import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
+import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, OrderingItem } from "@/lib/items";
 import { shuffleOrderingIndices } from "@/lib/items/shuffle";
@@ -178,7 +178,7 @@ function OrderingRow({
   return (
     <div ref={setNodeRef} style={style} className={rowClassName({ submitted, correct, isDragging })}>
       <div className="flex min-h-11 items-center gap-2">
-        <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{position + 1}.</span>
+        <span className={`shrink-0 ${PRACTICE_TEXT_CLASS} tabular-nums text-muted-foreground`}>{position + 1}.</span>
         <button
           type="button"
           disabled={submitted}
@@ -189,7 +189,7 @@ function OrderingRow({
         >
           <GripVertical className="size-4" aria-hidden="true" />
         </button>
-        <span className="min-h-6 flex-1 text-sm text-foreground"><LineBreaks text={text} /></span>
+        <span className={`min-h-6 flex-1 ${PRACTICE_TEXT_CLASS} text-foreground`}><LineBreaks text={text} /></span>
         {submitted &&
           (correct ? (
             <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
@@ -215,7 +215,7 @@ function OrderingRowPreview({ text }: { text: string }) {
   return (
     <div className="flex min-h-11 items-center gap-2 rounded-lg border border-brand bg-card px-3 py-2 shadow-lg">
       <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <span className="flex-1 text-sm text-foreground"><LineBreaks text={text} /></span>
+      <span className={`flex-1 ${PRACTICE_TEXT_CLASS} text-foreground`}><LineBreaks text={text} /></span>
     </div>
   );
 }

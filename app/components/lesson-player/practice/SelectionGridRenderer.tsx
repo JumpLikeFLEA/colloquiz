@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
-import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
+import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, SelectionGridItem } from "@/lib/items";
 import {
@@ -78,7 +78,7 @@ export function SelectionGridRenderer({
               }`}
             >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span id={`${idBase}-${row.id}`} className="flex-1 text-sm text-foreground">
+                <span id={`${idBase}-${row.id}`} className={`flex-1 ${PRACTICE_TEXT_CLASS} text-foreground`}>
                   <span className="mr-1 text-muted-foreground">{index + 1}.</span>
                   <LineBreaks text={row.statement} />
                 </span>

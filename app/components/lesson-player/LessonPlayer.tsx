@@ -17,13 +17,11 @@ import {
 } from "@/lib/lessonPlayer/session";
 import { fireFunnelEvent } from "@/lib/funnelSource";
 import { bestPercentForVersion, higherPercent } from "@/lib/lessonPlayer/previousBest";
-import { lessonBlockWidth } from "@/lib/lessonPlayer/blockWidth";
 import type { NextLessonLink } from "@/lib/publicLesson";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
 import {
-  FIT_WIDTH_CLASS,
   HEADING_WIDTH_CLASS,
   LESSON_COLUMN_CLASS,
   PRACTICE_CARD_CLASS,
@@ -52,20 +50,16 @@ const WritingTaskBlockView = dynamic(() => import("./blocks/WritingTaskBlock").t
   loading: () => <div className={`${PRACTICE_CARD_CLASS} h-48 animate-pulse`} />,
 });
 
-/** `heading` gets its own wrapper class (centred, not just reading-width) —
- * see `HEADING_WIDTH_CLASS`'s doc comment for why this lives here rather
- * than inside `HeadingBlockView`. Every other width comes straight off
- * `lessonBlockWidth`. */
+/** Every block sits at reading width, tables included (docs/decisions/0258:
+ * one column edge for the whole lesson; a wide table scrolls inside its own
+ * frame). `heading` gets its own wrapper class (centred, not just
+ * reading-width) — see `HEADING_WIDTH_CLASS`'s doc comment for why this lives
+ * here rather than inside `HeadingBlockView`. */
 function widthClassFor(block: LessonBlock): string {
   if (block.kind === "theory" && block.type === "heading") {
     return HEADING_WIDTH_CLASS;
   }
-  switch (lessonBlockWidth(block)) {
-    case "reading":
-      return READING_WIDTH_CLASS;
-    case "fit":
-      return FIT_WIDTH_CLASS;
-  }
+  return READING_WIDTH_CLASS;
 }
 
 export interface PracticeRendererProps {
