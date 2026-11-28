@@ -159,7 +159,10 @@ const ROUTES: RouteBudget[] = [
   // budgetKB below is a TARGET, not necessarily today's number — see
   // docs/decisions/0057 for the measured baseline and what would close any
   // gap; do not raise it to match whatever the guard currently prints.
-  { path: "/courses/future-imperfect/true-or-false", budgetKB: 260, guardForbiddenSignatures: true, seeded: true },
+  // Raised 260 -> 262 by the owner (2026-11-29, docs/decisions/0260): the
+  // image carousel's arrows sit in the player chunk, measured 266,151 ->
+  // 267,111 B. A decision, not a match to the guard.
+  { path: "/courses/future-imperfect/true-or-false", budgetKB: 262, guardForbiddenSignatures: true, seeded: true },
   // PLAY-012 (docs/decisions/0057): a SEPARATE regression budget for a
   // drag-heavy lesson — `future-imperfect`'s `applied-practice` (matching +
   // ordering + selection, 25 blocks; also seeded by

@@ -34,6 +34,9 @@ import { LessonCompletion } from "./LessonCompletion";
 import { LessonPlayerError } from "./LessonPlayerError";
 import { PracticeBlockPlaceholder } from "./PracticeBlockPlaceholder";
 import { TheoryBlockRenderer } from "./TheoryBlockRenderer";
+import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
+import { ImageCarouselView } from "./blocks/ImageCarousel";
+import { CarouselStepButton } from "./blocks/CarouselStepButton";
 
 // VOICE-005 (docs/decisions/0111) — the voice block, its recorder and its
 // strings are one chunk, loaded only when a lesson has a voice task. A
@@ -464,7 +467,16 @@ function LessonPlayerBody({
             PLAY-007's own copy of the same text in LessonCompletion's review
             section below. */}
         <div data-testid="lesson-blocks" className="contents">
-          {document.map((block) => {
+          {groupImageRuns(document).map((entry) => {
+            // docs/decisions/0260: adjacent images are one carousel.
+            if (entry.kind === "carousel") {
+              return (
+                <div key={entry.id} className={READING_WIDTH_CLASS}>
+                  <ImageCarouselView images={entry.images} StepButton={CarouselStepButton} />
+                </div>
+              );
+            }
+            const block = entry.block;
             const widthClass = widthClassFor(block);
             // Exhaustive over `kind` (VOICE-003): a fourth kind is a `tsc`
             // error here, never a block silently rendered as theory.

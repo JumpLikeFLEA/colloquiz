@@ -179,6 +179,12 @@ export function ImageBlockForm({
         errors={errors}
         path="caption"
       />
+      {/* docs/decisions/0260: grouping happens in the player, so the author
+          learns it here. */}
+      <p className="text-xs text-muted-foreground">
+        Image blocks placed one after another show to learners as one carousel, in this order. Put another block
+        between them to show them one under another.
+      </p>
     </div>
   );
 }

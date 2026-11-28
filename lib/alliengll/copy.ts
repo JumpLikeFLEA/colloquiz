@@ -107,6 +107,10 @@ export const alliengllCopy = {
     /** A table the author hid until opened (docs/decisions/0220). */
     tableShow: "Show the text",
     tableHide: "Hide the text",
+    /** Adjacent images shown as one carousel (docs/decisions/0260). */
+    carouselLabel: "Images",
+    carouselPrevious: "Previous image",
+    carouselNext: "Next image",
     videoTitle: "Lesson video",
     videoPlayAriaLabel: "Play video",
     videoClickToPlay: "Click to play video",

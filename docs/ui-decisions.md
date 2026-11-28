@@ -3685,3 +3685,21 @@ Appended to in the same commit as the change it records. Referenced from
 
   Not measured: dark mode, a phone. Do not move the trail back into the pages, and do not drop the
   slot's `[...catchAll]`: without it a soft navigation keeps the last page's trail.
+- Adjacent lesson images are a carousel (2026-11-29, ad hoc, docs/decisions/0260). Two or more image
+  blocks in a row, with nothing between them, draw as one carousel at reading width; a single image
+  is unchanged (0218). The track scrolls sideways and snaps per slide (swipe on a phone), with no
+  visible scrollbar in the player. Each slide is the image's own `ImageBlockView` (its size, its
+  caption) with a `rounded-full border-2 border-ink bg-card text-xs font-semibold tabular-nums`
+  "N / M" badge at the image's top right. From `sm` up, `size-11` round arrows (`border-2
+  border-ink bg-card shadow-offset`, the brand focus ring) sit at the image's vertical middle; the
+  first slide has only Next, the last only Previous. The track is as tall as its tallest slide.
+  The sign-in teaser shows the same carousel without arrows and keeps the scrollbar. The lesson
+  editor's image form gains a muted line: adjacent images show as one carousel, and another block
+  between them stacks them. Fixed English lesson chrome; existing classes and tokens, no new
+  colours. Measured (local stack, a scratch version, removed after): 360/360 (`npm run viewport360
+  --expect="3 / 3"`), 1280/1280 light and dark, the teaser 360/360 and 1280/1280; Next and Enter
+  step 0 → 672 → 1344 at a steady 398 px height. `npm run budget:local`: true-or-false 266,151 →
+  267,111 B (limit raised 260 → 262 KB by the owner), applied-practice 294,764 → 295,724 B of
+  290 KB, every other route identical. Not measured: a phone, Safari, the Studio preview in a
+  browser. Do not give the teaser a client arrow (0104 Decision 2), and do not replace the
+  per-slide badge with one counter driven by scroll state: the badge is right before hydration.

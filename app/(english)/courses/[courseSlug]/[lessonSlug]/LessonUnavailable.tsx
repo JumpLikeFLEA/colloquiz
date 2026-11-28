@@ -11,6 +11,8 @@ import {
 } from "@/app/components/lesson-player/columnLayout";
 import { LocalDateTime } from "../../../LocalDateTime";
 import { TeaserBlock } from "./TeaserBlock";
+import { ImageCarouselView } from "@/app/components/lesson-player/blocks/ImageCarousel";
+import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
 import { SUBMIT_BUTTON_CLASS } from "@/app/components/lesson-player/practice/practiceClasses";
 import { paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
 
@@ -96,11 +98,22 @@ export function LessonUnavailable({
         <div className={`${LESSON_READING_FRAME_CLASS} flex flex-col gap-4 py-10 lg:gap-6 sm:py-12`}>
           {state.teaser.length > 0 && (
             <div className="flex flex-col gap-4 lg:gap-6" data-testid="lesson-teaser">
-              {state.teaser.map((block) => (
-                <div key={block.id} className={block.type === "heading" ? HEADING_WIDTH_CLASS : READING_WIDTH_CLASS}>
-                  <TeaserBlock block={block} />
-                </div>
-              ))}
+              {groupImageRuns(state.teaser).map((entry) =>
+                // docs/decisions/0260: adjacent images are one carousel, here
+                // without arrows (no client entry on this Server Component).
+                entry.kind === "carousel" ? (
+                  <div key={entry.id} className={READING_WIDTH_CLASS}>
+                    <ImageCarouselView images={entry.images} />
+                  </div>
+                ) : (
+                  <div
+                    key={entry.block.id}
+                    className={entry.block.type === "heading" ? HEADING_WIDTH_CLASS : READING_WIDTH_CLASS}
+                  >
+                    <TeaserBlock block={entry.block} />
+                  </div>
+                ),
+              )}
             </div>
           )}
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
