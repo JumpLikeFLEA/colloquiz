@@ -31,7 +31,7 @@ export const COVER_MAX_OUTPUT_WIDTH = 1920;
  * Quality bands on OUTPUT width (after coverOutputSize, not the crop).
  * softBelow and phoneOkBelow are derived from the two places a cover
  * actually renders, not chosen freehand:
- *   - CourseCard.tsx's `sizes` (`(min-width: 1024px) 352px, (min-width: 640px)
+ *   - CourseCard.tsx's `sizes` (`(min-width: 1024px) 470px, (min-width: 640px)
  *     40vw, 100vw`) puts a phone below the 640px breakpoint at 100vw of a
  *     ~360-430 CSS px viewport; at device-pixel-ratio 2 that is the request
  *     softBelow guards against being softer than.

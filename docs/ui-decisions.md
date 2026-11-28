@@ -3611,3 +3611,11 @@ Appended to in the same commit as the change it records. Referenced from
   is shorter, but they no longer sit three abreast). Not measured: a phone, real cover images (the
   local fixtures' cover URLs don't resolve). Do not put the square phone cover back: it cut 44% of
   every 16:9 cover.
+  **Revised same day (owner: "two columns as before, but the cards wider"):** from `lg` the grid is
+  two columns (`lg:grid-cols-2`) and the card stacks again (`lg:flex-col`, cover `lg:w-full` on top);
+  one column with the horizontal card stays below `lg`, where two columns in the 576px column were
+  the old ~278px cards. Title `sm:text-xl` (no `lg:text-2xl`); `sizes` `(min-width: 1024px) 470px,
+  (min-width: 640px) 40vw, 100vw`. Measured the same way: at 1280px card 484×436–463, cover 448×252
+  (1.78), was 317×328–332 / 281×158 in the three-column grid; 360 and 768 unchanged from above; no
+  subtitle clipped; `scrollWidth/innerWidth` 360/360, 768/768, 1280/1280, EN and RU, light and dark.
+  `npm run budget:local`: `/` 196,625 B, `/` (phone) 189,548 B, every other route identical.
