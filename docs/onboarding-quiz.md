@@ -26,7 +26,7 @@ Hint: «можно выбрать до двух» / "pick up to two".
 | 5 | natural | Я уже говорю, но хочу звучать живее и естественнее | I already speak, but I want to sound livelier and more natural |
 | 6 | fun | Учить английский с удовольствием и пополнять словарь | To enjoy learning English and grow my vocabulary |
 
-## Q2 — «Что про вас ближе всего?» / "Which sounds most like you?"
+## Q2 — «Что из этого про вас?» / "Which sounds most like you?"
 
 | # | level | RU | EN |
 |---|---|---|---|
