@@ -3629,3 +3629,22 @@ Appended to in the same commit as the change it records. Referenced from
   text" labels and 1 "Image URL". An image saved with only a URL has no `alt` key. A stored alt
   rendered as `img[alt="An old alt"]` in the preview. Not measured: a matching image card in a
   browser (the vitest covers its parse). Do not put the field back without redoing 0259.
+- Lesson editor: Preview saves first, leaving asks (2026-11-28, ad hoc, docs/decisions/0259 Decision 2).
+  Preview is now a button (same outlined classes). With no unsaved change it opens the current
+  version. With one, it saves first and opens the new version. If the save fails, the author stays
+  in the editor with the edits and the field errors, and the toast reads "Fix the errors below to
+  preview your changes." While it saves, Preview reads "Saving…". It is offered once the lesson has
+  a version or a change. While the lesson is dirty, a reload or closing the tab gets the browser's
+  prompt, and an in-app link in this tab gets "You have unsaved changes. Leave without saving
+  them?". The header's title column has `min-w-0`, and its `h1` has `break-words` and wraps with
+  the status pill, so an unbroken title no longer pushes Preview and Save off the page (the
+  SHELL-038 fix). The Studio Guide's Preview article says so. No new classes or tokens. Measured
+  (local stack, `next build` + `start`, Edge, a 67-character unbroken lesson title):
+  - Studio's `main` was 1276/360 and 1276/1024 before the title fix, and is 360/360 and 1024/1024
+    after.
+  - With an empty Multiple choice added, Preview kept the URL and the row, and showed the toast.
+  - Dirty, the trail's and the sidebar's links each raised the confirm, and Cancel stayed.
+  - Valid, Preview saved and opened the new version.
+
+  Not measured: the browser's Back button inside the app, which is not guarded. Do not make
+  Preview a link to the last saved version again.

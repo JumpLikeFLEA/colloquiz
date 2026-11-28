@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Eye, History } from "lucide-react";
 import { beforeListenFor, parseLessonDocument, serializeLessonDocument, type LessonBlock } from "@/lib/lessons";
@@ -26,6 +27,7 @@ import { VersionHistoryPanel } from "./VersionHistoryPanel";
 import type { LessonImageKind, UploadLessonImage } from "./LessonImageUploadButton";
 import { LessonAudioUploadProvider, type UploadLessonAudio } from "./LessonAudioUploadButton";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 const LESSON_IMAGE_MAX_WIDTH: Record<LessonImageKind, number> = {
   theory: LESSON_IMAGE_MAX_WIDTH_THEORY,
@@ -80,6 +82,11 @@ function LessonContentEditorInner({
   // lesson's last SAVED version still points at. Cleared (best-effort) once
   // the save that replaced them actually succeeds.
   const [pendingImageDeletions, setPendingImageDeletions] = useState<string[]>([]);
+  const [previewing, setPreviewing] = useState(false);
+  const router = useRouter();
+
+  // docs/decisions/0259 Decision 2: unsaved edits are never dropped silently.
+  useUnsavedChangesGuard(dirty);
 
   const documentErrors = fieldErrors.get("")?.get("") ?? [];
   const publishStatus = lessonPublishStatus(baseVersionId, draft.publishedVersionId);
@@ -150,7 +157,9 @@ function LessonContentEditorInner({
     if (res.ok) setVersions(data.versions ?? []);
   }
 
-  async function save() {
+  /** The new version's id, or null when nothing was saved (a 422 shows the
+   * field errors, a 409 the stale banner, anything else a toast). */
+  async function save(): Promise<string | null> {
     setSaving(true);
     setStale(false);
     setFieldErrors(new Map());
@@ -162,15 +171,15 @@ function LessonContentEditorInner({
       if (res.status === 422) {
         setFieldErrors(mapParseErrorsToFieldErrors(data.errors ?? []));
         toast.error("Some blocks have errors — see below.");
-        return;
+        return null;
       }
       if (res.status === 409) {
         setStale(true);
-        return;
+        return null;
       }
       if (!res.ok) {
         toast.error(data.error ?? "Could not save.");
-        return;
+        return null;
       }
       setBaseVersionId(data.versionId);
       setDirty(false);
@@ -184,9 +193,30 @@ function LessonContentEditorInner({
         await supabase.storage.from(LESSON_IMAGE_BUCKET).remove(pendingImageDeletions);
         setPendingImageDeletions([]);
       }
+      return data.versionId as string;
     } finally {
       setSaving(false);
     }
+  }
+
+  // docs/decisions/0259 Decision 2: Preview shows a saved version, so unsaved
+  // edits are saved first. A failed save keeps the author here, edits intact,
+  // with the errors showing; it never opens the older version instead.
+  async function preview() {
+    let versionId = baseVersionId;
+    if (dirty || !versionId) {
+      setPreviewing(true);
+      try {
+        versionId = await save();
+      } finally {
+        setPreviewing(false);
+      }
+      if (!versionId) {
+        toast.error("Fix the errors below to preview your changes.");
+        return;
+      }
+    }
+    router.push(`/studio/courses/${courseId}/lessons/${draft.lessonId}/preview?version=${versionId}`);
   }
 
   async function restore(versionId: string) {
@@ -229,7 +259,9 @@ function LessonContentEditorInner({
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
-        <div>
+        {/* min-w-0 + break-words: a long unbroken title wraps instead of pushing
+            Preview and Save off the page (0259; SHELL-038's course-editor fix). */}
+        <div className="min-w-0">
           <Link
             href={`/studio/courses/${courseId}`}
             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
@@ -237,22 +269,24 @@ function LessonContentEditorInner({
             <ArrowLeft size={12} />
             Back to course
           </Link>
-          <div className="flex items-center gap-2 mt-1">
-            <h1 className="text-2xl font-bold text-foreground">{draft.lessonTitle}</h1>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <h1 className="min-w-0 break-words text-2xl font-bold text-foreground">{draft.lessonTitle}</h1>
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${PUBLISH_STATUS_CLASS[publishStatus]}`}>
               {PUBLISH_STATUS_LABEL[publishStatus]}
             </span>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {baseVersionId && (
-            <Link
-              href={`/studio/courses/${courseId}/lessons/${draft.lessonId}/preview?version=${baseVersionId}`}
-              className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-sm font-medium hover:bg-accent transition-colors"
+          {(baseVersionId || dirty) && (
+            <button
+              type="button"
+              onClick={preview}
+              disabled={saving}
+              className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border text-sm font-medium hover:bg-accent transition-colors"
             >
               <Eye size={14} />
-              Preview
-            </Link>
+              {previewing ? "Saving…" : "Preview"}
+            </button>
           )}
           <button
             type="button"
@@ -264,11 +298,11 @@ function LessonContentEditorInner({
           </button>
           <button
             type="button"
-            onClick={save}
+            onClick={() => void save()}
             disabled={saving || !dirty}
             className="cursor-pointer disabled:cursor-not-allowed px-3 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-hover disabled:opacity-50 transition-colors"
           >
-            {saving ? "Saving…" : "Save"}
+            {saving && !previewing ? "Saving…" : "Save"}
           </button>
         </div>
       </div>

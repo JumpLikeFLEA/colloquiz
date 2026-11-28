@@ -51,6 +51,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 type Saved = { document: unknown[] };
 let saves: Saved[] = [];

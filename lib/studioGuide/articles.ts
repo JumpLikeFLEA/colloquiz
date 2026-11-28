@@ -106,8 +106,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     title: "Preview",
     purpose: "See a lesson exactly as a learner sees it before you publish it.",
     steps: [
-      "Open the lesson in the editor and press **Save**.",
-      "Press **Preview**. It appears once the lesson has a saved version.",
+      "Open the lesson in the editor.",
+      "Press **Preview**. Changes you haven't saved are saved first. If a block has an error, you stay in the editor with the error shown: fix it and press **Preview** again.",
       "Go through the lesson as a learner would. Nothing you answer in a preview is saved.",
     ],
     tips: ["Check it at a phone's width too. Most learners arrive from a phone."],
