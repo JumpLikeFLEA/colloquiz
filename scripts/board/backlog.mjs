@@ -69,6 +69,7 @@ export const EPICS = [
     title: 'Writing tasks',
     desc: 'The writing block, sent answers, the teacher\'s feedback and review (docs/decisions/0225).',
   },
+  { key: 'ONB', title: 'Onboarding quiz', desc: 'The landing quiz that suggests a route and a first course (docs/onboarding-quiz.md, docs/decisions/0257).' },
   {
     key: 'MIG',
     title: 'Separation & migration',
@@ -5788,6 +5789,83 @@ export const CARDS = [
     notes:
       'Research the owner saw in chat: NN/g found hidden navigation cuts discoverability almost in half (nngroup.com/articles/hamburger-menus) and advises visible, labelled utilities in the top right (nngroup.com/articles/utility-navigation); Udemy and LinkedIn Learning put "My learning" in the always-visible top bar. ' +
       'Sign out moves from one tap away (menu) to two (pill, Settings tab, then the button); the owner accepted that on 2026-11-27.',
+  },
+
+  // ---------------------------------------------------------------- ONB ---
+  // The onboarding quiz behind the landing's "Start for free" (docs/decisions/0257,
+  // spec docs/onboarding-quiz.md), and the pricing decision its draft raises.
+  {
+    key: 'ONB-001',
+    title: 'Onboarding quiz: the route table and its resolver (pure lib/, no UI)',
+    milestone: 'M4',
+    epic: 'ONB',
+    type: 'task',
+    rank: 3530,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-11-28 (docs/decisions/0257): the landing’s "Start for free" opens a short quiz that suggests one or two routes and the course to start with. Spec: docs/onboarding-quiz.md, from the partner’s draft. ' +
+      'This card is the data and the logic only, as pure lib/onboarding/ modules under vitest; ONB-002 builds the pages on them. Nothing renders and nothing reads the database here.',
+    acceptance: [
+      'Data: lib/onboarding/routes.ts holds the spec as typed data: the goals in list order, the Q2 level map, the packages (key, level, courses in order as { slug, title }), the goal × level table (package; Q3 branch or default start; next step; also fits; the songs note) and the six branches, each answer’s start slug (3D with one column per level). No copy: answers are referred to by index, and the strings live with the pages (ONB-002). A table-driven test, transcribed from docs/onboarding-quiz.md, covers every goal × level cell and every branch answer → start slug, 3D at both levels.',
+      'Slugs: every slug matches LESSON_SLUG_RE and is unique within its package. A slug with a file in authored/courses/ is that file’s name. Every other slug equals slugifyLessonTitle(title) (lib/lessonSlug.ts), so a course created in Studio under the spec’s title gets the slug the table expects. Tested. The test prints the slugs with no file (16 at 84a3753; re-derive).',
+      'Flow: a pure function gives the next step for a partial set of answers (Q1, Q2, the Q3 of a named goal, or done) and the total question count for the progress line, as the spec’s Flow says: goals in Q1 list order, not tap order; a goal whose package is already in the result asks nothing; the total is 3 until the level is known. Tested: one goal with a Q3 and one without; two goals with two Q3s (4 questions); talk + natural at B1 and talk + work at A2, each asking one Q3; natural + talk at A2 asking 3A (list order); fun at B1 with another goal.',
+      'Resolve: a pure function turns complete answers into the result. Per route: the package, the goal it came from, the start slug, the display order (start first, then package order), and the Q3 answer to quote or else the goal. Also: the work + A2 next step whenever work is among the goals at A2, even when p1 came from another goal; for fun, the songs showcase, the p4 also-fits line (dropped when p4 is already a route) and the songs note. Tested on all 12 single-goal cells and every item of the spec’s Special cases.',
+      'URL: a pure codec turns answers into search params and back. Parsing is strict. Each of these resumes at the furthest valid step and never builds a result from partly valid input: an unknown goal; more than two goals or a repeated one; a level out of range; an answer for a goal not chosen, or for a branch the level does not ask; an index out of range; a missing answer the flow needs. A changed level drops the Q3 answers that no longer apply. Round-trip tested on every complete path (enumerate them and print the count), and on malformed input: encoded, empty, very long, duplicated keys.',
+      'Playable: a pure function takes the resolved routes, a map slug → { live, title, level, firstOpenLessonSlug | null }, and the first catalogue course with an open lesson (or null). It returns, per course, a link (live) or Coming soon, plus each route’s start link: the first playable course in display order; else the "nothing playable" note and the first playable course of p1; else the catalogue course; else none. The songs note’s rule (no live A2 song course) is decided here too. Tested with the live state of 2026-11-28 (no-way and whats-the-word playable, tricky-pairs live with no lesson, songs-enjoy-the-silence playable, every other slug absent) for every single-goal cell, the output printed as a table.',
+      'npm run check && npm test. No route, component or migration. An addition to docs/decisions/0257 only if the code had to decide something the spec leaves open.',
+    ],
+    notes:
+      'Why pure: every rule of the quiz is a table lookup that a test can enumerate, which leaves the pages thin. ' +
+      'Out of scope: the pages, copy and budgets (ONB-002); prices (PAY-002).',
+  },
+  {
+    key: 'ONB-002',
+    title: '"Start for free" opens the onboarding quiz at /start: the questions and the route result, EN and RU',
+    milestone: 'M4',
+    epic: 'ONB',
+    type: 'task',
+    rank: 3540,
+    dependsOn: ['ONB-001'],
+    goal:
+      'Owner, 2026-11-28 (0257): both "Start for free" buttons on the landing open a quiz of two to four questions that ends on one or two routes, each with a course to start and a free lesson one tap away. ' +
+      'Today both buttons scroll to the catalogue, like "All courses". page.tsx sends them to the oldest published course’s first open lesson; that course, Tricky Pairs, has no lessons yet, so heroHref falls back to #catalogue. ' +
+      'Spec: docs/onboarding-quiz.md. No prices in this card (PAY-002).',
+    acceptance: [
+      'Route: the quiz lives at /start under app/(english)/. The plan confirms that the path is free and that proxy.ts lets it through signed in and out, citing the line. It follows the saved landing language (SURFACE_LANG_COOKIE, as /my does) with no toggle of its own. The strings, EN and RU exactly as in docs/onboarding-quiz.md, live in a copy module beside the route; any Client Component receives only the chosen language’s strings. A top bar in the /my pattern links back to /, with the AccountPill for a signed-in learner.',
+      'Steps: Q1 (checkboxes, then Next), Q2 and each Q3, each with Back, the step label, the progress line from ONB-001 and the spec’s error lines. Default, open at the plan checkpoint: plain GET forms rendered by Server Components with zero client JS, so Back, a reload and an in-app browser that drops the tab all keep the answers, because they are in the URL. Single-choice answers advance on tap (her prototype selects, then Next), and the max-two check runs on the server with the picks kept. If the plan prefers a Client Component, it prints what it costs in bytes. Every step URL from ONB-001’s codec renders that step, and a malformed one renders the step to resume from. Nothing is written to the database, cookies or storage.',
+      'Result: its own URL, which shows the same result after a reload or in another browser. One card per route: the route name and level tag; the "said" line; the courses in display order with the start badge on the start course, live courses linking to their course page and the rest marked Coming soon with no link; a Start for free button to the start lesson (ONB-001’s playable rule, with the note when the route has nothing playable); the next-step line; the songs showcase (live song courses linking to their pages) and its also-fits line. Below the cards: Start over (/start) and See all courses (/#catalogue). No price, no buy button, no sign-in ask. The live state is read on the server. The plan names the reads and prints the query count for a two-route result (8 courses). One read of the courses by slug is preferred over getPublicCourse per course, with course_lesson_states called only for the start candidates.',
+      'Landing: the hero and closing "Start for free" link to /start. "All courses", the header Courses link, the course cards and every course and lesson URL are unchanged. page.tsx stops reading the featured course for heroHref; the reads it no longer needs go, and so does the prop if nothing else uses it. Its SHELL-010 comment is rewritten to say where the button goes and why (0257). closingTitle changes as the spec says, EN and RU, before and after printed.',
+      'Look: composed from classes already in app/, tokens only; the hex-literal guard passes. Option rows are at least 44px, the focus ring is visible, and the picked state is not shown by colour alone. A docs/ui-decisions.md entry. Screenshots of Q1, a Q3 and a two-route result, at 360 and 1280 and in EN and RU, are looked at and described in the evidence. A styled pass, if wanted, is a VIS card.',
+      'Tests: each step renders the right question and error lines for its URL. The result is tested for a playable route, a route with nothing playable (note and fallback), two routes, fun + B1 and work + A2. e2e (OPS-045) runs on both phone engines, anonymous: landing Start for free → Q1 → Q2 → Q3 → result → Start for free plays lesson 1; Back from the lesson shows the result again; three goals give the error with the picks kept; talk + work at A2 asks three questions; with the RU cookie the copy is Russian. The plan names which route-table slugs the local seed publishes and, if the states above need more, seeds them in scripts/seed-local-fixtures.ts.',
+      'Measured: npm run viewport360 at 360 for every step, every error, and the result with one route, two routes, a route with nothing playable and the songs card, in EN and RU, with scrollWidth/innerWidth printed. npm run budget:local before and after: / and its phone row print unchanged or lower. /start and one result URL are added to scripts/budget.ts ROUTES with guardForbiddenSignatures, a desktop row and a phone row, each with a budget the plan proposes that is no higher than /’s own row (202 and 194 KB). Figures printed. npm run check && npm test. A decision file only if the work decides something 0257 does not.',
+    ],
+    notes:
+      'Defaults set in chat (0257) and open at the plan checkpoint: GET forms rather than a Client Component; answers that advance on tap; Q1 list order for "first goal"; the work + A2 next step even when the package came from another goal. ' +
+      'The landing-to-lesson path goes from 1 tap (as designed in 0070) to 5–8. The owner accepted that on 2026-11-28; the catalogue path is unchanged. ' +
+      'Not here: prices and buying (PAY-002), recording quiz results (a proposed funnel-event card), Telegram reminders.',
+  },
+  {
+    key: 'PAY-002',
+    title: 'Decision: pricing for routes. What the quiz result sells, at what price, and how a learner pays',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'decision',
+    rank: 3550,
+    dependsOn: [],
+    goal:
+      'The partner’s quiz draft (2026-11-28; docs/onboarding-quiz.md, "Not in v1") sells the ROUTE: a bundle of three or four courses presented as the answer to the learner’s goal. A single course can still be bought alone, and lesson 1 of each course is free. ' +
+      'Her ideas: the result shows the bundle price next to the price of its courses bought one by one; two routes get a cheaper combo; after a free lesson 1, a screen offers finishing this course (its price) or the whole route (highlighted). A learner who buys neither is offered sign-in to keep the recording and its analysis, the free lesson 1 of the next course in the route, one or two Telegram-bot reminders (one in the New Year sale), and an upgrade to the bundle at any time with credit for a course already bought. ' +
+      'None of it can ship today: the schema has no price, the app takes no payment (Patreon outside the app, handoff "Payments"), and handoff lists "per-course, bundle or subscription" as open. Owner, 2026-11-28: no prices in the first quiz (ONB-002); this card decides what comes next.',
+    acceptance: [
+      'What is sold: per course only; per course plus route bundles; plus a two-route combo; a subscription. For each: the entitlement rows a purchase writes (a bundle means one course_entitlements row per course, 041), whether a buyer gets a course added to the route later, and what a refund revokes (handoff: a refund or chargeback revokes access).',
+      'Where a price lives (a column or table, the route config, or the payment provider), and how the result and course pages show it without a provider call on the request path.',
+      'How a learner pays now. Option one: an external page per route or course (Patreon, Tribute or another) plus a manual grant, with what the partner does per sale and what exists today to grant several courses at once (a grant RPC, or invite links like run_enrolments’). Option two: in-app checkout (the parked PAY drafts). The Russia-resident gap is stated for each.',
+      'Upgrade with credit: whether each payment route can do it, and if payment happens outside the app, how the partner works out the credit and applies it.',
+      'Currency and how prices are written ($ in the draft; € in the 2026-11-08 proposals’ ladder, one course €12–19).',
+      'Reminders: what Telegram sign-in (0139) already allows a bot to do, and what sending one would need (consent, the bot, a card of its own).',
+      'Output: the options with evidence and a recommendation, plus the follow-up cards each option implies, titled: prices and Buy route on the result; the combo; the after-lesson-1 screen; the next-course nudge; reminders; upgrade credit. The owner and the partner decide. No code.',
+    ],
+    notes: 'A decision card: it returns to chat (CLAUDE.md) and can be worked in a chat session instead.',
   },
 
   // ---------------------------------------------------------------- MIG ---
