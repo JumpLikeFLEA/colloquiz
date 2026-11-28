@@ -3582,3 +3582,32 @@ Appended to in the same commit as the change it records. Referenced from
   - Not measured: a phone, Safari, bucket and slots chips in a browser (they share the class
     change), the Studio preview.
   - Do not put the "fit" band back, and do not change the base `button` rule to fix a renderer.
+- Catalogue cards span the column (2026-11-28, ad hoc, owner report: "cards are too narrow, so the
+  images and descriptions are cut"). SUPERSEDES the 2026-09-28 entry's compact row below `sm` (an
+  80px square cover beside the text) and the `sm:grid-cols-2 lg:grid-cols-3` grid of 0070/0078. The
+  landing catalogue is one column (`grid grid-cols-1 gap-5 lg:gap-6`), so each `CourseCard` takes the
+  column's width. Below `sm` the card stacks: the cover on top at full width, then the level pill,
+  the title, the subtitle in full and the meta line. From `sm` the card is horizontal: the cover on
+  the left (`sm:w-2/5 lg:w-[22rem]`), the text beside it, the title in `font-display` at
+  `sm:text-xl lg:text-2xl`, the subtitle at `sm:text-base` (`sm:line-clamp-4` only as a safety net
+  for the 200-character cap). The cover is always `aspect-video` with a 2px ink frame, the shape
+  every cover is framed to at upload (`lib/courseCover.ts`), so it is never cropped. A course with no
+  cover gets the grid-paper level tile at the same size. A new "Open course →" / «Открыть курс →»
+  cue (`text-brand-text`, `aria-hidden`: the whole card is the link) sits opposite the meta line,
+  and its arrow nudges on hover. `sizes` is `(min-width: 1024px) 352px, (min-width: 640px) 40vw,
+  100vw`. Existing classes and tokens; no new colours. Measured on the local stack (`next build` +
+  `start`, Edge, 7 seeded courses), before and after:
+  - 360px: card 328×112–152 with an 80×80 cover (ratio 1.00), Future Imperfect's subtitle clipped;
+    after, 328×338–387 with a 300×169 cover (1.78), no subtitle clipped.
+  - 768px: 262×297–319, cover 226×127, one subtitle clipped; after, 544×196–251, cover 203×114,
+    none clipped.
+  - 1280px: 317×328–332, cover 281×158, one clipped; after, 992×234, cover 352×198, none clipped.
+  - `scrollWidth/innerWidth` 360/360, 768/768 and 1280/1280, EN and RU, light and dark (768 light
+    only).
+  - `npm run budget:local` (Supabase `http://127.0.0.1:54321`): `/` 196,508 → 196,626 B (of 202 KB),
+    `/` (phone) 189,431 → 189,549 B (of 194 KB), every other route identical; `/runs/…f1a1` is over
+    its budget before and after.
+  With 7 courses the catalogue section is taller on a desktop than the 3-column grid was (each card
+  is shorter, but they no longer sit three abreast). Not measured: a phone, real cover images (the
+  local fixtures' cover URLs don't resolve). Do not put the square phone cover back: it cut 44% of
+  every 16:9 cover.

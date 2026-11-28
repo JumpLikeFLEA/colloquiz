@@ -60,6 +60,8 @@ type LandingStrings = {
   courses: PluralForms;
   lessons: PluralForms;
   minutes: string;
+  /** The catalogue card's tap cue; the whole card is the link. */
+  openCourse: string;
   empty: string;
   stepsEyebrow: string;
   stepsHeading: string;
@@ -99,6 +101,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     courses: { one: "курс", few: "курса", many: "курсов", other: "курса" },
     lessons: { one: "урок", few: "урока", many: "уроков", other: "урока" },
     minutes: "мин",
+    openCourse: "Открыть курс",
     empty: "Курсы скоро появятся — загляни позже.",
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
@@ -140,6 +143,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     courses: { one: "course", other: "courses" },
     lessons: { one: "lesson", other: "lessons" },
     minutes: "min",
+    openCourse: "Open course",
     empty: "Courses are coming soon — check back later.",
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",
