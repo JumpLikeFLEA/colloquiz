@@ -100,10 +100,10 @@ export const ImageBlockSchema = z
      * vs. hosted Supabase URL differ), which is exactly the kind of
      * environment-specific literal this module must not carry. */
     url: z.string().url(),
-    /** Required, not optional: an image with no alt text is inaccessible, and
-     * unlike a caption (learner-facing, optional) alt text has no good
-     * default. */
-    alt: authoredString(),
+    /** Optional (owner, docs/decisions/0259, reversing 0020's "required"):
+     * the editor has no alt field. An image with none renders as decorative
+     * (`alt=""`); its caption carries any meaning. A stored alt still renders. */
+    alt: authoredString().optional(),
     caption: InlineContentSchema.optional(),
     /** The image's own pixel size, recorded by the editor (docs/decisions/
      * 0218) so the player reserves the right height before the image loads

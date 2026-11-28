@@ -74,8 +74,8 @@ function matchingText(item: MatchingItem, response: unknown): string[] | null {
     if (!isRecord(r) || typeof r.left !== "string" || typeof r.right !== "string") return null;
     picked.set(r.left, r.right);
   }
-  const label = (c: { kind: "text"; text: string } | { kind: "image"; src: string; alt: string }) =>
-    c.kind === "text" ? c.text : `[image: ${c.alt}]`;
+  const label = (c: { kind: "text"; text: string } | { kind: "image"; src: string; alt?: string }) =>
+    c.kind === "text" ? c.text : c.alt ? `[image: ${c.alt}]` : "[image]";
   const right = new Map(item.payload.right.map((e) => [e.id, label(e.content)]));
   return item.payload.left.map((l) => {
     const r = picked.get(l.id);

@@ -25,7 +25,8 @@ import {
 
 const MatchingContentSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("text"), text: authoredString(1, { allowNewlines: true }) }),
-  z.strictObject({ kind: z.literal("image"), src: authoredString(), alt: authoredString() }),
+  // alt is optional (docs/decisions/0259): the editor no longer asks for it.
+  z.strictObject({ kind: z.literal("image"), src: authoredString(), alt: authoredString().optional() }),
 ]);
 
 /** An element's presentation content — never read by `score`. */

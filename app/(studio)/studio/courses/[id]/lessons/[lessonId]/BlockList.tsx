@@ -106,7 +106,7 @@ function defaultBlockFor(type: TheoryBlockType): TheoryBlock {
     case "list":
       return { id, kind: "theory", type, ordered: false, items: [emptyText] };
     case "image":
-      return { id, kind: "theory", type, url: "", alt: "" };
+      return { id, kind: "theory", type, url: "" };
     case "video":
       return { id, kind: "theory", type, youtubeId: "" };
     case "audio":
@@ -158,7 +158,7 @@ function blockPreview(block: LessonBlock): string {
     case "list":
       return block.items[0]?.map((r) => r.text).join("") || "(empty list)";
     case "image":
-      return block.alt || "(no alt text)";
+      return block.caption?.map((r) => r.text).join("") || (block.url ? "(image)" : "(no image)");
     case "video":
       return block.youtubeId || "(no video id)";
     case "audio":

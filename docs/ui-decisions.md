@@ -3619,3 +3619,13 @@ Appended to in the same commit as the change it records. Referenced from
   (1.78), was 317×328–332 / 281×158 in the three-column grid; 360 and 768 unchanged from above; no
   subtitle clipped; `scrollWidth/innerWidth` 360/360, 768/768, 1280/1280, EN and RU, light and dark.
   `npm run budget:local`: `/` 196,625 B, `/` (phone) 189,548 B, every other route identical.
+- Images have no alt text field (2026-11-28, ad hoc, docs/decisions/0259 Decision 1), SUPERSEDING
+  the "Alt text" field in the 0218 image-form entry and the alt input on a Match pairs image card.
+  The lesson editor's image form is: paste box, Upload image, Size, Image URL, Caption (optional).
+  A matching image card is: Upload, Image URL. The image row's summary is its caption, "(image)",
+  or "(no image)". `alt` is optional in both schemas. A new image has none and renders as
+  decorative (`alt=""`). An alt stored before stays and still renders. No new classes or tokens.
+  Measured (local stack, `next build` + `start`, Edge, a scratch admin): the form shows 0 "Alt
+  text" labels and 1 "Image URL". An image saved with only a URL has no `alt` key. A stored alt
+  rendered as `img[alt="An old alt"]` in the preview. Not measured: a matching image card in a
+  browser (the vitest covers its parse). Do not put the field back without redoing 0259.

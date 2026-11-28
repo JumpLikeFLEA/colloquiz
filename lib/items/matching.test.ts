@@ -134,6 +134,16 @@ describe("matching — pairs between a left and right side", () => {
     expect(result.earned).toBe(1);
     expect(result.possible).toBe(1);
   });
+
+  it("accepts an image element with no alt (docs/decisions/0259)", () => {
+    const item = parsedItem({
+      prompt: "Match the word to the picture.",
+      left: [textElement("l1")],
+      right: [{ id: "r1", content: { kind: "image", src: "https://example.com/r1.png" } }],
+      pairs: [{ id: "p1", left: "l1", right: "r1", explanationRef: "exp-1" }],
+    });
+    expect(item.payload.right[0].content).toEqual({ kind: "image", src: "https://example.com/r1.png" });
+  });
 });
 
 describe("matching — a client bug must not look like a wrong answer", () => {

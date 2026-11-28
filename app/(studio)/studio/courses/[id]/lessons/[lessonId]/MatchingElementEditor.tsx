@@ -40,7 +40,7 @@ export function MatchingElementEditor({
                 content:
                   kind === "text"
                     ? { kind: "text", text: content.kind === "text" ? content.text : "" }
-                    : { kind: "image", src: "", alt: "" },
+                    : { kind: "image", src: "" },
               })
             }
           >
@@ -78,15 +78,6 @@ export function MatchingElementEditor({
                 placeholder="Image URL (or upload above)"
               />
               {errorList(errors, `${errorPrefix}.content.src`)}
-            </div>
-            <div>
-              <input
-                value={content.alt}
-                onChange={(e) => onChange({ ...element, content: { ...content, alt: e.target.value } })}
-                className={inputClass}
-                placeholder="Alt text"
-              />
-              {errorList(errors, `${errorPrefix}.content.alt`)}
             </div>
           </div>
         )}

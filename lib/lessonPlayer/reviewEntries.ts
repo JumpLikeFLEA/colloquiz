@@ -46,7 +46,7 @@ function subPartContext(item: Item, subResultId: string): { subPart: string | nu
       const { pairs, left } = item.payload;
       const i = indexOfId(pairs, subResultId);
       const leftEl = i >= 0 ? left.find((el) => el.id === pairs[i].left) : undefined;
-      const context = leftEl ? (leftEl.content.kind === "text" ? leftEl.content.text : leftEl.content.alt) : item.payload.prompt;
+      const context = leftEl ? (leftEl.content.kind === "text" ? leftEl.content.text : (leftEl.content.alt ?? "Image")) : item.payload.prompt;
       return { subPart: i >= 0 ? String(i + 1) : null, context };
     }
     case "slots": {

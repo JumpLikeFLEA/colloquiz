@@ -17,7 +17,7 @@ export function ImageBlockView({ block }: { block: z.infer<typeof ImageBlockSche
     <figure className={`mx-auto w-full space-y-1 ${frame.maxWidthClass}`}>
       <Image
         src={block.url}
-        alt={block.alt}
+        alt={block.alt ?? ""}
         width={block.width ?? 0}
         height={block.height ?? 0}
         sizes={frame.sizes}

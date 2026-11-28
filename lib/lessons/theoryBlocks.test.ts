@@ -89,7 +89,7 @@ describe("list", () => {
 describe("image", () => {
   const base = { id: "i1", kind: "theory" as const, type: "image" as const, url: "https://example.com/x.png", alt: "A cat" };
 
-  it("accepts a valid image with required alt text", () => {
+  it("accepts a valid image with alt text", () => {
     expect(ImageBlockSchema.safeParse(base).success).toBe(true);
   });
 
@@ -98,10 +98,14 @@ describe("image", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects a missing alt", () => {
+  // docs/decisions/0259: the editor has no alt field, so a new image has none.
+  it("accepts an image with no alt", () => {
     const { alt: _alt, ...rest } = base;
-    const result = ImageBlockSchema.safeParse(rest);
-    expect(result.success).toBe(false);
+    expect(TheoryBlockSchema.safeParse(rest).success).toBe(true);
+  });
+
+  it("still rejects an empty alt when one is given", () => {
+    expect(ImageBlockSchema.safeParse({ ...base, alt: "" }).success).toBe(false);
   });
 
   // docs/decisions/0218: a block saved before sizes and dimensions existed

@@ -31,7 +31,7 @@ export function MatchingContentView({
     <span
       className={`relative ${inline ? "size-10" : "size-12"} shrink-0 overflow-hidden rounded-md border border-border bg-muted ${className ?? ""}`}
     >
-      <Image src={content.src} alt={content.alt} fill className="object-cover" sizes="48px" />
+      <Image src={content.src} alt={content.alt ?? ""} fill className="object-cover" sizes="48px" />
     </span>
   );
 }

@@ -84,6 +84,19 @@ describe("answerText", () => {
     });
   });
 
+  it("matching labels an image with no alt as [image] (docs/decisions/0259)", () => {
+    const noAlt = {
+      ...matching,
+      payload: {
+        ...matching.payload,
+        left: [matching.payload.left[0], { id: "l2", content: { kind: "image", src: "https://x/y.png" } }],
+      },
+    };
+    expect(answerText(noAlt, [{ left: "l2", right: "r1" }])).toMatchObject({
+      lines: ["cat → no answer", "[image] → chat"],
+    });
+  });
+
   it("slots numbers gaps by authored position; blank counts as no answer", () => {
     expect(answerText(slots, [{ gapId: "g2", answer: "are" }, { gapId: "g1", answer: "  " }])).toMatchObject({
       lines: ["Gap 1: no answer", "Gap 2: are"],

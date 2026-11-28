@@ -186,8 +186,8 @@ function exerciseLines(item: ParsedItem): string[] {
     case "ordering":
       return item.payload.elements.map((e) => e.text).sort((x, y) => x.localeCompare(y));
     case "matching": {
-      const label = (c: { kind: "text"; text: string } | { kind: "image"; src: string; alt: string }) =>
-        c.kind === "text" ? c.text : `[image: ${c.alt}]`;
+      const label = (c: { kind: "text"; text: string } | { kind: "image"; src: string; alt?: string }) =>
+        c.kind === "text" ? c.text : c.alt ? `[image: ${c.alt}]` : "[image]";
       const left = item.payload.left.map((l) => label(l.content));
       const right = item.payload.right.map((r) => label(r.content)).sort((x, y) => x.localeCompare(y));
       return right.length > 0 ? [...left, right.join(" · ")] : left;

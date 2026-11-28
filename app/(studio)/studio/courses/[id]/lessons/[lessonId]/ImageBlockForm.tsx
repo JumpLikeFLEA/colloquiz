@@ -30,7 +30,8 @@ const MEASURE_DELAY_MS = 300;
 /**
  * The theory image block's form (docs/decisions/0218): the image as it will
  * show, a box that takes a pasted image, the Upload button, the size, then
- * URL, alt text and caption as before.
+ * URL and caption. No alt text field (docs/decisions/0259): an image is
+ * decorative unless an older block already stored one.
  *
  * The block stores the image's pixel size so the player can show it at its
  * own shape without a layout jump. An upload (picked or pasted) knows it
@@ -112,7 +113,7 @@ export function ImageBlockForm({
             <figure className={`mx-auto w-full ${frame.maxWidthClass}`}>
               <Image
                 src={block.url}
-                alt={block.alt}
+                alt={block.alt ?? ""}
                 width={block.width ?? 0}
                 height={block.height ?? 0}
                 unoptimized
@@ -170,14 +171,6 @@ export function ImageBlockForm({
         errors={errors}
         path="url"
         placeholder="https://… (or upload or paste above)"
-      />
-      <TextField
-        label="Alt text"
-        value={block.alt}
-        onChange={(alt) => onChange({ ...block, alt })}
-        errors={errors}
-        path="alt"
-        placeholder="Describes the image for a screen reader"
       />
       <InlineField
         label="Caption (optional)"

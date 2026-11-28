@@ -245,7 +245,7 @@ function MatchingBody({ item }: ExampleProps<MatchingItem>) {
   const [result, setResult] = useState<ItemScoreResult | null>(null);
 
   const label = (content: (typeof item.payload.left)[number]["content"]) =>
-    content.kind === "text" ? content.text : content.alt;
+    content.kind === "text" ? content.text : (content.alt ?? "(image)");
 
   return (
     <>
