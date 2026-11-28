@@ -38,6 +38,9 @@ belt-and-braces, not a second source of truth.
 
 ## Decision 2 — the hero CTA skips the catalogue
 
+> Superseded in part by 0257: the landing's "Start for free" opens the onboarding quiz at /start
+> instead of a lesson.
+
 Acceptance: "From the bio link to the first free lesson takes at most one
 tap after / loads." A hero that links to `#catalogue`, requiring a second
 tap into a course card and (per SHELL-008) a third tap to the first free

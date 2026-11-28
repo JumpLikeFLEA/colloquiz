@@ -27,7 +27,8 @@ Copy is pending the owner's review.
 4. **Hero:** eyebrow, headline (`font-display`, "English" plain and "without the
    stress" on the marker), subtitle, the violet offset button "Start for free"
    (`OFFSET_CTA_CLASS`, still `heroHref`: the first open lesson of the first
-   published course, 0070 Decision 2), an "All courses" link, the "free lessons
+   published course, 0070 Decision 2; superseded in part by 0257: "Start for
+   free" opens the onboarding quiz), an "All courses" link, the "free lessons
    don't need an account" line, then the bio line. The bio line is Alina's photo
    in a circle, "Courses made by Alina", and Instagram and YouTube links (new
    tab). The photo is `public/images/alina.jpg`, a 192px square crop of the

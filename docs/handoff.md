@@ -90,6 +90,15 @@ credible one freezes the seat and is assessed as a possible breach (Art.
 student lists, asks for a DPA, or gets an export. The first external teacher
 accepts `docs/release/teacher-terms-draft.md` once the owner finalises it.
 
+**Exception: the onboarding quiz (owner, 2026-11-28, docs/decisions/0257).**
+The landing's "Start for free" opens a quiz of two to four questions: a goal,
+the learner's level asked through everyday situations, and one follow-up. It
+suggests one or two routes, each a set of three or four courses, and the
+course to start with. It is a recommendation, not a placement test: it scores
+nothing, stores nothing and gates nothing. Every result leads to a free
+lesson, and the catalogue stays one tap from the landing. Spec:
+docs/onboarding-quiz.md.
+
 ## The two surfaces
 
 **Colloquiz** — a general quiz platform. 16 subjects, Quick Play / Deep Dive /
@@ -328,6 +337,7 @@ What it means concretely:
   strings live beside it in `courseCopy.ts`, and the footer follows the
   choice there. **The learner home `/my` follows the same saved choice
   with no toggle of its own (owner, 2026-10-11, docs/decisions/0120).**
+  So does the onboarding quiz at /start (owner, 2026-11-28, 0257).
   Every other route has no toggle and keeps a single language. **Lesson chrome is English (owner, 2026-10-07, docs/decisions/
   0080 Decision 5), reversing the 2026-09-24 rule above for the lesson
   page:** player buttons, the lesson band, the progress strip, the
@@ -353,7 +363,10 @@ What it means concretely:
   partner may mark later lessons "sign in to open"; a link straight to one
   shows its title, description and the start of the lesson and asks for
   sign-in, and returns the learner to that lesson (docs/decisions/0094). No
-  interstitial and no "choose your level" gate anywhere. A cohort course may
+  interstitial and no "choose your level" gate anywhere. The one exception
+  is the landing's "Start for free", which opens the onboarding quiz
+  (owner, 2026-11-28, 0257); "All courses", the course cards and every link
+  to a course or lesson stay one tap. A cohort course may
   have no open lesson: a visitor who is not enrolled gets the preview and
   `how_to_join_url` (0093).
 - **Anonymous play is a launch requirement, not a later addition.** The first
@@ -631,7 +644,9 @@ sales of evergreen courses are wanted.
   split is not.
 - ~~Polar vs Paddle (M3 `type:decision`).~~ **Parked (owner, 2026-10-07):**
   the first paid course is paid outside the app; see Payments.
-- Pricing model: per-course purchase, bundle, or subscription.
+- Pricing model: per-course purchase, bundle, or subscription. The
+  partner's quiz draft (2026-11-28) proposes selling routes (course
+  bundles); decided on PAY-002, together with how a learner pays.
 - Supabase plan before the first paid cohort: the Free plan may pause a
   project after 7 days of low activity (docs/decisions/0076). Open.
 - **Partner answers (2026-10-07).** Inputs for the M3 cards, not decisions
