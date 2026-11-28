@@ -29,6 +29,16 @@ describe("footerLangForPath", () => {
     expect(footerLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the onboarding quiz, with or without a trailing slash", (saved) => {
+    expect(pageLangForPath("/start", saved)).toBe(saved);
+    expect(pageLangForPath("/start/", saved)).toBe(saved);
+    expect(footerLangForPath("/start", saved)).toBe(saved);
+  });
+
+  it("does not claim a path under /start", () => {
+    expect(pageLangForPath("/start/x", "en")).toBe("ru");
+  });
+
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course-complete share page", (saved) => {
     expect(pageLangForPath("/completed/future-imperfect", saved)).toBe(saved);
     expect(footerLangForPath("/completed/future-imperfect", saved)).toBe(saved);

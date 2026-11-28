@@ -108,7 +108,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       { title: "Получи отклик", text: "Автор послушает твою запись и ответит письменно." },
       { title: "Сравни", text: "В конце запиши тот же ответ ещё раз и услышь разницу." },
     ],
-    closingTitle: "Первый урок — в одно касание",
+    closingTitle: "Найдём ваш первый урок за 30 секунд",
     closingText: "Без регистрации и без оплаты.",
   },
   en: {
@@ -149,7 +149,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       { title: "Get feedback", text: "The author listens and writes back to you." },
       { title: "Compare", text: "Record the same prompt again at the end and hear the difference." },
     ],
-    closingTitle: "Your first lesson is one tap away",
+    closingTitle: "Find your first lesson in 30 seconds",
     closingText: "No sign-up, no payment.",
   },
 };

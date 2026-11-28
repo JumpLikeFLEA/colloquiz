@@ -29,7 +29,7 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  * the "derive state via setState-in-effect" antipattern the react-hooks lint
  * rule `set-state-in-effect` exists to catch). The shared `LanguageToggle`
  * saves the choice to the same cookie through a Server Action, so the next
- * page (and a reload) already carries it. Data (`courses`, `heroHref`) is
+ * page (and a reload) already carries it. Data (`courses`) is
  * fetched server-side in page.tsx and passed in; this component owns only the
  * lang toggle, not the Supabase reads.
  *
@@ -56,7 +56,6 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  */
 export function LandingContent({
   courses,
-  heroHref,
   initialLang,
   heroTitle,
   heroBio,
@@ -64,7 +63,6 @@ export function LandingContent({
   account,
 }: {
   courses: CatalogueCourse[];
-  heroHref: string;
   initialLang: SurfaceLang;
   heroTitle: Record<SurfaceLang, ReactNode>;
   heroBio: Record<SurfaceLang, ReactNode>;
@@ -76,7 +74,7 @@ export function LandingContent({
 
   const primaryCta = (
     <SparkCta>
-      <Link href={heroHref} className={OFFSET_CTA_CLASS}>
+      <Link href="/start" className={OFFSET_CTA_CLASS}>
         {t.ctaPrimary}
         <ArrowRight
           className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"

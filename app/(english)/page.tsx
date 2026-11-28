@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { getPublicCourse } from "@/lib/coursePage";
-import { firstOpenLesson } from "@/lib/coursePageProgress";
 import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
@@ -21,26 +19,18 @@ import { LandingContent } from "./LandingContent";
  * `lib/alliengll/copy.ts` (still Russian-only, governs every other route;
  * docs/handoff.md, "Audience and language", 2026-09-28 landing exception).
  *
- * "From the bio link to the first free lesson takes at most one tap after /
- * loads" (acceptance): the hero's primary CTA does NOT go to the catalogue
- * first — it links straight to the FIRST published course's first lesson
- * whose SQL state for the caller is open (firstOpenLesson over
- * course_lesson_states, CNT-014 / docs/decisions/0102 — for an anonymous
- * visitor, the first lesson open to anyone; the same helper the course
- * page's own "one tap" CTA uses), so tapping it once from `/` is a
- * complete reel-to-lesson path. Which course is "first" is
- * getPublishedCourses' created_at order; at one-course-today
- * (docs/handoff.md, "Launch bar") there is no ambiguity to resolve. The
- * catalogue below is still the secondary path, for a visitor who wants to
- * browse instead of jump straight in.
+ * Both "Start for free" buttons (hero and closing card) open the onboarding
+ * quiz at /start (ONB-002, owner 2026-11-28, docs/decisions/0257), which ends
+ * on a route and a free lesson. They used to link to the first published
+ * course's first open lesson (SHELL-010, docs/decisions/0070 Decision 2: one
+ * tap from `/` to a lesson), and fell back to `#catalogue` whenever that
+ * course had no lesson open to the visitor; that read is gone, so this page no
+ * longer asks which course is "first". The catalogue below, "All courses" and
+ * the header's "Courses" are unchanged: the one-tap path to a course page
+ * and from there to a lesson is still there for a visitor who browses.
  */
 export default async function EnglishLandingPage() {
   const courses = await getPublishedCourses();
-
-  const featured = courses.length > 0 ? await getPublicCourse(courses[0].slug) : null;
-  const heroLesson =
-    featured && featured.state === "ok" ? firstOpenLesson(featured.lessons) : null;
-  const heroHref = heroLesson ? `/courses/${courses[0].slug}/${heroLesson.slug}` : "#catalogue";
 
   // Read on the server so a returning visitor who picked RU gets it in the
   // FIRST response — no client-side re-render/flash, and no hydration
@@ -82,7 +72,6 @@ export default async function EnglishLandingPage() {
     <main className="flex flex-1 flex-col">
       <LandingContent
         courses={courses}
-        heroHref={heroHref}
         initialLang={initialLang}
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}
         heroBio={perLang((lang) => <HeroBio lang={lang} />)}
