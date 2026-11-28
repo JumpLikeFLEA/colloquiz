@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Eye, History } from "lucide-react";
+import { ArrowLeft, Eye, History } from "lucide-react";
 import { beforeListenFor, parseLessonDocument, serializeLessonDocument, type LessonBlock } from "@/lib/lessons";
 import { mapParseErrorsToFieldErrors, type LessonFieldErrorMap } from "@/lib/lessonEditorErrors";
 import {
@@ -261,7 +262,14 @@ function LessonContentEditorInner({
         {/* min-w-0 + break-words: a long unbroken title wraps instead of pushing
             Preview and Save off the page (0259; SHELL-038's course-editor fix). */}
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/studio/courses/${courseId}`}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft size={12} />
+            Back to course
+          </Link>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
             <h1 className="min-w-0 break-words text-2xl font-bold text-foreground">{draft.lessonTitle}</h1>
             <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${PUBLISH_STATUS_CLASS[publishStatus]}`}>
               {PUBLISH_STATUS_LABEL[publishStatus]}

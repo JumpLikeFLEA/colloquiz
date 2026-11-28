@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowUpDown, Ban, CircleStop, ExternalLink, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpDown, Ban, CircleStop, ExternalLink, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -80,11 +80,13 @@ const OTHER_TIER: Record<InviteTier, InviteTier> = { basic: "extended", extended
 
 function RunsViewInner({
   courseId,
+  courseTitle,
   format,
   runs,
   events,
 }: {
   courseId: string;
+  courseTitle: string;
   format: CourseFormat;
   runs: RunWithPhase[];
   events: CalendarEvent[];
@@ -137,7 +139,14 @@ function RunsViewInner({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Runs and calls</h1>
+        <Link
+          href={`/studio/courses/${courseId}`}
+          className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="size-3.5 shrink-0" />
+          <span className="truncate">{courseTitle}</span>
+        </Link>
+        <h1 className="text-2xl font-bold text-foreground mt-2">Runs and calls</h1>
         <p className="text-xs text-muted-foreground mt-1">
           Times are in your timezone (<LocalTimeZone />
           ).

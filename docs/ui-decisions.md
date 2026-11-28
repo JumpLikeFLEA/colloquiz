@@ -3659,10 +3659,14 @@ Appended to in the same commit as the change it records. Referenced from
 
   Inside a course it reads "Courses › <course> › <lesson> › Preview / Visitor view", or "… ›
   Runs and calls / Stats". Imports read "Courses › Imports". Other pages show their section
-  ("Inbox", "Learners", …). It REMOVES the in-page back links the trail covers: the lesson editor's
-  and the visitor view's "Back to course", the preview's "Back to editor", and the course-title
-  links on runs and stats. The course page, which had no way back to the list, now has one. No new
-  classes or tokens.
+  ("Inbox", "Learners", …). The in-page back arrows, one step up, stay beside the trail
+  (owner, same day, after a first version removed them):
+  - the lesson editor's and the visitor view's "Back to course";
+  - the preview's "Back to editor";
+  - the course-title links on runs and stats, now `max-w-full` with the title `truncate`d;
+  - a new "← Courses" on the course page, in the runs page's back-link classes.
+
+  No new classes or tokens.
 
   Measured (local stack, `next build` + `start`, Edge, a course and a lesson titled with a
   67-character unbroken word):
@@ -3673,6 +3677,11 @@ Appended to in the same commit as the change it records. Referenced from
     ("Visitor view: <title>" has no break rule; the trail did not change it).
   - A soft navigation from the editor to Learners, then to Courses, shows "Learners", then
     "Courses".
+  - With the back arrows restored, each page's arrow goes one step up: course to Courses, runs
+    and stats to the course, the lesson editor and the visitor view to the course, the preview to
+    the editor. Runs and stats first measured `main` 534/360, from the untruncated title in their
+    back link; with the truncation, 360/360. `main` is 360/360 and 1024/1024 on all six pages
+    except the visitor view's 901/360, as above.
 
   Not measured: dark mode, a phone. Do not move the trail back into the pages, and do not drop the
   slot's `[...catchAll]`: without it a soft navigation keeps the last page's trail.

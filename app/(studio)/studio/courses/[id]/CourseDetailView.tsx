@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ChartColumn, Copy } from "lucide-react";
+import { ArrowLeft, ChartColumn, Copy } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
 import Image from "next/image";
 import { CEFR_LEVELS, type CefrLevel } from "@/lib/courseLevels";
@@ -121,7 +121,15 @@ function CourseDetailViewInner({
       <DuplicateDialog target={duplicating} onClose={() => setDuplicating(null)} />
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-foreground break-words">{course.title}</h1>
+          {/* One step back, like runs and stats (0259 Decision 3, revised). */}
+          <Link
+            href="/studio/courses"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="size-3.5" />
+            Courses
+          </Link>
+          <h1 className="text-2xl font-bold text-foreground break-words mt-2">{course.title}</h1>
           <p className="text-xs text-muted-foreground mt-1 font-mono break-all">{course.slug}</p>
           {/* AUTH-014: lesson funnel and per-exercise averages (0121). */}
           <Link

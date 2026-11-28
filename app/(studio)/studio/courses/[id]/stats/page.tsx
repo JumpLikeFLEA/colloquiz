@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { canEditCourse } from "@/lib/courseAccess";
 import { getAuthoredCourseDetail } from "@/lib/courseAuthoring";
 import { pluralize } from "@/lib/format";
@@ -43,7 +44,14 @@ export default async function CourseStatsPage({ params }: { params: Promise<{ id
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Stats</h1>
+        <Link
+          href={`/studio/courses/${id}`}
+          className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="size-3.5 shrink-0" />
+          <span className="truncate">{detail.course.title}</span>
+        </Link>
+        <h1 className="text-2xl font-bold text-foreground mt-2">Stats</h1>
         <div className="text-xs text-muted-foreground mt-1 space-y-1">
           <p>
             Signed-in learners only. A visitor who isn&rsquo;t signed in keeps their answers in their own

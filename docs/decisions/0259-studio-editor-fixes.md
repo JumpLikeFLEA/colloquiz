@@ -78,8 +78,13 @@ Options: a trail at the top of each page; a trail in the top bar (owner's pick).
   Imports".
 - Titles are read under the caller's RLS (`lib/studio/crumbTitles.ts`). A failed read shows
   "Course" / "Lesson".
-- The in-page back links the trail replaces are gone: the lesson editor's and the visitor view's
-  "Back to course", the preview's "Back to editor", and the course-title links on runs and stats.
+- The in-page back arrows stay beside the trail: each goes one step up. They were first removed as
+  covered by the trail, and restored the same day at the owner's request ("return the get back
+  arrow which brings the author one step back"):
+  - the lesson editor's and the visitor view's "Back to course";
+  - the preview's "Back to editor";
+  - the course-title links on runs and stats, which now truncate;
+  - a new "← Courses" on the course page, which had no way back before.
 - A side effect: `@next/next/no-html-link-for-pages` reads the slot's catch-all as a page under
   `/studio/` and flagged `/my`'s deliberate plain `<a href="/studio">` (0251). It has a scoped
   disable with the reason.

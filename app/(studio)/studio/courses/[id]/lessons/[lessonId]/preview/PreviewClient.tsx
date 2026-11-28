@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CloudUpload } from "lucide-react";
+import { ArrowLeft, CloudUpload } from "lucide-react";
 import { LESSON_HEADER_COLUMN_CLASS, LessonPlayer, practiceRenderer } from "@/app/components/lesson-player";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
 
@@ -72,7 +73,14 @@ function PreviewClientInner({
     <div className="py-8">
       <div className={`${LESSON_HEADER_COLUMN_CLASS} mb-4 flex items-start justify-between gap-4`}>
         <div>
-          <h1 className="text-xl font-semibold">Preview</h1>
+          <Link
+            href={`/studio/courses/${courseId}/lessons/${lessonId}`}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft size={12} />
+            Back to editor
+          </Link>
+          <h1 className="text-xl font-semibold mt-1">Preview</h1>
           <p className="text-muted-foreground text-sm mt-0.5">
             Exactly what publishing this version would show a learner.
           </p>
