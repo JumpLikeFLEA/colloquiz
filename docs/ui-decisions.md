@@ -3741,3 +3741,22 @@ Appended to in the same commit as the change it records. Referenced from
   editor): `scrollWidth/innerWidth` 360/360 and `main` 360/360; rows 3, with "Exercise" 2 (the weekly
   take is the control). Not measured: 1280px, dark mode. Do not decide the pill from the lesson's
   current version: an edited block would relabel old takes.
+- AI feedback: the off-task card (2026-11-29, ad hoc, docs/decisions/0262 Decision 1). A stored
+  analysis with `taskFit: "off_task"` (first-v3, not live until its bench and sign-off) draws one
+  `rounded-xl bg-muted` card in place of the result: "This recording doesn't answer the task"
+  (`text-sm font-semibold`) over the summary, then "What we heard" with the transcript unmarked,
+  then the goal card when the take has one. No count cards, marks, expressions, errors or "How it
+  sounds", and no "What worked" heading. Muted tokens, never warning or destructive: it points back
+  to the task, it is not a failure. `partly`, `on_task` and rows with no `taskFit` draw as before.
+  Studio's AI feedback detail page uses the same component. The lesson's "saved in your notebook"
+  line is not drawn under an off-task take, since migration 115 copies nothing from it. Fixed
+  English lesson chrome (`voiceAnalysisCopy`). Existing classes and tokens; no new colours.
+  Measured (local stack, `next dev`, Edge, `scripts/voice-view-local-run.ts`'s `k-offtask` take, a
+  transcript with a 55-character unbroken word, beside the seed's on-task takes as the control):
+  `npm run viewport360` 360/360 and `--width=1280` 1280/1280, each with the heading, "What we
+  heard", the unbroken word and the goal on the page. In Edge the card is x 46, width 268 at 360
+  (light and dark) and x 342, width 596 at 1280; inside the off-task voice card, "What worked" 0,
+  marked-phrase buttons 0 and notebook lines 0, while the page's on-task takes still draw "What
+  worked" and their notebook lines. Before the notebook fix the off-task card showed the line.
+  Not measured: Studio's detail page in a browser, a phone. Do not draw praise, counts or marks
+  for an off-task take, even if a row carries lists.

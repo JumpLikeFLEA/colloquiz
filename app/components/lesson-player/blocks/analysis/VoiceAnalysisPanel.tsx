@@ -92,7 +92,9 @@ export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onSt
         <AnalysisResult analysis={done.analysis} transcript={done.transcript} baseline={done.baseline} listenFor={listenFor} lessonTargets={body.lessonTargets} offer={body.offer} lang={lang} />
         <p className="mt-3 text-xs text-muted-foreground">{copy.disclaimer}</p>
         {/* PROG-015 (docs/decisions/0242): a done analysis is copied into the notebook (112).
-            Only here: AnalysisResult is also drawn by Studio and /runs. */}
+            Only here: AnalysisResult is also drawn by Studio and /runs. An off-task take is not
+            copied (migration 115, docs/decisions/0262 Decision 1), so it gets no such line. */}
+        {done.analysis.taskFit !== "off_task" && (
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-3 text-sm text-muted-foreground" data-notebook-link="feedback">
           {notebookLinkCopy.afterFeedback}
           <Link
@@ -103,6 +105,7 @@ export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onSt
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </p>
+        )}
       </>
     ) : (
       // A result that does not read as an analysis is shown as a failure, never as a half page.

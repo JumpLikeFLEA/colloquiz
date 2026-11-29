@@ -95,6 +95,33 @@ function firstResult(text: string) {
   };
 }
 
+const OFF_TASK_TEXT =
+  "My favourite football team is Real Madrid and they playedsupercalifragilisticexpialidociouslywellyesterday. Ну, я не знаю.";
+
+/** docs/decisions/0262: what first-v3's validator stores for a take judged off task. */
+function offTaskResult() {
+  return {
+    v: 1,
+    kind: "first",
+    taskFit: "off_task",
+    summary: "This recording is about football, but the task asked about a trip you took. Next time, tell us about your trip.",
+    howItSounds: "This recording is about something else, so there is nothing to compare yet.",
+    goal: "Say where you went on your last trip and one thing you did there.",
+    goalReached: null,
+    nextStep: null,
+    expressionsUsed: [],
+    highlights: [],
+    errors: [],
+    mainError: null,
+    thenNow: [],
+    courseLinks: [],
+    counts: { errors: 0, highlights: 0, hesitations: 0, expressionsUsed: 0, expressionsListed: 2, thenNow: 0 },
+    coverage: { analysedSeconds: 20, truncated: false },
+    dropped: { expressions: 0, highlights: 1, errors: 2, thenNow: 0, courseLinks: 0 },
+    level: "A2",
+  };
+}
+
 /** VOICE-017: an interim result is a final's comparison plus up to two links to later lessons (by id). */
 function interimResult(text: string, firstText: string, links: { lessonId: string; lesson: number; quote: string; note: string }[]) {
   const f = finalResult(text, firstText);
@@ -200,6 +227,7 @@ async function seed() {
     voiceBlock("c-failed"),
     voiceBlock("d-withdrawn"),
     voiceBlock("e-paused"),
+    voiceBlock("k-offtask"),
   ]);
   // VOICE-017: three interim blocks, and the later lessons their links point at (3 is archived below).
   const later: { lessonId: string; title: string }[] = [];
@@ -351,6 +379,11 @@ async function seed() {
   await finish(d, FIRST_TEXT, firstResult(FIRST_TEXT), "first");
   must(await admin.from("voice_analyses").update({ hidden_at: new Date().toISOString() }).eq("submission_id", d).select("submission_id").single(), "hide");
   must(await admin.from("voice_analysis_sends").update({ counted: false, uncounted_reason: "hidden", uncounted_at: new Date().toISOString() }).eq("id", dSend).select("id").single(), "ledger hide");
+
+  // k-offtask (docs/decisions/0262): a first-v3 take judged off task, with an unbroken word in it.
+  const k = await take(sp.courseId, sp, "k-offtask", null);
+  await analysisRow(k, await ledger(sp, "k-offtask", k, "self_paced"));
+  await finish(k, OFF_TASK_TEXT, offTaskResult(), "first");
 
   // e-paused: the take stays, the pending row is gone, the send is un-counted with reason paused.
   const e = await take(sp.courseId, sp, "e-paused", null);

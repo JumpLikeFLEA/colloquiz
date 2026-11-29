@@ -21,6 +21,11 @@ import { MarkedTranscript } from "./MarkedTranscript";
  * then/now pairs and the next step (a final). A final also holds the first take's feedback,
  * collapsed. An interim analysis (VOICE-017, 0229) reads like a final plus "In this course": up to two
  * later lessons, each linked by its CURRENT title, and no offer or price. The counts are what was marked, not a score (0156 Decision 1): no colour judges them.
+ *
+ * A take the model judged off task (first-v3, docs/decisions/0262 Decision 1) gets one card instead:
+ * the summary under "This recording doesn't answer the task", the words as heard, and the goal. No
+ * counts, marks, errors or praise: there is nothing in it to credit or correct. Muted tokens, never
+ * warning or destructive: it is a pointer back to the task, not a failure.
  */
 
 const SECTION_HEADING = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
@@ -48,6 +53,23 @@ export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, l
   const main = a.mainError !== null ? a.errors[a.mainError] : null;
   const usedExpressions = new Set(a.expressionsUsed.map((e) => e.expression));
   const unused = (listenFor ?? []).filter((x) => !usedExpressions.has(x));
+
+  if (a.taskFit === "off_task") {
+    return (
+      <div className="flex flex-col gap-4" data-testid="analysis-off-task">
+        <div className={CARD}>
+          <p className="text-sm font-semibold text-foreground">{copy.offTaskHeading}</p>
+          {a.summary && <p className="mt-1 break-words text-sm text-foreground">{a.summary}</p>}
+        </div>
+        <section className="flex flex-col gap-2">
+          <h4 className={SECTION_HEADING}>{copy.whatWeHeard}</h4>
+          <p className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">{transcript}</p>
+          {a.coverage.truncated && <p className="text-xs text-muted-foreground">{copy.truncated}</p>}
+        </section>
+        {a.goal && <GoalCard goal={a.goal} />}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -140,15 +162,7 @@ export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, l
         </section>
       )}
 
-      {a.goal && (
-        <section className="flex flex-col gap-1.5">
-          <h4 className={SECTION_HEADING}>{copy.goalHeading}</h4>
-          <div className="flex items-start gap-2 rounded-xl bg-brand-subtle px-3 py-2.5 text-brand-text">
-            <Target className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p className="break-words text-sm font-medium">{a.goal}</p>
-          </div>
-        </section>
-      )}
+      {a.goal && <GoalCard goal={a.goal} />}
 
       {a.goalReached && (
         <section className="flex flex-col gap-1.5">
@@ -240,5 +254,17 @@ export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, l
         </details>
       )}
     </div>
+  );
+}
+
+function GoalCard({ goal }: { goal: string }) {
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h4 className={SECTION_HEADING}>{copy.goalHeading}</h4>
+      <div className="flex items-start gap-2 rounded-xl bg-brand-subtle px-3 py-2.5 text-brand-text">
+        <Target className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <p className="break-words text-sm font-medium">{goal}</p>
+      </div>
+    </section>
   );
 }

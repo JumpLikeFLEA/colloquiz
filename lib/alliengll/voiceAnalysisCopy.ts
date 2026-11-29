@@ -29,6 +29,9 @@ export const voiceAnalysisCopy = {
 
   // Result
   whatWorked: "What worked",
+  /** first-v3's off-task card (docs/decisions/0262 Decision 1). */
+  offTaskHeading: "This recording doesn't answer the task",
+  whatWeHeard: "What we heard",
   yourWords: "Your words",
   tapHint: "Tap a marked phrase to see why.",
   legend: "Key",

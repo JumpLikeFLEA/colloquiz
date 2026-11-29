@@ -112,6 +112,34 @@ describe("a finished analysis", () => {
     expect(screen.getByText("All errors (2)")).toBeTruthy();
   });
 
+  it("an off-task take gets one card: the summary, the words as heard and the goal, nothing marked (0262)", async () => {
+    const offTask = result({
+      taskFit: "off_task",
+      summary: "This answer is about your shop visit, but the task asked about your last holiday.",
+      goal: "Tell us where you went on your last holiday.",
+    });
+    await show(done(offTask), { listenFor: ["make up my mind"] });
+    expect(screen.getByTestId("analysis-off-task")).toBeTruthy();
+    expect(screen.getByText("This recording doesn't answer the task")).toBeTruthy();
+    expect(screen.getByText(/the task asked about your last holiday/)).toBeTruthy();
+    expect(screen.getByText("Tell us where you went on your last holiday.")).toBeTruthy();
+    expect(screen.getByText(/Yesterday/).textContent).toBe(TRANSCRIPT);
+    // The stored lists are ignored even if a row carries them: no praise, marks, counts or errors.
+    expect(screen.queryByText("What worked")).toBeNull();
+    expect(screen.queryByText("Errors")).toBeNull();
+    expect(screen.queryByText("One thing to fix")).toBeNull();
+    expect(screen.queryByRole("button", { name: "I go" })).toBeNull();
+    expect(screen.queryByText(/Not used yet:/)).toBeNull();
+    // Migration 115 copies nothing from an off-task take, so the notebook line is not drawn.
+    expect(screen.queryByRole("link", { name: /Open notebook/ })).toBeNull();
+    // Control: the same result marked on task draws the full view and the notebook line.
+    cleanup();
+    await show(done(result({ taskFit: "on_task" })));
+    expect(screen.queryByTestId("analysis-off-task")).toBeNull();
+    expect(screen.getByText("What worked")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Open notebook/ })).toBeTruthy();
+  });
+
   it("names the expressions not used yet when the task's list is given, and not when it is withheld", async () => {
     await show(done(), { listenFor: ["make up my mind", "give it a go"] });
     expect(screen.getByText(/Not used yet:/).textContent).toContain("give it a go");
