@@ -133,9 +133,9 @@ export function InlineField({
   );
 }
 
-/** Every theory type but `image`, whose form is ImageBlockForm.tsx
- * (docs/decisions/0218): BlockList picks it, so this file and that one don't
- * import each other. */
+/** Every theory type but `image` and `video`, whose forms are
+ * ImageBlockForm.tsx (docs/decisions/0218) and VideoBlockForm.tsx (0269):
+ * BlockList picks them, so this file and those don't import each other. */
 export function BlockForm({
   block,
   onChange,
@@ -237,27 +237,6 @@ export function BlockForm({
 
     case "list":
       return <ListForm block={block} onChange={onChange} errors={errors} />;
-
-    case "video":
-      return (
-        <div className="space-y-3">
-          <TextField
-            label="YouTube video id"
-            value={block.youtubeId}
-            onChange={(youtubeId) => onChange({ ...block, youtubeId })}
-            errors={errors}
-            path="youtubeId"
-            placeholder="11-character id, not a URL"
-          />
-          <InlineField
-            label="Caption (optional)"
-            value={block.caption ?? []}
-            onChange={(caption) => onChange({ ...block, caption: optionalInlineContent(caption) })}
-            errors={errors}
-            path="caption"
-          />
-        </div>
-      );
 
     case "audio":
       return (

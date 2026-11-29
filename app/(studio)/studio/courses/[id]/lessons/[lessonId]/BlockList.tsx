@@ -64,6 +64,8 @@ import {
 import { duplicateBlock, insertAfter } from "@/lib/studio/duplicateBlock";
 import { BlockForm } from "./BlockForm";
 import { ImageBlockForm } from "./ImageBlockForm";
+import { VideoBlockForm } from "./VideoBlockForm";
+import { videoClipLabel } from "@/lib/lessons/youtubeLink";
 import { PracticeItemForm } from "./PracticeItemForm";
 import { VoiceTaskForm } from "./VoiceTaskForm";
 import { WritingTaskForm } from "./WritingTaskForm";
@@ -162,7 +164,7 @@ function blockPreview(block: LessonBlock): string {
     case "image":
       return block.caption?.map((r) => r.text).join("") || (block.url ? "(image)" : "(no image)");
     case "video":
-      return block.youtubeId || "(no video id)";
+      return (block.youtubeId || "(no video)") + videoClipLabel(block.start, block.end);
     case "audio":
       return block.caption?.map((r) => r.text).join("") || (block.url ? "(no caption)" : "(no audio)");
     case "self_check":
@@ -707,6 +709,8 @@ function BlockRow({
             )
           ) : block.type === "image" ? (
             <ImageBlockForm block={block} onChange={onChange} errors={blockErrors} onUploadImage={onUploadImage} />
+          ) : block.type === "video" ? (
+            <VideoBlockForm block={block} onChange={onChange} errors={blockErrors} />
           ) : (
             <BlockForm block={block} onChange={onChange} errors={blockErrors} />
           )}

@@ -126,15 +126,29 @@ export const ImageBlockSchema = z
 /** YouTube's video id format: 11 characters, URL-safe base64 alphabet. This
  * is deliberately narrower than "looks like a URL" — see CNT-003's
  * acceptance line: "accepts only a YouTube video id, not an arbitrary URL."
- * Pasting a full watch URL is a parse error, not a silently-broken embed. */
-const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+ * The STORED value is always the id. The Studio editor accepts a pasted link
+ * and keeps only its id (docs/decisions/0269, `lib/lessons/youtubeLink.ts`);
+ * whatever it could not read reaches this check and fails here. */
+export const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
-export const VideoBlockSchema = z.strictObject({
-  ...TheoryBlockBase,
-  type: z.literal("video"),
-  youtubeId: z.string().regex(YOUTUBE_ID_RE, "must be an 11-character YouTube video id, not a URL"),
-  caption: InlineContentSchema.optional(),
-});
+export const VideoBlockSchema = z
+  .strictObject({
+    ...TheoryBlockBase,
+    type: z.literal("video"),
+    youtubeId: z.string().regex(YOUTUBE_ID_RE, "Paste a YouTube link or video id"),
+    /** The clip to play, in whole seconds (docs/decisions/0269). Absent means
+     * from the start / to the end. YouTube's own `start` and `end` embed
+     * parameters play it, so the learner can still scrub outside it: a
+     * convenience, not a lock (video is decorative, docs/handoff.md). */
+    start: z.number().int().nonnegative().optional(),
+    end: z.number().int().positive().optional(),
+    caption: InlineContentSchema.optional(),
+  })
+  .superRefine((video, ctx) => {
+    if (video.start !== undefined && video.end !== undefined && video.end <= video.start) {
+      ctx.addIssue({ code: "custom", path: ["end"], message: "The end must be after the start" });
+    }
+  });
 
 /** A sound clip (docs/decisions/0217): a public URL into the same
  * "lesson-images" bucket as `image`, which migration 108 lets hold MP3 and

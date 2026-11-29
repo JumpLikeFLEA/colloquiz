@@ -73,7 +73,21 @@ export function explanationsForSession(
  * necessary in the first place (the no-cookie-banner decision is
  * load-bearing — docs/handoff.md, "Ops & resilience" in ui-decisions.md).
  * `rel=0` and `modestbranding=1` are cosmetic, not privacy-relevant.
+ * `start`/`end` (whole seconds, docs/decisions/0269) play the authored clip;
+ * absent or a 0 start adds nothing.
  */
-export function buildYouTubeEmbedUrl(youtubeId: string): string {
-  return `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`;
+export function buildYouTubeEmbedUrl(
+  youtubeId: string,
+  clip: { start?: number; end?: number } = {},
+): string {
+  let url = `https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`;
+  if (clip.start) url += `&start=${clip.start}`;
+  if (clip.end) url += `&end=${clip.end}`;
+  return url;
+}
+
+/** The watch page for the sign-in teaser's link (0104 Decision 2). YouTube's
+ * watch page honours a start (`t=`) but has no end parameter (0269). */
+export function buildYouTubeWatchUrl(youtubeId: string, start?: number): string {
+  return `https://www.youtube.com/watch?v=${youtubeId}${start ? `&t=${start}s` : ""}`;
 }

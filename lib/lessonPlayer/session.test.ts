@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseLessonDocument } from "../lessons/parseLessonDocument";
 import type { ItemScoreResult } from "../items";
-import { buildYouTubeEmbedUrl, explanationsForSession, scoreSession, sessionProgress } from "./session";
+import { buildYouTubeEmbedUrl, buildYouTubeWatchUrl, explanationsForSession, scoreSession, sessionProgress } from "./session";
 
 function selectionBlock(id: string) {
   return {
@@ -100,5 +100,24 @@ describe("buildYouTubeEmbedUrl", () => {
     expect(buildYouTubeEmbedUrl("dQw4w9WgXcQ")).toBe(
       "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1",
     );
+  });
+
+  it("adds the clip's start and end (0269)", () => {
+    expect(buildYouTubeEmbedUrl("dQw4w9WgXcQ", { start: 65, end: 150 })).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&start=65&end=150",
+    );
+    expect(buildYouTubeEmbedUrl("dQw4w9WgXcQ", { end: 150 })).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&end=150",
+    );
+    expect(buildYouTubeEmbedUrl("dQw4w9WgXcQ", { start: 0 })).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1",
+    );
+  });
+});
+
+describe("buildYouTubeWatchUrl", () => {
+  it("adds t= for a start and nothing without one", () => {
+    expect(buildYouTubeWatchUrl("dQw4w9WgXcQ", 65)).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=65s");
+    expect(buildYouTubeWatchUrl("dQw4w9WgXcQ")).toBe("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
   });
 });

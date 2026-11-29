@@ -10,6 +10,7 @@ import { ListBlockView } from "@/app/components/lesson-player/blocks/ListBlock";
 import { ProseBlockView } from "@/app/components/lesson-player/blocks/ProseBlock";
 import { TableBlockView } from "@/app/components/lesson-player/blocks/TableBlock";
 import { InlineContentView } from "@/app/components/lesson-player/InlineContent";
+import { buildYouTubeWatchUrl } from "@/lib/lessonPlayer/session";
 import { signInCopy } from "./signInCopy";
 
 /**
@@ -72,7 +73,7 @@ function TeaserVideo({ block }: { block: z.infer<typeof VideoBlockSchema> }) {
     <figure className="space-y-1">
       <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
         <a
-          href={`https://www.youtube.com/watch?v=${block.youtubeId}`}
+          href={buildYouTubeWatchUrl(block.youtubeId, block.start)}
           target="_blank"
           rel="noopener noreferrer"
           className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-brand-text cursor-pointer"

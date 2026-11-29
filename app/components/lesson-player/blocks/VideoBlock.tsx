@@ -22,7 +22,7 @@ export function VideoBlockView({ block }: { block: z.infer<typeof VideoBlockSche
       <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
         {loaded ? (
           <iframe
-            src={buildYouTubeEmbedUrl(block.youtubeId)}
+            src={buildYouTubeEmbedUrl(block.youtubeId, { start: block.start, end: block.end })}
             title={alliengllCopy.theory.videoTitle}
             className="absolute inset-0 size-full"
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"

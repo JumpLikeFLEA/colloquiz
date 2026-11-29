@@ -167,6 +167,27 @@ describe("video", () => {
     expect(VideoBlockSchema.safeParse({ ...base, youtubeId: "short" }).success).toBe(false);
     expect(VideoBlockSchema.safeParse({ ...base, youtubeId: "waytoolongforavalidid" }).success).toBe(false);
   });
+
+  it("accepts a start, an end, or both (0269)", () => {
+    expect(VideoBlockSchema.safeParse({ ...base, start: 0 }).success).toBe(true);
+    expect(VideoBlockSchema.safeParse({ ...base, start: 65 }).success).toBe(true);
+    expect(VideoBlockSchema.safeParse({ ...base, end: 150 }).success).toBe(true);
+    expect(VideoBlockSchema.safeParse({ ...base, start: 65, end: 150 }).success).toBe(true);
+  });
+
+  it("rejects an end at or before the start, on the end field", () => {
+    for (const end of [65, 30]) {
+      const result = VideoBlockSchema.safeParse({ ...base, start: 65, end });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0].path).toEqual(["end"]);
+    }
+  });
+
+  it("rejects fractional or negative times", () => {
+    expect(VideoBlockSchema.safeParse({ ...base, start: 1.5 }).success).toBe(false);
+    expect(VideoBlockSchema.safeParse({ ...base, start: -1 }).success).toBe(false);
+    expect(VideoBlockSchema.safeParse({ ...base, end: 0 }).success).toBe(false);
+  });
 });
 
 describe("audio", () => {

@@ -3823,3 +3823,14 @@ Appended to in the same commit as the change it records. Referenced from
 
   Do not put `group` on the `<summary>` (it never carries `[open]`). Do not make rows shorter, or open
   the course on load for a lesson with chapters, without re-measuring 1366x640: the rail has 0 px spare.
+- Video block: paste the link, set a clip (2026-11-29, ad hoc, docs/decisions/0269). Studio's video form
+  is "YouTube link" (any watch, youtu.be, shorts, embed or live link, or a bare id; only the id is stored),
+  then "Start (optional)" and "End (optional)" side by side (`grid-cols-2`, `m:ss` or `h:mm:ss`,
+  `tabular-nums`), a muted line saying the learner's video plays only that part, then the caption. A link
+  with `t=` fills an empty Start. An unreadable time shows "Enter a time like 1:05" under its field once
+  it loses focus; an end before the start shows the schema's error under End after Save. The block row
+  reads "<id> · 1:05–2:30". The player's facade is unchanged; its embed plays the clip, and the sign-in
+  teaser's link opens at the start. Existing classes and tokens; no new colours. Measured
+  (`scripts/video-block-local-run.ts`): lesson 360/360 and 1280/1280; editor 360/360 with `main` 360/360,
+  loaded, after a pasted link, with each error; 1280/1280 saved. Not measured: dark mode, a phone. Do not
+  store the pasted URL: the stored value is the id (CNT-003).
