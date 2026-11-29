@@ -66,6 +66,21 @@ describe("parseLessonDocument — voice task blocks (VOICE-003)", () => {
     if (!result.ok) expect(result.errors.map((e) => e.field)).toContain(field);
   });
 
+  it("accepts a voice exercise with one check (0261)", () => {
+    const result = parseLessonDocument([voiceBlock("v1", { singleCheck: true })]);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.document[0]).toMatchObject({ singleCheck: true });
+  });
+
+  it.each([
+    ["singleCheck false (never stored)", { singleCheck: false }],
+    ["singleCheck with a compare slot", { singleCheck: true, compare: "before" }],
+  ])("rejects %s", (_label, extra) => {
+    const result = parseLessonDocument([voiceBlock("v1", extra)]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.errors.map((e) => e.field)).toContain("v1: singleCheck");
+  });
+
   it("rejects an unrecognized field (strict, like theory blocks)", () => {
     const result = parseLessonDocument([voiceBlock("v1", { scored: true })]);
     expect(result.ok).toBe(false);

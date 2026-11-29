@@ -114,6 +114,19 @@ describe("VoiceTaskForm — expressions to listen for", () => {
     expect(latest.listenFor).toBeUndefined();
   });
 
+  it("stores an exercise as singleCheck with no compare, and copies no list (0261)", () => {
+    render(<Harness initial={{ ...base, compare: "after" }} before={["I used to"]} />);
+    choose("Exercise");
+    expect(latest.singleCheck).toBe(true);
+    expect(latest.compare).toBeUndefined();
+    expect(latest.listenFor).toBeUndefined();
+    expect(parseLessonDocument([JSON.parse(JSON.stringify(latest))]).ok).toBe(true);
+    expect(screen.getByText(/checks one/)).toBeTruthy();
+    choose("None");
+    expect(latest.singleCheck).toBeUndefined();
+    expect(JSON.parse(JSON.stringify(latest))).not.toHaveProperty("singleCheck");
+  });
+
   it("shows the schema's messages for the field and for a single line", () => {
     const parsed = parseLessonDocument([{ ...base, listenFor: ["x".repeat(61), "dup", "dup"] }]);
     expect(parsed.ok).toBe(false);

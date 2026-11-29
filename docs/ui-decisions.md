@@ -3703,3 +3703,11 @@ Appended to in the same commit as the change it records. Referenced from
   290 KB, every other route identical. Not measured: a phone, Safari, the Studio preview in a
   browser. Do not give the teaser a client arrow (0104 Decision 2), and do not replace the
   per-slide badge with one counter driven by scroll state: the badge is right before hydration.
+- Voice task: "Kind of task" with an exercise option (2026-11-29, ad hoc, docs/decisions/0261
+  step 1). The voice task form's "Before / after comparison" Select is renamed "Kind of task"
+  and gains "Exercise — one AI check" after "None (a weekly task)". It is stored as
+  `singleCheck: true` with no `compare`. With it chosen, the muted line under the Select says the
+  learner records takes and checks one, that you see it under Reviews › AI feedback, and that it
+  never goes to the review queue. The other options keep their line. Existing classes and tokens;
+  no new colours. 360px not measured: one Select item and one line in the existing form. Do not
+  store `singleCheck: false`, and do not let an exercise take the Before task's expressions.

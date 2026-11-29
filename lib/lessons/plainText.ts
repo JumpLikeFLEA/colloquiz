@@ -20,7 +20,7 @@ export function inlinePlainText(content: InlineContent): string {
  *   Tell us about your week.
  */
 export function voiceTaskPlainText(block: VoiceTaskBlock): string {
-  const slot = block.compare ? ` (${block.compare})` : "";
+  const slot = block.compare ? ` (${block.compare})` : block.singleCheck ? " (exercise, one check)" : "";
   const listenFor = block.listenFor?.length ? `\nListen for: ${block.listenFor.join("; ")}` : "";
   return `Voice task${slot} — up to ${formatVoiceDuration(block.maxSeconds)}\n${inlinePlainText(block.prompt)}${listenFor}`;
 }

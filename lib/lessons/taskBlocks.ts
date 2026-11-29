@@ -55,19 +55,40 @@ const ListenForSchema = z
     message: "Each expression can be listed once.",
   });
 
-export const VoiceTaskBlockSchema = z.strictObject({
-  id: z.string().min(1),
-  kind: z.literal("task"),
-  type: z.literal("voice"),
-  /** What the learner is asked to say. Inline content, like a theory
-   * block's text, so the partner can emphasise a phrase. A run may hold line
-   * breaks, so two situations in one task can sit on lines of their own
-   * (docs/decisions/0224). */
-  prompt: InlineContentSchema,
-  maxSeconds: z.number().int().min(VOICE_MIN_SECONDS).max(VOICE_MAX_SECONDS),
-  compare: z.enum(VOICE_COMPARE_SLOTS).optional(),
-  listenFor: ListenForSchema.optional(),
-});
+export const VoiceTaskBlockSchema = z
+  .strictObject({
+    id: z.string().min(1),
+    kind: z.literal("task"),
+    type: z.literal("voice"),
+    /** What the learner is asked to say. Inline content, like a theory
+     * block's text, so the partner can emphasise a phrase. A run may hold line
+     * breaks, so two situations in one task can sit on lines of their own
+     * (docs/decisions/0224). */
+    prompt: InlineContentSchema,
+    maxSeconds: z.number().int().min(VOICE_MIN_SECONDS).max(VOICE_MAX_SECONDS),
+    compare: z.enum(VOICE_COMPARE_SLOTS).optional(),
+    listenFor: ListenForSchema.optional(),
+    /** A voice exercise (docs/decisions/0261): the learner records takes on the
+     * device and checks one, and that take gets the exercise's only AI
+     * analysis. Never stored as `false`: absent is an ordinary task. Not a
+     * course slot, so a course may hold any number, and never with `compare`.
+     * The database reads it from the published document (114). */
+    singleCheck: z.literal(true).optional(),
+  })
+  .superRefine((block, ctx) => {
+    if (block.singleCheck && block.compare !== undefined) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["singleCheck"],
+        message: "An exercise with one check can't also be a before, interim or after recording.",
+      });
+    }
+  });
+
+/** True for a voice exercise with one AI check (docs/decisions/0261). */
+export function isSingleCheckVoiceTask(block: Pick<VoiceTaskBlock, "singleCheck">): boolean {
+  return block.singleCheck === true;
+}
 
 /** The most characters a written answer may hold (docs/decisions/0225
  * Decision 9: about 650 words, below the feedback's 5,000). The learner's

@@ -25,6 +25,9 @@ import { InlineField, errorsFor, inputClass, labelClass } from "./BlockForm";
 // field helpers and classes as the theory-block forms in BlockForm.tsx.
 
 const NO_COMPARE = "none";
+// docs/decisions/0261: a voice exercise with one AI check. Not a compare slot,
+// so it is stored as `singleCheck: true` with no `compare`.
+const SINGLE_CHECK = "exercise";
 const LINE_BREAK = "\n";
 
 // AUTH-020: the "before" task's expressions, offered to a task that is set to
@@ -74,15 +77,19 @@ export function VoiceTaskForm({
   }
 
   function setCompare(v: string) {
+    if (v === SINGLE_CHECK) {
+      onChange({ ...block, compare: undefined, singleCheck: true });
+      return;
+    }
     const compare = v === NO_COMPARE ? undefined : (v as VoiceCompareSlot);
     // A new "after" or "interim" task starts from the "before" task's list,
     // once: only an empty list is filled, never one the author has written.
     if ((compare === "after" || compare === "interim") && !block.listenFor?.length && beforeList?.length) {
       setText(beforeList.join(LINE_BREAK));
-      onChange({ ...block, compare, listenFor: beforeList });
+      onChange({ ...block, compare, singleCheck: undefined, listenFor: beforeList });
       return;
     }
-    onChange({ ...block, compare });
+    onChange({ ...block, compare, singleCheck: undefined });
   }
 
   return (
@@ -119,9 +126,9 @@ export function VoiceTaskForm({
         ))}
       </div>
       <div className="space-y-1">
-        <label className={labelClass}>Before / after comparison</label>
+        <label className={labelClass}>Kind of task</label>
         <Select
-          value={block.compare ?? NO_COMPARE}
+          value={block.singleCheck ? SINGLE_CHECK : (block.compare ?? NO_COMPARE)}
           onValueChange={setCompare}
         >
           <SelectTrigger className="w-64">
@@ -129,17 +136,25 @@ export function VoiceTaskForm({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NO_COMPARE}>None (a weekly task)</SelectItem>
+            <SelectItem value={SINGLE_CHECK}>Exercise — one AI check</SelectItem>
             <SelectItem value="before">Before — the start-of-course recording</SelectItem>
             <SelectItem value="interim">Interim (end of the free lesson)</SelectItem>
             <SelectItem value="after">After — the end-of-course recording</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          A course has at most one &ldquo;before&rdquo;, one &ldquo;interim&rdquo; and one &ldquo;after&rdquo;.
-          Publishing checks the course&rsquo;s other published lessons.
-          {block.compare === "interim" &&
-            " Compared with the Before task, with links to later lessons that practise what the learner needs."}
-        </p>
+        {block.singleCheck ? (
+          <p className="text-xs text-muted-foreground">
+            The learner records as many takes as they like and checks one. That take gets the exercise&rsquo;s
+            only AI feedback, and you see it under Reviews › AI feedback. It never goes to the review queue.
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            A course has at most one &ldquo;before&rdquo;, one &ldquo;interim&rdquo; and one &ldquo;after&rdquo;.
+            Publishing checks the course&rsquo;s other published lessons.
+            {block.compare === "interim" &&
+              " Compared with the Before task, with links to later lessons that practise what the learner needs."}
+          </p>
+        )}
       </div>
       <div className="space-y-1">
         <label htmlFor={`${block.id}-listen-for`} className={labelClass}>

@@ -21,6 +21,19 @@ describe("voiceTaskPlainText", () => {
     ).toBe("Voice task — up to 1 min 30 s\nSay hello.");
   });
 
+  it("names a voice exercise with one check (0261)", () => {
+    expect(
+      voiceTaskPlainText({
+        id: "v3",
+        kind: "task",
+        type: "voice",
+        prompt: [{ text: "Say hello." }],
+        maxSeconds: 90,
+        singleCheck: true,
+      }),
+    ).toBe("Voice task (exercise, one check) — up to 1 min 30 s\nSay hello.");
+  });
+
   it("lists the expressions to listen for on their own line (AUTH-020)", () => {
     expect(
       voiceTaskPlainText({

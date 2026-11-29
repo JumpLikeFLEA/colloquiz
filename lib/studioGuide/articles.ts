@@ -205,7 +205,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     steps: [
       "Open the lesson in the editor, press **Add block** and choose **Voice task** (below the exercises).",
       "Type the prompt: what the learner should say. Press Enter to start a new line, for example to put two situations on lines of their own.",
-      "Set the length limit. If this task is one of the course's comparison recordings, use **Before / after comparison** to say which: **Before** (the first recording), **Interim** (the end of the free first lesson: compared with Before, with links to later lessons that practise what the learner needs) or **After** (the end of the course).",
+      "Set the length limit, then choose **Kind of task**. **None** is a weekly task. **Exercise — one AI check** lets the learner record as many takes as they like and check one: that take gets the exercise's only AI feedback. If the task is one of the course's comparison recordings, choose **Before** (the first recording), **Interim** (the end of the free first lesson: compared with Before, with links to later lessons that practise what the learner needs) or **After** (the end of the course).",
       "Optionally fill **Expressions to listen for (optional)**: one expression per line. Learners see them as chips to try to use, and the AI feedback marks the ones they said.",
       "Press **Save**, then publish the lesson (see **Publish**).",
     ],
@@ -214,6 +214,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Setting a task to Interim or After fills its expressions from the Before task, once. A list you wrote yourself is never overwritten.",
       "An Interim task must come after the Before task: publishing refuses it in an earlier lesson, or above the Before task in the same lesson.",
       "A visitor without an account can practise, but the recording stays on their device and is not sent.",
+      "An exercise's checked take and its AI feedback are in **Reviews › AI feedback**. It never enters the review queue, even on a cohort course. If you hide its feedback, the learner can check again.",
     ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",
