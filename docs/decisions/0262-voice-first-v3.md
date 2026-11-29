@@ -73,6 +73,35 @@ language above the level, the error is left out. One error per item.
 returns: the lesson block, the `task_fit` field and the cap apply from `first` v3 only. A v2
 request, its output schema and its validation are byte-for-byte what was benched in 0261.
 
+## Migration 115, applied to hosted 2026-11-29
+
+Through the hosted-apply gate, at the owner's go-ahead:
+- Local, re-run that day: 115 applied twice (exit 0). The 115 (12 cells), 112 (114), 113 (15),
+  096 (100), 097 (59), 098 (40), 104, 111 and 114 (33) verifies all PASS: 115's own, those for
+  the function it re-emits (`_notebook_copy`, from 112) and every one touching `voice_analyses`
+  or the notebook tables. `npm run check` exit 0, and `npm test` 247 files and 2866 tests passed.
+- Print rule: latest migration `115_notebook_skip_off_task.sql`; latest `delete_my_account` body
+  `112_notebook.sql`. 115 re-emits neither it nor an entitlement function.
+- Probe before: `migration list --linked` showed 001-114 applied and 115 remote-empty.
+  `_notebook_copy`, `_notebook_text`, `_notebook_int`, `voice_analyses.notebook_copied_at`,
+  `notebook_entries` and `notebook_summaries` existed. `_notebook_copy` existed by design (115
+  re-emits it), with no `off_task` in its body (md5 `8015c18f…`), and `authenticated` could not
+  execute it. 2 notebook entries, 0 summaries, 0 analyses with a `taskFit`.
+- Not destructive: one `CREATE OR REPLACE FUNCTION` with an unchanged signature, plus the same
+  REVOKE. The UPDATE and INSERT lines are inside the function body.
+- Applied with `db query --linked -f` (exit 0) and recorded with `migration repair --status
+  applied 115` (exit 0). `migration list` then showed 115/115.
+- Probe after: the body contains `off_task`, and its md5 (`00c1a74a…`) equals the local stack's.
+  Neither `anon` nor `authenticated` can execute it.
+- Verify on hosted: exit 0. The hosted run prints no notices, so a copy with its last assertion
+  set to `'false/false-99'` was run as well. It failed there with `0262 FAIL: _notebook_copy: still
+  no client role (got false/false, want false/false-99)`, which proves the clean run reached every
+  assertion (the 0214 precedent).
+- After: 0 `v115-%` courses, 0 `v115-%@verify.test` users; 2 notebook entries and 0 summaries,
+  as before.
+
+Nothing writes a `taskFit` until first-v3 goes live, so on hosted 115 changes no behaviour yet.
+
 ## Scope
 
 first only. final-v3 and interim-v3 get the same rules on a follow-up card; the view and the
