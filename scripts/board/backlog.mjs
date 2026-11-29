@@ -6386,6 +6386,32 @@ export const CARDS = [
     ],
     notes: 'Test-only: no app code changes. If the announcer turns out not to be the cause, record what is and stop before changing the app.',
   },
+  {
+    key: 'VIS-007',
+    title: 'Lesson sidebar: a rail that fits a laptop screen (the course folds to one row) and sits clear of the strip',
+    milestone: 'M4',
+    epic: 'VIS',
+    type: 'task',
+    rank: 4260,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-11-29, after the first look at 0265 on localhost: the rail hugs the progress strip and the reading column, with empty space on its left, and on a small monitor it scrolls on its own, so the learner has two scrollbars to manage. ' +
+      'Chosen in chat (option A): one rail; "In this lesson" stays open; "Course" folds to one row ("Lesson N of M") that opens the list; the notebook section gets shorter. The rail then fits a 1366x768 laptop. ' +
+      'Precondition: the ad hoc commit "Lesson sidebar: the current lesson\'s row returns to the top" is on main (both touch LessonContents.tsx).',
+    acceptance: [
+      'Measured first, before any change, and printed: at 1440x800, signed out, on a lesson with at least six chapters in the local database (/courses/fine-thanks-and-you/and-you-coffee has six; print which lesson is used): the strip\'s bottom, the rail\'s top and the first block\'s top at scrollY 0; the rail\'s top when scrolled; the rail\'s left and right and the reading text\'s left edge; the rail\'s scrollHeight/clientHeight. Claude measured on 2026-11-29: strip bottom 429 = rail top, first block 445; scrolled, the rail at 64 under a 50 px strip; rail 113-353, text at 377; rail 850/720. If yours differ by more than a few px, stop and report before changing anything.',
+      'Vertical: at scrollY 0 the rail\'s first row starts level with the first block (within 2 px). Scrolled, it sticks 1.5rem (within 2 px) under the strip\'s bottom edge, signed in and signed out (print the strip\'s height in both; from xl its two icon buttons are hidden). Its max height follows from that top, with 1rem left at the bottom.',
+      'Horizontal: the rail stays 15rem wide and sits in the left gutter. Its gap to the reading text is clamp(2rem, half of what the gutter has left after the rail, 6rem): centred in the gutter until the gap reaches 6rem, then 6rem. Never closer than 1.5rem to the viewport\'s left edge. Expected with a scrollbar, within 8 px: 1280 -> gap 32 and left margin at least 24; 1440 -> gap and margin about 68 each; 1920 -> gap 96. Printed at 1280x720, 1440x800 and 1920x1080. The plan confirms that no block type renders wider than the 42rem reading measure (Claude checked images, audio and tables on that lesson: all 672 px), so the rail never covers a block.',
+      'The course folds: the "Course" section becomes a native <details>, following ChapterSection (0264): no JS of ours for the toggle, nothing stored, no display:flex on the <details>. Its <summary> is one row (min-h-11) holding the section\'s existing h2 ("Course", same style), "Lesson N of M" built from the existing alliengllCopy.player strings, and ChapterSection\'s rotating ▼. Its accessible name says what it is and that it opens the lesson list (print it). Closed on load when the lesson has chapters, open when it has none (owner, 2026-11-29). Opened, the list is today\'s, unchanged: the current row, ticks, pills and the ad hoc fix\'s scroll-to-top. The phone sheet gets the same fold, since it renders the same component.',
+      'Notebook, shorter: the lead line ("Save phrases from this lesson.") goes. "Open your notebook" moves into the heading\'s row as a right-aligned text link "Open", with accessible name "Open your notebook" and a 44 px target. "Add a phrase" stays below it as it is (docs/ui-decisions.md: do not hide the rail\'s notebook button). Strings stay in contentsCopy, lesson chrome stays English (0080), and strings no longer used are deleted.',
+      'Fit: signed in, on the six-chapter lesson, with the course folded, the rail\'s scrollHeight is at most its clientHeight at 1366x640 (a 1366x768 laptop minus taskbar and browser chrome). Printed, together with the content height of each section and the same figures at 1280x720. If it does not fit at 1366x640, stop and report those heights. Rows stay min-h-11 (0265); do not make them shorter without the owner.',
+      'Tests in LessonStrip.contents.test.tsx: the course <details> is closed with chapters and open without; its summary reads "Lesson N of M"; opened, its rows are there and the current one is aria-current="page" (positive control); the notebook link\'s accessible name is "Open your notebook". Existing 0265 tests change only where they asserted the lead line or the old link position. npm run check && npm test.',
+      'Looked at, light and dark: screenshots at 1280x720, 1440x800 and 1920x1080 (signed in, course folded and open), and the phone sheet at 360 (folded and open). Looked at in the scratchpad, described in the evidence, not committed. npm run budget:local before and after, every route, with the free lesson and applied-practice lines named. If a limit is exceeded, stop and print the figures; do not raise it. A decision file (next free number) that amends 0265 Decisions 1-2 and records the geometry, and a docs/ui-decisions.md entry.',
+    ],
+    notes:
+      'Options the owner saw and did not pick (2026-11-29): B, the course on a left rail with chapters and notebook on a right one (tight at 1280); C, tabs in one rail (hides one list with no summary, and costs more JS than the free lesson\'s remaining headroom of about 1.2 KB); D, the course list as a menu on the band\'s "Lesson N of M" pill (scrolls away with the band). ' +
+      'Revisit if learners miss the lesson list, or a lesson has so many chapters that the rail scrolls again at 1366x640.',
+  },
 ];
 
 export function rankOf(key) {
