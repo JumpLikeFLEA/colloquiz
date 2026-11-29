@@ -193,10 +193,23 @@ Evidence:
   lines matched step 3's.
 - Not measured: 1280px, dark mode, the detail page (unchanged).
 
+### Step 5: the level plumbing (done)
+
+- `lib/voice/analysis/level.ts`: `analysisLevel()` maps `courses.level` (A1 to A2, C1 and C2 to
+  B2; anything else null) and `instructionReadsLevel()` is true for a live version after v1.
+- `load()` (server.ts) reads `courses.level` when the analysis runs; a failed read logs and
+  costs the level, not the analysis.
+- The pipeline sends `<course_level>` first in the user message, and stores
+  `StoredAnalysis.level`, only when the instruction reads it. With every instruction at v1 the
+  message is byte-identical to before (request.test.ts asserts it), so nothing live changes
+  until step 6 bumps a version.
+
+Evidence: `level.test.ts`, the request and pipeline cases (v1 sends no level; v2 sends and stores
+B1; v2 with no level sends none) pass: `vitest run lib/voice/analysis` 19 files, 263 tests.
+
 ## Not done yet
 
 - Step 2: apply migration 114 to hosted, through the gate.
-- Step 5: the level plumbing.
 - Step 6: the v2 instructions, and the bench with sign-off.
 - Step 7: `docs/handoff.md` and `docs/ui-decisions.md`.
 - Follow-up card: the learner roster's "N sent · N answered" (063) will count exercise takes as

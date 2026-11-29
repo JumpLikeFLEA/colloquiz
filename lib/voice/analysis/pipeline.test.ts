@@ -531,3 +531,34 @@ describe("runVoiceAnalysis: the usage ledger (OPS-031, 0207)", () => {
     expect(t.log).toContain("finish");
   });
 });
+
+describe("course level (0261 Decision 7)", () => {
+  const job = (level: JobContext["level"]): LoadedJob => ({ ok: true, job: { ...JOB, level } });
+
+  it("a v1 instruction is sent no level and stores none, even when the course has one", async () => {
+    const { deps, claudeCalls, finished } = build({ job: job("B1") });
+    expect(await runVoiceAnalysis(ID, deps)).toEqual({ kind: "done" });
+    expect(claudeCalls[0].user).not.toContain("<course_level>");
+    expect(finished[0].result.level).toBeUndefined();
+  });
+
+  it("an instruction after v1 is sent the level and stores it (control)", async () => {
+    const { VOICE_ANALYSIS_INSTRUCTION_VERSIONS: v } = await import("./instructions");
+    const saved = v.first;
+    v.first = "v2";
+    try {
+      const { deps, claudeCalls, finished } = build({ job: job("B1") });
+      expect(await runVoiceAnalysis(ID, deps)).toEqual({ kind: "done" });
+      expect(claudeCalls[0].user.startsWith("<course_level>B1</course_level>\n<task_prompt>")).toBe(true);
+      expect(finished[0].result.level).toBe("B1");
+      expect(finished[0].promptVersion).toBe("first-v2");
+
+      const none = build({ job: job(null) });
+      expect(await runVoiceAnalysis(ID, none.deps)).toEqual({ kind: "done" });
+      expect(none.claudeCalls[0].user).not.toContain("<course_level>");
+      expect(none.finished[0].result.level).toBeUndefined();
+    } finally {
+      v.first = saved;
+    }
+  });
+});

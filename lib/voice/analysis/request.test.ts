@@ -233,3 +233,17 @@ describe("buildUserMessage: interim (VOICE-017)", () => {
     expect(msg).not.toContain("11111111");
   });
 });
+
+describe("buildUserMessage: course level (0261 Decision 7)", () => {
+  const base = { kind: "first" as const, taskPrompt: "Talk.", expressions: ["a"], transcript: "Hi.", firstTranscript: null };
+  it("puts the level first when given", () => {
+    expect(buildUserMessage({ ...base, level: "A2" })).toBe(
+      "<course_level>A2</course_level>\n<task_prompt>Talk.</task_prompt>\n<expressions>\na\n</expressions>\n<transcript>Hi.</transcript>",
+    );
+  });
+  it("is byte-identical to the old message without one (control)", () => {
+    const old = "<task_prompt>Talk.</task_prompt>\n<expressions>\na\n</expressions>\n<transcript>Hi.</transcript>";
+    expect(buildUserMessage(base)).toBe(old);
+    expect(buildUserMessage({ ...base, level: null })).toBe(old);
+  });
+});

@@ -1,5 +1,6 @@
 import type { VoiceCompareSlot } from "../../lessons/taskBlocks";
 import { promptVersionLabel } from "./instructions";
+import type { AnalysisLevel } from "./level";
 import type { FirstAnalysisContext, OutlineLesson, VoiceAnalysisInstruction } from "./schema";
 
 export { promptVersionLabel };
@@ -56,11 +57,17 @@ export type AnalysisRequestInput = {
   firstAnalysis?: FirstAnalysisContext | null;
   /** Interim only: the later lessons (outline.ts). Left out of the message when empty. */
   courseOutline?: readonly OutlineLesson[];
+  /**
+   * The course's level (level.ts), sent only to an instruction that reads it (0261 Decision 7).
+   * Null or absent: no tag, so a v1 message is byte-identical to what v1 was benched on.
+   */
+  level?: AnalysisLevel | null;
 };
 
 /** The user message, in the shape scripts/voice-bench-claude.ts measured. */
 export function buildUserMessage(input: AnalysisRequestInput): string {
   const head =
+    (input.level ? `<course_level>${input.level}</course_level>\n` : "") +
     `<task_prompt>${promptSafeText(input.taskPrompt)}</task_prompt>\n` +
     `<expressions>\n${input.expressions.map(promptSafeText).join("\n")}\n</expressions>\n`;
   if (input.kind === "final") {

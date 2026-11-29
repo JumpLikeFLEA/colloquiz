@@ -143,4 +143,9 @@ export type StoredAnalysis = {
   coverage: { analysedSeconds: number | null; truncated: boolean };
   /** What validation threw away, so a model that starts inventing quotes shows in the data. */
   dropped: { expressions: number; highlights: number; errors: number; thenNow: number; courseLinks: number };
+  /**
+   * The level the instruction was given (0261 Decision 7). Absent on a row made by a v1
+   * instruction, which is sent none, and on every row stored before 0261.
+   */
+  level?: "A2" | "B1" | "B2";
 };

@@ -12,6 +12,7 @@ import {
 import { STT_MODEL, type SttClient } from "./assemblyai";
 import { validateAnalysis } from "./validate";
 import type { FirstAnalysisContext, OutlineLesson } from "./schema";
+import { instructionReadsLevel, type AnalysisLevel } from "./level";
 
 /**
  * One take, from "sent" to "stored" (VOICE-012, docs/decisions/0156 Decisions 1, 4, 5, 0187).
@@ -49,6 +50,8 @@ export type JobContext = {
   baseline: { submissionId: string; transcript: string; firstAnalysis: FirstAnalysisContext | null } | null;
   /** An `interim` task only: the course's later lessons (outline.ts). Absent or empty for any other task. */
   outline?: readonly OutlineLesson[];
+  /** The course's level, read when the analysis runs (0261 Decision 7). Null when unreadable. */
+  level?: AnalysisLevel | null;
 };
 
 export type LoadedJob = { ok: true; job: JobContext } | { ok: false; code: string };
@@ -217,6 +220,8 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
     const compares = choice.kind === "final" || choice.kind === "interim";
     const firstTranscript = compares ? (job.baseline?.transcript ?? null) : null;
     const courseOutline = choice.kind === "interim" ? (job.outline ?? []) : [];
+    // Only an instruction after v1 reads the level, so only it is sent one and stores it.
+    const level = instructionReadsLevel(choice.kind) ? (job.level ?? null) : null;
     const system = await deps.instruction(choice.kind);
     const answer = await deps.claude.analyse({
       kind: choice.kind,
@@ -229,6 +234,7 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
         firstTranscript,
         firstAnalysis: compares ? (job.baseline?.firstAnalysis ?? null) : null,
         courseOutline,
+        level,
       }),
     });
     // Recorded before the result is validated or stored: a take replaced meanwhile still cost this.
@@ -249,6 +255,7 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
       analysedSeconds: audioSeconds === null ? null : Math.min(Math.round(audioSeconds), VOICE_ANALYSIS_MAX_SECONDS),
       truncated,
     });
+    if (level) result.level = level;
 
     const stored = await store.finish({
       submissionId,

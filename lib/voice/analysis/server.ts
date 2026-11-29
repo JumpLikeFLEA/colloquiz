@@ -11,6 +11,7 @@ import { createSttClient, type SttClient } from "./assemblyai";
 import { createClaudeAnalyser } from "./claude";
 import { findBeforeBlock, firstAnalysisContext, voiceTaskInfo } from "./context";
 import { buildCourseOutline, type OutlineRow } from "./outline";
+import { analysisLevel } from "./level";
 import { parseVoiceAnalysisMode } from "./mode";
 import {
   runVoiceAnalysis,
@@ -139,7 +140,12 @@ export function createPipelineStore(admin: SupabaseClient): PipelineStore {
       if (role === "after" || role === "interim") baseline = await loadBaseline(admin, sub);
       const outline = role === "interim" ? await loadOutline(admin, sub) : [];
 
-      return { ok: true, job: { objectName: sub.object_name, task: lookup.task, baseline, outline } };
+      // 0261 Decision 7: read when the analysis runs. A failed read costs the level, not the analysis.
+      const { data: course, error: cErr } = await admin.from("courses").select("level").eq("id", sub.course_id).maybeSingle();
+      if (cErr) console.error("voice analysis: course level read:", cErr.message);
+      const level = analysisLevel(course?.level);
+
+      return { ok: true, job: { objectName: sub.object_name, task: lookup.task, baseline, outline, level } };
     },
   };
 }
