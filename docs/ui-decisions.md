@@ -3793,3 +3793,8 @@ Appended to in the same commit as the change it records. Referenced from
   band's `<h1>` (`id="lesson-title"`, `tabIndex={-1}`) and closes the sheet. Modified clicks are left to the
   browser. No visual change. Not measured in a browser or a phone engine. Do not make it a `<Link>` again:
   a Link to the open page neither scrolls nor keeps the hash.
+- The signed-in lesson's selection scope is a real box (2026-11-29, ad hoc, docs/decisions/0267). `LessonScope`
+  is `flex flex-1 flex-col`, not `display: contents`. With no box, Next's scroll handler skipped it and never
+  scrolled a lesson opened from another lesson to the top. No visual change. Measured: `e2e/lessonScroll.spec.ts`,
+  signed in scrollY 1777 -> 0 (WebKit) and 1602 -> 0 (Chromium); it was unchanged before. Do not make the
+  page's first element `display: contents` again.

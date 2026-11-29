@@ -46,13 +46,15 @@ export function SignedInLessonPageClient({
 }
 
 /**
- * PROG-023 (docs/decisions/0254): the band and the player, as the Save chip's selection scope (PROG-024, 0256). A
- * `display: contents` box, so it lays nothing out (LessonFrame's `flex-1` still reaches the English
- * layout's column), and it lives here, so the signed-out path and LessonFrame are unchanged.
+ * PROG-023 (docs/decisions/0254): the band and the player, as the Save chip's selection scope (PROG-024, 0256). It
+ * lives here, so the signed-out path and LessonFrame are unchanged. A real flex column that passes
+ * `flex-1` on to LessonFrame, NOT `display: contents` (docs/decisions/0267): Next's scroll handler
+ * skips the page's first element when it has no box and, with no sibling after it, never scrolled
+ * a lesson opened from another lesson back to the top.
  */
 function LessonScope({ children }: { children: ReactNode }) {
   return (
-    <div className="contents" {...{ [LESSON_SCOPE_ATTR]: "" }}>
+    <div className="flex flex-1 flex-col" {...{ [LESSON_SCOPE_ATTR]: "" }}>
       {children}
     </div>
   );
