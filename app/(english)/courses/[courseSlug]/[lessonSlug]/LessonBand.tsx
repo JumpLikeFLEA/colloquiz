@@ -58,7 +58,7 @@ export function LessonBand({
         <BandTopBar back={{ href: `/courses/${courseSlug}`, label: p.backToCourse }} account={account} />
         <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
           <p className="line-clamp-1 font-accent text-xl leading-none text-brand-text">{courseTitle}</p>
-          <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{title}</h1>
+          <h1 id="lesson-title" tabIndex={-1} className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{title}</h1>
           {description && <p className="text-base text-muted-foreground">{description}</p>}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {position && (

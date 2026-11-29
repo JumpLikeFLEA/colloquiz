@@ -3788,3 +3788,8 @@ Appended to in the same commit as the change it records. Referenced from
   from `xl`. Existing classes and tokens; no new colours. `npm run budget:local`: free lesson
   267,853 -> 273,186 B (limit raised to 268 KB), applied-practice 296,466 -> 301,799 (296 KB). NOT
   measured at 360/1280/1440px or in a phone engine. Do not hide the rail's notebook button.
+- Lesson sidebar: the current lesson's row returns to the top (2026-11-29, ad hoc, docs/decisions/0266).
+  A plain click on it scrolls to the top (smooth unless reduced motion), clears a chapter hash, focuses the
+  band's `<h1>` (`id="lesson-title"`, `tabIndex={-1}`) and closes the sheet. Modified clicks are left to the
+  browser. No visual change. Not measured in a browser or a phone engine. Do not make it a `<Link>` again:
+  a Link to the open page neither scrolls nor keeps the hash.

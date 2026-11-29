@@ -135,6 +135,66 @@ describe("lesson sidebar — the phone door", () => {
   });
 });
 
+describe("lesson sidebar — the current lesson's row (docs/decisions/0266)", () => {
+  async function openSheet() {
+    render(
+      <div>
+        <h1 id="lesson-title" tabIndex={-1}>Lesson 1</h1>
+        <LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />
+      </div>,
+    );
+    await screen.findByText("Bye");
+    fireEvent.click(contentsButton()!);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    const row = (slug: string) => within(nav).getAllByRole("link").find((a) => a.getAttribute("href") === `/courses/course-a/${slug}`)!;
+    return { nav, row };
+  }
+
+  it("a plain click returns to the top, clears the hash, does not navigate and closes the sheet", async () => {
+    window.history.replaceState({ tree: "kept" }, "", "/courses/course-a/lesson-1#chapter-ch-b");
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    const { row } = await openSheet();
+    const current = row("lesson-1");
+    expect(current.getAttribute("aria-current")).toBe("page");
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    act(() => {
+      current.dispatchEvent(click);
+    });
+    expect(click.defaultPrevented).toBe(true);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    expect(window.location.hash).toBe("");
+    expect(window.location.pathname).toBe("/courses/course-a/lesson-1");
+    expect(window.history.state).toEqual({ tree: "kept" });
+    expect(document.activeElement?.id).toBe("lesson-title");
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("a Ctrl-click on it is left to the browser", async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    const { row } = await openSheet();
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+    row("lesson-1").dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("positive control: another lesson's row is still a link that navigates", async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    const { row } = await openSheet();
+    const other = row("lesson-2");
+    expect(other.getAttribute("aria-current")).toBeNull();
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    other.dispatchEvent(click);
+    // No app router in jsdom, so next/link leaves the click to the browser: not prevented.
+    expect(click.defaultPrevented).toBe(false);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
 describe("lesson sidebar — the rail from xl", () => {
   it("below xl the rail never loads: no rail panel until the sheet is opened", async () => {
     render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);

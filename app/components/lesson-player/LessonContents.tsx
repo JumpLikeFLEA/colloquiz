@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, NotebookPen } from "lucide-react";
 import { contentsCopy as c } from "@/lib/alliengll/contentsCopy";
@@ -176,11 +176,10 @@ function CourseList({
         const pill = STATE_PILL[lesson.state];
         return (
           <li key={lesson.slug}>
-            <Link
+            <RowLink
               href={`/courses/${courseSlug}/${lesson.slug}`}
-              aria-current={isCurrent ? "page" : undefined}
-              onClick={onNavigate}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-brand-subtle aria-[current=page]:text-brand-text"
+              isCurrent={isCurrent}
+              onNavigate={onNavigate}
             >
               <span className="w-5 flex-none text-xs tabular-nums text-muted-foreground">{index + 1}</span>
               <span className="min-w-0 flex-1 break-words">{lesson.title}</span>
@@ -193,10 +192,68 @@ function CourseList({
                   <span className="sr-only">{c.done}</span>
                 </span>
               )}
-            </Link>
+            </RowLink>
           </li>
         );
       })}
     </ol>
   );
+}
+
+const ROW_CLASS =
+  "flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-brand aria-[current=page]:bg-brand-subtle aria-[current=page]:text-brand-text";
+
+/** The id on LessonBand's `<h1>` (a Server Component, so it repeats the literal), focused after the return to the top. */
+const LESSON_TITLE_ID = "lesson-title";
+
+/**
+ * A lesson row. Another lesson is a `<Link>`. The current lesson is a plain `<a>` to itself whose
+ * plain primary click returns to the top in place (docs/decisions/0266): a `<Link>` to the page
+ * already open neither scrolls nor keeps the hash, so a learner in a chapter stayed there.
+ * Ctrl/Cmd/Shift/Alt and middle clicks keep the browser's meaning.
+ */
+function RowLink({
+  href,
+  isCurrent,
+  onNavigate,
+  children,
+}: {
+  href: string;
+  isCurrent: boolean;
+  onNavigate?: () => void;
+  children: ReactNode;
+}) {
+  if (!isCurrent) {
+    return (
+      <Link href={href} onClick={onNavigate} className={ROW_CLASS}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a
+      href={href}
+      aria-current="page"
+      onClick={(e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        returnToTop();
+        onNavigate?.();
+      }}
+      className={ROW_CLASS}
+    >
+      {children}
+    </a>
+  );
+}
+
+function returnToTop() {
+  if (window.location.hash) {
+    // Next 16 syncs replaceState with its router; history.state carries its tree, so keep it.
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  }
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  // A keyboard user's next Tab starts at the top. Absent (Studio preview, tests): leave focus alone.
+  document.getElementById(LESSON_TITLE_ID)?.focus({ preventScroll: true });
 }
