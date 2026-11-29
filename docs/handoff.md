@@ -462,6 +462,19 @@ which stays deferred. A later AI check on writing, by the learner's
 subscription, is planned but not designed. No plan or tier exists yet;
 0225 Decision 13 records where it attaches.
 
+**Voice exercises (owner, 2026-11-29, docs/decisions/0261).** An author can
+add a voice task of the kind "Exercise — one AI check" to any lesson of any
+course. The learner records as many takes as they like, keeping them on the
+device, then checks one. That take alone is uploaded and analysed, and SQL
+allows one check per exercise (migration 114, applied to hosted 2026-11-29).
+The check comes back if the analysis fails, is hidden or is dropped while
+paused. An exercise is AI only: it never enters the review queue, and the
+author sees it in Studio under Reviews › AI feedback. With the analysis off
+it is practice only. Still not scored and still outside completion. The
+analysis is also to read the course's level, so an A2 course is held to
+fewer errors than a B2 one. The plumbing is built; the v2 instructions that
+use it are written and benched, and wait for the owner's sign-off.
+
 Per-type scoring and normalisation decisions are settled in
 `docs/decisions/0008`–`0015`. Read those before changing any scoring
 behaviour.

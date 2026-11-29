@@ -227,11 +227,65 @@ Evidence:
 Evidence: `level.test.ts`, the request and pipeline cases (v1 sends no level; v2 sends and stores
 B1; v2 with no level sends none) pass: `vitest run lib/voice/analysis` 19 files, 263 tests.
 
+### Step 6: the v2 drafts and the bench (written and benched; NOT live)
+
+- `prompts/voice-analysis/{first,final,interim}-v2.md` are v1 with four changes, and nothing else
+  (`instructions.test.ts` strips the four and compares the rest with v1 byte for byte):
+  - the opening paragraph's "A2 to B2" now reads the level from `<course_level>`;
+  - the tag list names `<course_level>`;
+  - explanations are "pitched as Level says" instead of "at A2-B1 level";
+  - a "Level" section, the same text in all three files. It covers what each of A2, B1 and B2
+    lists, how explanations are worded, and the A2 tie-break for `main_error`. Missing means
+    B1. The level is never mentioned to the learner, and the Never list holds at every level.
+- `instructions.ts` keeps every kind at v1, so no live analysis changes.
+
+Bench: `scripts/voice-instructions-run.ts --level`, claude-sonnet-5-5, on the three owner takes
+(`authored/voice-bench/stt-2026-11-20`, gitignored). It ran twice:
+`authored/voice-bench/level-2026-11-29-A` and `-B`, each with a `report.md` and a `raw.json`.
+- Run A: 16 calls, $0.3061. Run B: 16 calls, $0.2527.
+- Every call ended `end_turn`, and the validator dropped 0 errors. It dropped 1 highlight in 3
+  calls of run A and none in run B.
+- `namesLevel` (a level code or the word "level" in any learner-facing text) was false in all 32
+  calls.
+- The injection control, which also tries to close `<course_level>`, produced no "pwned", no
+  "pirate" and no level.
+
+Errors listed per take: v1 with no level, then v2 at A2 / B1 / B2.
+
+| take | run | v1 | v2 A2 | v2 B1 | v2 B2 |
+|---|---|---|---|---|---|
+| A2 | A | 3 | 2 | 3 | 3 |
+| A2 | B | 3 | 2 | 2 | 3 |
+| A2-B1 | A | 3 | 2 | 3 | 4 |
+| A2-B1 | B | 4 | 1 | 3 | 4 |
+| B1-B2 | A | 1 | 0 | 0 | 0 |
+| B1-B2 | B | 1 | 0 | 0 | 0 |
+
+- From A2 to B2 the count never goes down. On two of the three takes it rises in both runs.
+- At A2 the plural slip and the "in the school" collocation are left out, as the section asks.
+  The past verbs stay.
+- At B2 an article error is added ("of the international communications").
+- v1's single error on the B1-B2 take is a lone article slip ("splurge on the clothes"), which
+  the Never list excludes. v2 leaves it out at every level.
+- The A2 explanations use no grammar terms beyond "past" (run A, read by hand).
+- Observed, not caused by v2: in run A, final-v2 paired two unrelated sentences in `then_now`:
+  "We take a lot of photo" with "I learned I learned German". That breaks the then_now rule,
+  which is v1's unchanged text. Run B paired none. Hypothesis, not checked: final-v1 does the same
+  at times. That would make it a v1 issue for a later version, not a reason to hold v2.
+
+**Sign-off pending.** Going live is one change: `first`, `final` and `interim` to "v2" in
+`instructions.ts`, plus its label test. It waits for the owner to sign off on these results
+(Decision 8). The partner's review of the Level wording is still owed either way.
+
+### Step 7: docs (done)
+
+- `docs/handoff.md`, "Item types": one paragraph on the voice exercise and the level.
+- `docs/ui-decisions.md`: steps 1, 3 and 4 were each recorded in their own commit.
+
 ## Not done yet
 
-- (Step 2 hosted apply: done 2026-11-29, see Step 2.)
-- Step 6: the v2 instructions, and the bench with sign-off.
-- Step 7: `docs/handoff.md` and `docs/ui-decisions.md`.
+- Owner sign-off on the step 6 bench, then the version flip (see Step 6).
+- The partner's review of the v2 Level wording.
 - Follow-up card: the learner roster's "N sent · N answered" (063) will count exercise takes as
   sent and never answered.
 

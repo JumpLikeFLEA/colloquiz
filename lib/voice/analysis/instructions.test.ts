@@ -155,3 +155,42 @@ describe("interim-v1 is the text recorded in docs/decisions/0229", () => {
     expect(`${block![1]}\n`).toBe(text("interim").replace(/\r/g, ""));
   });
 });
+
+describe("the v2 drafts (docs/decisions/0261 step 6)", () => {
+  const v = (kind: VoiceAnalysisInstruction, n: 1 | 2) => readFileSync(join(DIR, `${kind}-v${n}.md`), "utf8").replace(/\r/g, "");
+  const levelSection = (body: string) => {
+    const from = body.indexOf("Level. <course_level>");
+    const to = body.indexOf("Rules for every quote you write:");
+    expect(from).toBeGreaterThan(-1);
+    expect(to).toBeGreaterThan(from);
+    return body.slice(from, to);
+  };
+
+  it.each(VOICE_ANALYSIS_INSTRUCTIONS)("%s-v2 names <course_level>, keeps the no-level rule and says never to mention the level", (kind) => {
+    const body = instructionBody(v(kind, 2));
+    expect(body).toContain("- <course_level>:");
+    expect(body).toContain("No score, no level, no grade, no percentage");
+    expect(body).toContain("never mention it, never tell the learner what level they speak at");
+    expect(body).not.toContain("A2 to B2");
+    expect(v(kind, 2).split("-->")[0]).toContain(`${kind}-v2`);
+    expect(v(kind, 2).split("-->")[0]).toContain("Never edit");
+  });
+
+  it("the Level section is one text in all three, and covers A2, B1 and B2", () => {
+    const first = levelSection(instructionBody(v("first", 2)));
+    expect(levelSection(instructionBody(v("final", 2)))).toBe(first);
+    expect(levelSection(instructionBody(v("interim", 2)))).toBe(first);
+    for (const l of ["- A2:", "- B1:", "- B2:", "If it is missing, use B1."]) expect(first).toContain(l);
+  });
+
+  it.each(VOICE_ANALYSIS_INSTRUCTIONS)("%s-v2 differs from v1 only by the level changes (control: the Never list is v1's)", (kind) => {
+    const strip = (t: string) =>
+      instructionBody(t)
+        .replace(/\n\nLevel\. <course_level>[\s\S]*?(?=\n\nRules for every quote)/, "")
+        .replace("- <course_level>: the level the course is written for. See \"Level\" below.\n", "")
+        .replace("at the level given in <course_level> (A2, B1 or B2)", "LEVEL")
+        .replace(/at (?:a )?levels? (?:from )?A2 to B2/, "LEVEL")
+        .replace('pitched as "Level" says', "at A2-B1 level");
+    expect(strip(v(kind, 2))).toBe(strip(v(kind, 1)));
+  });
+});
