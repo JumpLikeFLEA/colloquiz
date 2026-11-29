@@ -3711,3 +3711,25 @@ Appended to in the same commit as the change it records. Referenced from
   never goes to the review queue. The other options keep their line. Existing classes and tokens;
   no new colours. 360px not measured: one Select item and one line in the existing form. Do not
   store `singleCheck: false`, and do not let an exercise take the Before task's expressions.
+- Voice exercise on the lesson page (2026-11-29, ad hoc, docs/decisions/0261 step 3). A voice task
+  with `singleCheck` draws the same card and recorder with these changes:
+  - the pill reads "Voice exercise";
+  - a muted line reads "Record as many takes as you like, then check the best one. Each exercise
+    gets one AI check.";
+  - each take row has "Check this take" (`SUBMIT_BUTTON_CLASS`) in place of "Send this take";
+  - Check opens an in-place `bg-brand-subtle` box ("You can check one take of this exercise.
+    Check this one?") with "Yes, check it" and an outlined "Cancel";
+  - the progress line reads "Checking N%", and the checked take shows "Checked." with the AI
+    feedback panel under it;
+  - after that, the Record controls and the other takes' Check buttons are hidden. When the
+    analysis is withdrawn, fails or is paused, the muted notice "You can check again: …" appears
+    and the controls come back;
+  - with the analysis off: no Check, and "AI checks are switched off for now…";
+  - an anonymous visitor gets the 0231 sign-in note and link worded "Sign in to check" (EN and RU,
+    `voiceOfferCopy`).
+
+  English lesson chrome otherwise. Existing classes and tokens; no new colours. Measured at 360px
+  (`scripts/voice-exercise-local-run.ts`, Edge, fake microphone): `scrollWidth/innerWidth`
+  360/360 anonymous, loaded, two takes, confirm open, checked, paused (check back), closed, closed
+  after a reload, and failed. Not measured: 1280px, dark mode, a phone. Do not check on the first
+  tap, and do not draw Check while the panel has not reported a reopening status.

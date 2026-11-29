@@ -88,8 +88,10 @@ export function uploadPercent(loaded: number, total: number): number {
  *             answer was lost) — treat as sent;
  *   capped:   the AI feedback limit for this task or day (096, VOICE-014): nothing was
  *             sent, and retrying at once would be refused again;
+ *   checked:  a voice exercise already has its one AI check (114, docs/decisions/0261):
+ *             nothing was sent;
  *   retry:    anything else, the learner may try again. */
-export type SubmitOutcome = "sent" | "practice" | "locked" | "capped" | "retry";
+export type SubmitOutcome = "sent" | "practice" | "locked" | "capped" | "checked" | "retry";
 
 export function submitOutcome(status: number, error: string | null | undefined): SubmitOutcome {
   if (status >= 200 && status < 300) return "sent";
@@ -105,6 +107,8 @@ export function submitOutcome(status: number, error: string | null | undefined):
       return "locked";
     case "voice_cap":
       return "capped";
+    case "already_checked":
+      return "checked";
     default:
       return "retry";
   }

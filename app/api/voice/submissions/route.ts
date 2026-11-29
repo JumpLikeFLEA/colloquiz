@@ -49,6 +49,8 @@ const ERROR_STATUS: Record<string, number> = {
   invalid_content_type: 422,
   locked: 409,
   duplicate_submission: 409,
+  // 114 (docs/decisions/0261): a voice exercise already has its one AI check.
+  already_checked: 409,
 };
 
 type SubmitResult =

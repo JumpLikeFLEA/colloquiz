@@ -1,5 +1,5 @@
 import { Mic } from "lucide-react";
-import { formatVoiceDuration, type VoiceTaskBlock } from "@/lib/lessons";
+import { formatVoiceDuration, isSingleCheckVoiceTask, type VoiceTaskBlock } from "@/lib/lessons";
 import { voiceAnchorId } from "@/lib/lessonPlayer/anchors";
 import { voiceCopy } from "@/lib/alliengll/voiceCopy";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
@@ -33,7 +33,7 @@ export function VoiceTaskBlockView({ block, context }: { block: VoiceTaskBlock; 
     <div id={voiceAnchorId(block.id)} className={`${PRACTICE_CARD_CLASS} scroll-mt-20`}>
       <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand-text">
         <Mic className="size-3.5" aria-hidden="true" />
-        {voiceCopy.label}
+        {isSingleCheckVoiceTask(block) ? voiceCopy.exerciseLabel : voiceCopy.label}
       </p>
       {/* pre-line: the prompt may hold line breaks (docs/decisions/0224). */}
       <p className={`whitespace-pre-line ${PROMPT_TEXT_CLASS}`}>

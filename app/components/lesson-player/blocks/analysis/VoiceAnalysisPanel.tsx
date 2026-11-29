@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
@@ -33,6 +33,8 @@ type Props = {
   listenFor?: readonly string[];
   /** The saved EN/RU choice, for the offer next to an interim take's course links (VOICE-018). */
   lang?: SurfaceLang;
+  /** Told each status the route answers: a voice exercise reopens its check on some (docs/decisions/0261). */
+  onStatus?: (status: AnalysisStatus) => void;
   /** For tests. */
   fetchStatus?: StatusFetcher;
 };
@@ -63,8 +65,12 @@ function progressText(status: AnalysisStatus): string {
   return copy.pending;
 }
 
-export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, fetchStatus }: Props) {
+export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onStatus, fetchStatus }: Props) {
   const { body, loadFailed, stalled } = useAnalysisStatus(submissionId, fetchStatus);
+  const answered = body?.status ?? null;
+  useEffect(() => {
+    if (answered) onStatus?.(answered);
+  }, [answered, onStatus]);
 
   const done = useMemo(() => {
     if (!body || body.status !== "done") return null;

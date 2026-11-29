@@ -104,6 +104,7 @@ describe("submitOutcome", () => {
     expect(submitOutcome(401, "unauthenticated")).toBe("practice");
     expect(submitOutcome(409, "locked")).toBe("locked");
     expect(submitOutcome(429, "voice_cap")).toBe("capped");
+    expect(submitOutcome(409, "already_checked")).toBe("checked");
     // Control: a 429 without the cap code is still just "try again".
     expect(submitOutcome(429, "rate_limited")).toBe("retry");
     expect(submitOutcome(422, "object_missing")).toBe("retry");

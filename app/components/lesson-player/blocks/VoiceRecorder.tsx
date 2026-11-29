@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { Link2, Mic, Square, Trash2 } from "lucide-react";
 import { voiceCopy } from "@/lib/alliengll/voiceCopy";
-import type { VoiceTaskBlock } from "@/lib/lessons";
+import { isSingleCheckVoiceTask, type VoiceTaskBlock } from "@/lib/lessons";
 import {
   VOICE_RECORDER_BITS_PER_SECOND,
   formatClock,
@@ -14,6 +14,8 @@ import {
   uploadPercent,
 } from "@/lib/voice/recorder";
 import type { VoiceCap } from "@/lib/voice/analysisCaps";
+import type { AnalysisStatus } from "@/lib/voice/analysis/view";
+import { exerciseCheckOpen } from "@/lib/voice/singleCheck";
 import { capNoticeText } from "@/lib/voice/capNotice";
 import { voiceObjectName, type VoiceMimeType } from "@/lib/voice/recording";
 import { postVoiceSubmission, sendVoiceTake, uploadVoiceTake } from "@/lib/voice/send";
@@ -52,6 +54,12 @@ function formatCapTime(iso: string): string {
  *   - feedback published: shown under the recording; the block is locked.
  *   - unsupported: no getUserMedia or no MediaRecorder (an in-app browser,
  *     say): the open-in-your-browser fallback (0097), with a Copy link.
+ *
+ * A voice exercise (`singleCheck`, docs/decisions/0261) is the same recorder with Send read as
+ * Check: takes stay on the device, the learner confirms one in place, and once it is checked
+ * the recorder steps aside until its analysis is hidden, fails or is paused (114 decides; the
+ * panel's status is the hint, exerciseCheckOpen). With the analysis switched off it is practice
+ * only, cohort enrolees included (0261 Decision 4).
  */
 
 // The paid card's "Back to course" button (LessonUnavailable.tsx), plus the
@@ -78,7 +86,10 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
   // The server can't detect a browser feature, so it renders "supported" and
   // the client corrects it after hydration (no mismatch).
   const support = useSyncExternalStore(NO_SUBSCRIBE, detectSupport, () => "supported" as const);
-  const [mode, setMode] = useState<"practice" | "send">(context.mode);
+  const exercise = isSingleCheckVoiceTask(block);
+  const [mode, setMode] = useState<"practice" | "send">(
+    context.mode === "send" && (!exercise || context.analysis === true) ? "send" : "practice",
+  );
   const [sent, setSent] = useState<VoiceTaskSubmission | null>(
     context.mode === "send" ? (context.submissions[block.id] ?? null) : null,
   );
@@ -90,6 +101,11 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [copied, setCopied] = useState(false);
+  // A voice exercise (0261): the take waiting for "Yes, check it", and the checked take's analysis status.
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [analysisStatus, setAnalysisStatus] = useState<AnalysisStatus | null>(null);
+  // The server said already_checked for a take this page doesn't hold (another tab).
+  const [checkedElsewhere, setCheckedElsewhere] = useState(false);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -111,6 +127,8 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
   }, []);
 
   const locked = sent?.feedback != null;
+  const checkOpen =
+    !exercise || (!checkedElsewhere && exerciseCheckOpen({ hasChecked: sent !== null, status: analysisStatus }));
 
   async function startRecording() {
     if (takesFull(takes)) {
@@ -207,6 +225,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
     }
     setNotice(null);
     setFailedId(null);
+    setConfirmId(null);
     capRef.current = null;
     setProgress(0);
     setSendingId(id);
@@ -247,6 +266,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
         // already in hand, no signed URL needed this visit.
         // Its blob URL stays alive as the sent playback; other takes stay listed.
         setSent({ id: take.submissionId, playbackUrl: take.url, removed: false, feedback: null });
+        setAnalysisStatus(null);
         setTakes((list) => removeTake(list, id));
         setSendingId(null);
         setPhase("idle");
@@ -259,6 +279,13 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
         return;
       case "locked":
         setNotice({ text: voiceCopy.lockedMeanwhile, error: false });
+        setSendingId(null);
+        setPhase("idle");
+        return;
+      case "checked":
+        // 114: the exercise was checked meanwhile (another tab, or a lost answer).
+        setNotice({ text: voiceCopy.alreadyChecked, error: false });
+        setCheckedElsewhere(true);
         setSendingId(null);
         setPhase("idle");
         return;
@@ -325,9 +352,12 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
   // comes back to this task. Everyone else, and every other task, draws exactly what it drew.
   const offerCopy = voiceOfferCopy[context.lang ?? "en"];
   const signInHref =
-    mode === "practice" && context.mode === "practice" && context.signInNext && block.compare === "before"
+    mode === "practice" && context.mode === "practice" && context.signInNext && (block.compare === "before" || exercise)
       ? `/login?next=${encodeURIComponent(`${context.signInNext}#${voiceAnchorId(block.id)}`)}`
       : null;
+
+  // A voice exercise: Check is offered only while its one check is open (0261).
+  const canSend = mode === "send" && !locked && checkOpen;
 
   return (
     <div className="mt-4 flex flex-col gap-3">
@@ -348,7 +378,11 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
             </>
           ) : (
             <p className="text-sm font-medium text-foreground">
-              {showAnalysis && context.mode === "send" && context.slot === "self_paced" ? voiceCopy.sentSelfPaced : voiceCopy.sent}
+              {exercise
+                ? voiceCopy.checked
+                : showAnalysis && context.mode === "send" && context.slot === "self_paced"
+                  ? voiceCopy.sentSelfPaced
+                  : voiceCopy.sent}
             </p>
           )}
           {showAnalysis && (
@@ -358,6 +392,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
               cohort={context.mode === "send" && context.slot === "enrolment"}
               lang={context.lang}
               listenFor={block.compare === "before" ? undefined : block.listenFor}
+              onStatus={exercise ? setAnalysisStatus : undefined}
             />
           )}
         </div>
@@ -371,15 +406,34 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
                 {voiceCopy.take} {i + 1}
               </p>
               <audio controls preload="metadata" src={take.url} className="w-full" />
+              {exercise && confirmId === take.id && canSend && (
+                <div className="flex flex-col gap-2 rounded-xl bg-brand-subtle px-3 py-2.5" role="group" aria-label={voiceCopy.checkThisTake}>
+                  <p className="text-sm font-medium text-brand-text">{voiceCopy.checkConfirm}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" onClick={() => send(take.id)} disabled={busy} className={SUBMIT_BUTTON_CLASS}>
+                      {voiceCopy.checkConfirmYes}
+                    </button>
+                    <button type="button" onClick={() => setConfirmId(null)} disabled={busy} className={SECONDARY_BUTTON_CLASS}>
+                      {voiceCopy.checkConfirmNo}
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2">
-                {mode === "send" && !locked && (
-                  <button type="button" onClick={() => send(take.id)} disabled={busy} className={SUBMIT_BUTTON_CLASS}>
-                    {failedId === take.id ? voiceCopy.retry : voiceCopy.sendThisTake}
+                {canSend && !(exercise && confirmId === take.id) && (
+                  <button
+                    type="button"
+                    // An exercise asks first, in place: it gets one check (0261). A retry needs no second ask.
+                    onClick={() => (exercise && failedId !== take.id ? setConfirmId(take.id) : send(take.id))}
+                    disabled={busy}
+                    className={SUBMIT_BUTTON_CLASS}
+                  >
+                    {failedId === take.id ? voiceCopy.retry : exercise ? voiceCopy.checkThisTake : voiceCopy.sendThisTake}
                   </button>
                 )}
                 {signInHref && (
                   <a href={signInHref} className={SUBMIT_BUTTON_CLASS}>
-                    {offerCopy.signInCta}
+                    {exercise ? offerCopy.signInCheckCta : offerCopy.signInCta}
                   </a>
                 )}
                 <button
@@ -399,7 +453,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
                     <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${progress}%` }} />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {voiceCopy.sending} {progress}%
+                    {exercise ? voiceCopy.checking : voiceCopy.sending} {progress}%
                   </p>
                 </div>
               )}
@@ -418,7 +472,8 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
       {phase === "send_failed" && <p className={ERROR_NOTICE_CLASS}>{voiceCopy.uploadFailed}</p>}
       {notice && <p className={notice.error ? ERROR_NOTICE_CLASS : NOTICE_CLASS}>{notice.text}</p>}
 
-      {!locked && (
+      {/* A checked exercise steps aside until its check comes back (0261); practice never does. */}
+      {!locked && (mode === "practice" || checkOpen) && (
         <div className="flex flex-wrap items-center gap-3">
           {phase === "recording" ? (
             <button type="button" onClick={stopRecording} className={`${SUBMIT_BUTTON_CLASS} gap-1.5`}>
@@ -439,15 +494,21 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
         </div>
       )}
 
+      {exercise && mode === "send" && sent && checkOpen && <p className={NOTICE_CLASS}>{voiceCopy.checkAgain}</p>}
+      {exercise && canSend && <p className="text-xs text-muted-foreground">{voiceCopy.exerciseNote}</p>}
       {full && phase !== "recording" && <p className="text-xs text-muted-foreground">{voiceCopy.takesFull}</p>}
       {takes.length > 0 && <p className="text-xs text-muted-foreground">{voiceCopy.takesNote}</p>}
-      {mode === "send" && sent && !locked && takes.length > 0 && (
+      {!exercise && mode === "send" && sent && !locked && takes.length > 0 && (
         <p className="text-xs text-muted-foreground">{voiceCopy.resendNote}</p>
       )}
-      {mode === "practice" && <p className="text-xs text-muted-foreground">{voiceCopy.practiceNote}</p>}
+      {mode === "practice" && (
+        <p className="text-xs text-muted-foreground">
+          {exercise && context.mode === "send" && !context.analysis ? voiceCopy.exerciseOff : voiceCopy.practiceNote}
+        </p>
+      )}
       {signInHref && (
         <div className="rounded-xl bg-brand-subtle px-3 py-2.5 text-sm text-brand-text" data-testid="voice-sign-in">
-          <p className="break-words font-medium">{offerCopy.signInBody}</p>
+          <p className="break-words font-medium">{exercise ? offerCopy.signInCheckBody : offerCopy.signInBody}</p>
           <p className="mt-1 break-words text-xs">{offerCopy.signInNote}</p>
         </div>
       )}

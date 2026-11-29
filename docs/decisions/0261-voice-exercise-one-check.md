@@ -129,11 +129,56 @@ Two notes from the runs:
 
 Not applied to hosted. That goes through the hosted-apply gate, with the owner's go-ahead.
 
+## Step 3, as built (2026-11-29): the route and the recorder
+
+- The route answers `already_checked` with 409. `submitOutcome` maps it to `checked`.
+- `lib/voice/singleCheck.ts` holds `exerciseCheckOpen`, the client's mirror of Decision 2. The
+  check is closed while the checked take's status is unknown, in progress or done. It is open on
+  `withdrawn`, `failed`, `paused`, `limit` and `none`.
+- `VoiceAnalysisPanel` gains `onStatus`, so the recorder learns the status.
+- In `VoiceRecorder`:
+  - an exercise's pill reads "Voice exercise", and its take rows read "Check this take";
+  - Check opens an in-place confirm ("Yes, check it" / "Cancel"). A retry after a failed upload
+    skips it;
+  - once a take is checked, the Record controls and the remaining Check buttons are hidden until
+    the status reopens the check, and then "You can check again" shows;
+  - an `already_checked` answer for a take this page does not hold (another tab) closes the check
+    too;
+  - with the analysis off, an exercise is practice only, cohort enrolees included, with its own
+    note;
+  - an anonymous visitor gets "Sign in to check": 0231's sign-in path, extended to exercises.
+- Decision 4 is enforced in the client only. The context is per lesson, and SQL does not know the
+  mode. A hand-made request with the mode off uploads a take that the pipeline pauses. That is
+  harmless, and it is what a weekly task does too.
+
+Evidence:
+- `lib/voice/singleCheck.test.ts`, the `recorder.test.ts` case, and
+  `LessonPlayer.voiceExercise.test.tsx` (8 cases, each denial beside its control) pass.
+- `scripts/voice-exercise-local-run.ts`: local stack, `next build` and `next start` with
+  `VOICE_ANALYSIS_MODE=paused` (no provider called), Edge at 360x800 with a fake microphone.
+  Printed:
+  - anonymous after a take: 360/360, and a sign-in link to
+    `/login?next=%2Fcourses%2Fvex-mx1q4690%2Fexercise%23voice-ex1`;
+  - fresh, loaded: 360/360, Record 1, Check 0;
+  - two takes: 360/360, Check 2;
+  - confirm open: 360/360;
+  - the POST answered 200;
+  - checked: 360/360, Record 0, Check 0, "Checked." true;
+  - analysis paused: 360/360, Record 1, Check 1, "check again" true;
+  - database: 1 take on ex1, and its send `{"counted":false,"uncounted_reason":"paused"}`;
+  - closed, loaded and reloaded: 360/360, Record 0, Check 0, "Checked." true. Control: the weekly
+    task's Record 1;
+  - failed, loaded: 360/360, Record 1, "check again" true;
+  - cleanup: 0 courses, 0 takes, 0 sends and 0 users left.
+- Not measured: 1280px, dark mode, a phone, Safari's recorder.
+- The first full `vitest` run of `app/components/lesson-player` and `lib/voice` failed 2 cases in
+  `LessonPlayer.voiceAnalysis.test.tsx`: the lazy panel was still loading when `findByText` timed
+  out. The next three runs passed, the second covering 49 files and 518 tests. A cold-transform
+  timeout is a hypothesis, not checked against the tree before this change.
+
 ## Not done yet
 
 - Step 2: apply migration 114 to hosted, through the gate.
-- Step 3: the route and the recorder ("Check this take", the in-place confirm, "Check again",
-  "Sign in to check").
 - Step 4: the Studio list's "Exercise" pill.
 - Step 5: the level plumbing.
 - Step 6: the v2 instructions, and the bench with sign-off.

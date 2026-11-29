@@ -44,4 +44,16 @@ export const voiceCopy = {
   copyLink: "Copy link",
   linkCopied: "Link copied",
   previewNote: "Learners record here on the lesson page.",
+  // docs/decisions/0261: a voice exercise with one AI check.
+  exerciseLabel: "Voice exercise",
+  exerciseNote: "Record as many takes as you like, then check the best one. Each exercise gets one AI check.",
+  checkThisTake: "Check this take",
+  checkConfirm: "You can check one take of this exercise. Check this one?",
+  checkConfirmYes: "Yes, check it",
+  checkConfirmNo: "Cancel",
+  checking: "Checking",
+  checked: "Checked.",
+  checkAgain: "You can check again: record a take, or pick one of yours, and check it.",
+  alreadyChecked: "This exercise already has its AI check. Reload the page to see it.",
+  exerciseOff: "AI checks are switched off for now. You can still practise; your takes stay on this device.",
 };

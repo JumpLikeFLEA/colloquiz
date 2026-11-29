@@ -11,7 +11,16 @@ import type { SurfaceLang } from "./surfaceLang";
  */
 export const voiceOfferCopy: Record<
   SurfaceLang,
-  { offerBody: string; offerCta: string; signInBody: string; signInCta: string; signInNote: string }
+  {
+    offerBody: string;
+    offerCta: string;
+    signInBody: string;
+    signInCta: string;
+    signInNote: string;
+    /** A voice exercise with one AI check (docs/decisions/0261). */
+    signInCheckBody: string;
+    signInCheckCta: string;
+  }
 > = {
   en: {
     offerBody: "The lessons above are part of the full course.",
@@ -19,6 +28,8 @@ export const voiceOfferCopy: Record<
     signInBody: "Sign in to send this recording and get AI feedback on it.",
     signInCta: "Sign in to send",
     signInNote: "You'll come back to this task. Recordings stay on this device, so record again after you sign in.",
+    signInCheckBody: "Sign in to check a take and get AI feedback on it.",
+    signInCheckCta: "Sign in to check",
   },
   ru: {
     offerBody: "Эти уроки входят в полный курс.",
@@ -26,5 +37,7 @@ export const voiceOfferCopy: Record<
     signInBody: "Войдите, чтобы отправить запись и получить на неё ИИ-разбор.",
     signInCta: "Войти и отправить",
     signInNote: "Вы вернётесь к этому заданию. Записи хранятся только на устройстве, поэтому после входа запишите ещё раз.",
+    signInCheckBody: "Войдите, чтобы проверить запись и получить на неё ИИ-разбор.",
+    signInCheckCta: "Войти и проверить",
   },
 };
