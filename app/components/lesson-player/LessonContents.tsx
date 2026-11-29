@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, NotebookPen } from "lucide-react";
 import { contentsCopy as c } from "@/lib/alliengll/contentsCopy";
+import { alliengllCopy } from "@/lib/alliengll/copy";
 import { lessonRowProgress, type LessonState } from "@/lib/coursePageProgress";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { chapterAnchorId, openChaptersAround } from "@/lib/lessonPlayer/anchors";
@@ -35,11 +36,12 @@ export default function LessonContents({
   onNavigate?: () => void;
 }) {
   const notebook = useNotebookDialog();
+  const p = alliengllCopy.player;
   const chapters = progress.chapters;
   const lessons = course && course.lessons.length > 1 ? course.lessons : null;
 
   return (
-    <nav aria-label={c.title} data-lesson-aside className="flex flex-col gap-5 text-sm">
+    <nav aria-label={c.title} data-lesson-aside className="flex flex-col gap-3 text-sm">
       {chapters.length > 0 && (
         <section aria-labelledby="contents-chapters">
           <Heading id="contents-chapters">{c.inLesson}</Heading>
@@ -47,21 +49,50 @@ export default function LessonContents({
         </section>
       )}
       {course && lessons && (
-        <section aria-labelledby="contents-course">
-          <Heading id="contents-course">{c.course}</Heading>
-          <CourseList
-            course={course}
-            courseSlug={courseSlug}
-            lessons={lessons}
-            currentComplete={progress.complete}
-            onNavigate={onNavigate}
-          />
-        </section>
+        // docs/decisions/0268: the course folds to one row, a native <details> like ChapterSection
+        // (0264): no JS of ours toggles it, nothing is stored, and no display:flex on the <details>
+        // itself. Closed on load when the lesson has chapters (so the rail fits a laptop screen), open
+        // when it has none. React writes `open` only when the prop changes, so a learner's toggle
+        // survives re-renders. `group` is on the <details>, which carries [open], so the ▼ turns.
+        <details open={chapters.length === 0} data-contents-course className="group">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden">
+            <h2 className={`${HEADING_CLASS} flex-none`}>{c.course}</h2>
+            <span className="min-w-0 flex-1 text-right text-xs tabular-nums text-muted-foreground">
+              {p.lessonLabel} {Math.max(1, lessons.findIndex((l) => l.slug === course.lessonSlug) + 1)} {p.lessonOf} {lessons.length}
+              <span className="sr-only">{c.courseToggle}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="w-5 flex-none text-center text-xs text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+            >
+              ▼
+            </span>
+          </summary>
+          <div className="mt-1">
+            <CourseList
+              course={course}
+              courseSlug={courseSlug}
+              lessons={lessons}
+              currentComplete={progress.complete}
+              onNavigate={onNavigate}
+            />
+          </div>
+        </details>
       )}
       {notebook && (
-        <section aria-labelledby="contents-notebook" className="flex flex-col items-start gap-2">
-          <Heading id="contents-notebook">{c.notebook}</Heading>
-          <p className="text-muted-foreground">{c.notebookLead}</p>
+        <section aria-labelledby="contents-notebook" className="flex flex-col items-start gap-1">
+          <div className="flex w-full items-center justify-between gap-2">
+            <h2 id="contents-notebook" className={HEADING_CLASS}>
+              {c.notebook}
+            </h2>
+            <Link
+              href={notebook.notebookHref}
+              aria-label={c.openNotebook}
+              className={`${PAPER_LINK_INLINE_CLASS} inline-flex min-h-11 min-w-11 items-center justify-center px-2`}
+            >
+              {c.open}
+            </Link>
+          </div>
           <button
             type="button"
             onClick={(e) => {
@@ -73,18 +104,17 @@ export default function LessonContents({
             <NotebookPen className="size-4" aria-hidden="true" />
             {c.addPhrase}
           </button>
-          <Link href={notebook.notebookHref} className={`${PAPER_LINK_INLINE_CLASS} inline-flex min-h-11 items-center`}>
-            {c.openNotebook}
-          </Link>
         </section>
       )}
     </nav>
   );
 }
 
+const HEADING_CLASS = "font-display text-xs font-extrabold uppercase tracking-wide text-muted-foreground";
+
 function Heading({ id, children }: { id: string; children: string }) {
   return (
-    <h2 id={id} className="mb-2 font-display text-xs font-extrabold uppercase tracking-wide text-muted-foreground">
+    <h2 id={id} className={`mb-2 ${HEADING_CLASS}`}>
       {children}
     </h2>
   );

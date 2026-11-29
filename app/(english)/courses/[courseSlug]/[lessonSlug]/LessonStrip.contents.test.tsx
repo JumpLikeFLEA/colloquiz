@@ -79,6 +79,12 @@ describe("lesson sidebar — the phone door", () => {
     expect(chapterLinks.map((a) => a.textContent)).toEqual(["Warm up0/1 answered", "Wrap up"]);
     expect(chapterLinks[0].getAttribute("href")).toBe("#chapter-ch-a");
 
+    // docs/decisions/0268: with chapters the course is folded; opened, its list is today's.
+    const courseFold = nav.querySelector<HTMLDetailsElement>("details[data-contents-course]")!;
+    expect(courseFold.open).toBe(false);
+    act(() => {
+      courseFold.open = true;
+    });
     const lessonLinks = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/courses/"));
     expect(lessonLinks.map((a) => a.getAttribute("href"))).toEqual([
       "/courses/course-a/lesson-1",
@@ -192,6 +198,58 @@ describe("lesson sidebar — the current lesson's row (docs/decisions/0266)", ()
     // No app router in jsdom, so next/link leaves the click to the browser: not prevented.
     expect(click.defaultPrevented).toBe(false);
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("lesson sidebar — the course folds (docs/decisions/0268)", () => {
+  const foldOf = (nav: HTMLElement) => nav.querySelector<HTMLDetailsElement>("details[data-contents-course]")!;
+
+  it("closed when the lesson has chapters; the summary reads Lesson N of M and names the list", async () => {
+    stubMatchMedia(true);
+    render(<LessonPageClient {...common} document={chapters} course={{ ...course, lessonSlug: "lesson-2" }} isSignedIn={false} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    const fold = foldOf(nav);
+    expect(fold.open).toBe(false);
+    const summary = fold.querySelector("summary")!;
+    expect(summary.textContent).toBe("CourseLesson 2 of 3, list of lessons▼");
+    expect(within(summary).getByRole("heading", { level: 2, name: "Course" })).toBeTruthy();
+
+    // Opened: the rows are there and the current one is aria-current="page" (positive control).
+    act(() => {
+      fold.open = true;
+    });
+    const rows = within(fold).getAllByRole("link");
+    expect(rows.map((a) => a.getAttribute("href"))).toEqual([
+      "/courses/course-a/lesson-1",
+      "/courses/course-a/lesson-2",
+      "/courses/course-a/lesson-3",
+    ]);
+    expect(rows.map((a) => a.getAttribute("aria-current"))).toEqual([null, "page", null]);
+  });
+
+  it("open when the lesson has no chapters", async () => {
+    stubMatchMedia(true);
+    render(<LessonPageClient {...common} document={[prose("p", "Only")]} course={course} isSignedIn={false} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(within(nav).queryByText("In this lesson")).toBeNull();
+    const fold = foldOf(nav);
+    expect(fold.open).toBe(true);
+    expect(fold.querySelector("summary")!.textContent).toContain("Lesson 1 of 3");
+    // The ▼ turns with the fold: `group` must sit on the element that carries [open].
+    expect(fold.classList.contains("group")).toBe(true);
+    expect(fold.querySelector("summary [aria-hidden]")!.className).toContain("group-open:rotate-180");
+  });
+
+  it("the notebook's lead line is gone and its link, named Open your notebook, sits in the heading row", async () => {
+    stubMatchMedia(true);
+    render(<SignedInLessonPageClient {...common} document={chapters} course={course} isSignedIn notebook={notebook} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(within(nav).queryByText("Save phrases from this lesson.")).toBeNull();
+    const link = within(nav).getByRole("link", { name: "Open your notebook" });
+    expect(link.textContent).toBe("Open");
+    expect(link.parentElement!.querySelector("h2")!.textContent).toBe("Notebook");
+    expect(link.className).toContain("min-h-11");
+    expect(within(nav).getByRole("button", { name: "Add a phrase" })).toBeTruthy();
   });
 });
 

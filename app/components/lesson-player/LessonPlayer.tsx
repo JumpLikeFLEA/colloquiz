@@ -532,11 +532,17 @@ function LessonPlayerBody({
       {renderProgress?.(progress)}
       <div className={aside ? `${LESSON_COLUMN_CLASS} relative` : LESSON_COLUMN_CLASS}>
         {aside && (
-          // docs/decisions/0265: from xl up, a column whose right edge is 1.5rem left of the 42rem
-          // reading column (centred, so 50% + 22.5rem from the column's centre). The wrapper spans the
-          // column's height so the panel inside can stick; it takes no clicks itself.
-          <div className="pointer-events-none absolute inset-y-0 right-[calc(50%+22.5rem)] hidden w-60 xl:block">
-            <div className="pointer-events-auto sticky top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto pr-1">{aside}</div>
+          // docs/decisions/0265, geometry revised by 0268 (VIS-007), from xl up:
+          //  - horizontal: a 15rem column in the left gutter. Its gap to the 42rem reading text (21rem
+          //    either side of the column's centre) is clamp(2rem, half the gutter left after the rail,
+          //    6rem). The gutter is 50cqw - 21rem; `cqw` is LessonFrame's @container, the page's width
+          //    without the scrollbar. So the rail sits centred in the gutter until the gap is 6rem.
+          //  - vertical: the wrapper starts at the column's top padding (top-4), level with the first
+          //    block, and runs to the column's end so the panel can stick. It sticks 1.5rem under the
+          //    strip (h-12 + its 2px border = 3.125rem; +1.5rem = 4.625rem), with 1rem left below.
+          // The wrapper takes no clicks itself.
+          <div className="pointer-events-none absolute top-4 bottom-0 right-[calc(50%+21rem+clamp(2rem,(50cqw-36rem)/2,6rem))] hidden w-60 xl:block">
+            <div className="pointer-events-auto sticky top-[4.625rem] max-h-[calc(100dvh-5.625rem)] overflow-y-auto pr-1">{aside}</div>
           </div>
         )}
         {previousBest !== null && (

@@ -15,6 +15,9 @@ export const contentsCopy = {
   paid: "Paid",
   scheduled: "Not open yet",
   addPhrase: "Add a phrase",
+  /** The notebook heading row's link text; `openNotebook` is its accessible name (0268). */
+  open: "Open",
   openNotebook: "Open your notebook",
-  notebookLead: "Save phrases from this lesson.",
+  /** Read after "Lesson N of M" in the folded course row's name (0268). */
+  courseToggle: ", list of lessons",
 } as const;

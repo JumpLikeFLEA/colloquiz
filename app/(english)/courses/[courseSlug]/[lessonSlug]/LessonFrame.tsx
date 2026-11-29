@@ -66,7 +66,9 @@ export function LessonFrame({
   // course has other lessons. A signed-in learner's rail always exists (it carries the notebook).
   const hasContents = (chapters: number) => chapters > 0 || (course?.lessons.length ?? 0) > 1;
   return (
-    <div className="grid-paper flex-1 pb-8">
+    // `@container`: the rail's gap is computed from this full-width wrapper's width in `cqw`
+    // (docs/decisions/0268), the page's width without the scrollbar, which `vw` includes.
+    <div className="@container grid-paper flex-1 pb-8">
       {header}
       <LessonPlayer
         {...player}

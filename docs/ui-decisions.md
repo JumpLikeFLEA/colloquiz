@@ -3798,3 +3798,28 @@ Appended to in the same commit as the change it records. Referenced from
   scrolled a lesson opened from another lesson to the top. No visual change. Measured: `e2e/lessonScroll.spec.ts`,
   signed in scrollY 1777 -> 0 (WebKit) and 1602 -> 0 (Chromium); it was unchanged before. Do not make the
   page's first element `display: contents` again.
+- Lesson rail fits a laptop screen (2026-11-29, VIS-007, docs/decisions/0268), REVISING the 0265 "Lesson
+  sidebar" entry's geometry and two of its panels.
+  - **Vertical.** From `xl` the rail starts level with the first block. It sticks 1.5rem under the strip
+    (`top-[4.625rem]`), with 1rem left below.
+  - **Horizontal.** Its gap to the reading text is `clamp(2rem, half the gutter left after the rail,
+    6rem)`, read in `cqw` from the lesson wrapper, which is now `@container`.
+  - **Course.** "Course" is one `min-h-11` `<details>` row: the h2, a muted "Lesson N of M" and a ▼ that
+    turns. It is closed on load when the lesson has chapters and open when it has none, in the rail and
+    the phone sheet.
+  - **Notebook.** The lead line is gone. "Open" (named "Open your notebook") sits right of the heading,
+    and "Add a phrase" stays.
+  - **Section gap.** `gap-3`, was `gap-5`.
+
+  Existing classes and tokens; no new colours.
+
+  Measured (local stack, Edge, a locally published eight-chapter lesson, restored after):
+  - Gap 32 / 69 / 96 px at 1280 / 1440 / 1920; left margin 25 at 1280.
+  - Signed in, folded: rail 550/550 at 1366x640 (sections 390 + 44 + 92).
+  - Phone sheet folded and open: 345/360 (360 minus the scrollbar), light and dark.
+  - `npm run budget:local`: free lesson 273,761 B of 274,432, applied-practice 302,374 of 303,104.
+
+  Not measured: a real phone, Safari.
+
+  Do not put `group` on the `<summary>` (it never carries `[open]`). Do not make rows shorter, or open
+  the course on load for a lesson with chapters, without re-measuring 1366x640: the rail has 0 px spare.
