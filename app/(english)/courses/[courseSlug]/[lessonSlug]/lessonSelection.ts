@@ -17,8 +17,10 @@
  */
 export const LESSON_SCOPE_ATTR = "data-lesson-scope";
 export const SELECTION_CHIP_ATTR = "data-selection-chip";
+/** The lesson sidebar (rail and phone sheet, docs/decisions/0265): its chapter titles and lesson names are not lesson text. */
+export const ASIDE_ATTR = "data-lesson-aside";
 
-const EXCLUDED = `input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-roledescription], [role="dialog"], [${SELECTION_CHIP_ATTR}]`;
+const EXCLUDED = `input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-roledescription], [role="dialog"], [${SELECTION_CHIP_ATTR}], [${ASIDE_ATTR}]`;
 /** What the phrase rule needs (lib/notebook/selectionPhrase). */
 export type LessonSelection = { text: string; before: string; after: string };
 

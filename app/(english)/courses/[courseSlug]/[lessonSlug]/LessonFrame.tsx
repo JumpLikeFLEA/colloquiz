@@ -8,6 +8,7 @@ import type { LessonCourseContext } from "@/lib/courseCompletion";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
 import type { EarlierAttempt } from "@/lib/lessonPlayer/answeredBefore";
+import { ContentsRail, ContentsSheetButton } from "@/app/components/lesson-player/ContentsLoader";
 import { LessonProgressStrip } from "./LessonProgressStrip";
 
 /**
@@ -60,13 +61,29 @@ export function LessonFrame({
   /** PROG-022 (docs/decisions/0246): the strip's right-end node, from the signed-in client only. */
   stripAction?: ReactNode;
 }) {
+  const { course, courseSlug } = player;
+  // docs/decisions/0265: the sidebar has something to list when the lesson has chapters or the
+  // course has other lessons. A signed-in learner's rail always exists (it carries the notebook).
+  const hasContents = (chapters: number) => chapters > 0 || (course?.lessons.length ?? 0) > 1;
   return (
     <div className="grid-paper flex-1 pb-8">
       {header}
       <LessonPlayer
         {...player}
         practiceRenderer={practiceRenderer}
-        renderProgress={(progress) => <LessonProgressStrip progress={progress} backLink={backLink} action={stripAction} />}
+        renderProgress={(progress) => (
+          <LessonProgressStrip
+            progress={progress}
+            backLink={backLink}
+            action={stripAction}
+            contents={hasContents(progress.chapters.length) ? <ContentsSheetButton progress={progress} course={course} courseSlug={courseSlug} /> : undefined}
+          />
+        )}
+        renderAside={(progress) =>
+          hasContents(progress.chapters.length) || stripAction ? (
+            <ContentsRail progress={progress} course={course} courseSlug={courseSlug} />
+          ) : null
+        }
       />
     </div>
   );

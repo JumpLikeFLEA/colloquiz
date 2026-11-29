@@ -36,6 +36,7 @@ import { PracticeBlockPlaceholder } from "./PracticeBlockPlaceholder";
 import { TheoryBlockRenderer } from "./TheoryBlockRenderer";
 import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
 import { groupChapters } from "@/lib/lessons/chapterGroups";
+import { chapterOutline, type ChapterOutline } from "@/lib/lessonPlayer/contents";
 import { ChapterSection } from "./ChapterSection";
 import { ImageCarouselView } from "./blocks/ImageCarousel";
 import { CarouselStepButton } from "./blocks/CarouselStepButton";
@@ -88,7 +89,15 @@ export interface PracticeRendererProps {
  * `lessonScore.status === "scored"` can't say that: it turns true on the
  * FIRST answer (0058 Decision 1). `percent` is the running lesson score, or
  * null before any answer. */
-export type LessonProgress = { answered: number; total: number; complete: boolean; percent: number | null };
+export type LessonProgress = {
+  answered: number;
+  total: number;
+  complete: boolean;
+  percent: number | null;
+  /** One row per chapter (level-1 heading), for the lesson sidebar (docs/decisions/0265). Empty
+   * for a lesson without chapters. */
+  chapters: ChapterOutline[];
+};
 
 export interface LessonPlayerProps {
   /** PLAY-014 — the lesson's title, so a first level-1 heading that repeats
@@ -147,6 +156,10 @@ export interface LessonPlayerProps {
    * public lesson page passes its sticky progress strip here. The admin
    * preview, the demo and tests pass nothing and render nothing. */
   renderProgress?: (progress: LessonProgress) => ReactNode;
+  /** docs/decisions/0265 — the lesson sidebar's rail, drawn left of the reading column from `xl` up
+   * (a column laid out beside the reading column, `sticky` under the strip). Returns null when there is
+   * nothing to show, and then nothing is laid out. Only the public lesson page passes it. */
+  renderAside?: (progress: LessonProgress) => ReactNode;
   /** docs/decisions/0088 — the signed-in learner's best score on this
    * lesson as the server knows it (`get_course_attempt_summary`), or null.
    * Combined with the best from attempts still in the local store, which
@@ -244,6 +257,7 @@ export function LessonPlayer({
   isSignedIn = false,
   lessonPath = "",
   renderProgress,
+  renderAside,
   previousBestPercent = null,
   earlierAttempts = NO_ATTEMPTS,
   voiceTasks,
@@ -336,6 +350,7 @@ export function LessonPlayer({
       lessonPath={lessonPath}
       isSignedIn={isSignedIn}
       renderProgress={renderProgress}
+      renderAside={renderAside}
       previousBest={previousBest}
       voiceTasks={voiceTasks}
       writingTasks={writingTasks}
@@ -384,6 +399,7 @@ function LessonPlayerBody({
   lessonPath,
   isSignedIn,
   renderProgress,
+  renderAside,
   previousBest,
   voiceTasks,
   writingTasks,
@@ -400,6 +416,7 @@ function LessonPlayerBody({
   lessonPath: string;
   isSignedIn: boolean;
   renderProgress?: (progress: LessonProgress) => ReactNode;
+  renderAside?: (progress: LessonProgress) => ReactNode;
   previousBest: number | null;
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 (docs/decisions/0225) — what the page read for the ticked writing tasks (signed in). */
@@ -420,12 +437,16 @@ function LessonPlayerBody({
   // Never below the learner's best (docs/handoff.md): the server's figure
   // may come from an older version the player no longer counts.
   const shownPercent = higherPercent(lessonBest.percent, previousBest);
+  // One grouping serves the chapters drawn below and the sidebar's rows.
+  const groups = groupChapters(document);
   const progress: LessonProgress = {
     answered,
     total,
     complete: total > 0 && answered === total,
     percent: lessonBest.status === "scored" ? shownPercent : null,
+    chapters: chapterOutline(groups, (id) => counted[id] !== undefined),
   };
+  const aside = renderAside?.(progress);
 
   // OPS-008 — lesson_complete fires exactly once, on the transition into
   // "scored". Keyed on `lessonScore.status` rather than `results` itself, so
@@ -509,7 +530,15 @@ function LessonPlayerBody({
   return (
     <>
       {renderProgress?.(progress)}
-      <div className={LESSON_COLUMN_CLASS}>
+      <div className={aside ? `${LESSON_COLUMN_CLASS} relative` : LESSON_COLUMN_CLASS}>
+        {aside && (
+          // docs/decisions/0265: from xl up, a column whose right edge is 1.5rem left of the 42rem
+          // reading column (centred, so 50% + 22.5rem from the column's centre). The wrapper spans the
+          // column's height so the panel inside can stick; it takes no clicks itself.
+          <div className="pointer-events-none absolute inset-y-0 right-[calc(50%+22.5rem)] hidden w-60 xl:block">
+            <div className="pointer-events-auto sticky top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto pr-1">{aside}</div>
+          </div>
+        )}
         {previousBest !== null && (
           // docs/decisions/0088: a page that opens blank after a sign-in
           // read as lost progress. This says the score was kept.
@@ -527,16 +556,11 @@ function LessonPlayerBody({
             PLAY-007's own copy of the same text in LessonCompletion's review
             section below. */}
         <div data-testid="lesson-blocks" className="contents">
-          {groupChapters(document).map((group) => {
+          {groups.map((group) => {
             if (!group.heading) return <Fragment key={group.id}>{renderEntries(group.blocks)}</Fragment>;
-            const chapterPractice = group.blocks.filter((b) => b.kind === "practice");
+            const row = progress.chapters.find((ch) => ch.id === group.id);
             return (
-              <ChapterSection
-                key={group.id}
-                heading={group.heading}
-                total={chapterPractice.length}
-                answered={chapterPractice.filter((b) => counted[b.id] !== undefined).length}
-              >
+              <ChapterSection key={group.id} heading={group.heading} total={row?.total ?? 0} answered={row?.answered ?? 0}>
                 {renderEntries(group.blocks)}
               </ChapterSection>
             );

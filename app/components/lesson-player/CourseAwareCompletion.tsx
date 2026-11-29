@@ -1,15 +1,15 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, NotebookPen, Trophy } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import type { LessonScoreResult } from "@/lib/items";
-import type { AttemptsByLessonSlug, CourseProgress } from "@/lib/coursePageProgress";
+import type { CourseProgress } from "@/lib/coursePageProgress";
 import { courseCompletionView, type LessonCourseContext } from "@/lib/courseCompletion";
-import { anonAttemptSummary, anonStoreSnapshot, parseAnonSnapshot } from "@/lib/lessonPlayer/anonProgress";
+import { useCourseAttempts } from "./useCourseAttempts";
 import type { NextLessonLink } from "@/lib/publicLesson";
 import { ShareLinkButton } from "@/app/components/ShareLinkButton";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
@@ -50,43 +50,6 @@ export default function CourseAwareCompletion({
 }
 
 const pointsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-
-const EMPTY_SNAPSHOT = "";
-const NEVER_CHANGES = () => () => {};
-
-function readStore(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * PROG-008 — the learner's per-lesson summary for this course: the server's
- * for a signed-in learner, else built from this browser's attempt and opens
- * stores (PROG-003's `anonAttemptSummary`, over the lessons open to the
- * visitor). The server snapshot is empty, so the first client render matches
- * the server HTML. getSnapshot re-reads on every render, so attempts this
- * session wrote are picked up with the next answer; the session's own result
- * is folded in by `courseCompletionView` either way.
- */
-function useCourseAttempts(course: LessonCourseContext): AttemptsByLessonSlug {
-  const anonymous = course.attempts === null;
-  const snapshot = useSyncExternalStore(
-    NEVER_CHANGES,
-    () => (anonymous ? anonStoreSnapshot(readStore) : EMPTY_SNAPSHOT),
-    () => EMPTY_SNAPSHOT,
-  );
-  return useMemo(() => {
-    if (course.attempts) return course.attempts;
-    const { attempts, opens } = snapshot === EMPTY_SNAPSHOT ? { attempts: [], opens: [] } : parseAnonSnapshot(snapshot);
-    const local = course.lessons.flatMap((l) =>
-      l.state === "open" && l.versionId ? [{ slug: l.slug, versionId: l.versionId, itemCount: l.itemCount }] : [],
-    );
-    return anonAttemptSummary(local, attempts, opens);
-  }, [course, snapshot]);
-}
 
 /** PROG-008 — the finish. The marker-yellow card of a completed lesson, with
  * the two course numbers side by side (never one blended figure), this

@@ -31,24 +31,31 @@ import type { LessonProgress } from "@/app/components/lesson-player/LessonPlayer
  * link and the action, with no bar and no count. The action carries its own
  * `ml-auto`, so no spacer is needed. The shape is the one 0246 measured in
  * bytes on the anonymous path (+29 B): change it only with a byte figure.
+ *
+ * docs/decisions/0265: `contents` is the sidebar's phone door, an icon right after the back
+ * link, so the action's `ml-auto` still pins the notebook button to the right end. It is shown
+ * below `xl` only; from `xl` the sidebar is a rail beside the lesson.
  */
 export function LessonProgressStrip({
   progress,
   backLink,
   action,
+  contents,
 }: {
   progress: LessonProgress;
   backLink: ReactNode;
   action?: ReactNode;
+  contents?: ReactNode;
 }) {
   const { answered, total, complete, percent } = progress;
-  if (!total && !action) return null;
+  if (!total && !action && !contents) return null;
   const fill = Math.round((answered / total) * 100);
 
   return (
     <div className="sticky top-0 z-20 border-b-2 border-ink bg-paper/90 backdrop-blur">
       <div className={`${LESSON_READING_FRAME_CLASS} flex h-12 items-center gap-3`}>
         {backLink}
+        {contents}
         {!!total && (
           <>
             <div

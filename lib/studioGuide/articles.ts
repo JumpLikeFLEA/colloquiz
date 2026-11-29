@@ -85,7 +85,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Open the course and press **Add lesson**. Type a title and press **Add lesson** again.",
       "Open the lesson. Use **Add block** to add theory (text, images, audio, tables, video) or an exercise.",
       "Exercises are under the **Exercise** heading of that menu: multiple choice, true / false, put in order, match pairs, fill the gaps and more. A new exercise starts empty, and every message tells you what is missing.",
-      "For a long lesson, group the blocks into chapters with **Add chapter**. Click a chapter's title to fold it away while you work; the pencil beside it (**Edit chapter title**) changes the title. Learners can fold chapters too. To repeat a block, press its copy icon (**Duplicate block**): the copy appears right under it.",
+      "For a long lesson, group the blocks into chapters with **Add chapter**. Click a chapter's title to fold it away while you work; the pencil beside it (**Edit chapter title**) changes the title. Learners can fold chapters too, and a Contents panel next to the lesson lists your chapters. To repeat a block, press its copy icon (**Duplicate block**): the copy appears right under it.",
       "Press **Save**. A saved lesson is a draft until you publish it (see **Publish**).",
       "To make a variant for another level or group, press the copy icon on a lesson row, or **Duplicate** at the top of the course, and confirm. The copy opens at once.",
     ],

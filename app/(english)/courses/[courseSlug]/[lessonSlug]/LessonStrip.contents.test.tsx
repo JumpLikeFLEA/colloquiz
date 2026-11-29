@@ -1,0 +1,198 @@
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PLAYGROUND_EXAMPLES } from "@/lib/items/__fixtures__/playgroundExamples";
+import type { LessonCourseContext } from "@/lib/courseCompletion";
+import { LessonPageClient } from "./LessonPageClient";
+import { SignedInLessonPageClient } from "./SignedInLessonPageClient";
+import { readLessonSelection, LESSON_SCOPE_ATTR } from "./lessonSelection";
+
+/**
+ * docs/decisions/0265 — the lesson sidebar: the phone sheet opened from the strip's "Contents"
+ * icon, and the rail from `xl` up (matchMedia stubbed true). jsdom has no layout, so what is
+ * asserted is which doors exist, what the panel lists and what its links do.
+ */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+function stubMatchMedia(matches: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+  );
+}
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+  stubMatchMedia(false);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const raw = PLAYGROUND_EXAMPLES.find((e) => e.label === "selection — MCQ single")!.raw as Record<string, unknown>;
+const exercise = { ...raw, kind: "practice" };
+const heading = (id: string, text: string) => ({ id, kind: "theory", type: "heading", level: 1, text: [{ text }] });
+const prose = (id: string, text: string) => ({ id, kind: "theory", type: "prose", text: [{ text }] });
+const chapters = [prose("p0", "Intro"), heading("ch-a", "Warm up"), exercise, heading("ch-b", "Wrap up"), prose("p1", "Bye")];
+
+const course: LessonCourseContext = {
+  title: "Course A",
+  lessonSlug: "lesson-1",
+  lessons: [
+    { slug: "lesson-1", title: "First lesson", state: "open", versionId: "v1", itemCount: 1 },
+    { slug: "lesson-2", title: "Second lesson", state: "needs_sign_in", versionId: "v2", itemCount: 2 },
+    { slug: "lesson-3", title: "Third lesson", state: "needs_entitlement", versionId: null, itemCount: 0 },
+  ],
+  attempts: null,
+  nextCourse: null,
+};
+
+const common = {
+  header: null,
+  backLink: <span>Back</span>,
+  lessonTitle: "Lesson 1",
+  attemptId: "a1",
+  courseSlug: "course-a",
+  nextLesson: null,
+  lessonVersionId: "11111111-1111-4111-8111-111111111111",
+  lessonPath: "/courses/course-a/lesson-1",
+  previousBestPercent: null,
+};
+const notebook = { lessonId: "les-1", courseId: "c-1", courseTitle: "Course A", lessonTitle: "Lesson 1", lessonPath: common.lessonPath };
+
+const contentsButton = () => screen.queryByRole("button", { name: "Contents" });
+
+describe("lesson sidebar — the phone door", () => {
+  it("no chapters and no other lessons: no button (positive control below)", async () => {
+    render(<LessonPageClient {...common} document={[prose("p", "Only")]} isSignedIn={false} />);
+    await screen.findByText("Only");
+    expect(contentsButton()).toBeNull();
+  });
+
+  it("anonymous, a lesson with chapters in a course: the button opens the lists", async () => {
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    await screen.findByText("Bye");
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+    fireEvent.click(contentsButton()!);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    const chapterLinks = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("#chapter-"));
+    expect(chapterLinks.map((a) => a.textContent)).toEqual(["Warm up0/1 answered", "Wrap up"]);
+    expect(chapterLinks[0].getAttribute("href")).toBe("#chapter-ch-a");
+
+    const lessonLinks = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("/courses/"));
+    expect(lessonLinks.map((a) => a.getAttribute("href"))).toEqual([
+      "/courses/course-a/lesson-1",
+      "/courses/course-a/lesson-2",
+      "/courses/course-a/lesson-3",
+    ]);
+    expect(lessonLinks[0].getAttribute("aria-current")).toBe("page");
+    expect(lessonLinks[1].getAttribute("aria-current")).toBeNull();
+    // A lesson the visitor cannot open yet says why, and is still a link.
+    expect(within(lessonLinks[1]).getByText("Sign in to open")).toBeTruthy();
+    expect(within(lessonLinks[2]).getByText("Paid")).toBeTruthy();
+    // Anonymous: no notebook panel, and the panel is marked as not lesson text.
+    expect(within(nav).queryByText("Add a phrase")).toBeNull();
+    expect(nav.hasAttribute("data-lesson-aside")).toBe(true);
+  });
+
+  it("a chapter link opens a closed chapter and closes the sheet; Escape closes it too", async () => {
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    await screen.findByText("Bye");
+    const wrapUp = document.querySelector<HTMLDetailsElement>("details[data-chapter='ch-b']")!;
+    wrapUp.open = false;
+    fireEvent.click(contentsButton()!);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    fireEvent.click(within(nav).getByRole("link", { name: /Wrap up/ }));
+    expect(wrapUp.open).toBe(true);
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+
+    fireEvent.click(contentsButton()!);
+    await screen.findByRole("navigation", { name: "Lesson contents" });
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+  });
+
+  it("answering an exercise updates the chapter's count in the panel", async () => {
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    fireEvent.click(await screen.findByRole("radio", { name: "She goes to school every day." }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(contentsButton()!);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(within(nav).getByRole("link", { name: /Warm up/ }).textContent).toContain("all answered");
+  });
+
+  it("a course with one lesson and no chapters: no button", async () => {
+    render(
+      <LessonPageClient
+        {...common}
+        document={[prose("p", "Only")]}
+        course={{ ...course, lessons: course.lessons.slice(0, 1) }}
+        isSignedIn={false}
+      />,
+    );
+    await screen.findByText("Only");
+    expect(contentsButton()).toBeNull();
+  });
+});
+
+describe("lesson sidebar — the rail from xl", () => {
+  it("below xl the rail never loads: no rail panel until the sheet is opened", async () => {
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    await screen.findByText("Bye");
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+  });
+
+  it("at xl a signed-in learner's rail lists chapters, lessons and the notebook; its button opens the same dialog", async () => {
+    stubMatchMedia(true);
+    render(<SignedInLessonPageClient {...common} document={chapters} course={course} isSignedIn notebook={notebook} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(within(nav).getByText("In this lesson")).toBeTruthy();
+    expect(within(nav).getByText("Course")).toBeTruthy();
+    expect(within(nav).getByRole("link", { name: "Open your notebook" }).getAttribute("href")).toMatch(/^\/my\/notebook/);
+
+    // The strip's own button is hidden from xl up; the rail's does the work.
+    const stripButton = screen.getAllByRole("button", { name: "Add a phrase" }).find((b) => !nav.contains(b))!;
+    expect(stripButton.className).toContain("xl:hidden");
+    await act(async () => {
+      fireEvent.click(within(nav).getByRole("button", { name: "Add a phrase" }));
+    });
+    expect(await screen.findByRole("dialog", { name: "Add a phrase" })).toBeTruthy();
+  });
+
+  it("a signed-in learner with nothing else to list still gets the rail, for the notebook", async () => {
+    stubMatchMedia(true);
+    render(<SignedInLessonPageClient {...common} document={[prose("p", "Only")]} isSignedIn notebook={notebook} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(within(nav).queryByText("In this lesson")).toBeNull();
+    expect(within(nav).queryByText("Course")).toBeNull();
+    expect(within(nav).getByRole("button", { name: "Add a phrase" })).toBeTruthy();
+  });
+
+  it("an anonymous visitor with nothing to list gets no rail", async () => {
+    stubMatchMedia(true);
+    render(<LessonPageClient {...common} document={[prose("p", "Only")]} isSignedIn={false} />);
+    await screen.findByText("Only");
+    expect(screen.queryByRole("navigation", { name: "Lesson contents" })).toBeNull();
+  });
+});
+
+describe("selection in the sidebar", () => {
+  function selectText(node: Node) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  it("does not count (positive control: the same selection in lesson text does)", () => {
+    document.body.innerHTML = `<div ${LESSON_SCOPE_ATTR}><p id="text">A phrase to save</p><nav data-lesson-aside><a id="row">Warm up chapter</a></nav></div>`;
+    const scope = document.querySelector(`[${LESSON_SCOPE_ATTR}]`)!;
+    selectText(document.getElementById("text")!);
+    expect(readLessonSelection(scope, null)?.text).toBe("A phrase to save");
+    selectText(document.getElementById("row")!);
+    expect(readLessonSelection(scope, null)).toBeNull();
+    window.getSelection()!.removeAllRanges();
+    document.body.innerHTML = "";
+  });
+});

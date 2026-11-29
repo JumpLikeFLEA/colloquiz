@@ -8,7 +8,7 @@ import type { AskTeacherConfig } from "@/lib/askTeacher/options";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import { LessonFrame, type LessonPageProps } from "./LessonFrame";
 import { LESSON_SCOPE_ATTR } from "./lessonSelection";
-import { NotebookStripButton, type LessonNoteTarget } from "./NotebookStripButton";
+import { NotebookDialogHost, NotebookStripButton, type LessonNoteTarget } from "./NotebookStripButton";
 
 /**
  * The lesson page for a signed-in learner (PROG-022, docs/decisions/0246 + 0248), reached through
@@ -31,15 +31,17 @@ export function SignedInLessonPageClient({
   notebook,
   ...page
 }: LessonPageProps & { askTeacher?: AskTeacherConfig; notebook: LessonNoteTarget }) {
-  const stripAction = <NotebookStripButton target={notebook} />;
+  const stripAction = <NotebookStripButton />;
   return (
-    <LessonScope>
-      {askTeacher ? (
-        <AskLesson {...page} askTeacher={askTeacher} stripAction={stripAction} />
-      ) : (
-        <LessonFrame {...page} practiceRenderer={practiceRenderer} stripAction={stripAction} />
-      )}
-    </LessonScope>
+    <NotebookDialogHost target={notebook}>
+      <LessonScope>
+        {askTeacher ? (
+          <AskLesson {...page} askTeacher={askTeacher} stripAction={stripAction} />
+        ) : (
+          <LessonFrame {...page} practiceRenderer={practiceRenderer} stripAction={stripAction} />
+        )}
+      </LessonScope>
+    </NotebookDialogHost>
   );
 }
 

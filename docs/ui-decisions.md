@@ -3779,3 +3779,12 @@ Appended to in the same commit as the change it records. Referenced from
   applied-practice 295,811 → 296,466 of 296,960. NOT measured at 360px or in a browser (no seeded
   lesson has a chapter); do not call this verified on a phone yet. Do not put `display: flex` on
   the `<details>`, and do not count a wrong answer as unanswered.
+- Lesson sidebar (2026-11-29, ad hoc, docs/decisions/0265). On the lesson page, a "Contents" panel:
+  from `xl` a 15rem rail left of the reading column (sticky under the strip), below `xl` a `ListTree`
+  icon button right after the strip's back link opening a fixed paper panel (`border-2 border-ink
+  bg-card shadow-offset`) portalled to body, closed by a tap outside or Escape. Panels: "In this
+  lesson", "Course", and for a signed-in learner "Notebook". Rows `min-h-11`; the current row
+  `bg-brand-subtle text-brand-text`. The strip's "Add a phrase" is `xl:hidden`; the rail carries it
+  from `xl`. Existing classes and tokens; no new colours. `npm run budget:local`: free lesson
+  267,853 -> 273,186 B (limit raised to 268 KB), applied-practice 296,466 -> 301,799 (296 KB). NOT
+  measured at 360/1280/1440px or in a phone engine. Do not hide the rail's notebook button.

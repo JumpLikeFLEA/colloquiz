@@ -37,7 +37,7 @@ export function ChapterSection({
   const c = alliengllCopy.player;
   const allAnswered = total > 0 && answered === total;
   return (
-    <details open data-chapter className="w-full">
+    <details open data-chapter={heading.id} className="w-full">
       <summary
         id={chapterAnchorId(heading.id)}
         title={c.chapterToggle}
