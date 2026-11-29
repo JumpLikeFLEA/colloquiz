@@ -19,6 +19,7 @@ import {
 } from "@/lib/lessonImages";
 import { resizeImageToWebp } from "@/lib/imageResize";
 import { lessonPublishStatus } from "@/lib/lessonPublishStatus";
+import { unreferencedPaths } from "@/lib/studio/duplicateBlock";
 import { createClient } from "@/lib/supabase/client";
 import type { LessonContentDraft, LessonVersionSummary } from "@/lib/lessonContentAuthoring";
 import { BlockList } from "./BlockList";
@@ -189,8 +190,13 @@ function LessonContentEditorInner({
       if (pendingImageDeletions.length > 0) {
         // Best-effort, same as the avatar precedent: a failure here costs a
         // stray file in the bucket, not correctness of the saved lesson.
-        const supabase = createClient();
-        await supabase.storage.from(LESSON_IMAGE_BUCKET).remove(pendingImageDeletions);
+        // A path another block of the saved document still uses (a duplicated
+        // image block shares its URL) is kept: 0263.
+        const deletable = unreferencedPaths(pendingImageDeletions, blocks);
+        if (deletable.length > 0) {
+          const supabase = createClient();
+          await supabase.storage.from(LESSON_IMAGE_BUCKET).remove(deletable);
+        }
         setPendingImageDeletions([]);
       }
       return data.versionId as string;

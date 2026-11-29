@@ -19,7 +19,8 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, ChevronRight, ChevronUp, GripVertical, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { ChevronDown, ChevronRight, ChevronUp, Copy, GripVertical, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,6 +61,7 @@ import {
   moveChapter,
   type HeadingBlock,
 } from "@/lib/studio/chapters";
+import { duplicateBlock, insertAfter } from "@/lib/studio/duplicateBlock";
 import { BlockForm } from "./BlockForm";
 import { ImageBlockForm } from "./ImageBlockForm";
 import { PracticeItemForm } from "./PracticeItemForm";
@@ -246,6 +248,15 @@ export function BlockList({
     if (expandedId === id) setExpandedId(null);
   }
 
+  // 0263: the copy lands directly under its original, in the same chapter,
+  // and opens so the author can edit it.
+  function copyBlock(block: LessonBlock) {
+    const { block: copy, droppedCompare } = duplicateBlock(block);
+    onChange(insertAfter(blocks, blocks.indexOf(block), copy));
+    setExpandedId(copy.id);
+    if (droppedCompare) toast.info("The copy is a weekly task: a before, interim or after recording can appear only once.");
+  }
+
   function confirmDelete(chapterId: string) {
     const next = deleteChapter(blocks, chapterId);
     onChange(next);
@@ -264,6 +275,7 @@ export function BlockList({
         onToggleExpand={() => setExpandedId(expandedId === block.id ? null : block.id)}
         onMove={(direction) => move(index, direction)}
         onRemove={() => removeBlock(block.id)}
+        onDuplicate={() => copyBlock(block)}
         onChange={(next) => onChange(blocks.map((b, i) => (i === index ? next : b)))}
         blockErrors={fieldErrors.get(block.id)}
         hasErrors={fieldErrors.has(block.id)}
@@ -591,6 +603,7 @@ function BlockRow({
   onToggleExpand,
   onMove,
   onRemove,
+  onDuplicate,
   onChange,
   blockErrors,
   hasErrors,
@@ -603,6 +616,7 @@ function BlockRow({
   onToggleExpand: () => void;
   onMove: (direction: -1 | 1) => void;
   onRemove: () => void;
+  onDuplicate: () => void;
   onChange: (next: LessonBlock) => void;
   blockErrors: ReturnType<LessonFieldErrorMap["get"]>;
   hasErrors: boolean;
@@ -647,6 +661,14 @@ function BlockRow({
         <button type="button" onClick={onToggleExpand} className="cursor-pointer flex flex-1 min-w-0 items-center text-left">
           <span className="shrink-0 text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground mr-2">{typeLabel}</span>
           <span className="min-w-0 truncate text-sm text-foreground">{blockPreview(block)}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onDuplicate}
+          aria-label="Duplicate block"
+          className="cursor-pointer shrink-0 p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Copy size={14} />
         </button>
         <button
           type="button"

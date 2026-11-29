@@ -3760,3 +3760,9 @@ Appended to in the same commit as the change it records. Referenced from
   worked" and their notebook lines. Before the notebook fix the off-task card showed the line.
   Not measured: Studio's detail page in a browser, a phone. Do not draw praise, counts or marks
   for an off-task take, even if a row carries lists.
+- Lesson editor: duplicate a block (2026-11-29, ad hoc, docs/decisions/0263). Each block row gains a
+  `Copy` icon button ("Duplicate block", the Delete icon's classes without the destructive hover) before
+  Delete. The copy opens right under the original, expanded. A voice task's copy loses its before /
+  interim / after slot, with a toast. Studio only; existing classes and tokens; no new colours. 360px not
+  measured: one 14px icon in a row that already holds a grip, two chevrons and a delete. Do not add a
+  duplicate to a chapter header without redoing 0263.

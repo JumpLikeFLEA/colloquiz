@@ -192,6 +192,21 @@ describe("LessonContentEditor — chapter outline (AUTH-017)", () => {
     expect(await savedIds()).toEqual(["B", "b1", "A", "a1", "a-sub", "a2"]);
   });
 
+  it("duplicates a block right under its original, in the same chapter, and saves both", async () => {
+    renderEditor();
+    const rows = within(chapter("A")).getAllByRole("button", { name: "Duplicate block" });
+    fireEvent.click(rows[0]); // a1
+    expect(within(chapter("A")).getAllByText("Prose a1").length).toBeGreaterThanOrEqual(1);
+    expect(within(chapter("A")).getByText("Chapter · 4 blocks")).toBeTruthy();
+    expect(within(chapter("B")).getByText("Chapter · 1 block")).toBeTruthy();
+    const ids = await savedIds();
+    expect(ids).toHaveLength(7);
+    expect(ids.slice(0, 2)).toEqual(["A", "a1"]);
+    expect(ids[2]).not.toBe("a1");
+    expect(ids.slice(3)).toEqual(["a-sub", "a2", "B", "b1"]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it("deletes a chapter after a confirm that gives its block count", async () => {
     renderEditor();
     fireEvent.click(within(chapter("A")).getByRole("button", { name: "Delete chapter" }));
