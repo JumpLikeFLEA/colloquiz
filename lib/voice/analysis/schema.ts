@@ -45,6 +45,17 @@ const base = {
 export const GOAL_REACHED_STATUSES = ["reached", "partly", "not_yet"] as const;
 
 export const FirstAnalysisSchema = z.object({ ...base, goal: z.string() });
+
+/** Whether the take answers the task (first-v3, docs/decisions/0262 Decision 1). */
+export const TASK_FITS = ["on_task", "partly", "off_task"] as const;
+export type TaskFit = (typeof TASK_FITS)[number];
+
+/**
+ * first-v3's output (0262): `task_fit` comes FIRST, so the model decides whether the take answers
+ * the task before it writes a word of praise. Every other field is v2's. Only an instruction that
+ * asks for it gets this schema (`instructionFeatures`, level.ts); first-v2 keeps `FirstAnalysisSchema`.
+ */
+export const FirstAnalysisV3Schema = z.object({ task_fit: z.enum(TASK_FITS), ...base, goal: z.string() });
 /**
  * The final comparison has no `goal`: the goal was set by the first take (VOICE-013). It
  * answers that goal instead (`goal_reached`, null when no first goal was given to it) and
@@ -72,7 +83,8 @@ export const InterimAnalysisSchema = z.object({
   next_step: z.string(),
 });
 
-export type RawFirstAnalysis = z.infer<typeof FirstAnalysisSchema>;
+/** first-v2 has no `task_fit`; first-v3 always has one (FirstAnalysisV3Schema). */
+export type RawFirstAnalysis = z.infer<typeof FirstAnalysisSchema> & { task_fit?: TaskFit };
 export type RawFinalAnalysis = z.infer<typeof FinalAnalysisSchema>;
 export type RawInterimAnalysis = z.infer<typeof InterimAnalysisSchema>;
 export type RawAnalysis = RawFirstAnalysis | RawFinalAnalysis | RawInterimAnalysis;
@@ -91,6 +103,12 @@ export type OutlineLesson = {
 export const MAX_COURSE_LINKS = 2;
 
 /** What a final comparison is told about the first analysis it follows (VOICE-013). */
+/** Max errors a first-v3 analysis keeps (0262 Decision 2). */
+export const MAX_ERRORS = 5;
+
+/** What the lesson being analysed teaches, for first-v3's `<lesson>` block (0262 Decision 2). */
+export type LessonContext = { title: string; about: string | null; sections: string[] };
+
 export type FirstAnalysisContext = {
   goal: string | null;
   mainError: { quote: string; correction: string; explanation: string } | null;
@@ -148,4 +166,10 @@ export type StoredAnalysis = {
    * instruction, which is sent none, and on every row stored before 0261.
    */
   level?: "A2" | "B1" | "B2";
+  /**
+   * Whether the take answers the task (0262 Decision 1). Absent on a row made by an instruction
+   * that does not ask (first-v2, every final and interim so far). `off_task` rows store no
+   * expressions, highlights or errors.
+   */
+  taskFit?: TaskFit;
 };

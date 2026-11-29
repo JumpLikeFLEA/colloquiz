@@ -11,6 +11,7 @@ import { createSttClient, type SttClient } from "./assemblyai";
 import { createClaudeAnalyser } from "./claude";
 import { findBeforeBlock, firstAnalysisContext, voiceTaskInfo } from "./context";
 import { buildCourseOutline, type OutlineRow } from "./outline";
+import { lessonContext } from "./lessonContext";
 import { analysisLevel } from "./level";
 import { parseVoiceAnalysisMode } from "./mode";
 import {
@@ -145,7 +146,18 @@ export function createPipelineStore(admin: SupabaseClient): PipelineStore {
       if (cErr) console.error("voice analysis: course level read:", cErr.message);
       const level = analysisLevel(course?.level);
 
-      return { ok: true, job: { objectName: sub.object_name, task: lookup.task, baseline, outline, level } };
+      // 0262 Decision 2: what the lesson teaches, for first-v3. Read like the level: a failed read
+      // costs the block, not the analysis. Read for every take; the pipeline sends it only when the
+      // live instruction reads it.
+      const { data: lessonRow, error: lErr } = await admin
+        .from("lessons")
+        .select("title, description")
+        .eq("id", sub.lesson_id)
+        .maybeSingle();
+      if (lErr) console.error("voice analysis: lesson read:", lErr.message);
+      const lesson = lessonContext(lessonRow?.title, lessonRow?.description, version?.document);
+
+      return { ok: true, job: { objectName: sub.object_name, task: lookup.task, baseline, outline, level, lesson } };
     },
   };
 }

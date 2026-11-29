@@ -1,6 +1,6 @@
 import { CEFR_LEVELS, type CefrLevel } from "../../courseLevels";
 import { VOICE_ANALYSIS_INSTRUCTION_VERSIONS } from "./instructions";
-import type { VoiceAnalysisInstruction } from "./schema";
+import { MAX_ERRORS, type VoiceAnalysisInstruction } from "./schema";
 
 /**
  * The level an analysis is pitched at (docs/decisions/0261 Decision 7). The instructions are
@@ -19,12 +19,42 @@ export function analysisLevel(courseLevel: unknown): AnalysisLevel | null {
     : null;
 }
 
+/** What an instruction version reads and returns, beyond what v1 did (0261 Decision 3, 0262 Decision 5). */
+export type InstructionFeatures = {
+  /** Sent `<course_level>`: every version after v1. */
+  readsLevel: boolean;
+  /** Sent `<lesson>` (title, description, section headings): first from v3. */
+  readsLesson: boolean;
+  /** Asked for `task_fit` and given FirstAnalysisV3Schema: first from v3. */
+  taskFit: boolean;
+  /** How many errors the validator keeps; null for no cap (every v2 and v1 file). */
+  maxErrors: number | null;
+};
+
+/**
+ * The features of `kind` at `version` (the live one when absent; the bench passes a draft's). An
+ * unreadable label gets none, which is v1's shape: a draft label never enables a feature by accident.
+ */
+export function instructionFeatures(
+  kind: VoiceAnalysisInstruction,
+  version: string = VOICE_ANALYSIS_INSTRUCTION_VERSIONS[kind],
+): InstructionFeatures {
+  const n = Number(/^v(\d+)$/.exec(version)?.[1] ?? NaN);
+  const readable = Number.isInteger(n);
+  const firstV3 = readable && kind === "first" && n >= 3;
+  return {
+    readsLevel: readable && n > 1,
+    readsLesson: firstV3,
+    taskFit: firstV3,
+    maxErrors: firstV3 ? MAX_ERRORS : null,
+  };
+}
+
 /**
  * Whether the live instruction for a kind reads `<course_level>`. The v1 files predate it and
  * say "A2 to B2", so they are sent no level: a v1 row stays exactly what v1 was benched on.
  * Every version after v1 reads it (0261 Decision 3).
  */
 export function instructionReadsLevel(kind: VoiceAnalysisInstruction): boolean {
-  const n = Number(/^v(\d+)$/.exec(VOICE_ANALYSIS_INSTRUCTION_VERSIONS[kind])?.[1] ?? NaN);
-  return Number.isInteger(n) && n > 1;
+  return instructionFeatures(kind).readsLevel;
 }

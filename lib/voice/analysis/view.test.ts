@@ -62,6 +62,22 @@ describe("parseStoredAnalysis", () => {
     expect(a.counts).toMatchObject({ errors: 2, highlights: 2, hesitations: 1, expressionsUsed: 1, expressionsListed: 3 });
   });
 
+  it("reads first-v3's verdict, and an older row has none (0262)", () => {
+    expect(parsed({ taskFit: "partly" }).taskFit).toBe("partly");
+    expect(parsed().taskFit).toBeUndefined();
+    expect(parsed({ taskFit: "sideways" }).taskFit).toBeUndefined();
+  });
+
+  it("an off-task row marks nothing, even if it carries lists (control: on task keeps them)", () => {
+    const off = parsed({ taskFit: "off_task" });
+    expect([off.expressionsUsed, off.highlights, off.errors]).toEqual([[], [], []]);
+    expect(off.mainError).toBeNull();
+    expect(off.counts).toMatchObject({ errors: 0, highlights: 0, hesitations: 0, expressionsUsed: 0, expressionsListed: 3 });
+    expect(off.summary).toBe("You told a clear story.");
+    const on = parsed({ taskFit: "on_task" });
+    expect(on.errors).toHaveLength(2);
+  });
+
   it("keeps markup inside a quote as the characters it is", () => {
     const a = parsed();
     expect(a.highlights.map((h) => h.quote)).toContain("a <b>red</b> coat");

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { analysisLevel, instructionReadsLevel } from "./level";
+import { analysisLevel, instructionFeatures, instructionReadsLevel } from "./level";
 import { VOICE_ANALYSIS_INSTRUCTION_VERSIONS } from "./instructions";
 
 describe("analysisLevel (0261 Decision 7)", () => {
@@ -31,5 +31,23 @@ describe("instructionReadsLevel", () => {
   it("is false for a version label it cannot read", () => {
     VOICE_ANALYSIS_INSTRUCTION_VERSIONS.final = "draft";
     expect(instructionReadsLevel("final")).toBe(false);
+  });
+});
+
+describe("instructionFeatures (docs/decisions/0262 Decision 5)", () => {
+  it("gives first v3 the lesson block, the verdict and the cap, and v2 none of them (control)", () => {
+    expect(instructionFeatures("first", "v3")).toEqual({ readsLevel: true, readsLesson: true, taskFit: true, maxErrors: 5 });
+    expect(instructionFeatures("first", "v2")).toEqual({ readsLevel: true, readsLesson: false, taskFit: false, maxErrors: null });
+  });
+  it("gives final and interim none of first-v3's features at any version", () => {
+    for (const kind of ["final", "interim"] as const) {
+      expect(instructionFeatures(kind, "v3")).toEqual({ readsLevel: true, readsLesson: false, taskFit: false, maxErrors: null });
+    }
+  });
+  it("gives an unreadable label nothing", () => {
+    expect(instructionFeatures("first", "draft")).toEqual({ readsLevel: false, readsLesson: false, taskFit: false, maxErrors: null });
+  });
+  it("reads the live version when none is given", () => {
+    expect(instructionFeatures("first")).toEqual(instructionFeatures("first", VOICE_ANALYSIS_INSTRUCTION_VERSIONS.first));
   });
 });

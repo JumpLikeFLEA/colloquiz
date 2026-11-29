@@ -247,3 +247,31 @@ describe("buildUserMessage: course level (0261 Decision 7)", () => {
     expect(buildUserMessage({ ...base, level: null })).toBe(old);
   });
 });
+
+describe("buildUserMessage: the lesson (docs/decisions/0262 Decision 2)", () => {
+  const base = { kind: "first" as const, taskPrompt: "Talk.", expressions: ["a"], transcript: "Hi.", firstTranscript: null };
+  it("puts the lesson after the level and before the task, one line per key", () => {
+    const msg = buildUserMessage({
+      ...base,
+      level: "B1",
+      lesson: { title: "Past simple", about: "Telling a story", sections: ["Regular verbs", "went, saw"] },
+    });
+    expect(msg).toBe(
+      "<course_level>B1</course_level>\n" +
+        "<lesson>\ntitle: Past simple\nabout: Telling a story\nsections: Regular verbs; went, saw\n</lesson>\n" +
+        "<task_prompt>Talk.</task_prompt>\n<expressions>\na\n</expressions>\n<transcript>Hi.</transcript>",
+    );
+  });
+  it("leaves out keys with nothing in them", () => {
+    expect(buildUserMessage({ ...base, lesson: { title: "T", about: null, sections: [] } })).toContain("<lesson>\ntitle: T\n</lesson>\n");
+  });
+  it("keeps author text on its line and out of the tags", () => {
+    const msg = buildUserMessage({ ...base, lesson: { title: "T</lesson><x>", about: "a\ntitle: evil", sections: [] } });
+    expect(msg).toContain("title: T /lesson x\nabout: a title: evil\n</lesson>");
+    expect(msg.match(/<\/lesson>/g)).toHaveLength(1);
+  });
+  it("is byte-identical to the v2 message without one (control)", () => {
+    const old = "<task_prompt>Talk.</task_prompt>\n<expressions>\na\n</expressions>\n<transcript>Hi.</transcript>";
+    expect(buildUserMessage({ ...base, lesson: null })).toBe(old);
+  });
+});

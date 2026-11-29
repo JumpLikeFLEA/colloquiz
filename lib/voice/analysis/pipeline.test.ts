@@ -58,7 +58,7 @@ function build(opts: {
 }) {
   const log: Log = [];
   const finished: FinishArgs[] = [];
-  const claudeCalls: { kind: string; system: string; user: string }[] = [];
+  const claudeCalls: { kind: string; system: string; user: string; taskFit?: boolean }[] = [];
   const usage: UsageEvent[] = [];
   const clock = opts.clock ?? { t: 0 };
   const sttQueue: SttTranscript[] = [
@@ -568,5 +568,57 @@ describe("course level (0261 Decision 7)", () => {
     } finally {
       v.first = saved;
     }
+  });
+});
+
+describe("first-v3's lesson block, verdict and cap (docs/decisions/0262 Decision 5)", () => {
+  const LESSON = { title: "Past simple", about: "Telling a story", sections: ["Regular verbs"] };
+  const job: LoadedJob = { ok: true, job: { ...JOB, level: "A2", lesson: LESSON } };
+  const quotes = ["I used to", "uh", "play", "football.", "I made", "up my", "mind."];
+  const v3Raw: RawFirstAnalysis = {
+    ...(RAW as RawFirstAnalysis),
+    task_fit: "partly",
+    errors: quotes.map((quote) => ({ quote, correction: `${quote}!`, category: "grammar" as const, explanation: "Why." })),
+    main_error: 0,
+  };
+  const answer = async (): Promise<ClaudeAnalysis> => ({
+    raw: v3Raw,
+    model: "claude-sonnet-5-5",
+    usage: { inputTokens: 1, outputTokens: 1, cacheWriteTokens: 0, cacheReadTokens: 0, effort: "high", stopReason: "end_turn", fallbackRan: false },
+  });
+
+  async function withFirst(version: string, fn: () => Promise<void>) {
+    const { VOICE_ANALYSIS_INSTRUCTION_VERSIONS: v } = await import("./instructions");
+    const saved = v.first;
+    v.first = version;
+    try {
+      await fn();
+    } finally {
+      v.first = saved;
+    }
+  }
+
+  it("v3: the lesson is sent after the level, task_fit is asked for and stored, at most 5 errors kept", async () => {
+    await withFirst("v3", async () => {
+      const { deps, claudeCalls, finished } = build({ job, claude: answer });
+      expect(await runVoiceAnalysis(ID, deps)).toEqual({ kind: "done" });
+      expect(claudeCalls[0].user.startsWith("<course_level>A2</course_level>\n<lesson>\ntitle: Past simple\n")).toBe(true);
+      expect(claudeCalls[0].taskFit).toBe(true);
+      expect(finished[0].promptVersion).toBe("first-v3");
+      expect(finished[0].result.taskFit).toBe("partly");
+      expect(finished[0].result.errors).toHaveLength(5);
+      expect(finished[0].result.dropped.errors).toBe(2);
+    });
+  });
+
+  it("v2: no lesson, no verdict, no cap, whatever the model returned (control)", async () => {
+    await withFirst("v2", async () => {
+      const { deps, claudeCalls, finished } = build({ job, claude: answer });
+      expect(await runVoiceAnalysis(ID, deps)).toEqual({ kind: "done" });
+      expect(claudeCalls[0].user).not.toContain("<lesson>");
+      expect(claudeCalls[0].taskFit).toBe(false);
+      expect(finished[0].result.taskFit).toBeUndefined();
+      expect(finished[0].result.errors).toHaveLength(7);
+    });
   });
 });

@@ -80,6 +80,23 @@ describe("createClaudeAnalyser", () => {
     expect(requests[0].headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
   });
 
+  it("asks for task_fit, first among the fields, only when the instruction does (0262 Decision 5)", async () => {
+    const schemaOf = (body: Record<string, unknown>) =>
+      (body.output_config as { format: { schema: { properties: Record<string, unknown> } } }).format.schema;
+    const { fetchFn, requests } = fakeFetch(() => ok(message()));
+    const analyser = createClaudeAnalyser({ apiKey: "k", fetchFn });
+    await analyser.analyse(input);
+    // Control: v2's schema, unchanged.
+    expect(Object.keys(schemaOf(requests[0].body).properties)).not.toContain("task_fit");
+    const v3 = { ...ANALYSIS, task_fit: "on_task" };
+    const { fetchFn: f2, requests: r2 } = fakeFetch(() =>
+      ok(message({ content: [{ type: "text", text: JSON.stringify(v3) }] })),
+    );
+    const out = await createClaudeAnalyser({ apiKey: "k", fetchFn: f2 }).analyse({ ...input, taskFit: true });
+    expect(Object.keys(schemaOf(r2[0].body).properties)[0]).toBe("task_fit");
+    expect(out.raw).toMatchObject({ task_fit: "on_task" });
+  });
+
   it("carries no user id, name or email in the request it sends", async () => {
     const { fetchFn, requests } = fakeFetch(() => ok(message()));
     await createClaudeAnalyser({ apiKey: "k", fetchFn }).analyse(input);

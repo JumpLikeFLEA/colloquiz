@@ -6,6 +6,7 @@ import {
   FinalAnalysisSchema,
   InterimAnalysisSchema,
   FirstAnalysisSchema,
+  FirstAnalysisV3Schema,
   type RawAnalysis,
   type VoiceAnalysisInstruction,
 } from "./schema";
@@ -43,7 +44,11 @@ export type ClaudeUsage = TokenUsage & {
 export type ClaudeAnalysis = { raw: RawAnalysis; model: string; usage: ClaudeUsage };
 
 export type ClaudeAnalyser = {
-  analyse(input: { kind: VoiceAnalysisInstruction; system: string; user: string }): Promise<ClaudeAnalysis>;
+  /**
+   * `taskFit`: the instruction asks for `task_fit` (first-v3, docs/decisions/0262), so the output
+   * format is FirstAnalysisV3Schema. Absent or false: v2's schema, unchanged.
+   */
+  analyse(input: { kind: VoiceAnalysisInstruction; system: string; user: string; taskFit?: boolean }): Promise<ClaudeAnalysis>;
 };
 
 // A cut-off answer is cut off; 0182 measured at most 2,501 output tokens (600 s take).
@@ -61,10 +66,16 @@ export function createClaudeAnalyser(options: {
   };
 
   return {
-    async analyse({ kind, system, user }) {
+    async analyse({ kind, system, user, taskFit = false }) {
       const model = options.model ?? voiceAnalysisModel();
       const schema =
-        kind === "first" ? FirstAnalysisSchema : kind === "interim" ? InterimAnalysisSchema : FinalAnalysisSchema;
+        kind === "first"
+          ? taskFit
+            ? FirstAnalysisV3Schema
+            : FirstAnalysisSchema
+          : kind === "interim"
+            ? InterimAnalysisSchema
+            : FinalAnalysisSchema;
 
       let res;
       try {

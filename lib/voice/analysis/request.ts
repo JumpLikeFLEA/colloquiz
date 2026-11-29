@@ -1,7 +1,7 @@
 import type { VoiceCompareSlot } from "../../lessons/taskBlocks";
 import { promptVersionLabel } from "./instructions";
 import type { AnalysisLevel } from "./level";
-import type { FirstAnalysisContext, OutlineLesson, VoiceAnalysisInstruction } from "./schema";
+import type { FirstAnalysisContext, LessonContext, OutlineLesson, VoiceAnalysisInstruction } from "./schema";
 
 export { promptVersionLabel };
 
@@ -62,12 +62,18 @@ export type AnalysisRequestInput = {
    * Null or absent: no tag, so a v1 message is byte-identical to what v1 was benched on.
    */
   level?: AnalysisLevel | null;
+  /**
+   * What the lesson teaches (lessonContext.ts), sent only to an instruction that reads it (first-v3,
+   * docs/decisions/0262 Decision 2). Null or absent: no tag, so a v2 message is unchanged.
+   */
+  lesson?: LessonContext | null;
 };
 
 /** The user message, in the shape scripts/voice-bench-claude.ts measured. */
 export function buildUserMessage(input: AnalysisRequestInput): string {
   const head =
     (input.level ? `<course_level>${input.level}</course_level>\n` : "") +
+    lessonBlock(input.lesson ?? null) +
     `<task_prompt>${promptSafeText(input.taskPrompt)}</task_prompt>\n` +
     `<expressions>\n${input.expressions.map(promptSafeText).join("\n")}\n</expressions>\n`;
   if (input.kind === "final") {
@@ -89,6 +95,22 @@ export function buildUserMessage(input: AnalysisRequestInput): string {
     );
   }
   return `${head}<transcript>${promptSafeText(input.transcript)}</transcript>`;
+}
+
+/**
+ * The lesson as data: "key: value" lines, each value through the angle-bracket filter and on one
+ * line, like the course outline's, so a description holding "title: x" on a line of its own cannot
+ * read as a second key.
+ */
+function lessonBlock(lesson: LessonContext | null): string {
+  if (!lesson) return "";
+  const line = (v: string) => promptSafeText(v).replace(/\s+/g, " ").trim();
+  const lines = [
+    `title: ${line(lesson.title)}`,
+    lesson.about ? `about: ${line(lesson.about)}` : null,
+    lesson.sections.length > 0 ? `sections: ${lesson.sections.map(line).join("; ")}` : null,
+  ].filter((x): x is string => x !== null);
+  return `<lesson>\n${lines.join("\n")}\n</lesson>\n`;
 }
 
 /**

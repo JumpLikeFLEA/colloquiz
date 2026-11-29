@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ERROR_CATEGORIES, GOAL_REACHED_STATUSES, HIGHLIGHT_KINDS, type Span } from "./schema";
+import { ERROR_CATEGORIES, GOAL_REACHED_STATUSES, HIGHLIGHT_KINDS, TASK_FITS, type Span } from "./schema";
 import type { ViewAnalysis } from "./view";
 
 /**
@@ -82,6 +82,8 @@ const StoredSchema = z.object({
   coverage: z
     .object({ analysedSeconds: z.number().nullable().catch(null), truncated: z.boolean().catch(false) })
     .catch({ analysedSeconds: null, truncated: false }),
+  // first-v3 (docs/decisions/0262); absent on every earlier row, and an unknown word reads as absent.
+  taskFit: z.enum(TASK_FITS).optional().catch(undefined),
 });
 
 function pointsAt(text: string, span: Span, quote: string): boolean {
@@ -101,6 +103,13 @@ export function parseStoredAnalysis(
   const parsed = StoredSchema.safeParse(raw);
   if (!parsed.success) return null;
   const r = parsed.data;
+  // An off-task take marks nothing (validate.ts already stores none); read defensively all the same.
+  if (r.taskFit === "off_task") {
+    r.expressionsUsed = [];
+    r.highlights = [];
+    r.errors = [];
+    r.mainError = null;
+  }
 
   const expressionsUsed = r.expressionsUsed.filter((e) => pointsAt(transcript, e.span, e.quote));
   const highlights = r.highlights.filter((h) => pointsAt(transcript, h.span, h.quote));
@@ -142,5 +151,6 @@ export function parseStoredAnalysis(
       thenNow: thenNow.length,
     },
     coverage: r.coverage,
+    ...(r.taskFit ? { taskFit: r.taskFit } : {}),
   };
 }

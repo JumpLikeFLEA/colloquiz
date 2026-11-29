@@ -11,8 +11,8 @@ import {
 } from "./schema";
 import { STT_MODEL, type SttClient } from "./assemblyai";
 import { validateAnalysis } from "./validate";
-import type { FirstAnalysisContext, OutlineLesson } from "./schema";
-import { instructionReadsLevel, type AnalysisLevel } from "./level";
+import type { FirstAnalysisContext, LessonContext, OutlineLesson } from "./schema";
+import { instructionFeatures, type AnalysisLevel } from "./level";
 
 /**
  * One take, from "sent" to "stored" (VOICE-012, docs/decisions/0156 Decisions 1, 4, 5, 0187).
@@ -52,6 +52,8 @@ export type JobContext = {
   outline?: readonly OutlineLesson[];
   /** The course's level, read when the analysis runs (0261 Decision 7). Null when unreadable. */
   level?: AnalysisLevel | null;
+  /** What the lesson teaches (lessonContext.ts, 0262 Decision 2). Null when unreadable. */
+  lesson?: LessonContext | null;
 };
 
 export type LoadedJob = { ok: true; job: JobContext } | { ok: false; code: string };
@@ -220,11 +222,15 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
     const compares = choice.kind === "final" || choice.kind === "interim";
     const firstTranscript = compares ? (job.baseline?.transcript ?? null) : null;
     const courseOutline = choice.kind === "interim" ? (job.outline ?? []) : [];
-    // Only an instruction after v1 reads the level, so only it is sent one and stores it.
-    const level = instructionReadsLevel(choice.kind) ? (job.level ?? null) : null;
+    // Only an instruction after v1 reads the level, so only it is sent one and stores it; only
+    // first-v3 reads the lesson, asks for task_fit and caps the errors (0262 Decision 5).
+    const features = instructionFeatures(choice.kind);
+    const level = features.readsLevel ? (job.level ?? null) : null;
+    const lesson = features.readsLesson ? (job.lesson ?? null) : null;
     const system = await deps.instruction(choice.kind);
     const answer = await deps.claude.analyse({
       kind: choice.kind,
+      taskFit: features.taskFit,
       system,
       user: buildUserMessage({
         kind: choice.kind,
@@ -235,6 +241,7 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
         firstAnalysis: compares ? (job.baseline?.firstAnalysis ?? null) : null,
         courseOutline,
         level,
+        lesson,
       }),
     });
     // Recorded before the result is validated or stored: a take replaced meanwhile still cost this.
@@ -254,6 +261,8 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
       courseOutline,
       analysedSeconds: audioSeconds === null ? null : Math.min(Math.round(audioSeconds), VOICE_ANALYSIS_MAX_SECONDS),
       truncated,
+      taskFit: features.taskFit,
+      maxErrors: features.maxErrors,
     });
     if (level) result.level = level;
 

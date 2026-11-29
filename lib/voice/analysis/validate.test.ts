@@ -421,3 +421,73 @@ describe("validateAnalysis: an interim analysis (VOICE-017)", () => {
     expect(validateAnalysis(raw(), ctx()).courseLinks).toEqual([]);
   });
 });
+
+describe("validateAnalysis: first-v3's error cap and task fit (docs/decisions/0262)", () => {
+  // Seven distinct, findable stretches of T.
+  const quotes = ["I made", "up my", "I go", "I went", "the school", "play football", "Fun"];
+  const errs = quotes.map((quote) => ({ quote, correction: `${quote}!`, category: "grammar" as const, explanation: "Why." }));
+
+  it("keeps every error when no cap is given (the v2 control)", () => {
+    const out = validateAnalysis(raw({ errors: errs }), ctx());
+    expect(out.errors).toHaveLength(7);
+    expect(out.dropped.errors).toBe(0);
+  });
+
+  it("keeps the first five usable errors in the model's order and counts the rest as dropped", () => {
+    const out = validateAnalysis(raw({ errors: errs, main_error: 2 }), ctx({ maxErrors: 5 }));
+    expect(out.errors.map((e) => e.quote)).toEqual(quotes.slice(0, 5));
+    expect(out.dropped.errors).toBe(2);
+    expect(out.counts.errors).toBe(5);
+    expect(out.mainError).toBe(2);
+  });
+
+  it("an unusable error does not take a place under the cap", () => {
+    const bad = { quote: "not in the transcript", correction: "x", category: "grammar" as const, explanation: "Why." };
+    const out = validateAnalysis(raw({ errors: [bad, ...errs] }), ctx({ maxErrors: 5 }));
+    expect(out.errors.map((e) => e.quote)).toEqual(quotes.slice(0, 5));
+  });
+
+  it("a main error beyond the cap becomes null", () => {
+    const out = validateAnalysis(raw({ errors: errs, main_error: 6 }), ctx({ maxErrors: 5 }));
+    expect(out.mainError).toBeNull();
+  });
+
+  const full = {
+    expressions_used: [{ expression: "make up my mind", quote: "made up my mind", exact: false }],
+    highlights: [{ quote: "I used to", kind: "strength" as const, note: "Good chunk." }],
+    errors: [errs[2]],
+    main_error: 0,
+  };
+
+  it("stores the verdict the instruction asked for, and keeps an on-task take's lists", () => {
+    const out = validateAnalysis(raw({ ...full, task_fit: "on_task" }), ctx({ taskFit: true }));
+    expect(out.taskFit).toBe("on_task");
+    expect([out.expressionsUsed.length, out.highlights.length, out.errors.length, out.mainError]).toEqual([1, 1, 1, 0]);
+  });
+
+  it("an off-task take keeps no expressions, highlights or errors, counted as dropped", () => {
+    const out = validateAnalysis(raw({ ...full, task_fit: "off_task" }), ctx({ taskFit: true }));
+    expect(out.taskFit).toBe("off_task");
+    expect(out.expressionsUsed).toEqual([]);
+    expect(out.highlights).toEqual([]);
+    expect(out.errors).toEqual([]);
+    expect(out.mainError).toBeNull();
+    expect(out.dropped).toMatchObject({ expressions: 1, highlights: 1, errors: 1 });
+    expect(out.counts).toMatchObject({ errors: 0, highlights: 0, expressionsUsed: 0, expressionsListed: 2 });
+    expect(out.summary).toBe("You spoke clearly.");
+    expect(out.goal).toBe("Try one new expression.");
+  });
+
+  it("a partly-on-task take is analysed as usual", () => {
+    const out = validateAnalysis(raw({ ...full, task_fit: "partly" }), ctx({ taskFit: true }));
+    expect(out.taskFit).toBe("partly");
+    expect(out.errors).toHaveLength(1);
+  });
+
+  it("stores no verdict when the instruction did not ask for one, whatever the model sent", () => {
+    const out = validateAnalysis(raw({ ...full, task_fit: "off_task" }), ctx());
+    expect(out.taskFit).toBeUndefined();
+    expect("taskFit" in out).toBe(false);
+    expect(out.errors).toHaveLength(1);
+  });
+});

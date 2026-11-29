@@ -4,6 +4,7 @@ import {
   type RawAnalysis,
   type Span,
   type StoredAnalysis,
+  type TaskFit,
   type VoiceAnalysisInstruction,
 } from "./schema";
 
@@ -22,6 +23,9 @@ import {
  * - An interim analysis's course links are kept only for a lesson number the request's outline
  *   carried (stored with that lesson's id), with a quote found in this take, on words no earlier
  *   kept link uses, for a lesson no earlier link used, and at most two (VOICE-017, 0229).
+ * - first-v3 (docs/decisions/0262): at most `maxErrors` errors are kept, in the model's order, and a
+ *   take the model judged `off_task` keeps no expressions, highlights or errors, whatever else the
+ *   model returned: an answer to another question earns no credit and no corrections.
  * - Every count is computed here from what was kept.
  * - Nothing is rewritten, escaped or stripped. A quote containing `<b>` stays that text;
  *   the view renders text, never HTML.
@@ -51,6 +55,10 @@ export type ValidateContext = {
   /** Seconds of the take that were analysed (null when unknown), and whether it was longer. */
   analysedSeconds: number | null;
   truncated: boolean;
+  /** The instruction asked for `task_fit` (instructionFeatures). Absent: none is stored, as before 0262. */
+  taskFit?: boolean;
+  /** Errors kept at most (instructionFeatures). Absent or null: no cap, as before 0262. */
+  maxErrors?: number | null;
 };
 
 function overlaps(a: Span, b: Span): boolean {
@@ -80,6 +88,15 @@ function clamp(text: string): string {
 export function validateAnalysis(raw: RawAnalysis, ctx: ValidateContext): StoredAnalysis {
   const dropped = { expressions: 0, highlights: 0, errors: 0, thenNow: 0, courseLinks: 0 };
   const compares = ctx.kind === "final" || ctx.kind === "interim";
+  const taskFit: TaskFit | undefined = ctx.taskFit && "task_fit" in raw ? raw.task_fit : undefined;
+  if (taskFit === "off_task") {
+    // Counted as dropped, so a model that judged a take off task but still marked it shows in the data.
+    dropped.expressions += raw.expressions_used.length;
+    dropped.highlights += raw.highlights.length;
+    dropped.errors += raw.errors.length;
+    raw = { ...raw, expressions_used: [], highlights: [], errors: [], main_error: null };
+  }
+  const maxErrors = ctx.maxErrors ?? Infinity;
 
   const exprTaken: Span[] = [];
   const seenExpressions = new Set<string>();
@@ -122,7 +139,7 @@ export function validateAnalysis(raw: RawAnalysis, ctx: ValidateContext): Stored
     const explanation = clamp(e.explanation);
     // A "correction" equal to the quote corrects nothing.
     const usable = correction.length > 0 && correction !== e.quote.trim() && explanation.length > 0;
-    const span = usable ? findQuoteSpan(ctx.transcript, e.quote, errTaken) : null;
+    const span = usable && errors.length < maxErrors ? findQuoteSpan(ctx.transcript, e.quote, errTaken) : null;
     if (!span) {
       dropped.errors++;
       return;
@@ -215,5 +232,6 @@ export function validateAnalysis(raw: RawAnalysis, ctx: ValidateContext): Stored
     },
     coverage: { analysedSeconds: ctx.analysedSeconds, truncated: ctx.truncated },
     dropped,
+    ...(taskFit ? { taskFit } : {}),
   };
 }
