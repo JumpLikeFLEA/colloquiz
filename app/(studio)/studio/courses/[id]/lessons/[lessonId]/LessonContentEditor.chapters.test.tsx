@@ -242,6 +242,22 @@ describe("LessonContentEditor — chapter outline (AUTH-017)", () => {
     expect(saves[0].document[4]).toMatchObject({ type: "heading", level: 2, text: [{ text: "New subheading" }] });
   });
 
+  it("the chapter's title folds it and the pencil opens the title form", () => {
+    renderEditor();
+    const a = chapter("A");
+    // Clicking the title collapses, as the chevron does.
+    fireEvent.click(within(a).getByText("Heading A"));
+    expect(within(a).queryByText("Prose a1")).toBeNull();
+    expect(within(a).getByRole("button", { name: "Expand chapter" })).toBeTruthy();
+    fireEvent.click(within(a).getByText("Heading A"));
+    expect(within(a).getByText("Prose a1")).toBeTruthy();
+    // The pencil opens the heading's form and nothing else.
+    expect(within(a).queryByRole("textbox")).toBeNull();
+    fireEvent.click(within(a).getByRole("button", { name: "Edit chapter title" }));
+    expect(within(a).getAllByRole("textbox").length).toBeGreaterThan(0);
+    expect(within(a).getByText("Prose a1")).toBeTruthy();
+  });
+
   it("adds a chapter only once it has a title", async () => {
     renderEditor([p("intro")]);
     expect(screen.queryByText("Before the first chapter")).toBeNull();

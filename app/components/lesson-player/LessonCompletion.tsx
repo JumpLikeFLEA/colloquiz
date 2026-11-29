@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import type { LessonScoreResult } from "@/lib/items";
-import { exerciseAnchorId } from "@/lib/lessonPlayer/anchors";
+import { exerciseAnchorId, openChaptersAround } from "@/lib/lessonPlayer/anchors";
 import type { ReviewEntry } from "@/lib/lessonPlayer/reviewEntries";
 import type { SessionProgress } from "@/lib/lessonPlayer/session";
 import { pluralize } from "@/lib/pluralCategory";
@@ -207,6 +207,7 @@ export function LessonCompletion({
               <li key={entry.key} className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
                 <a
                   href={`#${exerciseAnchorId(entry.blockId)}`}
+                  onClick={() => openChaptersAround(exerciseAnchorId(entry.blockId))}
                   className="flex min-w-0 items-baseline gap-2 rounded text-xs outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <span className="flex-none font-semibold text-foreground">

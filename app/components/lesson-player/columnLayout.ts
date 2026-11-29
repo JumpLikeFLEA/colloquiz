@@ -13,6 +13,10 @@
  * cramped once the column is 5x wider; unchanged below `lg`. */
 export const LESSON_COLUMN_CLASS = "mx-auto flex w-full max-w-xl lg:max-w-5xl flex-col gap-4 lg:gap-6 px-4 py-4";
 
+/** The column's inter-block gap on its own, for a chapter's inner flex body
+ * (docs/decisions/0264). Keep in step with the gap in LESSON_COLUMN_CLASS. */
+export const LESSON_GAP_CLASS = "gap-4 lg:gap-6";
+
 /** Same column width, for the headers above the player (PreviewClient, the
  * lesson-player-demo page) that don't share LessonPlayer's flex/gap. */
 export const LESSON_HEADER_COLUMN_CLASS = "mx-auto max-w-xl lg:max-w-5xl px-4";

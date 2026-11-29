@@ -20,7 +20,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
-import { ChevronDown, ChevronRight, ChevronUp, Copy, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Copy, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -566,11 +566,22 @@ function ChapterHeader({
             <ChevronDown size={12} />
           </button>
         </div>
-        <button type="button" onClick={onToggleExpand} className="cursor-pointer flex-1 min-w-0 text-left">
+        {/* 0264: the title folds the chapter, like the chevron; the pencil next
+            to it opens the heading's form (it used to be the title's job). */}
+        <button type="button" onClick={onToggleCollapsed} aria-expanded={!collapsed} className="cursor-pointer flex-1 min-w-0 text-left">
           <span className="block truncate text-sm font-semibold text-foreground">{title || "(empty)"}</span>
           <span className="block text-xs text-muted-foreground">
             Chapter · {blockCount} {blockCount === 1 ? "block" : "blocks"}
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleExpand}
+          aria-expanded={expanded}
+          aria-label="Edit chapter title"
+          className="cursor-pointer shrink-0 p-1.5 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Pencil size={14} />
         </button>
         <button
           type="button"

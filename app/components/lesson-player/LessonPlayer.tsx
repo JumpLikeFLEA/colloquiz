@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { Check } from "lucide-react";
 import type { LessonBlock, LessonDocument, LessonPracticeBlock } from "@/lib/lessons";
@@ -35,6 +35,8 @@ import { LessonPlayerError } from "./LessonPlayerError";
 import { PracticeBlockPlaceholder } from "./PracticeBlockPlaceholder";
 import { TheoryBlockRenderer } from "./TheoryBlockRenderer";
 import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
+import { groupChapters } from "@/lib/lessons/chapterGroups";
+import { ChapterSection } from "./ChapterSection";
 import { ImageCarouselView } from "./blocks/ImageCarousel";
 import { CarouselStepButton } from "./blocks/CarouselStepButton";
 
@@ -442,6 +444,64 @@ function LessonPlayerBody({
   const practiceIds = document.filter((block) => block.kind === "practice").map((block) => block.id);
   const practiceNumber = new Map(practiceIds.map((id, index) => [id, index + 1]));
 
+  // Renders one run of blocks. A chapter's blocks and the intro go through
+  // the same function, so a lesson with no level-1 heading renders as before.
+  const renderEntries = (blocks: readonly LessonBlock[]) =>
+    groupImageRuns(blocks).map((entry) => {
+        // docs/decisions/0260: adjacent images are one carousel.
+        if (entry.kind === "carousel") {
+          return (
+            <div key={entry.id} className={READING_WIDTH_CLASS}>
+              <ImageCarouselView images={entry.images} StepButton={CarouselStepButton} />
+            </div>
+          );
+        }
+        const block = entry.block;
+        const widthClass = widthClassFor(block);
+        // Exhaustive over `kind` (VOICE-003): a fourth kind is a `tsc`
+        // error here, never a block silently rendered as theory.
+        switch (block.kind) {
+          case "practice":
+            return (
+              <div key={block.id} className={widthClass}>
+                <div id={exerciseAnchorId(block.id)} className={`${PRACTICE_CARD_CLASS} scroll-mt-20`}>
+                  <ExercisePill
+                    number={practiceNumber.get(block.id) ?? 0}
+                    total={practiceIds.length}
+                    answered={results[block.id] !== undefined}
+                    answeredBefore={earlier[block.id] !== undefined}
+                  />
+                  {practiceRenderer ? (
+                    practiceRenderer({ block, attemptId, onScore: (result, response) => onScore(block.id, result, response) })
+                  ) : (
+                    <PracticeBlockPlaceholder block={block} />
+                  )}
+                </div>
+              </div>
+            );
+          case "task":
+            return (
+              <div key={block.id} className={widthClass}>
+                {block.type === "writing" ? (
+                  <WritingTaskBlockView block={block} lessonPath={lessonPath} context={writingTasks} />
+                ) : (
+                  <VoiceTaskBlockView block={block} context={voiceTasks} />
+                )}
+              </div>
+            );
+          case "theory":
+            return (
+              <div key={block.id} className={widthClass}>
+                <TheoryBlockRenderer block={block} />
+              </div>
+            );
+          default: {
+            const exhaustive: never = block;
+            throw new Error(`unhandled lesson block kind: ${JSON.stringify(exhaustive)}`);
+          }
+        }
+    });
+
   // The score banner that used to open this column is gone
   // (docs/decisions/0079 D5): it appeared at the top of the page while the
   // learner was at the bottom. The running score now lives in the caller's
@@ -467,59 +527,19 @@ function LessonPlayerBody({
             PLAY-007's own copy of the same text in LessonCompletion's review
             section below. */}
         <div data-testid="lesson-blocks" className="contents">
-          {groupImageRuns(document).map((entry) => {
-            // docs/decisions/0260: adjacent images are one carousel.
-            if (entry.kind === "carousel") {
-              return (
-                <div key={entry.id} className={READING_WIDTH_CLASS}>
-                  <ImageCarouselView images={entry.images} StepButton={CarouselStepButton} />
-                </div>
-              );
-            }
-            const block = entry.block;
-            const widthClass = widthClassFor(block);
-            // Exhaustive over `kind` (VOICE-003): a fourth kind is a `tsc`
-            // error here, never a block silently rendered as theory.
-            switch (block.kind) {
-              case "practice":
-                return (
-                  <div key={block.id} className={widthClass}>
-                    <div id={exerciseAnchorId(block.id)} className={`${PRACTICE_CARD_CLASS} scroll-mt-20`}>
-                      <ExercisePill
-                        number={practiceNumber.get(block.id) ?? 0}
-                        total={practiceIds.length}
-                        answered={results[block.id] !== undefined}
-                        answeredBefore={earlier[block.id] !== undefined}
-                      />
-                      {practiceRenderer ? (
-                        practiceRenderer({ block, attemptId, onScore: (result, response) => onScore(block.id, result, response) })
-                      ) : (
-                        <PracticeBlockPlaceholder block={block} />
-                      )}
-                    </div>
-                  </div>
-                );
-              case "task":
-                return (
-                  <div key={block.id} className={widthClass}>
-                    {block.type === "writing" ? (
-                      <WritingTaskBlockView block={block} lessonPath={lessonPath} context={writingTasks} />
-                    ) : (
-                      <VoiceTaskBlockView block={block} context={voiceTasks} />
-                    )}
-                  </div>
-                );
-              case "theory":
-                return (
-                  <div key={block.id} className={widthClass}>
-                    <TheoryBlockRenderer block={block} />
-                  </div>
-                );
-              default: {
-                const exhaustive: never = block;
-                throw new Error(`unhandled lesson block kind: ${JSON.stringify(exhaustive)}`);
-              }
-            }
+          {groupChapters(document).map((group) => {
+            if (!group.heading) return <Fragment key={group.id}>{renderEntries(group.blocks)}</Fragment>;
+            const chapterPractice = group.blocks.filter((b) => b.kind === "practice");
+            return (
+              <ChapterSection
+                key={group.id}
+                heading={group.heading}
+                total={chapterPractice.length}
+                answered={chapterPractice.filter((b) => counted[b.id] !== undefined).length}
+              >
+                {renderEntries(group.blocks)}
+              </ChapterSection>
+            );
           })}
         </div>
         <LessonCompletion

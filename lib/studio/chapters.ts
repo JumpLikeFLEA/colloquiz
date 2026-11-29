@@ -1,50 +1,22 @@
-import type { LessonBlock, TheoryBlock } from "../lessons";
-
-export type HeadingBlock = Extract<TheoryBlock, { type: "heading" }>;
+﻿import type { LessonBlock } from "../lessons";
+import {
+  INTRO_GROUP_ID,
+  groupChapters,
+  isChapterHeading,
+  type BlockGroup,
+  type HeadingBlock,
+} from "../lessons/chapterGroups";
 
 // AUTH-017 (docs/decisions/0125 Decisions 1 and 7, 0128): the lesson editor's
-// chapter outline. A chapter is a level-1 `heading` block plus every block
-// after it up to the next level-1 heading; blocks before the first one form
-// an unnamed intro group. The flat block array stays the editor's only state
-// and is what gets saved, so the lesson document and the player are
-// unchanged. Every function here derives from or returns that flat array.
+// chapter outline. The grouping itself moved to lib/lessons/chapterGroups.ts
+// (docs/decisions/0264) so the player can share it; it is re-exported here so
+// the editor's imports are unchanged. The flat block array stays the editor's
+// only state and is what gets saved, so the lesson document and the player's
+// data are unchanged. Every function here derives from or returns that flat
+// array.
 
-/** The intro group's id. Never a block id: block ids are UUIDs or authored
- * slugs, and an intro is not a block. */
-export const INTRO_GROUP_ID = "__intro__";
-
-export type BlockGroup = {
-  /** `INTRO_GROUP_ID` for the intro, else the chapter heading's block id. */
-  id: string;
-  /** The chapter's level-1 heading; null for the intro. */
-  heading: HeadingBlock | null;
-  /** Half-open range [start, end) into the flat array, heading included. */
-  start: number;
-  end: number;
-  /** The blocks under the heading (the heading itself excluded). */
-  blocks: LessonBlock[];
-};
-
-export function isChapterHeading(block: LessonBlock): block is HeadingBlock {
-  return block.kind === "theory" && block.type === "heading" && block.level === 1;
-}
-
-/** The intro group first (always present, possibly empty), then one group
- * per level-1 heading, in document order. Level-2 headings are ordinary
- * blocks and stay inside their chapter. */
-export function groupChapters(blocks: readonly LessonBlock[]): BlockGroup[] {
-  const groups: BlockGroup[] = [{ id: INTRO_GROUP_ID, heading: null, start: 0, end: 0, blocks: [] }];
-  blocks.forEach((block, index) => {
-    if (isChapterHeading(block)) {
-      groups[groups.length - 1].end = index;
-      groups.push({ id: block.id, heading: block, start: index, end: index, blocks: [] });
-    } else {
-      groups[groups.length - 1].blocks.push(block);
-    }
-  });
-  groups[groups.length - 1].end = blocks.length;
-  return groups;
-}
+export { INTRO_GROUP_ID, groupChapters, isChapterHeading };
+export type { BlockGroup, HeadingBlock };
 
 /** Inserts `block` at the end of the group `groupId`. An unknown group id
  * returns the array unchanged. */
@@ -115,7 +87,7 @@ export function moveBlock(blocks: readonly LessonBlock[], activeId: string, over
 }
 
 /** Number of blocks under a chapter's heading, which a chapter delete
- * removes along with the heading — the count the confirm states. */
+ * removes along with the heading вЂ” the count the confirm states. */
 export function chapterBlockCount(blocks: readonly LessonBlock[], chapterId: string): number {
   const group = groupChapters(blocks).find((g) => g.id === chapterId);
   return group && group.heading ? group.blocks.length : 0;

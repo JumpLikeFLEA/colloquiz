@@ -3766,3 +3766,16 @@ Appended to in the same commit as the change it records. Referenced from
   interim / after slot, with a toast. Studio only; existing classes and tokens; no new colours. 360px not
   measured: one 14px icon in a row that already holds a grip, two chevrons and a delete. Do not add a
   duplicate to a chapter header without redoing 0263.
+- Collapsible chapters (2026-11-29, ad hoc, docs/decisions/0264). On the lesson page and in the
+  Studio preview, a level-1 heading and the blocks under it are one native `<details open>`: the
+  summary row (`min-h-11`, reading width, the brand focus ring, no marker) holds a rotating `▼`, the
+  heading (centred at `lg`, as 0043 set) and, at the right, "answered/total" in `text-xs
+  text-muted-foreground tabular-nums` or a `text-success` ✓ once every exercise is answered; a chapter
+  without exercises shows nothing. Open on every load, nothing stored. The blocks sit in an inner
+  flex div with the column's gap. The intro and a lesson with no level-1 heading render as before.
+  The answer review's links open the chapter they point into. In Studio's lesson editor a chapter's
+  title folds it and a `Pencil` icon ("Edit chapter title") opens the heading form. Existing classes
+  and tokens; no new colours. `npm run budget:local`: free lesson 267,198 → 267,853 B of 268,288,
+  applied-practice 295,811 → 296,466 of 296,960. NOT measured at 360px or in a browser (no seeded
+  lesson has a chapter); do not call this verified on a phone yet. Do not put `display: flex` on
+  the `<details>`, and do not count a wrong answer as unanswered.

@@ -95,6 +95,11 @@ export const alliengllCopy = {
     // PLAY-019 (docs/decisions/0210): beside the pill of an exercise answered
     // on an earlier visit. Its inputs stay empty; answering again is optional.
     answeredBefore: "Answered before",
+    // docs/decisions/0264: a collapsible chapter's summary row. "answered",
+    // not "correct", as in the exercise pill (0079 D6).
+    chapterAnswered: "answered",
+    chapterAllAnswered: "all answered",
+    chapterToggle: "Show or hide this chapter",
     // The voice task's strings live in lib/alliengll/voiceCopy.ts, loaded
     // only with a voice block (VOICE-005, docs/decisions/0111).
   },
