@@ -176,10 +176,26 @@ Evidence:
   out. The next three runs passed, the second covering 49 files and 518 tests. A cold-transform
   timeout is a hypothesis, not checked against the tree before this change.
 
+### Step 4: Studio's "Exercise" pill (done)
+
+- `/studio/voice` marks a take recorded on a `singleCheck` block with a muted "Exercise" pill
+  beside Cohort / Self-paced. It is decided from the lesson version the take was recorded against
+  (`isExerciseTake`, `lib/voice/analysis/exerciseBlock.ts`), read as 114's SQL reads
+  `b->>'singleCheck'`, so the list and the database agree. A failed version read drops the pill,
+  never the list.
+
+Evidence:
+- `lib/voice/analysis/exerciseBlock.test.ts` (4 cases, the weekly and compare tasks as controls)
+  passes; `npm run check` exit 0, `npm test` 245 files, 2817 tests passed.
+- `scripts/voice-exercise-local-run.ts`, now with an editor of the course and the closed learner's
+  weekly take as the control. Printed: `studio list: scrollWidth/innerWidth 360/360, main 360/360;
+  rows 3, with "Exercise" 2`, and `cleanup: left courses 0, takes 0, sends 0, users 0`. The other
+  lines matched step 3's.
+- Not measured: 1280px, dark mode, the detail page (unchanged).
+
 ## Not done yet
 
 - Step 2: apply migration 114 to hosted, through the gate.
-- Step 4: the Studio list's "Exercise" pill.
 - Step 5: the level plumbing.
 - Step 6: the v2 instructions, and the bench with sign-off.
 - Step 7: `docs/handoff.md` and `docs/ui-decisions.md`.

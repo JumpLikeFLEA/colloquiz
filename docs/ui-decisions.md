@@ -3733,3 +3733,11 @@ Appended to in the same commit as the change it records. Referenced from
   360/360 anonymous, loaded, two takes, confirm open, checked, paused (check back), closed, closed
   after a reload, and failed. Not measured: 1280px, dark mode, a phone. Do not check on the first
   tap, and do not draw Check while the panel has not reported a reopening status.
+- Studio AI feedback list: "Exercise" pill (2026-11-29, ad hoc, docs/decisions/0261 step 4). A row on
+  `/studio/voice` whose take was recorded on a voice exercise (`singleCheck`) gains a muted "Exercise"
+  pill (`bg-muted text-muted-foreground`, the Cohort / Self-paced pill's classes) after that pill. It
+  is read from the lesson version the take was recorded against, not the current one. Existing classes
+  and tokens; no new colours. Measured (`scripts/voice-exercise-local-run.ts`, local stack, Edge, an
+  editor): `scrollWidth/innerWidth` 360/360 and `main` 360/360; rows 3, with "Exercise" 2 (the weekly
+  take is the control). Not measured: 1280px, dark mode. Do not decide the pill from the lesson's
+  current version: an edited block would relabel old takes.

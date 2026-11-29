@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LESSON_TARGET_COLUMNS, courseLinkLessonIds, toLessonTargets, type LessonTargets } from "./lessonTargets";
 import { voiceTaskInfo, type VoiceTaskInfo } from "./context";
+import { isExerciseTake } from "./exerciseBlock";
 import { VOICE_LIST_PAGE_SIZE, toVoiceListRow, type VoiceListFilters, type VoiceListRow } from "./studioList";
 
 /**
@@ -36,6 +37,8 @@ export type ListItem = VoiceListRow & {
   courseTitle: string;
   lessonTitle: string;
   learner: string;
+  /** Recorded on a voice exercise with one AI check (docs/decisions/0261 Decision 6). */
+  exercise: boolean;
 };
 
 /** Contact labels for some users, from SECURITY DEFINER SQL. A failed read gives "" (the page shows "Unknown"). */
@@ -68,7 +71,7 @@ export async function listAnalysedTakes(
   let query = supabase
     .from("voice_analyses")
     .select(
-      "submission_id, status, hidden_at, created_at, instruction, voice_submissions!submission_id!inner(id, user_id, course_id, lesson_id, block_id, enrolment_id, object_name, submitted_at)",
+      "submission_id, status, hidden_at, created_at, instruction, voice_submissions!submission_id!inner(id, user_id, course_id, lesson_id, block_id, lesson_version_id, enrolment_id, object_name, submitted_at)",
       { count: "exact" },
     )
     .order("created_at", { ascending: false })
@@ -83,11 +86,23 @@ export async function listAnalysedTakes(
   });
   if (rows.length === 0) return { items: [], total: count ?? 0 };
 
-  const [courses, lessons, labels] = await Promise.all([
+  // 0261: the version each take was recorded against, to tell an exercise's take apart.
+  const versionOf = new Map<string, string>();
+  for (const r of data ?? []) {
+    const s = (r as { voice_submissions?: unknown }).voice_submissions;
+    const sub = (Array.isArray(s) ? s[0] : s) as { id?: unknown; lesson_version_id?: unknown } | null | undefined;
+    if (typeof sub?.id === "string" && typeof sub.lesson_version_id === "string") versionOf.set(sub.id, sub.lesson_version_id);
+  }
+
+  const [courses, lessons, labels, versions] = await Promise.all([
     supabase.from("courses").select("id, title").in("id", [...new Set(rows.map((r) => r.courseId))]),
     supabase.from("lessons").select("id, title").in("id", [...new Set(rows.map((r) => r.lessonId))]),
     contactLabels(rows.map((r) => r.userId)),
+    supabase.from("lesson_versions").select("id, document").in("id", [...new Set(versionOf.values())]),
   ]);
+  // A failed version read costs the "Exercise" pill, never the list.
+  if (versions.error) console.error("voice list versions:", versions.error.message);
+  const documentOf = new Map((versions.data ?? []).map((v) => [v.id as string, v.document as unknown]));
   if (courses.error) throw new Error(courses.error.message);
   if (lessons.error) throw new Error(lessons.error.message);
   const courseTitle = new Map((courses.data ?? []).map((c) => [c.id as string, c.title as string]));
@@ -100,6 +115,7 @@ export async function listAnalysedTakes(
       courseTitle: courseTitle.get(r.courseId) ?? "Unknown course",
       lessonTitle: lessonTitle.get(r.lessonId) ?? "Unknown lesson",
       learner: labels.get(r.userId) || "Unknown learner",
+      exercise: isExerciseTake(documentOf.get(versionOf.get(r.submissionId) ?? ""), r.blockId),
     })),
   };
 }

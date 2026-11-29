@@ -10,6 +10,8 @@
  *   fresh   nothing sent yet: records, checks, and is shown the check coming back once paused;
  *   closed  a checked take whose analysis is in progress: no recorder, after a reload too;
  *   failed  a checked take whose analysis failed: "You can check again".
+ * and an editor of the course, who reads Studio's AI feedback list (0261 step 4): the closed
+ * learner's exercise take carries "Exercise", and the same learner's weekly take (the control) does not.
  * It then builds and serves the app (scripts/localServer.ts, the budget's build stamp), drives Edge at
  * 360px with a fake microphone, prints `scrollWidth/innerWidth` and what each state shows, then
  * deletes every row, object and user it made and prints the counts.
@@ -29,7 +31,7 @@ type Seed = {
   courseId: string;
   lessonId: string;
   path: string;
-  users: Record<"fresh" | "closed" | "failed", { id: string; email: string }>;
+  users: Record<"fresh" | "closed" | "failed" | "editor", { id: string; email: string }>;
   objects: string[];
 };
 
@@ -76,16 +78,22 @@ async function seed(admin: SupabaseClient, url: string, anon: string): Promise<S
   must(await admin.from("lessons").update({ published_version_id: version.id }).eq("id", lesson.id).select("id"), "publish");
 
   const users = {} as Seed["users"];
-  for (const name of ["fresh", "closed", "failed"] as const) {
+  for (const name of ["fresh", "closed", "failed", "editor"] as const) {
     const email = `${tag}-${name}@verify.test`;
     const created = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
     if (created.error || !created.data.user) throw new Error(`user ${name}: ${created.error?.message ?? "no user"}`);
     users[name] = { id: created.data.user.id, email };
   }
 
-  // closed and failed: a real Check through the RPC, under each learner's own session.
+  must(
+    await admin.from("course_editors").insert({ course_id: course.id, user_id: users.editor.id, granted_by: users.editor.id }).select("user_id"),
+    "editor grant",
+  );
+
+  // closed and failed: a real Check through the RPC, under each learner's own session. closed also
+  // sends the weekly task, the control for Studio's "Exercise" pill.
   const objects: string[] = [];
-  for (const name of ["closed", "failed"] as const) {
+  for (const [name, block] of [["closed", "ex1"], ["failed", "ex1"], ["closed", "vt1"]] as const) {
     const client = createClient(url, anon, { auth: { persistSession: false } });
     const signedIn = await client.auth.signInWithPassword({ email: users[name].email, password: PASSWORD });
     if (signedIn.error) throw new Error(`sign in ${name}: ${signedIn.error.message}`);
@@ -94,10 +102,11 @@ async function seed(admin: SupabaseClient, url: string, anon: string): Promise<S
     must(await client.storage.from(BUCKET).upload(objectName, OGG, { contentType: "audio/ogg" }), `upload ${name}`);
     objects.push(objectName);
     const res = must(
-      await client.rpc("submit_voice_recording", { p_submission_id: sub, p_lesson_id: lesson.id, p_block_id: "ex1", p_object_name: objectName }),
-      `check ${name}`,
+      await client.rpc("submit_voice_recording", { p_submission_id: sub, p_lesson_id: lesson.id, p_block_id: block, p_object_name: objectName }),
+      `check ${name} ${block}`,
     ) as { ok: boolean; error?: string; analysed?: boolean };
     if (!res.ok || !res.analysed) throw new Error(`check ${name}: ${JSON.stringify(res)}`);
+    // closed's two takes (the exercise and the weekly control) stay in progress; failed's fails.
     if (name === "closed") {
       // In progress, with a lease far ahead, so no status poll reclaims and pauses it during the run.
       must(
@@ -241,6 +250,27 @@ async function main(): Promise<void> {
       await report(page, "closed, reloaded");
       const weekly = await page.locator("#voice-vt1").getByRole("button", { name: "Record" }).count();
       console.log(`closed, control: the weekly task's Record ${weekly}`);
+    }
+
+    // Studio, as the editor: the list marks the exercise's takes only.
+    {
+      const page = await (await ctx()).newPage();
+      await page.goto(`${origin}/login`, { waitUntil: "networkidle" });
+      await page.fill("#email", s.users.editor.email);
+      await page.fill("#password", PASSWORD);
+      await page.click("button[type=submit]");
+      await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20_000 });
+      await page.goto(`${origin}/studio/voice?course=${s.courseId}`, { waitUntil: "networkidle" });
+      const rows = page.locator("main ul > li");
+      const total = await rows.count();
+      const marked = await rows.filter({ has: page.getByText("Exercise", { exact: true }) }).count();
+      const mainWidth = await page.evaluate(() => {
+        const m = document.querySelector("main");
+        return m ? `${m.scrollWidth}/${m.clientWidth}` : "none";
+      });
+      console.log(
+        `studio list: scrollWidth/innerWidth ${await width(page)}, main ${mainWidth}; rows ${total}, with "Exercise" ${marked}`,
+      );
     }
 
     // failed: the check comes back.
