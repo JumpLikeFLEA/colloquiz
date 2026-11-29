@@ -127,7 +127,27 @@ Two notes from the runs:
   scripts pass to `voice_analysis_finish` (096's script prints it too). `finish` still returns
   true.
 
-Not applied to hosted. That goes through the hosted-apply gate, with the owner's go-ahead.
+**Applied to hosted 2026-11-29**, through the hosted-apply gate, at the owner's go-ahead:
+- Local, re-run that day: 114 applied twice (exit 0). The 114, 073, 094, 096, 097 and 112
+  verifies all PASS (counts as above). `npm run check` exit 0, and `npm test` 246 files and 2826
+  tests passed.
+- Print rule: latest migration `114_voice_single_check.sql`; latest `delete_my_account` body
+  `112_notebook.sql`. No later migration re-emits the three functions after 096, 073 and 094.
+- Probe before: `migration list --linked` showed 001-113 applied and 114 remote-empty. The three
+  functions existed with 114's signatures, and none contained `already_checked`, `ai_only_task`
+  or `singleCheck`. `voice_analyses`, `voice_submissions` and `voice_analysis_sends` existed.
+- Not destructive: only `CREATE OR REPLACE` with unchanged signatures, plus the same
+  REVOKE/GRANT.
+- Applied with `db query --linked -f` (exit 0) and recorded with `migration repair --status
+  applied 114` (exit 0). `migration list` then showed 114/114.
+- Probe after: `submit_voice_recording` contains `already_checked`, `save_voice_feedback`
+  contains `ai_only_task`, and all three read `singleCheck`.
+- Verify on hosted: exit 0. The hosted run prints no notices, so a copy with its last assertion
+  set to `'99'` was run as well. It failed there, with `VOICE-0261 FAIL: no feedback row was
+  written for the exercise take (got 0, want 99)`, which proves the clean run reached every
+  assertion (the 0214 precedent).
+- After: 0 `v114-%` courses, 0 `v114-%@verify.test` users, 0 `voice_submissions` and 0
+  `voice_analyses`.
 
 ## Step 3, as built (2026-11-29): the route and the recorder
 
@@ -209,7 +229,7 @@ B1; v2 with no level sends none) pass: `vitest run lib/voice/analysis` 19 files,
 
 ## Not done yet
 
-- Step 2: apply migration 114 to hosted, through the gate.
+- (Step 2 hosted apply: done 2026-11-29, see Step 2.)
 - Step 6: the v2 instructions, and the bench with sign-off.
 - Step 7: `docs/handoff.md` and `docs/ui-decisions.md`.
 - Follow-up card: the learner roster's "N sent · N answered" (063) will count exercise takes as
