@@ -472,8 +472,8 @@ paused. An exercise is AI only: it never enters the review queue, and the
 author sees it in Studio under Reviews › AI feedback. With the analysis off
 it is practice only. Still not scored and still outside completion. The
 analysis is also to read the course's level, so an A2 course is held to
-fewer errors than a B2 one. The plumbing is built; the v2 instructions that
-use it are written and benched, and wait for the owner's sign-off.
+fewer errors than a B2 one: the v2 instructions read it, live from
+2026-11-29 after a real-key bench and the owner's sign-off.
 
 Per-type scoring and normalisation decisions are settled in
 `docs/decisions/0008`–`0015`. Read those before changing any scoring

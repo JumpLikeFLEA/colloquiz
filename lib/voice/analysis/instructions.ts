@@ -8,9 +8,9 @@ import type { VoiceAnalysisInstruction } from "./schema";
  * `first`, `final` and `interim` are versioned apart because a change to one need not touch the others.
  */
 export const VOICE_ANALYSIS_INSTRUCTION_VERSIONS: Record<VoiceAnalysisInstruction, string> = {
-  first: "v1",
-  final: "v1",
-  interim: "v1",
+  first: "v2",
+  final: "v2",
+  interim: "v2",
 };
 
 /** `<instruction>-<version>`, as stored in voice_analyses.prompt_version and used as the file stem. */

@@ -227,7 +227,7 @@ Evidence:
 Evidence: `level.test.ts`, the request and pipeline cases (v1 sends no level; v2 sends and stores
 B1; v2 with no level sends none) pass: `vitest run lib/voice/analysis` 19 files, 263 tests.
 
-### Step 6: the v2 drafts and the bench (written and benched; NOT live)
+### Step 6: the v2 instructions and the bench (live from 2026-11-29)
 
 - `prompts/voice-analysis/{first,final,interim}-v2.md` are v1 with four changes, and nothing else
   (`instructions.test.ts` strips the four and compares the rest with v1 byte for byte):
@@ -237,7 +237,7 @@ B1; v2 with no level sends none) pass: `vitest run lib/voice/analysis` 19 files,
   - a "Level" section, the same text in all three files. It covers what each of A2, B1 and B2
     lists, how explanations are worded, and the A2 tie-break for `main_error`. Missing means
     B1. The level is never mentioned to the learner, and the Never list holds at every level.
-- `instructions.ts` keeps every kind at v1, so no live analysis changes.
+- `instructions.ts` kept every kind at v1 until the sign-off below.
 
 Bench: `scripts/voice-instructions-run.ts --level`, claude-sonnet-5-5, on the three owner takes
 (`authored/voice-bench/stt-2026-11-20`, gitignored). It ran twice:
@@ -273,9 +273,13 @@ Errors listed per take: v1 with no level, then v2 at A2 / B1 / B2.
   which is v1's unchanged text. Run B paired none. Hypothesis, not checked: final-v1 does the same
   at times. That would make it a v1 issue for a later version, not a reason to hold v2.
 
-**Sign-off pending.** Going live is one change: `first`, `final` and `interim` to "v2" in
-`instructions.ts`, plus its label test. It waits for the owner to sign off on these results
-(Decision 8). The partner's review of the Level wording is still owed either way.
+**Signed off by the owner on 2026-11-29** ("go, switch to v2"). `instructions.ts` now sets `first`,
+`final` and `interim` to "v2", so every new analysis is sent `<course_level>` and stores its
+`level`. Rows stored earlier keep `*-v1` and their v1 text. The v2 header comments were amended to
+say so before any row recorded `*-v2` (the 0188 Decision 8 precedent); the model never sees them.
+The 0229 byte-for-byte test now reads `interim-v1.md` by name. `npm run check` exit 0, `npm test`
+246 files, 2833 tests passed. The partner's review of the Level wording is still owed; a change to
+it is a v3.
 
 ### Step 7: docs (done)
 
@@ -284,7 +288,6 @@ Errors listed per take: v1 with no level, then v2 at A2 / B1 / B2.
 
 ## Not done yet
 
-- Owner sign-off on the step 6 bench, then the version flip (see Step 6).
 - The partner's review of the v2 Level wording.
 - Follow-up card: the learner roster's "N sent · N answered" (063) will count exercise takes as
   sent and never answered.

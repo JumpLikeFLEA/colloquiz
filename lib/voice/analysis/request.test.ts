@@ -142,8 +142,8 @@ describe("buildUserMessage", () => {
 
 describe("promptVersionLabel", () => {
   it("joins the instruction and the version", () => {
-    expect(promptVersionLabel("first")).toBe("first-v1");
-    expect(promptVersionLabel("final")).toBe("final-v1");
+    expect(promptVersionLabel("first")).toBe("first-v2");
+    expect(promptVersionLabel("final")).toBe("final-v2");
   });
 });
 

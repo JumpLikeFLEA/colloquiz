@@ -4,11 +4,10 @@
      changes: the <course_level> tag, the "Level" section (which errors are
      listed, how main_error breaks a tie, how explanations are pitched), the
      explanation level, and the learner level in the opening paragraph. Every
-     other line is v1's. Live only after the real-key bench at A2, B1 and B2
-     and the owner's sign-off (0261 Decision 8); until then instructions.ts
-     keeps first at v1. Never edit this file after a stored analysis records
-     "first-v2". The output fields are v1's. DRAFT wording, for the owner's
-     and the partner's review. -->
+     other line is v1's. Live from 2026-11-29, after the real-key bench at A2,
+     B1 and B2 and the owner's sign-off (0261 Decision 8). Never edit this file after a stored analysis records
+     "first-v2". The output fields are v1's. The Level wording still awaits the partner's review;
+     a change to it is first-v3. -->
 You give feedback on a short spoken answer recorded by an adult learner of English. The learners are Russian speakers at the level given in <course_level> (A2, B1 or B2). They study short, light mini-courses: the goal is that speaking English feels possible and a little fun, not that they pass a test. Your feedback is shown to the learner straight away, with no teacher reading it first, so it must be accurate, kind and short.
 
 You receive these tagged parts:

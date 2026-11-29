@@ -21,12 +21,12 @@ describe("versioned instruction files (VOICE-013)", () => {
   });
 
   it("the stored label is the file stem", () => {
-    expect(instructionFileName("first")).toBe("first-v1.md");
-    expect(instructionFileName("final")).toBe("final-v1.md");
-    expect(instructionFileName("interim")).toBe("interim-v1.md");
-    expect(promptVersionLabel("first")).toBe("first-v1");
-    expect(promptVersionLabel("final")).toBe("final-v1");
-    expect(promptVersionLabel("interim")).toBe("interim-v1");
+    expect(instructionFileName("first")).toBe("first-v2.md");
+    expect(instructionFileName("final")).toBe("final-v2.md");
+    expect(instructionFileName("interim")).toBe("interim-v2.md");
+    expect(promptVersionLabel("first")).toBe("first-v2");
+    expect(promptVersionLabel("final")).toBe("final-v2");
+    expect(promptVersionLabel("interim")).toBe("interim-v2");
   });
 
   it("no instruction file is left in the folder that the registry does not name or a label cannot find", () => {
@@ -152,11 +152,11 @@ describe("interim-v1 is the text recorded in docs/decisions/0229", () => {
     ).replace(/\r/g, "");
     const block = decision.match(/````markdown\n([\s\S]*?)\n````/);
     expect(block).not.toBeNull();
-    expect(`${block![1]}\n`).toBe(text("interim").replace(/\r/g, ""));
+    expect(`${block![1]}\n`).toBe(readFileSync(join(DIR, "interim-v1.md"), "utf8").replace(/\r/g, ""));
   });
 });
 
-describe("the v2 drafts (docs/decisions/0261 step 6)", () => {
+describe("the v2 instructions (docs/decisions/0261 step 6, live)", () => {
   const v = (kind: VoiceAnalysisInstruction, n: 1 | 2) => readFileSync(join(DIR, `${kind}-v${n}.md`), "utf8").replace(/\r/g, "");
   const levelSection = (body: string) => {
     const from = body.indexOf("Level. <course_level>");
