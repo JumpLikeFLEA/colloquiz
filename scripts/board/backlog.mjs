@@ -6363,6 +6363,29 @@ export const CARDS = [
     ],
     notes: 'From docs/decisions/0261 "Not done yet". Self-paced takes have no enrolment and are not in these counts today; that is unchanged.',
   },
+  // Owner, 2026-11-29: found on the first `npm run e2e` of a freshly set-up machine.
+  {
+    key: 'OPS-046',
+    title: 'Onboarding quiz e2e: question-text locators clash with Next\'s route announcer',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3520,
+    dependsOn: [],
+    goal:
+      'e2e/onboardingQuiz.spec.ts finds each quiz question with page.getByText("<question>"). After a client-side navigation, Next copies the new page\'s heading into its aria-live ' +
+      'route announcer (<div id="__next-route-announcer__">), so the same text can exist twice and Playwright\'s strict mode fails the locator. Observed 2026-11-29: the full `npm run e2e` ' +
+      'printed 1 failed, 2 skipped, 77 passed; the failure was [chromium-pixel] "landing → Q1 → Q2 → Q3 → result…" at line 34 (the Q3 text), resolving to 2 elements, the second the announcer. ' +
+      '`npm run e2e -- e2e/onboardingQuiz.spec.ts --repeat-each=3` then printed 44 passed. Hypothesis, unverified: the failure depends on whether the announcer has been filled when the ' +
+      'assertion runs, so it is a timing race in the spec, not an app bug. The fix scopes the locators so the announcer can never match.',
+    acceptance: [
+      'The race is reproduced or bounded first: `npm run e2e -- e2e/onboardingQuiz.spec.ts --repeat-each=10` before the change, failures counted and printed (zero is a valid result, recorded as such).',
+      'Every question-text locator in e2e/onboardingQuiz.spec.ts (Q1, Q2, every Q3, and the Russian test\'s) is scoped so the route announcer cannot match: a role-based locator (heading or the step\'s own landmark) or a locator under <main>. No timeout raised, no retry added, no test skipped.',
+      'Every other spec under e2e/ is checked for the same pattern (a getByText of text that is also a page heading reached by client navigation); each hit is fixed the same way or listed as not affected, with the reason.',
+      'After: `npm run e2e -- e2e/onboardingQuiz.spec.ts --repeat-each=10` prints 0 failed in both webkit-iphone and chromium-pixel, and a full `npm run e2e` prints 0 failed (counts printed).',
+    ],
+    notes: 'Test-only: no app code changes. If the announcer turns out not to be the cause, record what is and stop before changing the app.',
+  },
 ];
 
 export function rankOf(key) {
