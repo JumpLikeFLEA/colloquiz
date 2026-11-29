@@ -6339,6 +6339,30 @@ export const CARDS = [
     ],
     notes: 'Drop the card if the owner prefers the full history.',
   },
+  // Owner, 2026-11-29: the follow-up docs/decisions/0261 named (voice exercises, migration 114).
+  {
+    key: 'VOICE-019',
+    title: 'Learners roster: voice exercises do not count as sent and never answered',
+    milestone: 'M4',
+    epic: 'VOICE',
+    type: 'task',
+    rank: 4250,
+    dependsOn: [],
+    goal:
+      'A voice exercise (a voice task with singleCheck: true, docs/decisions/0261) is AI only: review_queue skips it and save_voice_feedback refuses it with ai_only_task (migration 114). ' +
+      'learner_roster() (latest body 075) still counts every voice_submissions row of an enrolment in voices_sent and only published feedback in voices_answered, so a cohort learner who checks an exercise ' +
+      'shows on /studio/learners as "N sent · N answered" with a gap that can never close. Hypothesis, to confirm on the local stack first: the learner page (/studio/learners/[userId]) shows the same take ' +
+      'with a Waiting pill for the same reason. The fix leaves exercise takes out of the teacher-review counts, read from the take\'s lesson version as 114 reads it (b->>\'singleCheck\').',
+    acceptance: [
+      'Reproduced first on the local stack: a cohort enrolee with one weekly take (no feedback) and one checked exercise take prints voices_sent 2, voices_answered 0 from learner_roster() before the change (printed).',
+      'A migration re-emits learner_roster() from its latest body (print rule, CLAUDE.md M3 section header) so voices_sent and voices_answered count only takes whose block is not singleCheck; every change is marked. After: the same fixture prints voices_sent 1, voices_answered 0, and the weekly take, once its feedback is published, prints 1 / 1 (the positive control).',
+      'The learner page: whether an exercise take shows a Waiting pill is checked and printed. If it does, the same rule applies there (it reads as AI feedback, not Waiting); if it does not, the evidence says so.',
+      'Verify script with the full protocol: an editor of the course sees the corrected counts, a non-editor sees no row, a self-paced exercise take (no enrolment) changes nothing, and a lesson version edited after the take is read from the take\'s own version. Earlier verify scripts for functions the migration touches re-run PASS.',
+      'Applied to hosted only through the hosted-apply gate, with its evidence in the card.',
+      '/studio/learners measured at 360px with the fixture (scrollWidth/innerWidth printed).',
+    ],
+    notes: 'From docs/decisions/0261 "Not done yet". Self-paced takes have no enrolment and are not in these counts today; that is unchanged.',
+  },
 ];
 
 export function rankOf(key) {
