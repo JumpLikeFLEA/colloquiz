@@ -96,9 +96,42 @@ The course level is not sent to the model. `load()` in `lib/voice/analysis/serve
 - Until step 2 the database does not read `singleCheck`, so an exercise published now behaves
   like a weekly task. Publish none before migration 114 is applied.
 
+## Step 2, as built (2026-11-29): migration 114
+
+`supabase/migrations/114_voice_single_check.sql` re-emits three functions, each copied verbatim
+from its latest body, with every change marked "114":
+- `submit_voice_recording` (from 096) adds `already_checked` and the exercise cap refusal;
+- `review_queue` (from 073) skips `singleCheck` slots;
+- `save_voice_feedback` (from 094) adds `ai_only_task`.
+
+No table, column, policy or grant changes.
+
+Evidence, local stack (`supabase_db_colloquiz`):
+- Applied twice, exit 0 both times. Re-applied with `docker cp` and `psql -f`, exit 0.
+- `supabase/verify/114_voice_single_check.sql`: `VOICE-0261 PASS: 114 full protocol (33 asserted
+  cells)`.
+- Re-run after 114:
+  - 073: `AUTH-019 PASS`
+  - 094: `VOICE-010 PASS: 094 full protocol (83 asserted cells)`
+  - 096: `VOICE-011 PASS: 096 full protocol (100 asserted cells)`
+  - 097: `VOICE-012 PASS: 097 full protocol (59 asserted cells)`
+  - 112: `PROG-012 PASS: 112 full protocol (114 asserted cells)`
+- The repo has no verify script for 060 or 062.
+- A read-only count after the runs: 0 courses and 0 users with the `v114-` prefix.
+
+Two notes from the runs:
+- **112 printed FAIL once** when it was piped through PowerShell's `Get-Content -Raw`. The
+  Cyrillic note test got mojibake, so 500 letters measured as more than 500. Run with `docker cp`
+  and `psql -f`, it passed. Run any verify script that holds non-ASCII text that way.
+- **The "notebook copy failed … has no kind" WARNING** comes from the stub result the verify
+  scripts pass to `voice_analysis_finish` (096's script prints it too). `finish` still returns
+  true.
+
+Not applied to hosted. That goes through the hosted-apply gate, with the owner's go-ahead.
+
 ## Not done yet
 
-- Step 2: migration 114 and its verify script.
+- Step 2: apply migration 114 to hosted, through the gate.
 - Step 3: the route and the recorder ("Check this take", the in-place confirm, "Check again",
   "Sign in to check").
 - Step 4: the Studio list's "Exercise" pill.
