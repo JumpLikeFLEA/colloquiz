@@ -139,8 +139,12 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Type the catalogue summary: one short sentence about what a learner gets.",
       "Choose a cover image. You can crop it before it uploads.",
       "Press **Save**. The **Catalogue card preview** below shows how the card looks.",
+      "Further down, in **Topics**, tick every topic that fits and press **Save topics**. Learners use topics to filter the catalogue.",
     ],
-    tips: ["Both are required to publish. If **Publish** refuses, check these first."],
+    tips: [
+      "The cover and summary are required to publish. If **Publish** refuses, check these first. Topics are optional.",
+      "A topic that has been retired stays on the course, shown under **Also tagged with retired topics**, and saving doesn't remove it.",
+    ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",
   },

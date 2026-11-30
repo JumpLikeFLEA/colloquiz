@@ -84,6 +84,11 @@ import { readFileSync } from "fs";
 import { CourseFileSchema, type CourseFile, type LessonFile } from "../lib/lessons/courseFile";
 import { parseLessonDocument } from "../lib/lessons";
 import { matchingPresentationWarning } from "../lib/items/matching";
+import {
+  applyImportTopics,
+  importTopicsMessage,
+  unusableTopicCodes,
+} from "../lib/topics/courseTopics";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -202,6 +207,24 @@ async function run() {
   printMatchingPresentationWarnings(course);
 
   const supabase = createClient(url!, key!);
+
+  // AUTH-028: before anything is written, check the file's topic codes against the
+  // database (read-only), so a bad code fails the run with nothing half-imported.
+  // The write step below re-checks inside _apply_course_topics.
+  const listActiveCodes = async (): Promise<string[]> => {
+    const { data, error } = await supabase.from("topics").select("code").is("archived_at", null);
+    if (error) die(`topics read failed: ${error.message}`);
+    return (data ?? []).map((r) => r.code as string);
+  };
+  if (course.topics !== undefined) {
+    const { data: topicRows, error: topicsErr } = await supabase.from("topics").select("code, archived_at");
+    if (topicsErr) die(`topics read failed: ${topicsErr.message}`);
+    const rows = (topicRows ?? []).map((r) => ({ code: r.code as string, archivedAt: (r.archived_at as string | null) ?? null }));
+    const problem = unusableTopicCodes(course.topics, rows);
+    if (problem.unknown.length || problem.retired.length) {
+      die(`topics: ${importTopicsMessage(problem, rows.filter((r) => r.archivedAt === null).map((r) => r.code))}`);
+    }
+  }
 
   // 1. Resolve (not write) the course row, to compute the plan against real state.
   const { data: existingCourse, error: courseReadErr } = await supabase
@@ -323,6 +346,19 @@ async function run() {
       .eq("id", courseId);
     if (updateCourseErr) die(`course update failed: ${updateCourseErr.message}`);
   }
+
+  // AUTH-028: absent `topics` leaves the course's links untouched.
+  const topicsOutcome = await applyImportTopics(
+    course.topics,
+    async (codes) => {
+      const { data, error } = await supabase.rpc("_apply_course_topics", { p_course_id: courseId, p_codes: codes });
+      if (error) return { ok: false, error: error.message };
+      return (data ?? {}) as { ok?: boolean; error?: string; code?: string };
+    },
+    listActiveCodes,
+  );
+  if (topicsOutcome.status === "failed") die(`topics: ${topicsOutcome.message}`);
+  if (topicsOutcome.status === "applied") console.log(`Topics applied: ${topicsOutcome.count}.`);
 
   for (const plan of plans) {
     const { lesson } = plan;

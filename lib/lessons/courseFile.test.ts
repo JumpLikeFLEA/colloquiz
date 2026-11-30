@@ -40,3 +40,23 @@ describe("CourseFileSchema duplicate-slug check", () => {
     expect(result.success).toBe(false);
   });
 });
+
+// AUTH-028 (docs/decisions/0274): the optional `topics` field is shape-only here.
+describe("CourseFileSchema topics", () => {
+  const base = { slug: "c", title: "C", level: "B1", lessons: [{ slug: "l", title: "L", document: [] }] };
+
+  it("accepts an absent field, an empty list and several code-shaped strings", () => {
+    expect(CourseFileSchema.safeParse(base).success).toBe(true);
+    expect(CourseFileSchema.safeParse({ ...base, topics: [] }).success).toBe(true);
+    expect(CourseFileSchema.safeParse({ ...base, topics: ["songs", "idioms", "work-and-career"] }).success).toBe(true);
+  });
+
+  it("rejects a malformed code, a non-array and a duplicate", () => {
+    for (const topics of [["Songs"], ["a b"], ["-x"], [""], "songs", [1]]) {
+      expect(CourseFileSchema.safeParse({ ...base, topics }).success).toBe(false);
+    }
+    const dup = CourseFileSchema.safeParse({ ...base, topics: ["songs", "songs"] });
+    expect(dup.success).toBe(false);
+    if (!dup.success) expect(dup.error.issues[0].path).toEqual(["topics", 1]);
+  });
+});

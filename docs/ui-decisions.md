@@ -3851,3 +3851,13 @@ Appended to in the same commit as the change it records. Referenced from
   budget:local`: true-or-false 273,858 to 274,071 B of 274,432, applied-practice 302,471 to 302,684 of
   303,104. Not measured: a phone, Safari. Do not draw a theory-only chapter as done without data that it
   was read, and do not shrink sheet rows below 44px.
+- Course page: "Topics" section (2026-11-30, AUTH-028, docs/decisions/0274). Studio only, between the course
+  details and the Catalogue card: a `rounded-2xl border bg-card p-4` card headed "Topics", a muted line, one
+  `min-h-11` row per active topic (a native 20px `accent-brand` checkbox and "English · Русский", wrapping),
+  a `bg-brand` "Save topics" button disabled until a change, and a muted `text-xs` line "Also tagged with
+  retired topics: …" when the course has any. With no topic the card is one muted line saying who can add
+  them. The list and button sit in `WriteArea`, so a lapsed seat sees them disabled. Existing classes and
+  tokens; no new colours. 360px NOT measured (no dev server was started from the session, see the
+  avoid-next-dev-process-storm note): run `npm run viewport360 -- --base=<origin> --as=<editor> --expect="Topics"
+  /studio/courses/<id>` with 0, 3 and 8 topics ticked and one retired. Do not show retired topics as
+  checkboxes: saving cannot remove them.

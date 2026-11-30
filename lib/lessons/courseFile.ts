@@ -42,10 +42,21 @@ export const CourseFileSchema = z
     subtitle: authoredString(1).optional(),
     description: authoredString(1, { allowNewlines: true }).optional(),
     level: z.enum(CEFR_LEVELS),
+    // AUTH-028 (docs/decisions/0274): topic codes from Studio's Topics page. Shape only
+    // here (offline); whether a code exists and is active is checked against the
+    // database by the importer. Absent leaves the course's topics untouched.
+    topics: z.array(slugField()).optional(),
     status: z.enum(["draft", "published"]).default("draft"),
     lessons: z.array(LessonFileSchema).min(1),
   })
   .superRefine((course, ctx) => {
+    const seenTopics = new Set<string>();
+    (course.topics ?? []).forEach((code, index) => {
+      if (seenTopics.has(code)) {
+        ctx.addIssue({ code: "custom", path: ["topics", index], message: `duplicate topic "${code}" within this file` });
+      }
+      seenTopics.add(code);
+    });
     const seen = new Set<string>();
     course.lessons.forEach((lesson, index) => {
       if (seen.has(lesson.slug)) {

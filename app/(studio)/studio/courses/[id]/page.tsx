@@ -14,6 +14,9 @@ import { getLinkedStudents } from "@/lib/teacherLinksServer";
 import { CourseDetailView } from "./CourseDetailView";
 import { CourseGrantees } from "./CourseGrantees";
 import { ListedSwitch } from "./ListedSwitch";
+import { CourseTopicsSection } from "./CourseTopicsSection";
+import { getCourseTopicsView } from "@/lib/topics/courseTopicsServer";
+import { courseTopicChoices } from "@/lib/topics/courseTopics";
 import { getCourseListing } from "@/lib/listedCoursesServer";
 import { getAuthorSeats } from "@/lib/authorSeatsServer";
 
@@ -48,6 +51,7 @@ export default async function AdminCourseDetailPage({
     getGranteesSection(id),
   ]);
   if (!detail) notFound();
+  const topicsView = await getTopicsSection(id);
   const [listing, authors] = isAdmin
     ? await Promise.all([getListingSection(id), getAuthorOptions()])
     : [null, null];
@@ -59,6 +63,14 @@ export default async function AdminCourseDetailPage({
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       <CourseDetailView detail={detail} isAdmin={isAdmin} runs={runSummary} deleteBlockers={deleteBlockers} authors={authors} />
+      {topicsView && (
+        <CourseTopicsSection
+          courseId={id}
+          active={topicsView.active}
+          retiredLinked={topicsView.retiredLinked}
+          canManage={topicsView.canManage}
+        />
+      )}
       {listing && (
         <section className="mt-8 space-y-2 rounded-2xl border border-border bg-card p-4">
           <h2 className="text-lg font-semibold text-foreground">Catalogue</h2>
@@ -133,6 +145,18 @@ async function getGranteesSection(courseId: string) {
     }));
   } catch (e) {
     console.error("course editor: granted access:", e);
+    return null;
+  }
+}
+
+// AUTH-028: the Topics section. null when a read fails, so the editor renders without it
+// instead of an empty list that reads as "no topics exist".
+async function getTopicsSection(courseId: string) {
+  try {
+    const v = await getCourseTopicsView(courseId);
+    return { ...courseTopicChoices(v.topics, v.linked), canManage: v.canManage };
+  } catch (e) {
+    console.error("course editor: topics:", e);
     return null;
   }
 }

@@ -110,6 +110,7 @@ The assembled file (the maintainer builds it from your turns):
   "slug": "<course-slug>",
   "title": "...",
   "subtitle": "...",           // optional
+  "topics": ["songs"],         // optional; codes from Studio's Topics page. Absent leaves the course's topics as they are
   "description": "...",        // optional, may contain \n paragraph breaks
   "level": "A1"|"A2"|"B1"|"B2"|"C1"|"C2",
   "status": "draft",
