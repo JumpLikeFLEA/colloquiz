@@ -294,6 +294,56 @@ describe("lesson sidebar — the rail from xl", () => {
   });
 });
 
+describe("lesson sidebar — framed cards and chapter states (owner's mock, 2026-11-30)", () => {
+  // Three exercises over two chapters, so the heading's total has more than one row to add up.
+  const doc = [
+    heading("ch-a", "Warm up"),
+    { ...exercise, id: "x1" },
+    { ...exercise, id: "x2" },
+    heading("ch-b", "Wrap up"),
+    { ...exercise, id: "x3" },
+  ];
+
+  it("marks the current chapter, totals the rows' counts and keeps the course and notebook names", async () => {
+    stubMatchMedia(true);
+    render(<SignedInLessonPageClient {...common} document={doc} course={course} isSignedIn notebook={notebook} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    const rows = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("#chapter-"));
+    expect(rows).toHaveLength(2);
+
+    // The current chapter: aria-current="location", the violet pill, the current status circle.
+    expect(rows[0].getAttribute("aria-current")).toBe("location");
+    expect(rows[0].className).toContain("bg-brand");
+    expect(rows[0].firstElementChild!.className).toContain("border-current");
+    // Positive control: the not-started chapter is not current and draws the empty ring.
+    expect(rows[1].getAttribute("aria-current")).toBeNull();
+    expect(rows[1].className).not.toContain("bg-brand ");
+    expect(rows[1].firstElementChild!.className).toContain("border-border");
+
+    // The heading's total equals the sum of the rows' counts (0/2 + 0/1 = 0/3).
+    const counts = rows.map((r) => /(\d+)\/(\d+)/.exec(r.textContent!)!.slice(1).map(Number));
+    expect(counts).toEqual([
+      [0, 2],
+      [0, 1],
+    ]);
+    const total = nav.querySelector("[data-contents-total]")!;
+    const sum = counts.reduce(([a, t], [x, y]) => [a + x, t + y], [0, 0]);
+    expect(total.textContent).toBe(`${sum[0]}/${sum[1]} answered`);
+
+    expect(nav.querySelector("details[data-contents-course] summary")!.textContent).toContain("Lesson 1 of 3");
+    expect(within(nav).getByRole("link", { name: "Open your notebook" }).textContent).toBe("Open");
+  });
+
+  it("signed out: the second card holds only the course row, with no divider", async () => {
+    stubMatchMedia(true);
+    render(<LessonPageClient {...common} document={doc} course={course} isSignedIn={false} />);
+    const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    expect(nav.children).toHaveLength(2);
+    expect(nav.querySelector("hr")).toBeNull();
+    expect(within(nav).queryByText("Notebook")).toBeNull();
+  });
+});
+
 describe("selection in the sidebar", () => {
   function selectText(node: Node) {
     const range = document.createRange();

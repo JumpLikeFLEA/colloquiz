@@ -3834,3 +3834,20 @@ Appended to in the same commit as the change it records. Referenced from
   (`scripts/video-block-local-run.ts`): lesson 360/360 and 1280/1280; editor 360/360 with `main` 360/360,
   loaded, after a pasted link, with each error; 1280/1280 saved. Not measured: dark mode, a phone. Do not
   store the pasted URL: the stored value is the id (CNT-003).
+- Lesson sidebar: framed cards and chapter states (2026-11-30, ad hoc, docs/decisions/0270), REVISING the
+  look of the 0265 and 0268 entries (their geometry, doors and folding stand). The rail and the phone sheet
+  draw two cards (`rounded-xl border border-ink bg-card p-2`, `dark:border-comic-frame`, no shadow, `gap-4`):
+  "In this lesson", then the Course row, a 1px `--border` divider and Notebook (signed out: the Course row
+  only, no divider). Headings are uppercase `text-xs font-semibold tracking-wider` eyebrows at `px-3`; "In
+  this lesson" shows the sum of the rows' counts. Each row has a 16px status circle (done: `bg-highlight`
+  with a `--highlight-foreground` ring and check; current: a ring in the pill's text colour around a yellow
+  dot; not started: an empty `--border` ring), `gap-3`, the count at the right. The current chapter and the
+  current lesson are a `bg-brand text-white font-semibold` pill, with the focus ring offset onto the card.
+  Rows are 36px on the desktop rail (`xl:min-h-9`) and 44px in the sheet (owner, 2026-11-30). "Open" is a
+  1px-underlined violet link; "Add a phrase" is a content-width `h-10` (sheet `h-11`) ink-outlined button
+  with `Pencil`, `text-sm font-bold`. Existing tokens; no new colours. Measured (local stack, Edge, an
+  8-chapter lesson): rail 523/523 at 1366x640 and 1280x720 signed in, folded (was 550/550); card 1's top
+  level with the first block (445/445); the sheet 360/360 with 44px rows, light and dark. `npm run
+  budget:local`: true-or-false 273,858 to 274,071 B of 274,432, applied-practice 302,471 to 302,684 of
+  303,104. Not measured: a phone, Safari. Do not draw a theory-only chapter as done without data that it
+  was read, and do not shrink sheet rows below 44px.
