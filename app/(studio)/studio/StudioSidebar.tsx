@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CalendarDays, ClipboardList, ExternalLink, Inbox, LayoutGrid, Library, LogOut, MessageSquare, MessageSquareText, PenTool, Shield, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, ExternalLink, Inbox, LayoutGrid, Library, LogOut, MessageSquare, MessageSquareText, PenTool, Shield, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { reviewsNav } from "@/lib/writing/review";
 import {
@@ -149,11 +149,14 @@ function NavSection({
 
 export function StudioSidebar({
   isAdmin,
+  canManageTopics,
   waitingCount,
   writingCount,
   unansweredCount,
 }: {
   isAdmin: boolean;
+  /** `can_manage_topics()`: an admin, or an active seat with the Topics switch (AUTH-027). */
+  canManageTopics: boolean;
   /** review_queue's waiting takes (AUTH-012); null: that read failed. */
   waitingCount: number | null;
   /** writing_review_queue's waiting answers (WRITE-003); null: that read failed. */
@@ -176,6 +179,9 @@ export function StudioSidebar({
       icon: MessageSquareText,
       match: ["/studio/reviews", "/studio/writing", "/studio/voice"],
     },
+    // Not admin-only: an admin can grant a seat the switch, so it sits in Content, not Admin
+    // (docs/decisions/0273 Decision 1). Shown to exactly who can_manage_topics() says.
+    ...(canManageTopics ? [{ label: "Topics", href: "/studio/topics", icon: Tags }] : []),
   ];
 
   // Each count sits on the entry where the work is done (0208 Decision 5).

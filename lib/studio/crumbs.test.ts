@@ -8,6 +8,7 @@ describe("studioTrail (docs/decisions/0259)", () => {
     expect(studioTrail([])).toEqual([{ label: "Inbox" }]);
     expect(studioTrail(["courses"])).toEqual([{ label: "Courses" }]);
     expect(studioTrail(["learners"])).toEqual([{ label: "Learners" }]);
+    expect(studioTrail(["topics"])).toEqual([{ label: "Topics" }]);
     expect(studioTrail(["writing"])).toEqual([{ label: "Reviews" }]);
   });
 

@@ -3861,3 +3861,21 @@ Appended to in the same commit as the change it records. Referenced from
   avoid-next-dev-process-storm note): run `npm run viewport360 -- --base=<origin> --as=<editor> --expect="Topics"
   /studio/courses/<id>` with 0, 3 and 8 topics ticked and one retired. Do not show retired topics as
   checkboxes: saving cannot remove them.
+- Studio: Topics page and the seat card's Topics switch (2026-11-30, AUTH-027, docs/decisions/0273).
+  Studio only; composed from the seat cards' and the catalogue page's classes and `studioClasses`, no new
+  colours:
+  - `/studio/topics` and a "Topics" nav entry (`Tags`) in Content after Reviews, shown to exactly who
+    `can_manage_topics()` says: an admin, or an active seat an admin granted the switch. Anyone else, a lapsed
+    seat included, gets Studio's 404.
+  - "Add a topic" card (English label, Russian label, a monospace Code that follows the English label until typed
+    in, a muted line that the code is permanent), then one `rounded-2xl border bg-card` card per active topic: the
+    code in a muted monospace chip, "N courses", up/down icon buttons, two label inputs, "Save labels" and
+    "Retire". Retired topics sit in a collapsed `<details>` "Retired (N)" with "Restore". No drag library.
+  - Each seat card on `/studio/authors` gains a "Topics" switch under "Course import", the same component and
+    behaviour; its aria-label is "Topics: <name>".
+  Measured at 360px (local stack, Edge, `scripts/topics-page-local-run.ts`): `scrollWidth/innerWidth` and `main`
+  360/360 on the list, the add form with a refusal, after an add, the code_taken toast, after a rename, after a
+  reorder, the Retired group open, after a restore, `/studio/authors` with the switch off, on and off again;
+  1280/1280 with the Retired group open. Not measured: dark mode, a phone, a lapsed seat's read-only view (there
+  is none: the page is a 404 for it). Do not render the page for a lapsed seat without a read predicate (0272
+  Decision 7).

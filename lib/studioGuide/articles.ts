@@ -8,8 +8,9 @@
 // renders that as <strong> and nothing else.
 
 /** Who may read an article (0206 Decision 8): "importer" needs
- * can_import_course(), "admin" is for admins only. */
-export type GuideAudience = "all" | "importer" | "admin";
+ * can_import_course(), "topics" needs can_manage_topics() (AUTH-027, 0273: an
+ * admin or a seat with the Topics switch), "admin" is for admins only. */
+export type GuideAudience = "all" | "importer" | "topics" | "admin";
 
 export type GuideArticle = {
   slug: string;
@@ -402,6 +403,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "To lengthen a seat, press **Extend**: pick a date, or use the +1, +3 and +12 month buttons to fill it, then press **Set date**.",
       "To stop a seat now, press **Freeze now** and confirm.",
       "Use **Mark as house seat** for the partner's own seat, or **Make a regular seat** to undo it.",
+      "Each seat also has a **Course import** switch and a **Topics** switch. See **Import grants** and **Manage topics**.",
     ],
     tips: [
       "The teacher needs an account first. An unknown email is refused.",
@@ -435,6 +437,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Open **Authors**. Each seat has a **Course import** switch.",
       "Switch it on for a seat. The teacher then sees **Import from file** and **Imports** on the Courses page.",
       "Switch it off to remove the ability.",
+      "The **Topics** switch beside it works the same way: it lets a teacher manage the catalogue's topics. See **Manage topics**.",
     ],
     tips: [
       "A teacher is limited to 3 imports in 24 hours.",
@@ -443,6 +446,26 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
     goTo: { label: "Open Authors", path: "/studio/authors" },
     audience: "admin",
+  },
+  {
+    slug: "manage-topics",
+    title: "Manage topics",
+    purpose: "Choose the topics learners filter the catalogue by and that courses are tagged with.",
+    steps: [
+      "Open **Topics** in the menu. It is there for admins and for seats an admin has switched **Topics** on for.",
+      "To add one, type the English and Russian labels under **Add a topic**. The code fills in from the English label; change it now if you want, then press **Add topic**.",
+      "Change a name any time: edit the two labels and press **Save labels**.",
+      "Use the arrows to move a topic up or down. The order is the order of the filter chips.",
+      "Press **Retire** to take a topic out of the filters and the tagging list. It moves under **Retired**; press **Restore** to bring it back.",
+    ],
+    tips: [
+      "The code is permanent. It appears in shared links, so it can't be changed after you add the topic. Labels can.",
+      "Retiring is not deleting: courses keep their links to a retired topic, and restoring it brings every one back.",
+      "The course count includes draft courses.",
+      "A seat whose time has ended can't manage topics until it is extended.",
+    ],
+    goTo: { label: "Open Topics", path: "/studio/topics" },
+    audience: "topics",
   },
   {
     slug: "costs",
@@ -467,13 +490,16 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
 ];
 
 /** Whether the reader may see an article (0206 Decision 8). */
-export function canReadArticle(a: GuideArticle, who: { isAdmin: boolean; canImport: boolean }): boolean {
+export type GuideReader = { isAdmin: boolean; canImport: boolean; canManageTopics?: boolean };
+
+export function canReadArticle(a: GuideArticle, who: GuideReader): boolean {
   if (a.audience === "all") return true;
   if (a.audience === "admin") return who.isAdmin;
+  if (a.audience === "topics") return who.canManageTopics === true;
   return who.canImport;
 }
 
-export function visibleArticles(who: { isAdmin: boolean; canImport: boolean }): GuideArticle[] {
+export function visibleArticles(who: GuideReader): GuideArticle[] {
   return GUIDE_ARTICLES.filter((a) => canReadArticle(a, who));
 }
 

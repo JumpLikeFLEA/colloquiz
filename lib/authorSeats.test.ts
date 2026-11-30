@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expiryFromDateInput, extendedDate, importHint, localDateString, seatState, toSeatRow } from "./authorSeats";
+import { expiryFromDateInput, extendedDate, importHint, localDateString, seatState, toSeatRow, topicsHint } from "./authorSeats";
 
 describe("toSeatRow", () => {
   it("maps an author_seats_list row to the app's field names", () => {
@@ -31,12 +31,13 @@ describe("toSeatRow", () => {
       courses: 3,
       linkedStudents: 12,
       canImport: true,
+      canManageTopics: false,
     });
   });
 
   it("keeps nulls and defaults an unknown kind to teacher", () => {
     const row = toSeatRow({ user_id: "u2", kind: "owner", public_name: "B", created_at: "x", is_active: false });
-    expect(row).toMatchObject({ kind: "teacher", notes: null, expiresAt: null, daysLeft: null, isActive: false, courses: 0, linkedStudents: 0, canImport: false });
+    expect(row).toMatchObject({ kind: "teacher", notes: null, expiresAt: null, daysLeft: null, isActive: false, courses: 0, linkedStudents: 0, canImport: false, canManageTopics: false });
   });
 });
 
@@ -119,5 +120,19 @@ describe("toSeatRow canImport", () => {
     expect(toSeatRow({ user_id: "u", created_at: "x", can_import: "true" }).canImport).toBe(false);
     expect(toSeatRow({ user_id: "u", created_at: "x" }).canImport).toBe(false);
     expect(toSeatRow({ user_id: "u", created_at: "x", can_import: true }).canImport).toBe(true);
+  });
+});
+
+describe("topics grant (AUTH-027)", () => {
+  it("is true only for a literal true, read from can_manage_topics", () => {
+    expect(toSeatRow({ user_id: "u", created_at: "x", can_manage_topics: "true" }).canManageTopics).toBe(false);
+    expect(toSeatRow({ user_id: "u", created_at: "x" }).canManageTopics).toBe(false);
+    expect(toSeatRow({ user_id: "u", created_at: "x", can_manage_topics: true }).canManageTopics).toBe(true);
+  });
+  it("says what the switch does, and warns when a granted seat has lapsed", () => {
+    expect(topicsHint({ canManageTopics: false, isActive: true })).toMatch(/^Can't/);
+    expect(topicsHint({ canManageTopics: true, isActive: true })).toMatch(/^Can add/);
+    expect(topicsHint({ canManageTopics: true, isActive: false })).toMatch(/lapsed/);
+    expect(topicsHint({ canManageTopics: false, isActive: false })).toMatch(/^Can't/);
   });
 });

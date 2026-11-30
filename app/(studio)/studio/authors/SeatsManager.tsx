@@ -26,6 +26,7 @@ import {
   expiryFromDateInput,
   extendedDate,
   importHint,
+  topicsHint,
   SEAT_NAME_MAX_LENGTH,
   SEAT_NOTES_MAX_LENGTH,
   seatState,
@@ -100,6 +101,12 @@ export function SeatsManager({ seats }: { seats: SeatRow[] }) {
                   on ? "Course import allowed." : "Course import turned off.",
                 )
               }
+              onTopics={(on) =>
+                act(
+                  { action: "topics", userId: seat.userId, on },
+                  on ? "Topics allowed." : "Topics turned off.",
+                )
+              }
               onToggleHouse={() =>
                 act(
                   { action: "kind", userId: seat.userId, kind: seat.kind === "house" ? "teacher" : "house" },
@@ -170,6 +177,7 @@ function SeatCard({
   onFreeze,
   onToggleHouse,
   onImport,
+  onTopics,
 }: {
   seat: SeatRow;
   onEdit: () => void;
@@ -177,9 +185,11 @@ function SeatCard({
   onFreeze: () => void;
   onToggleHouse: () => void;
   onImport: (on: boolean) => Promise<boolean>;
+  onTopics: (on: boolean) => Promise<boolean>;
 }) {
   const state = seatState(seat);
   const [importBusy, setImportBusy] = useState(false);
+  const [topicsBusy, setTopicsBusy] = useState(false);
   return (
     <li className="rounded-2xl border border-border bg-card px-4 py-3 space-y-3" data-studio="author-seat">
       <div className="space-y-1">
@@ -233,6 +243,28 @@ function SeatCard({
         <div className="min-w-0 space-y-0.5">
           <p className="text-sm font-medium text-foreground">Course import</p>
           <p className="text-xs text-muted-foreground">{importHint(seat)}</p>
+        </div>
+      </div>
+
+      {/* AUTH-027 (0273): the same shape as Course import; whether it works now needs an active seat, which SQL decides. */}
+      <div className="flex min-w-0 items-start gap-3">
+        <Switch
+          checked={seat.canManageTopics}
+          disabled={topicsBusy}
+          onCheckedChange={async (on) => {
+            setTopicsBusy(true);
+            try {
+              await onTopics(on);
+            } finally {
+              setTopicsBusy(false);
+            }
+          }}
+          aria-label={`Topics: ${seat.publicName}`}
+          className="mt-0.5"
+        />
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-sm font-medium text-foreground">Topics</p>
+          <p className="text-xs text-muted-foreground">{topicsHint(seat)}</p>
         </div>
       </div>
 

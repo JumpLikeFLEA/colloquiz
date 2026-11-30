@@ -33,6 +33,12 @@ export type SeatRow = {
    * active, which `can_import_course()` decides in SQL.
    */
   canImport: boolean;
+  /**
+   * The admin's grant to manage the catalogue's topics (116, docs/decisions/0271). The flag only;
+   * whether the seat can manage them now also needs it to be active, which `can_manage_topics()`
+   * decides in SQL.
+   */
+  canManageTopics: boolean;
 };
 
 /** One row of `author_seats_list()` (082), in the app's own field names. */
@@ -50,6 +56,7 @@ export function toSeatRow(raw: Record<string, unknown>): SeatRow {
     courses: Number(raw.courses ?? 0),
     linkedStudents: Number(raw.linked_students ?? 0),
     canImport: raw.can_import === true,
+    canManageTopics: raw.can_manage_topics === true,
   };
 }
 
@@ -58,6 +65,13 @@ export function importHint(row: Pick<SeatRow, "canImport" | "isActive">): string
   if (!row.canImport) return "Can't import a course from a file.";
   if (!row.isActive) return "Allowed, but the seat has lapsed: it works again when the seat is extended.";
   return "Can import a course from a PDF, DOCX, Markdown or text file into a new draft.";
+}
+
+/** The one muted line under a seat's "Topics" switch. Display only. */
+export function topicsHint(row: Pick<SeatRow, "canManageTopics" | "isActive">): string {
+  if (!row.canManageTopics) return "Can't add, rename, reorder or retire the catalogue's topics.";
+  if (!row.isActive) return "Allowed, but the seat has lapsed: it works again when the seat is extended.";
+  return "Can add, rename, reorder and retire the catalogue's topics.";
 }
 
 /** Seats with this many days left or fewer are flagged as ending soon. Display only. */

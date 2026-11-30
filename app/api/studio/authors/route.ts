@@ -18,6 +18,7 @@ const isoOrNull = (v: unknown): string | null | undefined => {
  *   { action: "freeze", userId }                               -> { ok }
  *   { action: "kind", userId, kind }                           -> { ok }
  *   { action: "import", userId, on }                           -> { ok }   (102, AUTH-021)
+ *   { action: "topics", userId, on }                           -> { ok }   (116, AUTH-027)
  *
  * Each is a SECURITY DEFINER RPC (082, 102) that checks `is_admin` itself and
  * answers `forbidden` otherwise. This route validates the shape and relays
@@ -86,6 +87,11 @@ export async function POST(request: NextRequest) {
     case "import": {
       if (!isUuid(body.userId) || typeof body.on !== "boolean") return bad();
       call = supabase.rpc("set_author_seat_import", { p_user: body.userId, p_on: body.on });
+      break;
+    }
+    case "topics": {
+      if (!isUuid(body.userId) || typeof body.on !== "boolean") return bad();
+      call = supabase.rpc("set_author_seat_topics", { p_user: body.userId, p_on: body.on });
       break;
     }
     default:

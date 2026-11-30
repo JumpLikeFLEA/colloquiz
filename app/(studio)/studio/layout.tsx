@@ -3,6 +3,7 @@ import { SidebarProvider } from "@/app/components/ui/sidebar";
 import { canEnterStudio, getCourseAccess } from "@/lib/courseAccess";
 import { waitingCount } from "@/lib/studio/inbox";
 import { unansweredThreads } from "@/lib/messages/messages";
+import { canManageTopics } from "@/lib/topics/adminServer";
 import { getStudioWriteState } from "@/lib/studioWriteState";
 import { writeBanner, writeLockFor } from "@/lib/studioWriteLock";
 import { writingWaitingCount } from "@/lib/writing/review";
@@ -35,7 +36,7 @@ export default async function StudioLayout({ children, crumbs }: { children: Rea
   // TCH-008 (docs/decisions/0155): a lapsed seat reads but does not write. The database
   // refuses every write itself; this only tells the page so, once, and hands the same answer
   // to the controls that would otherwise fail.
-  const [waiting, writing, threads, writeState] = await Promise.all([
+  const [waiting, writing, threads, writeState, topicsGrant] = await Promise.all([
     getWaitingRows().then(
       (rows) => waitingCount(rows),
       (e: unknown) => {
@@ -48,13 +49,15 @@ export default async function StudioLayout({ children, crumbs }: { children: Rea
     getWritingWaiting().then((rows) => (rows ? writingWaitingCount(rows) : null)),
     getTeacherThreads(),
     getStudioWriteState(),
+    // AUTH-027: the nav entry shows to exactly who can_manage_topics() says; a failed read hides it.
+    canManageTopics(),
   ]);
   const unanswered = threads ? unansweredThreads(threads).length : null;
   const banner = writeBanner(writeState);
 
   return (
     <SidebarProvider>
-      <StudioSidebar isAdmin={access.isAdmin} waitingCount={waiting} writingCount={writing} unansweredCount={unanswered} />
+      <StudioSidebar isAdmin={access.isAdmin} canManageTopics={topicsGrant} waitingCount={waiting} writingCount={writing} unansweredCount={unanswered} />
       {/* min-w-0: same reason as the Colloquiz (main) layout — a flex item
           otherwise refuses to shrink below its widest unbreakable content. */}
       <div className="flex min-w-0 min-h-svh flex-1 flex-col">
