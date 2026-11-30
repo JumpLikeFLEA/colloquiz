@@ -6502,6 +6502,29 @@ export const CARDS = [
       'Defaults open at the plan checkpoint: the count rule, inert zero chips, hiding chips no course carries, created_at order, and buttons with replaceState rather than links. ' +
       'Not here: a /courses page, search, filter analytics, sorting controls.',
   },
+  {
+    key: 'AUTH-029',
+    title: 'Visitor view on the learner’s surface, like the lesson preview',
+    milestone: 'M4',
+    epic: 'AUTH',
+    type: 'task',
+    rank: 4310,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-11-30 (follow-up to docs/decisions/0276): the lesson preview now opens on the English surface and draws the learner’s own page. Studio’s "Visitor view" (AUTH-009, /studio/courses/<id>/lessons/<lessonId>/visitor) still draws LessonBand and LessonUnavailable inside Studio’s shell, in a bordered frame, in Studio’s indigo, without the display fonts, the grid paper or the footer. ' +
+      'Move it to an editor-only page on the English surface the same way, so the author sees the sign-in, paid and scheduled screens exactly as a visitor who isn’t signed in does.',
+    acceptance: [
+      'Route: an editor-only page under app/(english)/ beside /preview/lessons/[lessonId] (for example /preview/lessons/[lessonId]/visitor). Same gate as the preview: the lesson under the caller’s session, then can_edit_course on its course, else the English 404. proxy.ts already gates /preview. pageLangForPath gives it English lesson chrome. The old Studio URL redirects there through one href builder, and the course editor’s eye links point at it.',
+      'Content: read with the session-less anon client through readPublicLesson and readPublicCourse (lib/coursePage.ts, split in 0276), so the state is decided by lesson_state (055), never by a TypeScript level-to-state mapping (0103). The not_available states render the lesson page’s own LessonBand (no account pill) and LessonUnavailable, full page on grid paper, with the footer. An "ok" lesson says a visitor can open it and links to the preview; a lesson or course a visitor can’t reach says so.',
+      'A bar like PreviewBar above the band: "Visitor view: what a visitor who isn’t signed in sees" with the access level, and Back to course in Studio. No Studio imports (no WriteArea, no sonner). The sign-in screen’s buttons stay real links, as on the lesson page.',
+      'Nothing recorded: EntryViewBeacon already skips /preview/; the page writes no funnel event, attempt or open (counts before and after on the local stack).',
+      'Records: a docs/decisions entry; a docs/ui-decisions.md entry superseding the AUTH-009 / 0103 visitor-view frame; the Studio Guide article that mentions Visitor view, updated in the same commit (lib/studioGuide/articles.test.ts green).',
+      'Measured: scrollWidth/innerWidth at 360 and 1280 for the sign-in, paid and scheduled states and the "a visitor can open it" state, plus signed out (to /login), a non-editor (404) and an editor (renders). npm run budget:local before and after; no learner route grows. npm run check && npm test.',
+    ],
+    notes:
+      'Follows the 0276 pattern; lib/lessonPreviewHref.ts and scripts/lesson-preview-local-run.ts are the starting points. ' +
+      'Not here: a signed-in learner’s view of a gated lesson, or a viewer toggle (0276 "Revisit if").',
+  },
 ];
 
 export function rankOf(key) {
