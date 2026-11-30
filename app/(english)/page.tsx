@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { getPublishedCourses } from "@/lib/publicCatalogue";
+import { getCatalogueTopics, getPublishedCourses } from "@/lib/publicCatalogue";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
@@ -30,7 +30,9 @@ import { LandingContent } from "./LandingContent";
  * and from there to a lesson is still there for a visitor who browses.
  */
 export default async function EnglishLandingPage() {
-  const courses = await getPublishedCourses();
+  // SHELL-041: the catalogue filters live in the URL; CatalogueBrowser reads them with
+  // useSearchParams, which renders them on the server too, so the first render is filtered.
+  const [courses, topics] = await Promise.all([getPublishedCourses(), getCatalogueTopics()]);
 
   // Read on the server so a returning visitor who picked RU gets it in the
   // FIRST response — no client-side re-render/flash, and no hydration
@@ -72,6 +74,7 @@ export default async function EnglishLandingPage() {
     <main className="flex flex-1 flex-col">
       <LandingContent
         courses={courses}
+        topics={topics}
         initialLang={initialLang}
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}
         heroBio={perLang((lang) => <HeroBio lang={lang} />)}

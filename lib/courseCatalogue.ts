@@ -1,4 +1,5 @@
 import type { CefrLevel } from "@/lib/courseLevels";
+import type { CataloguePrice } from "@/lib/catalogueSummary";
 
 /**
  * `courses.subtitle`'s max length (CNT-009, migration 047's
@@ -19,4 +20,8 @@ export type CatalogueCourse = {
   lessonCount: number;
   /** Sum of those lessons' estimates; null if any has none (0078). */
   totalMinutes: number | null;
+  /** Free or paid, from the lessons (SHELL-041); null when no lesson counts. */
+  price: CataloguePrice | null;
+  /** Codes of the ACTIVE topics the course has, unordered (SHELL-041). */
+  topics: string[];
 };

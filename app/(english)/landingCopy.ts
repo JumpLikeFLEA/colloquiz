@@ -63,6 +63,16 @@ type LandingStrings = {
   /** The catalogue card's tap cue; the whole card is the link. */
   openCourse: string;
   empty: string;
+  /** SHELL-041: the catalogue filters. */
+  filters: {
+    levelGroup: string;
+    topicGroup: string;
+    priceGroup: string;
+    free: string;
+    paid: string;
+    reset: string;
+    noMatch: string;
+  };
   stepsEyebrow: string;
   stepsHeading: string;
   stepsSubtitle: string;
@@ -103,6 +113,15 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     minutes: "мин",
     openCourse: "Открыть курс",
     empty: "Курсы скоро появятся — загляни позже.",
+    filters: {
+      levelGroup: "Уровень",
+      topicGroup: "Тема",
+      priceGroup: "Цена",
+      free: "Бесплатно",
+      paid: "Платно",
+      reset: "Сбросить фильтры",
+      noMatch: "Нет курсов с такими фильтрами.",
+    },
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
     stepsSubtitle: "Голосовые задания есть в курсах с потоком.",
@@ -145,6 +164,15 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     minutes: "min",
     openCourse: "Open course",
     empty: "Courses are coming soon — check back later.",
+    filters: {
+      levelGroup: "Level",
+      topicGroup: "Topic",
+      priceGroup: "Price",
+      free: "Free",
+      paid: "Paid",
+      reset: "Reset filters",
+      noMatch: "No courses match these filters.",
+    },
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",
     stepsSubtitle: "Voice tasks are part of cohort courses.",

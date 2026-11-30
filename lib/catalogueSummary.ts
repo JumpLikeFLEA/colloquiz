@@ -17,6 +17,8 @@
 
 export type CatalogueLessonRow = {
   estimated_minutes: number | null;
+  /** lessons.access_level; read for the price label (SHELL-041). */
+  access_level?: string;
   published_version_id: string | null;
   archived_at: string | null;
 };
@@ -36,4 +38,20 @@ export function summariseLessons(rows: readonly CatalogueLessonRow[]): Catalogue
     total += r.estimated_minutes;
   }
   return { lessonCount: counted.length, totalMinutes: total };
+}
+
+export type CataloguePrice = "free" | "paid";
+
+/**
+ * The card's price label and the Price filter (SHELL-041, docs/decisions/0271 pick 8),
+ * worked out from the same counted lessons as the size line: "paid" when at least one
+ * counted lesson is `entitled`, "free" when none is (a course with only `anyone` and
+ * `signed_in` lessons is free: signing in costs nothing), null when no lesson counts,
+ * so such a course has no label and matches neither price chip. Display only: what a
+ * lesson requires is still decided in SQL (`lesson_state`), never here.
+ */
+export function coursePrice(rows: readonly CatalogueLessonRow[]): CataloguePrice | null {
+  const counted = rows.filter((r) => r.published_version_id !== null && r.archived_at === null);
+  if (counted.length === 0) return null;
+  return counted.some((r) => r.access_level === "entitled") ? "paid" : "free";
 }

@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen } from "lucide-react";
 import type { CatalogueCourse } from "@/lib/courseCatalogue";
 import { pluralize } from "@/lib/pluralCategory";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
+import { cardTopics, type CatalogueTopic } from "@/lib/catalogueFilter";
 import { landingCopy } from "./landingCopy";
 
 /**
@@ -32,8 +33,20 @@ import { landingCopy } from "./landingCopy";
  * ink outline and offset shadow; hover lifts it, slowly zooms the cover and
  * nudges the "Open course" arrow, all dropped under prefers-reduced-motion.
  */
-export function CourseCard({ course, lang }: { course: CatalogueCourse; lang: SurfaceLang }) {
+export function CourseCard({
+  course,
+  lang,
+  topics = [],
+  selectedTopics = [],
+}: {
+  course: CatalogueCourse;
+  lang: SurfaceLang;
+  /** The active topics, for the labels (SHELL-041). */
+  topics?: CatalogueTopic[];
+  selectedTopics?: string[];
+}) {
   const t = landingCopy[lang];
+  const courseTopics = cardTopics(course.topics, topics, selectedTopics);
   const meta =
     course.lessonCount > 0
       ? `${course.lessonCount} ${pluralize(course.lessonCount, lang, t.lessons)}${
@@ -64,16 +77,37 @@ export function CourseCard({ course, lang }: { course: CatalogueCourse; lang: Su
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 pb-1 sm:px-0 sm:py-1 lg:px-1 lg:pt-0">
-        <span className="inline-flex w-fit items-center rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground">
-          {course.level}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex w-fit items-center rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground">
+            {course.level}
+          </span>
+          {course.price && (
+            <span className="inline-flex w-fit items-center rounded-full border-2 border-ink bg-card px-2.5 py-px text-xs font-semibold text-foreground">
+              {course.price === "free" ? t.filters.free : t.filters.paid}
+            </span>
+          )}
+        </div>
         <h3 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-foreground sm:text-xl">
           {course.title}
         </h3>
         {course.subtitle && (
           <p className="break-words text-sm text-muted-foreground sm:line-clamp-4 sm:text-base">{course.subtitle}</p>
         )}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2">
+        {courseTopics.length > 0 && (
+          <ul className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            {courseTopics.map((tp) => (
+              <li
+                key={tp.code}
+                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  selectedTopics.includes(tp.code) ? "bg-brand-subtle text-brand-text" : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {lang === "ru" ? tp.labelRu : tp.labelEn}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className={`${courseTopics.length > 0 ? "" : "mt-auto "}flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2`}>
           {meta && (
             <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
               <BookOpen className="size-4 shrink-0" aria-hidden="true" />

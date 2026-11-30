@@ -5,11 +5,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
 import type { CatalogueCourse } from "@/lib/courseCatalogue";
-import { pluralize } from "@/lib/pluralCategory";
+import type { CatalogueTopic } from "@/lib/catalogueFilter";
 import { LandingHeader } from "./LandingHeader";
 import { PageLang } from "./HtmlLang";
 import { EnglishFooter } from "./EnglishFooter";
-import { CourseCard } from "./CourseCard";
+import { CatalogueBrowser } from "./CatalogueBrowser";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { landingCopy } from "./landingCopy";
 import { LivePaper } from "./LivePaper";
@@ -56,6 +56,7 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  */
 export function LandingContent({
   courses,
+  topics,
   initialLang,
   heroTitle,
   heroBio,
@@ -63,6 +64,7 @@ export function LandingContent({
   account,
 }: {
   courses: CatalogueCourse[];
+  topics: CatalogueTopic[];
   initialLang: SurfaceLang;
   heroTitle: Record<SurfaceLang, ReactNode>;
   heroBio: Record<SurfaceLang, ReactNode>;
@@ -125,24 +127,13 @@ export function LandingContent({
 
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex w-full flex-1 flex-col gap-16 pb-16 sm:gap-20 lg:gap-24 lg:pb-24`}>
           <section id="catalogue" className="reveal-on-scroll flex scroll-mt-6 flex-col gap-6">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-              <SectionHeading display eyebrow={t.catalogueEyebrow} title={t.coursesHeading} subtitle={t.catalogueSubtitle} />
-              {courses.length > 0 && (
-                <span className="text-sm font-medium text-muted-foreground">
-                  {courses.length} {pluralize(courses.length, lang, t.courses)}
-                </span>
-              )}
-            </div>
+            <SectionHeading display eyebrow={t.catalogueEyebrow} title={t.coursesHeading} subtitle={t.catalogueSubtitle} />
             {courses.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
                 {t.empty}
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
-                {courses.map((course) => (
-                  <CourseCard key={course.slug} course={course} lang={lang} />
-                ))}
-              </div>
+              <CatalogueBrowser courses={courses} topics={topics} lang={lang} />
             )}
           </section>
 

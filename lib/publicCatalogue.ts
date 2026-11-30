@@ -2,7 +2,8 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import type { CefrLevel } from "@/lib/courseLevels";
 import type { CatalogueCourse } from "@/lib/courseCatalogue";
-import { summariseLessons, type CatalogueLessonRow } from "@/lib/catalogueSummary";
+import { coursePrice, summariseLessons, type CatalogueLessonRow } from "@/lib/catalogueSummary";
+import type { CatalogueTopic } from "@/lib/catalogueFilter";
 import { nextCatalogueCourse } from "@/lib/courseCompletion";
 
 /**
@@ -45,16 +46,26 @@ import { nextCatalogueCourse } from "@/lib/courseCompletion";
 export const getPublishedCourses = cache(async (): Promise<CatalogueCourse[]> => {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from("courses")
-    .select("slug, title, subtitle, cover_image_url, level, lessons(estimated_minutes, published_version_id, archived_at)")
-    .eq("status", "published")
-    .eq("listed", true)
-    .order("created_at", { ascending: true });
+  // SHELL-041 (docs/decisions/0275): the same one query now also embeds each lesson's
+  // access_level (for the price) and the course's topic links; the active topics are
+  // read once by getCatalogueTopics, so a link to a retired topic is dropped here.
+  const [{ data, error }, topics] = await Promise.all([
+    supabase
+      .from("courses")
+      .select(
+        "slug, title, subtitle, cover_image_url, level, lessons(estimated_minutes, published_version_id, archived_at, access_level), course_topics(topic_code)",
+      )
+      .eq("status", "published")
+      .eq("listed", true)
+      .order("created_at", { ascending: true }),
+    getCatalogueTopics(),
+  ]);
   if (error) throw new Error(error.message);
+  const active = new Set(topics.map((t) => t.code));
 
   return (data ?? []).map((c) => {
-    const { lessonCount, totalMinutes } = summariseLessons((c.lessons ?? []) as CatalogueLessonRow[]);
+    const lessons = (c.lessons ?? []) as CatalogueLessonRow[];
+    const { lessonCount, totalMinutes } = summariseLessons(lessons);
     return {
       slug: c.slug,
       title: c.title,
@@ -63,8 +74,34 @@ export const getPublishedCourses = cache(async (): Promise<CatalogueCourse[]> =>
       level: c.level as CefrLevel,
       lessonCount,
       totalMinutes,
+      price: coursePrice(lessons),
+      topics: ((c.course_topics ?? []) as { topic_code: string }[]).map((t) => t.topic_code).filter((t) => active.has(t)),
     };
   });
+});
+
+/**
+ * SHELL-041: the active topics, in position order, with both labels. Read once per request
+ * (`cache`); the table is public to read (116). A failed read gives no topics rather than
+ * failing the landing: the catalogue then shows without a Topic group or topic lines.
+ */
+export const getCatalogueTopics = cache(async (): Promise<CatalogueTopic[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("topics")
+    .select("code, label_en, label_ru, position")
+    .is("archived_at", null)
+    .order("position");
+  if (error) {
+    console.error("failed to read the catalogue topics", error.message);
+    return [];
+  }
+  return (data ?? []).map((t) => ({
+    code: t.code as string,
+    labelEn: t.label_en as string,
+    labelRu: t.label_ru as string,
+    position: t.position as number,
+  }));
 });
 
 /** PROG-008 (docs/decisions/0209): the listed course to offer once

@@ -465,6 +465,7 @@ async function main() {
   await seedFinalScreenFixture(finalScreenId);
   await seedNotebookFixture(finalScreenId, editorId);
   await seedOnboardingFixture(editorId);
+  await seedCatalogueTopics();
 
   console.log("Done.");
 }
@@ -1009,6 +1010,35 @@ async function seedOnboardingFixture(editorId: string): Promise<void> {
     }
   }
   console.log("Onboarding fixture:", courses.map((c) => c.slug).join(", "));
+}
+
+// SHELL-041 (docs/decisions/0275): tag the listed fixture courses so that every filter group
+// shows and a combination gives 0 for a chip. With the other seeds: levels A2 and B1; price free
+// (future-imperfect, no-way), paid (play-006-smoke, coh005-fixture, cal-demo) and none (the two
+// courses with no lesson); topics grammar, conversational, idioms, songs, phrasal-verbs, travel.
+// "B1" picked leaves `travel` at 0 (its only course is A2): the inert zero chip. `movies` and
+// `relationships` are carried by nobody, so their chips are hidden. The links go through the
+// service role: course_topics has no write grant for an app role.
+const CATALOGUE_TOPIC_TAGS: Record<string, string[]> = {
+  "future-imperfect": ["grammar"],
+  "no-way": ["conversational", "idioms"],
+  "songs-enjoy-the-silence": ["songs"],
+  "tricky-pairs": ["grammar", "phrasal-verbs"],
+  "play-006-smoke": ["travel"],
+  "coh005-fixture": ["conversational"],
+};
+
+async function seedCatalogueTopics(): Promise<void> {
+  for (const [slug, codes] of Object.entries(CATALOGUE_TOPIC_TAGS)) {
+    const { data: course, error } = await supabase.from("courses").select("id").eq("slug", slug).maybeSingle();
+    if (error) throw new Error(`catalogue topics: course read failed (${slug}): ${error.message}`);
+    if (!course) continue; // that fixture is not seeded in this run
+    const { error: linkErr } = await supabase
+      .from("course_topics")
+      .upsert(codes.map((topic_code) => ({ course_id: course.id, topic_code })), { onConflict: "course_id,topic_code", ignoreDuplicates: true });
+    if (linkErr) throw new Error(`catalogue topics: link failed (${slug}): ${linkErr.message}`);
+  }
+  console.log("Catalogue topics:", Object.keys(CATALOGUE_TOPIC_TAGS).join(", "));
 }
 
 main().catch((e) => {

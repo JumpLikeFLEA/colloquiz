@@ -3879,3 +3879,27 @@ Appended to in the same commit as the change it records. Referenced from
   1280/1280 with the Retired group open. Not measured: dark mode, a phone, a lapsed seat's read-only view (there
   is none: the page is a 404 for it). Do not render the page for a lapsed seat without a read predicate (0272
   Decision 7).
+- Landing catalogue filters (2026-11-30, SHELL-041, docs/decisions/0271 + 0275). Under the catalogue
+  heading, three groups of toggle chips: Level, Topic, Price (EN/RU with the landing's toggle; topic labels
+  from `topics`, Free / Paid in `landingCopy.ts`). Several picks per group; OR within a group, AND across.
+  A chip is a `<button aria-pressed>` in a `role="group"` named for its group, `min-h-11`, `rounded-full
+  border-2 border-ink`; selected is the marker yellow (the notebook's course chips) with an ×, unselected
+  shows its count, and a 0 is `opacity-40` with `aria-disabled` and does nothing. A chip nobody carries is
+  absent and a group with fewer than two chips is absent. Below `sm` each group is one line that scrolls
+  sideways inside itself (scrollbar hidden); from `sm` one wrapped bar with a `border-ink/30` separator
+  between groups. Under it, "N courses" (`aria-live="polite"`) and a "Reset filters" inline link when
+  anything is picked; an empty result (reachable from a link) is the dashed ink box with that text.
+  The selection is the URL (`?level=A2,B1&topic=songs&price=free#catalogue`), updated with
+  `history.replaceState(null, …)`: no navigation, no scroll jump, Back keeps it. `CourseCard` now has,
+  above the title, the yellow level pill and a price pill (ink outline, `bg-card`; none when no lesson
+  counts), and at the bottom, above the lessons line, every topic as a small muted pill (a selected topic
+  is `bg-brand-subtle text-brand-text` and first). The catalogue's "N courses" beside the heading moved
+  into the filter row. Existing classes and tokens; no new colours. Measured at 360px in WebKit and
+  Chromium (`e2e/catalogueFilters.spec.ts`, 12 passed): `scrollWidth/innerWidth` 360/360 with no filter,
+  two levels and a topic, two levels and two topics, an empty result and the RU cookie with a topic
+  picked. `npm run budget:local` `/` 196,634 to 198,329 B of 206,848, `/` (phone) 189,557 to 191,252 of
+  198,656. Not measured: dark mode, a real phone, `npm run viewport360` itself (the e2e takes the same
+  `scrollWidth/innerWidth`), the sideways row's scrolling by hand. The Russian chip copy is pending the
+  partner's review. Do not turn the chips into links (the replaceState keeps Back and the scroll), do not
+  pass `window.history.state` to `replaceState` (Next then skips its sync), and do not hold the selection
+  in `useState`.
