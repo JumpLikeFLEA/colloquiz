@@ -109,9 +109,13 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     steps: [
       "Open the lesson in the editor.",
       "Press **Preview**. Changes you haven't saved are saved first. If a block has an error, you stay in the editor with the error shown: fix it and press **Preview** again.",
-      "Go through the lesson as a learner would. Nothing you answer in a preview is saved.",
+      "The lesson opens on the learners' own page, the way a visitor who isn't signed in sees it, with a bar on top. Go through it as a learner would. Nothing you answer or record in a preview is saved.",
+      "Press **Publish this version** in the bar to publish what you see, or **Back to editor** to keep working.",
     ],
-    tips: ["Check it at a phone's width too. Most learners arrive from a phone."],
+    tips: [
+      "Check it at a phone's width too. Most learners arrive from a phone.",
+      "Links in the lesson (Back to course, Next lesson) open the public pages, as they do for a learner.",
+    ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",
   },

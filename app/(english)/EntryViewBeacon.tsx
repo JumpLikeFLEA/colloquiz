@@ -27,6 +27,9 @@ export function EntryViewBeacon() {
   useEffect(() => {
     if (fired.current) return;
     fired.current = true;
+    // docs/decisions/0276: the author's lesson preview is not a visitor's entry. An author opening it
+    // from Studio lands on the English layout fresh, which counted a landing_view (measured).
+    if (pathname.startsWith("/preview/")) return;
 
     // docs/decisions/0069 — under GPC/DNT opt-out, skip the "already fired"
     // flag too, not only the source cache: an opted-out visitor leaves no

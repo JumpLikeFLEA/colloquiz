@@ -88,13 +88,20 @@ export async function proxy(request: NextRequest) {
   // surface: any signed-in user, so a signed-out visitor goes to
   // /login?next=/my. TCH-004 (docs/decisions/0151) puts /my/messages under it,
   // so /my and everything below it is gated.
+  //
+  // /preview (docs/decisions/0276) is the author's lesson preview on the
+  // English surface: a signed-out author goes to /login with `next` like
+  // /studio. Whether a signed-in user may see it is the page's call
+  // (can_edit_course on the lesson's course, else a 404).
   const isProtectedRoute =
     pathname === '/app' ||
     pathname.startsWith('/app/') ||
     pathname === '/studio' ||
     pathname.startsWith('/studio/') ||
     pathname === '/my' ||
-    pathname.startsWith('/my/')
+    pathname.startsWith('/my/') ||
+    pathname === '/preview' ||
+    pathname.startsWith('/preview/')
 
   if (!user && !isAuthRoute && isProtectedRoute && request.nextUrl.searchParams.has('code')) {
     // A Supabase OAuth/PKCE code landed on a non-callback path (e.g. Supabase

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { CefrLevel } from "@/lib/courseLevels";
 import {
@@ -64,9 +65,20 @@ export type PublicCourse =
 // cache(): SHELL-009's generateMetadata and the page component both call
 // this for the same courseSlug within one request; React dedupes it to a
 // single query (lib/leaderboard.ts / lib/supabase/queries.ts precedent).
-export const getPublicCourse = cache(async (courseSlug: string): Promise<PublicCourse> => {
-  const supabase = await createClient();
+export const getPublicCourse = cache(
+  async (courseSlug: string): Promise<PublicCourse> => readPublicCourse(await createClient(), courseSlug),
+);
 
+/**
+ * The read itself, under whichever client the caller hands in: the page's own
+ * session (`getPublicCourse`), or a session-less anon client when the author's
+ * preview asks what a visitor would see (docs/decisions/0276, the visitor
+ * view's precedent, AUTH-009). The same split as `readPublicLesson`.
+ */
+export async function readPublicCourse(
+  supabase: SupabaseClient,
+  courseSlug: string,
+): Promise<PublicCourse> {
   const { data: course, error: courseErr } = await supabase
     .from("courses")
     .select("id, title, description, subtitle, cover_image_url, level, format, how_to_join_url")
@@ -126,4 +138,4 @@ export const getPublicCourse = cache(async (courseSlug: string): Promise<PublicC
       ordinal: l.ordinal,
     })),
   };
-});
+}

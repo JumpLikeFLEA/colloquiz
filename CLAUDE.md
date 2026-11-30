@@ -194,7 +194,9 @@ refactor.
     Its layout carries nothing from the Colloquiz shell — see the performance
     boundary in `docs/handoff.md`, which is enforced with a First Load JS
     budget per route. **Planned (M2), not yet present; route namespacing is
-    an open decision that blocks it.**
+    an open decision that blocks it.** The author's lesson preview lives here
+    too, editor-only, at `/preview/lessons/[lessonId]?version=` (docs/decisions/
+    0276): the learner's page drawn for one stored version, nothing saved.
   - `app/(studio)/` — the author's workspace at `/studio` (docs/decisions/
     0109): course editing (moved from `/app/admin/courses`), the review
     queue, learners, the inbox. Its own root layout, author-only

@@ -49,6 +49,14 @@ describe("footerLangForPath", () => {
     expect(footerLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
   });
 
+  it.each([["ru"], ["en"]] as const)("is always English on the author's lesson preview, whatever was saved (%s)", (saved) => {
+    expect(footerLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe("en");
+    // Only that one page: anything else under /preview is the 404's Russian.
+    expect(pageLangForPath("/preview", saved)).toBe("ru");
+    expect(pageLangForPath("/preview/lessons/x/y", saved)).toBe("ru");
+  });
+
   it.each([["ru"], ["en"]] as const)("is always English on the invite claim page, whatever was saved (%s)", (saved) => {
     expect(footerLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca", saved)).toBe("en");
     expect(pageLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca/", saved)).toBe("en");

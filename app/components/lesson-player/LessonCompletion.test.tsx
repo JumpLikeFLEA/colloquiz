@@ -54,6 +54,22 @@ describe("LessonCompletion — registration offer gating", () => {
     expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
   });
 
+  // docs/decisions/0276: the author's preview draws the visitor's offer, inert.
+  it("draws the offer inert in the author's preview, and live without the flag", async () => {
+    render(
+      <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} preview />,
+    );
+    const inPreview = await screen.findByText(alliengllCopy.signupOffer.title);
+    expect(inPreview.closest("[inert]")).not.toBeNull();
+    cleanup();
+
+    render(
+      <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
+    );
+    const live = await screen.findByText(alliengllCopy.signupOffer.title);
+    expect(live.closest("[inert]")).toBeNull();
+  });
+
   it("defaults to no offer when isSignedIn is not passed (pre-ANON-004 callers)", () => {
     render(<LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} />);
     expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();

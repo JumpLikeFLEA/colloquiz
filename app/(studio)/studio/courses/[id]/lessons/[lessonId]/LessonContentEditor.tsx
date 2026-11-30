@@ -29,6 +29,7 @@ import type { LessonImageKind, UploadLessonImage } from "./LessonImageUploadButt
 import { LessonAudioUploadProvider, type UploadLessonAudio } from "./LessonAudioUploadButton";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
+import { lessonPreviewHref } from "@/lib/lessonPreviewHref";
 
 const LESSON_IMAGE_MAX_WIDTH: Record<LessonImageKind, number> = {
   theory: LESSON_IMAGE_MAX_WIDTH_THEORY,
@@ -222,7 +223,7 @@ function LessonContentEditorInner({
         return;
       }
     }
-    router.push(`/studio/courses/${courseId}/lessons/${draft.lessonId}/preview?version=${versionId}`);
+    router.push(lessonPreviewHref(draft.lessonId, versionId));
   }
 
   async function restore(versionId: string) {

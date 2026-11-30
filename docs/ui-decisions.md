@@ -3903,3 +3903,48 @@ Appended to in the same commit as the change it records. Referenced from
   partner's review. Do not turn the chips into links (the replaceState keeps Back and the scroll), do not
   pass `window.history.state` to `replaceState` (Next then skips its sync), and do not hold the selection
   in `useState`.
+- Lesson preview on the learner's surface (2026-11-30, ad hoc, docs/decisions/0276), SUPERSEDING the
+  AUTH-005 preview inside Studio and every "the admin preview … changes with it / shows nothing" note
+  above. Studio's Preview button now opens `/preview/lessons/<lessonId>?version=<id>` under the English
+  root layout. That page is the lesson page as a visitor who isn't signed in sees it:
+  - grid paper, `LessonBand` with no account pill, the sticky strip, the contents rail (from `xl`) and
+    sheet button (below), the course-aware completion card and the footer;
+  - the violet tokens, Unbounded and Caveat;
+  - voice tasks with the real recorder in on-device practice.
+
+  Above the band is one non-sticky bar (`PreviewBar.tsx`): `border-b-2 border-ink bg-card`, at
+  `LESSON_READING_FRAME_CLASS` width. It holds an `Eye` icon and "Preview: what a visitor sees" over a
+  muted "Nothing you do here is saved.", then a muted "Back to editor" link (`min-h-11`) and
+  "Publish this version" in `SUBMIT_BUTTON_CLASS`, which reads "Published" when this version is live.
+  Outcomes are lines under the bar: a `text-success` "Published. Learners now get this version.", the
+  `destructive-subtle` error box, the stale notice with a link back to the editor, and a lapsed seat's
+  reason. The completion card's registration offer is drawn but `inert`. The old Studio URL redirects
+  here. Existing classes and tokens; no new colours.
+
+  Measured on the local stack (`scripts/lesson-preview-local-run.ts`, `next build` + `start`, Edge,
+  seeded rows and users removed after; `scrollWidth/innerWidth`):
+  - 360/360 and 1280/1280 on a published lesson ("Lesson 1 of 1"), a draft lesson in a published
+    course ("Lesson 2 of 2") and a lesson in a draft course (no position). Each has `--brand`
+    `#5b3fd9`, the h1 in Unbounded, `lang="en"`, the strip and the footer; the rail is visible at
+    1280 and the sheet button at 360.
+  - Answered: 360/360 and 1280/1280, the offer inside `[inert]`.
+  - The voice task: "Practice only" and Record shown.
+  - The stale notice: 360/360.
+  - Publishing from the preview set `published_version_id` to the previewed version.
+  - Access: signed out goes to `/login?next=`, a learner who edits nothing gets HTTP 404, the admin
+    renders.
+  - Rows: `lesson_attempts` 0 → 0, the admin's `lesson_opens` 0 → 0, and `funnel_events` (all)
+    4005 → 4005.
+
+  The first run counted the preview as a `landing_view` (one row with the preview's path), so
+  `EntryViewBeacon` now skips `/preview/`. The second run wrote none.
+
+  `npm run budget:local` (local stack): +25 B on every English route (the beacon's check), e.g. `/`
+  198,461 → 198,486 B. true-or-false 274,089 → 274,166 B of 274,432, applied-practice 302,700 →
+  302,779 of 303,104. `/runs/…f1a1` is over its 179 KB both before (186,602 B) and after (186,627).
+
+  Not measured: dark mode, a phone, Safari, the lapsed-seat bar in a browser (an admin is never
+  frozen).
+
+  Do not move the preview back into Studio's shell, and do not let it pass a `lessonVersionId` or
+  drop `preview`: either would record the author's answers or funnel events.

@@ -40,6 +40,8 @@ export type LessonPageProps = {
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 — the ticked writing tasks' state for a signed-in learner. */
   writingTasks?: WritingTasksContext;
+  /** docs/decisions/0276 — the author's preview route only. */
+  preview?: boolean;
 };
 
 /**

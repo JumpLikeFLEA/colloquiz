@@ -177,6 +177,9 @@ export interface LessonPlayerProps {
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 (docs/decisions/0225) — what the page read for the ticked writing tasks (signed in). */
   writingTasks?: WritingTasksContext;
+  /** docs/decisions/0276 — the author's preview on the learner's surface: no funnel events, and the
+   * completion card's registration offer is drawn but inert. Absent everywhere else. */
+  preview?: boolean;
 }
 
 const NEVER_CHANGES = () => () => {};
@@ -263,6 +266,7 @@ export function LessonPlayer({
   voiceTasks,
   writingTasks,
   lessonTitle,
+  preview = false,
 }: LessonPlayerProps) {
   const parsed = useMemo(() => parseLessonDocument(document), [document]);
 
@@ -304,7 +308,7 @@ export function LessonPlayer({
   // no extra chunk, only a local note (PROG-003, docs/decisions/0179) so a
   // theory-only lesson can count as read on the course page.
   useEffect(() => {
-    fireFunnelEvent("lesson_start", lessonPath);
+    if (!preview) fireFunnelEvent("lesson_start", lessonPath);
     if (lessonVersionId) {
       if (isSignedIn) void recordSignedInOpen(lessonVersionId);
       else recordAnonOpen(lessonVersionId);
@@ -354,6 +358,7 @@ export function LessonPlayer({
       previousBest={previousBest}
       voiceTasks={voiceTasks}
       writingTasks={writingTasks}
+      preview={preview}
     />
   );
 }
@@ -403,6 +408,7 @@ function LessonPlayerBody({
   previousBest,
   voiceTasks,
   writingTasks,
+  preview,
 }: {
   document: LessonDocument;
   results: LessonSessionResults;
@@ -421,6 +427,7 @@ function LessonPlayerBody({
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 (docs/decisions/0225) — what the page read for the ticked writing tasks (signed in). */
   writingTasks?: WritingTasksContext;
+  preview: boolean;
 }) {
   // Recomputed from `results` on every score, never accumulated by hand —
   // see lib/lessonPlayer/session.ts for why these stay pure functions over
@@ -454,7 +461,7 @@ function LessonPlayerBody({
   // fully scored (a lesson with no retake requirement can still re-render
   // this component many times after completion).
   useEffect(() => {
-    if (lessonScore.status !== "scored") return;
+    if (lessonScore.status !== "scored" || preview) return;
     fireFunnelEvent("lesson_complete", lessonPath);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonScore.status]);
@@ -582,6 +589,7 @@ function LessonPlayerBody({
           course={course}
           lessonPath={lessonPath}
           isSignedIn={isSignedIn}
+          preview={preview}
         />
       </div>
     </>

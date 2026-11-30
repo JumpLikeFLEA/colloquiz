@@ -101,6 +101,31 @@ describe("LessonPlayer — ANON-013 anonymous attempts are stored locally", () =
     expect(window.localStorage.getItem(ATTEMPT_STORAGE_KEY)).toBeNull();
   });
 
+  // docs/decisions/0276: the author's preview sends no funnel event (lesson_start, lesson_complete).
+  // The test above is the positive control: the same render without `preview` sends both.
+  it("sends no request at all in the author's preview", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
+
+    render(
+      <LessonPlayer
+        document={documentFor(exampleRaw("selection — MCQ single"))}
+        attemptId="attempt-1"
+        practiceRenderer={practiceRenderer}
+        isSignedIn={false}
+        preview
+      />,
+    );
+
+    expect(await screen.findByText("Which sentence is correct?")).toBeDefined();
+    fireEvent.click(screen.getByRole("radio", { name: "She goes to school every day." }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByText("Lesson complete", { exact: false })).toBeDefined();
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(ATTEMPT_STORAGE_KEY)).toBeNull();
+  });
+
   it("ANON-015 — renders and scores when reading window.localStorage throws (blocked storage)", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
     const blocked = () => {

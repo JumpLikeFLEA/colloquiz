@@ -86,7 +86,7 @@ describe("LessonContentEditor — Preview with unsaved changes (0259)", () => {
     await pressPreview();
     expect(saves).toHaveLength(0);
     expect(push).toHaveBeenCalledWith(
-      "/studio/courses/course-1/lessons/lesson-1/preview?version=00000000-0000-4000-8000-000000000001",
+      "/preview/lessons/lesson-1?version=00000000-0000-4000-8000-000000000001",
     );
   });
 
@@ -109,7 +109,7 @@ describe("LessonContentEditor — Preview with unsaved changes (0259)", () => {
     addChapter("Past simple");
     await pressPreview();
     expect(saves).toHaveLength(1);
-    expect(push).toHaveBeenCalledWith(`/studio/courses/course-1/lessons/lesson-1/preview?version=${SAVED_ID}`);
+    expect(push).toHaveBeenCalledWith(`/preview/lessons/lesson-1?version=${SAVED_ID}`);
   });
 });
 

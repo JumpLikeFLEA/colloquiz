@@ -39,6 +39,8 @@ const MY_PAGE = /^\/my(\/settings|\/notebook|\/messages(\/[^/]+)?)?$/;
 const COMPLETED_PAGE = /^\/completed\/[^/]+$/;
 // ONB-002 (docs/decisions/0257): the onboarding quiz follows the saved choice, no toggle.
 const START_PAGE = /^\/start$/;
+// docs/decisions/0276: the author's lesson preview draws the lesson page, whose chrome is English.
+const PREVIEW_PAGE = /^\/preview\/lessons\/[^/]+$/;
 
 /** The 404 and the error boundary's chrome is Russian on every path they
  * can appear on (docs/handoff.md, "Audience and language"). They render on
@@ -66,12 +68,13 @@ function trimPath(pathname: string): string {
  *   /courses/<c>/<lesson>   → "en" (lesson chrome is always English)
  *   /invite/<token>         → "en" (the claim page, COH-003, no toggle)
  *   /runs/<run>             → "en" (the before/after screen, COH-005, no toggle)
+ *   /preview/lessons/<id>   → "en" (the author's lesson preview, 0276)
  *   anything else           → "ru" (404 and error pages stay Russian)
  */
 export function pageLangForPath(pathname: string, savedLang: SurfaceLang): SurfaceLang {
   const path = trimPath(pathname);
   if (path === "/" || MY_PAGE.test(path) || COURSE_PAGE.test(path) || COMPLETED_PAGE.test(path) || START_PAGE.test(path)) return savedLang;
-  if (LESSON_PAGE.test(path) || INVITE_PAGE.test(path) || RUN_PAGE.test(path)) return "en";
+  if (LESSON_PAGE.test(path) || PREVIEW_PAGE.test(path) || INVITE_PAGE.test(path) || RUN_PAGE.test(path)) return "en";
   return BOUNDARY_LANG;
 }
 
