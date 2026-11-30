@@ -210,6 +210,16 @@ moves to M3; the RLS denial path is still tested in M2, on seeded data.
 cover image, the title and a short description. Tapping the cover opens a
 course page with the detailed information and the lesson list.
 
+**Catalogue filters (owner, 2026-11-30, docs/decisions/0271).** Above the
+cards, three groups of chips filter the catalogue: level, topic and price.
+Several picks are allowed in a group; a course matches when it matches any
+pick in each group that has one. With nothing picked, every course shows:
+filtering is never a gate. Topics are data, managed on Studio's Topics page
+by admins and by seats an admin grants. Price is worked out from the lessons
+(Free when no published lesson needs a purchase) and gates nothing. Each card
+shows its level and price above the title and every topic it has at the
+bottom.
+
 ## Entitlement and access
 
 **Entitlement is course-level.** Buying a course opens all of its lessons
