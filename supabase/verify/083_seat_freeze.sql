@@ -263,14 +263,16 @@ BEGIN
   -- COH-014) _calendar_scope_check, the one check behind the three event
   -- writes, plus (103, CNT-018) course_import_create and course_import_commit,
   -- plus (107, AUTH-022) duplicate_lesson and duplicate_course: 41 + 2 + 2
-  -- (listed from pg_proc on the local stack, 2026-11-05, docs/decisions/0217);
+  -- (listed from pg_proc on the local stack, 2026-11-05, docs/decisions/0217),
+  -- plus (116, CNT-020) create_topic, update_topic_labels, reorder_topics,
+  -- set_topic_archived and set_course_topics: 45 + 5 (docs/decisions/0272);
   -- every OTHER function that uses an editor or teacher gate is a
   -- read, a learner-side path, or a reply (listed, so a new unguarded write
   -- RPC fails here).
   PERFORM pg_temp.check_eq('guarded functions (prosrc calls _studio_can_write), excluding the helpers',
     (SELECT count(*)::text FROM pg_proc
       WHERE pronamespace = 'public'::regnamespace AND prosrc LIKE '%_studio_can_write(%'
-        AND proname NOT IN ('studio_can_write', '_studio_can_write')), '45');
+        AND proname NOT IN ('studio_can_write', '_studio_can_write')), '50');
   PERFORM pg_temp.check_eq('gate users WITHOUT the guard are exactly the reads, learner paths and replies',
     (SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc
       WHERE pronamespace = 'public'::regnamespace
