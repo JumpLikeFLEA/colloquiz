@@ -6412,6 +6412,96 @@ export const CARDS = [
       'Options the owner saw and did not pick (2026-11-29): B, the course on a left rail with chapters and notebook on a right one (tight at 1280); C, tabs in one rail (hides one list with no summary, and costs more JS than the free lesson\'s remaining headroom of about 1.2 KB); D, the course list as a menu on the band\'s "Lesson N of M" pill (scrolls away with the band). ' +
       'Revisit if learners miss the lesson list, or a lesson has so many chapters that the rail scrolls again at 1366x640.',
   },
+  {
+    key: 'CNT-020',
+    title: 'Topics as data: topics and course_topics tables, the topics grant on seats, and their RPCs (migration + verify)',
+    milestone: 'M4',
+    epic: 'CNT',
+    type: 'task',
+    rank: 4270,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-11-30 (docs/decisions/0271): courses carry topics that the landing catalogue filters by. Topics are data, not a CHECK or a code list, so adding, renaming, reordering or retiring one needs no migration and no deploy. ' +
+      'This card is the schema, its access rules and its RPCs. The Studio page is AUTH-027, tagging courses is AUTH-028, and the landing is SHELL-041.',
+    acceptance: [
+      'Tables: topics (code TEXT PRIMARY KEY matching LESSON_SLUG_RE’s shape, 2–40 chars; label_en and label_ru TEXT NOT NULL, 1–40 chars after trim; position INT NOT NULL; archived_at TIMESTAMPTZ NULL; created_at) and course_topics (course_id → courses ON DELETE CASCADE, topic_code → topics ON UPDATE RESTRICT ON DELETE RESTRICT, created_at, PRIMARY KEY (course_id, topic_code), an index on topic_code). Neither table has a user column, so account deletion has nothing new to erase. The plan confirms this against delete_my_account’s latest body (112 at d4e0a05; re-derive by the print rule) and does not re-emit it.',
+      'Seed: 8 topics, positions 1–8 in this order: travel (Travel / Путешествия), movies (Movies and TV series / Фильмы и сериалы), songs (Songs / Песни), grammar (Grammar / Грамматика), conversational (Conversational English / Разговорный английский), relationships (Relationships / Отношения), idioms (Idioms / Идиомы), phrasal-verbs (Phrasal verbs / Фразовые глаголы). ON CONFLICT DO NOTHING, so a re-apply changes nothing.',
+      'Reads: SELECT on topics to anon and authenticated, all rows (the vocabulary is public; callers filter archived_at). SELECT on course_topics to anon and authenticated through a policy that is an EXISTS on courses, so courses’ own policies decide: a published course’s links are public, and a draft’s are visible only to whoever can see the draft. No INSERT, UPDATE or DELETE grant on either table: writes go only through the functions below.',
+      'The grant, on the 102 precedent: author_seats.can_manage_topics BOOLEAN NOT NULL DEFAULT FALSE; _can_manage_topics(user) = is_admin OR (seat active AND can_manage_topics), REVOKEd from every app role; can_manage_topics() for the caller, granted to authenticated, the one Studio pages ask; set_author_seat_topics(user, on) in the 082 admin-RPC shape ({ok:false, error:’forbidden’} for a non-admin, ’seat_not_found’ for an unknown user); author_seats_list re-emitted with the new column (dropped and created again in the same transaction, the 102 precedent).',
+      'Topic RPCs, SECURITY DEFINER, each refusing unless _studio_can_write(auth.uid()) AND _can_manage_topics(auth.uid()), with the {ok, error} JSON contract: create_topic(code, label_en, label_ru) appends at the end (errors: code_invalid, code_taken, label_invalid); update_topic_labels(code, label_en, label_ru); reorder_topics(codes[]) sets position to the array index and refuses unless the array is exactly the set of all topic codes, retired ones included; set_topic_archived(code, on); topics_admin_list() returns every topic with its course count (drafts included, which is why it is a definer function). There is no way to change a code: shared links use it.',
+      'Course topics: _apply_course_topics(course_id, codes[]) is the one place the replace rule lives. Every code must exist and be active (errors unknown_topic, retired_topic). It replaces the course’s links to active topics with the given set, leaves its links to retired topics untouched, and ignores duplicates. It is granted to service_role only, for the importer (AUTH-028). set_course_topics(course_id, codes[]) refuses unless can_edit_course(course_id, auth.uid()) AND _studio_can_write(auth.uid()), then calls it.',
+      'Verify, the full protocol (new RLS, grants and write RPCs), supabase/verify/NNN_*.sql, with a positive control beside every denial: anon reads topics, and a published course’s links but not a draft’s (while the draft’s editor does read them); anon and authenticated cannot INSERT, UPDATE or DELETE on either table; create, rename, reorder and archive refused for a plain author and for a lapsed seat with the switch on, allowed for an admin and for an active seat with the switch on; set_author_seat_topics refused for a non-admin, allowed for an admin; set_course_topics refused on another author’s course and on a lapsed seat, allowed on one’s own; unknown and retired codes rejected; a retired link survives a set_course_topics that omits it; reorder with a missing or extra code rejected; deleting a course removes its links. Ends in ROLLBACK and prints PASS.',
+      'Applied locally and re-applied once, verify PASS, every earlier verify script for a function re-emitted here re-run (102’s, for author_seats_list), npm run check && npm test. Hosted only through the hosted-apply gate. Not destructive: new tables and a new column with a default; the only DROP is author_seats_list, created again.',
+    ],
+    notes:
+      'Why a link table and not a text[] column: an array element cannot carry a foreign key, so it would need a hand-written trigger, while the link table gets referential integrity and ON DELETE CASCADE for free. ' +
+      'Why retiring and not deleting: shared links keep naming a topic after it leaves the filters, and links to it come back on restore.',
+  },
+  {
+    key: 'AUTH-027',
+    title: 'Studio Topics page: add, rename, reorder and retire topics; the "Topics" switch on the seat card',
+    milestone: 'M4',
+    epic: 'AUTH',
+    type: 'task',
+    rank: 4280,
+    dependsOn: ['CNT-020'],
+    goal:
+      'Owner, 2026-11-30 (0271): topics are managed in Studio from the start, by admins and by seats an admin grants. CNT-020 built the tables and RPCs; this card is the page and the switch.',
+    acceptance: [
+      'Route /studio/topics. It renders only when can_manage_topics() is true, and notFound() otherwise, as /studio/catalogue does for non-admins. The sidebar shows a "Topics" item to exactly those users. The Admin section renders for admins only, so the plan picks a place a granted non-admin also sees (default: the main section, after Courses) and cites StudioSidebar’s line.',
+      'The list (topics_admin_list), in position order: English label, Russian label, the code (monospace, read-only), the course count, and Move up / Move down buttons (no drag library) that call reorder_topics with the swapped list. Retire and Restore call set_topic_archived. Retired topics sit in a collapsed "Retired" group below. Labels are edited in place and saved with update_topic_labels.',
+      'Add a topic: English and Russian labels plus a code field. The code is prefilled as slugifyLessonTitle(English label) while the field is untouched and editable before saving, and the page says the code is permanent and appears in shared links. A pure lib/ helper (code proposal, shape check, label trim and length) is unit-tested, including Cyrillic-only input, which gives an empty proposal that must be typed by hand. Every RPC error code maps to a plain message.',
+      'A lapsed seat sees the page read-only (the existing StudioWriteLock / ReadOnlyBanner pattern), with no write control that would fail.',
+      'Seat card on /studio/authors: a "Topics" switch beside "Course import", same component and behaviour (set_author_seat_topics, aria-label "Topics: <name>"), shown to admins only, as the import switch is. author_seats_list’s new column flows through lib/authorSeats.ts.',
+      'Studio Guide in the same commit: a "Manage topics" article (who sees the page, permanent codes, retiring vs deleting) and the "authors" article updated for the switch; articles.test.ts passes.',
+      'Measured: npm run viewport360 on /studio/topics (list, add form with an error, retired group open, read-only), scrollWidth/innerWidth printed. Composed from existing Studio classes, tokens only, hex guard passes. npm run check && npm test.',
+    ],
+    notes: 'Out of scope: tagging a course (AUTH-028) and anything on the landing (SHELL-041).',
+  },
+  {
+    key: 'AUTH-028',
+    title: 'Tag a course with topics: a Topics section on the Studio course page, and topics in the course file and importer',
+    milestone: 'M4',
+    epic: 'AUTH',
+    type: 'task',
+    rank: 4290,
+    dependsOn: ['CNT-020'],
+    goal:
+      'Owner, 2026-11-30 (0271): whoever can edit a course picks its topics; managing the topic list itself is AUTH-027’s switch. A course may have any number of topics. The course file gains an optional topics field so imported courses arrive tagged.',
+    acceptance: [
+      'Studio course page (app/(studio)/studio/courses/[id]): a "Topics" section with one checkbox per active topic, in position order, labelled "English · Русский", saved with set_course_topics. Retired topics the course still has are listed read-only below ("Also tagged with retired topics: …"); saving never removes them, as _apply_course_topics guarantees. Frozen under a lapsed seat like the rest of the page. If no topic exists yet, a line says who can add them.',
+      'Course file: CourseFileSchema gains topics: an optional array of code-shaped strings (LESSON_SLUG_RE), unique, no length cap. validate-course-file.ts checks the shape only (it is offline). scripts/import-lesson.ts, when topics is present, calls _apply_course_topics through the service-role client after the course row is written, and fails with the list of active codes when a code is unknown or retired. When topics is absent, the course’s links are left untouched. Tested: schema accepts and rejects; the importer’s topics step is a pure function over an injected RPC, tested for present, absent, unknown and retired.',
+      'prompts/draft-lesson.md documents the field next to "subtitle" (optional, codes from Studio’s Topics page). authored/courses/*.json files are not edited here: tagging the existing courses is editorial work, done in Studio.',
+      'Studio Guide: the "cover-and-summary" article (the course page’s catalogue fields at d4e0a05) gains the Topics section. "import-a-course" (the Studio PDF/DOCX pipeline) is not touched: that pipeline does not read the field; articles.test.ts passes.',
+      'Measured: npm run viewport360 on a course page with 0, 3 and 8 topics checked and a retired one listed. npm run check && npm test.',
+    ],
+    notes:
+      'Out of scope, proposed separately: the PDF/DOCX import pipeline (lib/courseImport, prompts/course-import) suggesting topics from the source text.',
+  },
+  {
+    key: 'SHELL-041',
+    title: 'Landing catalogue filters: level, topic and price chips (several picks per group), the URL, and the card’s topics line',
+    milestone: 'M4',
+    epic: 'SHELL',
+    type: 'task',
+    rank: 4300,
+    dependsOn: ['CNT-020'],
+    goal:
+      'Owner, 2026-11-30 (0271): learners narrow the landing catalogue by level, topic and price. Several picks are allowed per group: OR within a group, AND across groups. "B1+" is not a level; a learner between levels picks B1 and B2. ' +
+      'The catalogue stays on the landing page. Phones get one sideways-scrolling row per group; desktop gets one wrapped bar with separators. Cards show level and price above the title and every topic at the bottom.',
+    acceptance: [
+      'Read: getPublishedCourses also embeds lessons.access_level and course_topics(topic_code), still one query. Topics are read once (active ones, position order, both labels). Price is derived in lib/catalogueSummary.ts beside the size line: free when no counted lesson is ’entitled’, paid when one is, none when no lesson counts. Unit-tested, including a course with only ’signed_in’ lessons (free) and one with none (no price). Query count printed before and after.',
+      'Logic, a pure lib/catalogueFilter.ts under vitest: parse and serialize the selection (?level=A2,B1&topic=songs,idioms&price=free; unknown values, duplicates and wrong case dropped; canonical order: levels in CEFR order, topics in position order, free before paid); match (OR within, AND across, an empty group imposes nothing); shown chips (a value at least one listed course carries; a group only when it has two or more chips); counts (an unselected chip counts the courses that match with its group’s selection replaced by that chip alone, the other groups unchanged); the card’s topic order (selected topics first, then position order). Table-driven tests, including the owner’s example: (A2 or B1) and (Songs or Conversational) over a fixture where the counts are known.',
+      'UI in the #catalogue section of LandingContent: three groups of toggle buttons (aria-pressed; each group role="group" with a localized label; tap target at least 44px). Selected chips show ×; unselected ones show their count, and a 0 is dimmed and inert. Below: "N courses" (pluralized, aria-live polite) and "Reset filters" when anything is picked. An empty result (reachable only from a URL) says so, with Reset. Labels: levels as is; topics from label_en / label_ru with the landing’s EN/RU toggle; Free / Paid and Бесплатно / Платно in landingCopy.ts.',
+      'Layout: below sm, each group is one line that scrolls sideways inside itself while the page does not (scrollWidth/innerWidth stays 1); from sm, one wrapped bar with a thin separator between groups. CourseCard: the level badge and the price label on one line above the title; every topic, in the card order, at the bottom above the lessons line; titles line up across a grid row. A docs/ui-decisions.md entry for both.',
+      'URL: page.tsx reads searchParams and hands the parsed selection to LandingContent, so the first render is already filtered (no flash). A tap updates the address with history.replaceState, with no navigation and no scroll jump, keeping #catalogue. Shared /?topic=songs#catalogue lands on the filtered catalogue. A retired or unknown code in the URL is ignored.',
+      'Seed and e2e: scripts/seed-local-fixtures.ts tags the seeded listed courses so that every group shows and at least one combination gives 0 for some chip. e2e on both phone engines, anonymous: pick two levels, then a topic, and the result and counts match the fixture; a 0 chip does nothing; Reset clears everything; a deep link renders filtered on first paint; Back after opening a course returns to the same selection; with the RU cookie the labels are Russian.',
+      'Measured: npm run viewport360 on / with no filter, two levels and two topics picked, an empty result, and EN and RU, with scrollWidth/innerWidth printed. npm run budget:local before and after: / desktop and phone stay within 202 and 194 KB, with both figures printed. A figure over its budget is a stop, not a budget raise. npm run check && npm test.',
+    ],
+    notes:
+      'Defaults open at the plan checkpoint: the count rule, inert zero chips, hiding chips no course carries, created_at order, and buttons with replaceState rather than links. ' +
+      'Not here: a /courses page, search, filter analytics, sorting controls.',
+  },
 ];
 
 export function rankOf(key) {
