@@ -46,6 +46,7 @@ import { nextCatalogueCourse } from "@/lib/courseCompletion";
 export const getPublishedCourses = cache(async (): Promise<CatalogueCourse[]> => {
   const supabase = await createClient();
 
+  // 0277: the same query also embeds each course's signature phrases (migration 117).
   // SHELL-041 (docs/decisions/0275): the same one query now also embeds each lesson's
   // access_level (for the price) and the course's topic links; the active topics are
   // read once by getCatalogueTopics, so a link to a retired topic is dropped here.
@@ -53,7 +54,7 @@ export const getPublishedCourses = cache(async (): Promise<CatalogueCourse[]> =>
     supabase
       .from("courses")
       .select(
-        "slug, title, subtitle, cover_image_url, level, lessons(estimated_minutes, published_version_id, archived_at, access_level), course_topics(topic_code)",
+        "slug, title, subtitle, cover_image_url, level, lessons(estimated_minutes, published_version_id, archived_at, access_level), course_topics(topic_code), course_phrases(position, text_en, chip_label)",
       )
       .eq("status", "published")
       .eq("listed", true)
@@ -76,6 +77,9 @@ export const getPublishedCourses = cache(async (): Promise<CatalogueCourse[]> =>
       totalMinutes,
       price: coursePrice(lessons),
       topics: ((c.course_topics ?? []) as { topic_code: string }[]).map((t) => t.topic_code).filter((t) => active.has(t)),
+      phrases: ((c.course_phrases ?? []) as { position: number; text_en: string; chip_label: string | null }[])
+        .map((p) => ({ position: p.position, text: p.text_en, chipLabel: p.chip_label }))
+        .sort((a, b) => a.position - b.position),
     };
   });
 });

@@ -1,5 +1,6 @@
 import type { CefrLevel } from "@/lib/courseLevels";
 import type { CataloguePrice } from "@/lib/catalogueSummary";
+import type { CoursePhrase } from "@/lib/coursePhrases/phrases";
 
 /**
  * `courses.subtitle`'s max length (CNT-009, migration 047's
@@ -24,4 +25,6 @@ export type CatalogueCourse = {
   price: CataloguePrice | null;
   /** Codes of the ACTIVE topics the course has, unordered (SHELL-041). */
   topics: string[];
+  /** Signature phrases in position order (migration 117, docs/decisions/0277). */
+  phrases: CoursePhrase[];
 };
