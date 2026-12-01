@@ -156,3 +156,46 @@ included an 80-character one):
   step 4's run (true-or-false 274,386 B, applied-practice 302,999 B, `/courses` 180,374 B);
   `/runs/…f1a1` 186,634 B is over its 179 KB before and after.
 - Not measured: a phone, Safari, real cover images (the local fixtures' cover URLs don't resolve).
+
+### 5. The dino moves (step 6)
+
+- One client island, `DinoStage.tsx`, imported only by `CoursesStage`. The dinosaur's SVG and every
+  course card stay server-rendered and arrive as props, so the island's own code is the state and the
+  markup around them.
+- Rotation: a new phrase every 4.2 s (the prototype's interval). It pauses while a mouse is over the
+  block or focus is inside it, and a 44 px Pause / Play button (top right of the stage) stops it
+  (WCAG 2.2.2). Under prefers-reduced-motion it does not start until Play is pressed, and the server
+  snapshot assumes reduced motion, so nothing turns before hydration.
+- The bubble's live region is `off` while the block turns by itself and `polite` otherwise, so a
+  screen reader hears only phrases the visitor asked for.
+- The chips became buttons (`aria-pressed`) that put their phrase on stage, as in the prototype,
+  REVISING Decision 4's "each chip is a link": the card under the dino is the link to the course.
+- The dino is a real button, "Next phrase" / "Следующая фраза", with the prototype's hand-written
+  hint beside it.
+- Motion is CSS only (`app/globals.css`, all inside `prefers-reduced-motion: no-preference`): bob,
+  blink, the tail wagging on hover or focus, and on each change the spikes flashing in turn, the drop
+  falling, the bubble popping and the card rising. `data-flash` alternates `a` / `b` so the flash
+  restarts on every change (the prototype's two identical keyframes).
+- The pupil follows the pointer only under `(hover: hover) and (pointer: fine)` with motion allowed,
+  one update per animation frame, written to the element's style without a React render.
+- The secret (three presses within 2.5 s reveal "псс… секретная игра →") moves to step 7, with
+  `/dino`: until that page exists the pill would lead to a 404.
+
+Evidence, step 6 (local stack, `npx tsx scripts/dino-stage-local-run.ts`, Edge, `next build` +
+`start`):
+- 360/360 and 1280/1280, light and dark, EN and RU (8 of 8), and with an 80-character phrase.
+- Motion allowed, 1280: the first phrase turned within 4.8 s with the pointer off the block, and the
+  live region was `off`. Pause, then the pointer off and focus out: unchanged after 4.8 s, the button
+  then named "Play the phrases". "Next phrase" changed the bubble, `data-flash` set and the live region
+  `polite`. Chip 5 (not the one on stage) set `aria-pressed="true"`, its phrase in the bubble and its
+  course's card (`/courses/no-way`). Playing again with the pointer on the dino: unchanged after 4.8 s.
+  The pupil moved to `translate(2.84px, -2.04px)` after a pointer move.
+- Reduced motion, 1280: unchanged after 4.8 s, the button "Play the phrases", the live region
+  `polite`; the spike's computed animation `none` before and after a press.
+- A 360 phone context with touch: 360/360 after tapping the dino, the bubble changed, the pupil
+  untouched (no fine pointer).
+- `npm run budget:local`: `/` 196,076 → 199,983 B of 206,848 (+3,907 B, the island), `/` phone
+  188,999 → 192,906 B of 198,656. The lesson pages grew 5 B each (true-or-false 274,386 → 274,391 of
+  274,432; applied-practice 302,999 → 303,004), not traced to a chunk; every other route identical.
+  `/runs/…f1a1` 186,634 B is over its 179 KB before and after.
+- Not measured: a real phone, Safari, a screen reader.

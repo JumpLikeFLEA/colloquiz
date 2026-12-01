@@ -4016,3 +4016,18 @@ Appended to in the same commit as the change it records. Referenced from
   `npm run budget:local` `/` 195,983 → 196,076 B of 202 KB, phone 188,906 → 188,999 of 194 KB. Not
   measured: a phone, Safari. Do not port the prototype's per-course card colours, and do not make the
   dino a button before it does something (step 6).
+- The talking dino moves (2026-12-01, ad hoc, owner, docs/decisions/0277 Decision 5, step 6),
+  REVISING the step-5 entry above: the chips are now buttons (`aria-pressed`, same classes) that put
+  their phrase on stage, and the dino is a "Next phrase" button (`rounded-xl`, the brand focus ring)
+  with the hand-written hint "← tap, I'll say more" / "← нажми, скажу ещё" (`font-accent
+  text-brand-text`) beside it. A new phrase every 4.2 s, paused by a mouse over the block, focus
+  inside it, or a 44 px round Pause / Play button (`border-2 border-ink bg-card`, lucide `Pause` /
+  `Play`) at the stage's top right; under prefers-reduced-motion it waits for Play. CSS motion from
+  the owner's prototype (bob, blink, tail wag on hover or focus; on each change the spikes flash
+  yellow in turn, the drop falls, the bubble pops, the card rises), all off under reduced motion. The
+  pupil follows a fine pointer. The bubble's live region is `off` while it turns by itself. Existing
+  tokens; no new colours. Measured (local stack, Edge, `scripts/dino-stage-local-run.ts`):
+  `scrollWidth/innerWidth` 360/360 and 1280/1280, light and dark, EN and RU; the rotation, pause,
+  hover pause, chip, dino button and reduced motion as listed in 0277 step 6. `npm run budget:local`
+  `/` 196,076 → 199,983 B of 202 KB, phone 188,999 → 192,906 of 194 KB. Not measured: a real phone,
+  Safari, a screen reader. Do not autoplay under reduced motion, and do not drop the Pause button.

@@ -10,7 +10,7 @@
  */
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import { applyLocalStackEnv, killProcessTree, startLocalServer } from "./localServer";
 
 const PORT = 4178;
@@ -28,7 +28,7 @@ const MEASURE = `(() => {
     doc: document.documentElement.scrollWidth + "/" + window.innerWidth,
     htmlLang: document.documentElement.lang,
     dark: document.documentElement.classList.contains("dark"),
-    chips: section ? section.querySelectorAll("ul[aria-label] a").length : 0,
+    chips: section ? section.querySelectorAll("ul[aria-label] li").length : 0,
     bubbleText: bubble ? bubble.textContent : null,
     stage: box(stage ? stage.firstElementChild : null),
     bubble: box(bubble),
@@ -45,6 +45,75 @@ const STRESS = `(() => {
   const s = stage.getBoundingClientRect(), b = bubble.getBoundingClientRect();
   return { chars: bubble.textContent.length, bubbleTopInStage: Math.round(b.top - s.top), bubbleRightInStage: Math.round(s.right - b.right), doc: document.documentElement.scrollWidth + "/" + window.innerWidth };
 })()`;
+
+const bubbleText = (page: Page) => page.locator("#catalogue [data-paper-quiet] p[lang=en]").innerText();
+
+/** Step 6: the rotation, its pauses, the dino button, the chips and the pupil (EN, light, 1280 and 360). */
+async function interactions(browser: Browser, origin: string): Promise<void> {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion });
+    await context.addCookies([{ name: "colloquiz_landing_lang", value: "en", url: origin }]);
+    const page = await context.newPage();
+    await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+    await page.mouse.move(5, 5);
+    const first = await bubbleText(page);
+    await page.waitForTimeout(4800);
+    const afterWait = await bubbleText(page);
+    const pauseName = await page.locator("#catalogue [data-paper-quiet] button[aria-label]").first().getAttribute("aria-label");
+    const live = await page.locator("#catalogue [aria-live]").getAttribute("aria-live");
+    console.log(`motion=${reducedMotion}: first "${first}" -> after 4.8 s "${afterWait}" (${first === afterWait ? "unchanged" : "turned"}); button "${pauseName}"; aria-live ${live}`);
+    if (reducedMotion === "reduce") {
+      const flash = await page.locator(".dino-stage").getAttribute("data-flash");
+      const spikeAnim = await page.locator(".dino-spike-1").evaluate((el) => getComputedStyle(el).animationName);
+      await page.getByRole("button", { name: "Next phrase" }).click();
+      const spikeAfter = await page.locator(".dino-spike-1").evaluate((el) => getComputedStyle(el).animationName);
+      console.log(`  reduce: data-flash before ${flash}; spike animation before "${spikeAnim}", after a press "${spikeAfter}"`);
+      await context.close();
+      continue;
+    }
+    // Pause, then move off the block and blur: nothing turns.
+    await page.getByRole("button", { name: "Pause the phrases" }).click();
+    await page.mouse.move(5, 5);
+    await page.evaluate("document.activeElement && document.activeElement.blur()");
+    const paused = await bubbleText(page);
+    await page.waitForTimeout(4800);
+    console.log(`  paused: "${paused}" -> "${await bubbleText(page)}"; button now "${await page.locator("#catalogue [data-paper-quiet] button[aria-label]").first().getAttribute("aria-label")}"`);
+    // The dino button and a chip.
+    const beforeNext = await bubbleText(page);
+    await page.getByRole("button", { name: "Next phrase" }).click();
+    const afterNext = await bubbleText(page);
+    const flash = await page.locator(".dino-stage").getAttribute("data-flash");
+    console.log(`  Next phrase: "${beforeNext}" -> "${afterNext}"; data-flash ${flash}; aria-live ${await page.locator("#catalogue [aria-live]").getAttribute("aria-live")}`);
+    const chip = page.locator("#catalogue ul[aria-label] button").nth(4);
+    await chip.click();
+    console.log(`  chip 5 "${await chip.innerText()}": aria-pressed ${await chip.getAttribute("aria-pressed")}; bubble "${await bubbleText(page)}"; card ${await page.locator(".dino-card a").getAttribute("href")}`);
+    // Hover pauses a playing rotation.
+    await page.getByRole("button", { name: "Play the phrases" }).click();
+    await page.locator(".dino-button").hover();
+    const hovered = await bubbleText(page);
+    await page.waitForTimeout(4800);
+    console.log(`  hovering while playing: "${hovered}" -> "${await bubbleText(page)}"`);
+    // The pupil follows a fine pointer.
+    const eye = await page.locator(".dino-eye circle").first().boundingBox();
+    if (eye) await page.mouse.move(eye.x + 300, eye.y - 200);
+    await page.waitForTimeout(100);
+    console.log(`  pupil transform: ${await page.locator(".dino-pupil").evaluate((el) => (el as SVGElement).style.transform)}`);
+    await context.close();
+  }
+  // A phone: the dino and the chips stay inside 360.
+  const phone = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
+  const page = await phone.newPage();
+  await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+  const dinoButton = page.getByRole("button", { name: "Next phrase" });
+  await dinoButton.scrollIntoViewIfNeeded();
+  await dinoButton.tap();
+  await page.waitForTimeout(1200);
+  console.log(`phone: section opacity ${await page.locator("#catalogue").evaluate((el) => getComputedStyle(el).opacity)}, bubble "${await bubbleText(page)}"`);
+  console.log(`phone after a tap: ${await page.evaluate("document.documentElement.scrollWidth + '/' + window.innerWidth")}; pupil "${await page.locator(".dino-pupil").evaluate((el) => (el as SVGElement).style.transform)}"`);
+  // A viewport shot: an element shot of the tall section caught the scroll-driven reveal mid-entry.
+  await page.screenshot({ path: join(process.argv[2] ?? tmpdir(), "dino-stage-phone-tapped.png") });
+  await phone.close();
+}
 
 async function main(): Promise<void> {
   applyLocalStackEnv("dino-stage-local-run");
@@ -71,6 +140,7 @@ async function main(): Promise<void> {
         }
       }
     }
+    await interactions(browser, origin);
   } finally {
     await browser.close();
     killProcessTree(proc);
