@@ -47,6 +47,23 @@ the plan; a section is added in the commit that makes its decision.
   The local stack was at 114 (115 and 116 missing); both were applied locally first. Then
   `083_seat_freeze.sql` prints `TCH-008 PASS: 083 full protocol (126 asserted cells)` with the
   count at 51, and `116_topics.sql` prints `CNT-020 PASS: 116 full protocol`.
+- Hosted, through the hosted-apply gate (2026-12-01):
+  1. Local: as above; `npm run check` exit 0; `npm test -- --maxWorkers=2` 259 files, 3045 tests
+     passed, exit 0. Plain `npm test` failed 2, then 1, test in the lesson strip's dialog test
+     under full parallel load; the file passes alone (18/18). Run from PowerShell: under Git Bash
+     every suite fails ("reading 'config'") because the lowercase `d:/` path loads vitest twice.
+  2. Print rule: latest migration before 117 is `116_topics.sql`; the latest `delete_my_account`
+     body is in `112_notebook.sql` (not re-emitted).
+  3. Probe before: `courses`, `can_edit_course`, `_studio_can_write` present; `course_phrases` null,
+     `set_course_phrases` 0; latest version 116.
+  4. Not destructive: a new table and a new function.
+  5. `db query --linked -f supabase/migrations/117_course_phrases.sql` exit 0, then
+     `migration repair --status applied 117 --linked`: "Repaired migration history: [117] => applied".
+  6. Probe after: `course_phrases` present, `set_course_phrases` 1, rows 0, latest 117, guarded
+     functions 51. `db query --linked -f supabase/verify/117_course_phrases.sql` exit 0 (the CLI
+     prints no NOTICE lines; a raised `117 FAIL` exits 1, probed with a one-line DO block).
+     Afterwards: `verify-117-%` courses 0, `@verify.test` users 0, `course_phrases` rows 0, the
+     verify seats 0.
 
 ## Revisit if
 
