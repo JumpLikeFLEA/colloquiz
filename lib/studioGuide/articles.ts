@@ -154,6 +154,24 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     audience: "all",
   },
   {
+    slug: "signature-phrases",
+    title: "Signature phrases",
+    purpose: "The English lines the home page's little dinosaur says, each linking to your course.",
+    steps: [
+      "Open the course and find **Signature phrases**.",
+      "Press **Add phrase** and type a short English line a learner can say after the course, such as \"No way! You bought a food truck?\".",
+      "If the line is long, give it a **Chip label** (optional): the short text on the home page's phrase button.",
+      "Add two to five, put them in order with the arrows, and press **Save phrases**.",
+    ],
+    tips: [
+      "A phrase is one line of at most 80 characters; a chip label at most 24. The same phrase can't be in the list twice.",
+      "The dinosaur only says phrases of published courses that are listed in the catalogue. A course with no phrases doesn't appear there.",
+      "Duplicating a course doesn't copy its phrases.",
+    ],
+    goTo: { label: "Open your courses", path: "/studio/courses" },
+    audience: "all",
+  },
+  {
     slug: "publish",
     title: "Publish",
     purpose: "Make the course open to the people you share it with.",

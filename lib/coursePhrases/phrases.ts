@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UUID_RE } from "../ids";
 
 /**
  * A course's signature phrases (docs/decisions/0277, migration 117): short English
@@ -20,7 +21,7 @@ export type CoursePhrase = {
 
 /** What Studio sends: the list in order, labels blank or absent when unused. */
 export const CoursePhrasesInputSchema = z.object({
-  courseId: z.string().uuid(),
+  courseId: z.string().regex(UUID_RE),
   phrases: z
     .array(z.object({ text: z.string(), label: z.string().nullable().optional() }))
     .max(MAX_COURSE_PHRASES),
@@ -53,4 +54,20 @@ export function phraseErrors(drafts: readonly PhraseDraft[]): (PhraseError | nul
 /** The body for `set_course_phrases`: trimmed, a blank label as null. */
 export function toPhrasePayload(drafts: readonly PhraseDraft[]): { text: string; label: string | null }[] {
   return drafts.map((d) => ({ text: d.text.trim(), label: d.label.trim() || null }));
+}
+
+/** What a refusal from `set_course_phrases` says to the author. */
+export const COURSE_PHRASE_ERRORS: Record<string, string> = {
+  forbidden: "You can't change this course's phrases. If your author seat has ended, Studio is read-only.",
+  course_not_found: "That course no longer exists. Reload the page.",
+  invalid_shape: "The phrases could not be read. Reload the page and try again.",
+  too_many: `A course has at most ${MAX_COURSE_PHRASES} phrases.`,
+  empty: "A phrase is empty. Write it, or remove the row.",
+  too_long: `A phrase is longer than ${PHRASE_MAX_LENGTH} characters or has a line break.`,
+  label_too_long: `A chip label is longer than ${CHIP_LABEL_MAX_LENGTH} characters.`,
+  duplicate: "The same phrase is in the list twice.",
+};
+
+export function coursePhraseErrorMessage(code: string | undefined): string {
+  return (code && COURSE_PHRASE_ERRORS[code]) || "Could not save the phrases.";
 }

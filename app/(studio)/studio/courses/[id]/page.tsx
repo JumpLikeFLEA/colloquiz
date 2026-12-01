@@ -15,6 +15,8 @@ import { CourseDetailView } from "./CourseDetailView";
 import { CourseGrantees } from "./CourseGrantees";
 import { ListedSwitch } from "./ListedSwitch";
 import { CourseTopicsSection } from "./CourseTopicsSection";
+import { CoursePhrasesSection } from "./CoursePhrasesSection";
+import type { CoursePhrase } from "@/lib/coursePhrases/phrases";
 import { getCourseTopicsView } from "@/lib/topics/courseTopicsServer";
 import { courseTopicChoices } from "@/lib/topics/courseTopics";
 import { getCourseListing } from "@/lib/listedCoursesServer";
@@ -51,7 +53,7 @@ export default async function AdminCourseDetailPage({
     getGranteesSection(id),
   ]);
   if (!detail) notFound();
-  const topicsView = await getTopicsSection(id);
+  const [topicsView, phrases] = await Promise.all([getTopicsSection(id), getPhrasesSection(id)]);
   const [listing, authors] = isAdmin
     ? await Promise.all([getListingSection(id), getAuthorOptions()])
     : [null, null];
@@ -71,6 +73,7 @@ export default async function AdminCourseDetailPage({
           canManage={topicsView.canManage}
         />
       )}
+      {phrases && <CoursePhrasesSection courseId={id} phrases={phrases} />}
       {listing && (
         <section className="mt-8 space-y-2 rounded-2xl border border-border bg-card p-4">
           <h2 className="text-lg font-semibold text-foreground">Catalogue</h2>
@@ -159,6 +162,23 @@ async function getTopicsSection(courseId: string) {
     console.error("course editor: topics:", e);
     return null;
   }
+}
+
+// 0277: the course's signature phrases (117), read under the editor's own RLS (the
+// policy follows the course). null when the read fails, so the editor renders without the
+// section instead of an empty list that a save would then write over.
+async function getPhrasesSection(courseId: string): Promise<CoursePhrase[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("course_phrases")
+    .select("position, text_en, chip_label")
+    .eq("course_id", courseId)
+    .order("position");
+  if (error) {
+    console.error("course editor: phrases:", error.message);
+    return null;
+  }
+  return (data ?? []).map((p) => ({ position: p.position, text: p.text_en, chipLabel: p.chip_label }));
 }
 
 // TCH-010: the admin-only Listed switch (088). null for a non-admin or when the

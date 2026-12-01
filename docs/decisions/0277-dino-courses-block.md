@@ -69,3 +69,12 @@ the plan; a section is added in the commit that makes its decision.
 
 - A course needs more than five lines in the block, or the partner wants a phrase in Russian too.
 - The importer (CNT-018) should draft phrases: that is its own card.
+
+### 2. Studio (step 3)
+
+- One section in the course editor, after Topics: up to five rows (phrase and optional chip label),
+  reorder with arrows, one Save. The same rules as the SQL show under each row before the round
+  trip (`phraseErrors`, lib/coursePhrases/phrases.ts), and Save stays disabled while any row has one.
+- A failed read hides the section rather than showing an empty list, because saving an empty list
+  would delete the course's phrases.
+- The Studio Guide gains "Signature phrases" (lib/studioGuide/articles.ts).

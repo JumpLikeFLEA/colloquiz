@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CoursePhrasesInputSchema, phraseErrors, toPhrasePayload } from "./phrases";
+import { coursePhraseErrorMessage, CoursePhrasesInputSchema, phraseErrors, toPhrasePayload } from "./phrases";
 
 const row = (text: string, label = "") => ({ text, label });
 
@@ -38,5 +38,15 @@ describe("CoursePhrasesInputSchema", () => {
   });
   it("refuses a course id that is not a uuid", () => {
     expect(CoursePhrasesInputSchema.safeParse({ courseId: "x", phrases: [] }).success).toBe(false);
+  });
+});
+
+describe("coursePhraseErrorMessage", () => {
+  it("names each SQL refusal and falls back for an unknown one", () => {
+    for (const code of ["forbidden", "course_not_found", "invalid_shape", "too_many", "empty", "too_long", "label_too_long", "duplicate"]) {
+      expect(coursePhraseErrorMessage(code)).not.toBe("Could not save the phrases.");
+    }
+    expect(coursePhraseErrorMessage("nope")).toBe("Could not save the phrases.");
+    expect(coursePhraseErrorMessage(undefined)).toBe("Could not save the phrases.");
   });
 });

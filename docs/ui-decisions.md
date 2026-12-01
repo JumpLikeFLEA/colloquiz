@@ -3964,3 +3964,20 @@ Appended to in the same commit as the change it records. Referenced from
   274,259 B of 274,432, applied-practice 302,779 to 302,872 of 303,104, every other route identical
   (`/runs/…f1a1` 186,627 B, over its 179 KB before and after). No visual change. Not measured: a phone, Safari. Do not go back to an observer on a zero-height
   line: it misses every instant jump.
+- Course editor: "Signature phrases" (2026-12-01, ad hoc, docs/decisions/0277, migration 117 applied to
+  the local stack and, through the hosted-apply gate, to hosted). Studio only; no learner page shows the
+  phrases yet. A `rounded-2xl border bg-card p-4` card after Topics, in Topics' frame: a muted lead (what
+  a phrase is, the dinosaur on the home page, "Two to five work best"), then one `rounded-xl border` row
+  per phrase, numbered, with a "Phrase" input (`N / 80`) and a "Chip label (optional)" input (`N / 24`),
+  two columns from `sm`, counters `text-destructive-text` over the limit. Under each row: the row's one
+  error in `text-xs text-destructive-text` (empty, too long or a line break, label too long, already in
+  the list; the input gets `aria-invalid` and `border-destructive-border`), and 44px up / down / remove
+  icon buttons. Then an outlined "Add phrase" (disabled at 5, with a muted "A course has at most 5
+  phrases.") and a `bg-brand` "Save phrases", disabled until a change and while any row has an error.
+  A muted line under the card says what the chip label is. In `WriteArea`, so a lapsed seat sees it
+  disabled; a failed read hides the section. Existing classes and tokens; no new colours. Measured (local
+  stack, `next dev`, Edge, an admin, the `no-way` course): `scrollWidth/innerWidth` 360/360 and `main`
+  360/360 empty, with 5 rows (a 78-character phrase, an 81-character unbroken word, a 26-character label,
+  a duplicate: 2 errors shown, Save disabled) and after a save and reload (order kept); 1280/1280 and
+  `main` 1024/1024 saved. Not measured: dark mode, a lapsed seat in a browser, a phone. Do not decide in
+  the client what may be saved: `set_course_phrases` re-checks every rule.
