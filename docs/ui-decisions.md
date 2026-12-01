@@ -3948,3 +3948,19 @@ Appended to in the same commit as the change it records. Referenced from
 
   Do not move the preview back into Studio's shell, and do not let it pass a `lessonVersionId` or
   drop `preview`: either would record the author's answers or funnel events.
+- Lesson sidebar: the clicked chapter lights at once (2026-12-01, ad hoc, owner report: "the old
+  chapter is still highlighted until I scroll"). The "In this lesson" pill was moved only by an
+  IntersectionObserver on a zero-height line 35% down the viewport. A fragment jump is instant, so
+  no summary was ever seen crossing that line. Measured on the old code (local stack, `next build`
+  + `start`, Edge, the 8-chapter `and-you-coffee` lesson published locally and restored after): at
+  1366x768, 0 callbacks from that observer for a click on row 4 or row 8, and the pill stayed on row 1.
+  Now `ChapterList` reads positions on mount (a layout effect, so the phone sheet's first frame is
+  right) and on every `scroll`/`resize`, once a frame, with the same `currentChapterId`. A click
+  lights its row at once and holds it through the jump until the learner's own wheel, touch or key,
+  because the last chapters can't scroll up to the line. Measured after, same run: rows 4 and 8 lit
+  after the click at 1366x768 and 360x800, and four 1200px wheel steps up then lit Shadowing,
+  Notes, Notice and Scene at both widths. `scrollWidth/innerWidth` 1366/1366 and 360/360.
+  `npm run budget:local` against the 0276 figures (code unchanged since): true-or-false 274,166 to
+  274,259 B of 274,432, applied-practice 302,779 to 302,872 of 303,104, every other route identical
+  (`/runs/…f1a1` 186,627 B, over its 179 KB before and after). No visual change. Not measured: a phone, Safari. Do not go back to an observer on a zero-height
+  line: it misses every instant jump.

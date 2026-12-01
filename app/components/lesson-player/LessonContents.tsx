@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, Pencil } from "lucide-react";
 import { contentsCopy as c } from "@/lib/alliengll/contentsCopy";
@@ -162,23 +162,54 @@ function Status({ state, label }: { state: "done" | "current" | "todo"; label?: 
 function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNavigate?: () => void }) {
   const [current, setCurrent] = useState<string | null>(progress.chapters[0]?.id ?? null);
   const ids = progress.chapters.map((ch) => ch.id).join("|");
+  // The chapter the learner just picked here, held until their own wheel, touch or key.
+  const pinned = useRef<string | null>(null);
 
-  // The row of the chapter on screen. An observer on each summary only says WHEN a summary crossed
-  // the line a third of the way down; which chapter is current is then read from their positions
-  // (currentChapterId), so a fast scroll that skips events still lands right.
-  useEffect(() => {
+  // The row of the chapter on screen: the last summary past the line a third of the way down
+  // (currentChapterId), read on mount and on every scroll, at most once a frame. Not an
+  // IntersectionObserver on that line: a fragment jump is instant, so no summary is ever seen
+  // crossing it and the old row stayed lit until a hand scroll. A layout effect, so the sheet's first
+  // frame already lights the right row instead of the first one. Never runs on the server: both doors
+  // mount this only in the browser (ContentsLoader.tsx).
+  useLayoutEffect(() => {
     const summaries = ids.split("|").flatMap((id) => {
       const el = document.getElementById(chapterAnchorId(id));
       return el ? [{ id, el }] : [];
     });
-    if (summaries.length === 0 || typeof IntersectionObserver === "undefined") return;
+    if (summaries.length === 0) return;
     const read = () => {
+      if (pinned.current) return;
       const line = window.innerHeight * 0.35;
       setCurrent(currentChapterId(summaries.map((s) => ({ id: s.id, top: s.el.getBoundingClientRect().top })), line));
     };
-    const observer = new IntersectionObserver(read, { rootMargin: "-35% 0px -65% 0px" });
-    summaries.forEach((s) => observer.observe(s.el));
-    return () => observer.disconnect();
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        read();
+      });
+    };
+    // A click pins the picked chapter through the jump's own scroll: the last chapters can't reach
+    // the line, so positions alone would light the one before. The learner's next input releases it.
+    const release = () => {
+      pinned.current = null;
+    };
+    const opts = { passive: true } as const;
+    read();
+    window.addEventListener("scroll", schedule, opts);
+    window.addEventListener("resize", schedule, opts);
+    window.addEventListener("wheel", release, opts);
+    window.addEventListener("touchstart", release, opts);
+    window.addEventListener("keydown", release, opts);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("wheel", release);
+      window.removeEventListener("touchstart", release);
+      window.removeEventListener("keydown", release);
+    };
   }, [ids]);
 
   // The heading's total is the sum of the rows' own counts, so the two cannot disagree.
@@ -212,6 +243,8 @@ function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNav
                 href={`#${chapterAnchorId(ch.id)}`}
                 aria-current={isCurrent ? "location" : undefined}
                 onClick={() => {
+                  pinned.current = ch.id;
+                  setCurrent(ch.id);
                   openChaptersAround(chapterAnchorId(ch.id));
                   onNavigate?.();
                 }}

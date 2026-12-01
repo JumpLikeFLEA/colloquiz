@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { PLAYGROUND_EXAMPLES } from "@/lib/items/__fixtures__/playgroundExamples";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { LessonPageClient } from "./LessonPageClient";
@@ -306,6 +306,14 @@ describe("lesson sidebar — framed cards and chapter states (owner's mock, 2026
 
   it("marks the current chapter, totals the rows' counts and keeps the course and notebook names", async () => {
     stubMatchMedia(true);
+    // jsdom has no layout: every top is 0, which puts both chapters past the line. Put the second
+    // one below it, as on a page opened at the top.
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: this.id === "chapter-ch-b" ? 2000 : 0 } as DOMRect;
+      });
+    onTestFinished(() => rect.mockRestore());
     render(<SignedInLessonPageClient {...common} document={doc} course={course} isSignedIn notebook={notebook} />);
     const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
     const rows = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("#chapter-"));
