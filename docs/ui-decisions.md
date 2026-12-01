@@ -3997,3 +3997,22 @@ Appended to in the same commit as the change it records. Referenced from
   (was 198,486), `/courses` 180,374 B of 184 KB. Not measured: a phone, the toggle pressed on
   `/courses` in a browser. Do not put the filters back on `/`, and do not drop `id="catalogue"` from
   the landing block: old `/#catalogue` links land on it.
+- The landing's courses block gets the talking dino (2026-12-01, ad hoc, owner, docs/decisions/0277
+  Decision 4, step 5). Under the "Courses" heading and "All N courses →": a row of phrase chips
+  (`min-h-11 rounded-full border-2`, ink outline on `bg-card`, the phrase on stage `bg-brand
+  text-white`), each a link to the course that teaches it, then the stage (`CoursesStage.tsx`,
+  `data-paper-quiet`): the owner's small dinosaur from `Main.dc.html` (`DinoTalker.tsx`, 150 px, ink
+  lines, `--comic-dino-big` body) standing on a 3px dashed ink ground line, a crossed-out "uhh… um" /
+  "ээ…мм" pill and "before" / "было" in `font-accent text-muted-foreground`, the phrase in a bubble
+  (`font-display font-extrabold`, `rounded-[18px_18px_18px_4px] border-2 border-ink bg-card`, the
+  violet offset shadow `shadow-[4px_4px_0_0_var(--brand)]`), "a course teaches this" / "этому научит
+  курс" in `font-accent text-brand-text` with a hand-drawn arrow, and the course's `CourseCard`. From
+  `lg` one row with the ground line under all of it; below `lg` the stage stacks (dino, the line with a
+  down arrow, the card) and the ground line runs under the dino only. The first phrase of the day's
+  rotation is server-rendered; nothing moves yet (step 6). With no phrases the stage is absent and the
+  heading stays. Existing classes and tokens; no new colours. Measured (local stack, Edge,
+  `scripts/dino-stage-local-run.ts`): `scrollWidth/innerWidth` 360/360 and 1280/1280, light and dark,
+  EN and RU, and with an 80-character phrase in the bubble (inside the stage at both widths).
+  `npm run budget:local` `/` 195,983 → 196,076 B of 202 KB, phone 188,906 → 188,999 of 194 KB. Not
+  measured: a phone, Safari. Do not port the prototype's per-course card colours, and do not make the
+  dino a button before it does something (step 6).

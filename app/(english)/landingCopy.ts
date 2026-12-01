@@ -53,6 +53,15 @@ type LandingStrings = {
     /** The line under the panel. */
     note: string;
   };
+  /** The courses block's stage (docs/decisions/0277): what the dino says leads to a course. */
+  stage: {
+    /** Names the list of phrase chips. */
+    chipsLabel: string;
+    /** The crossed-out note beside the dino, and the word under it. */
+    before: string;
+    /** The hand-written line between the bubble and the card. */
+    teaches: string;
+  };
   stepsEyebrow: string;
   stepsHeading: string;
   stepsSubtitle: string;
@@ -85,6 +94,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       sticker: { figure: "10–15", unit: "минут в день" },
       note: "это нормально: понимать и говорить — разные навыки",
     },
+    stage: { chipsLabel: "Фразы из курсов", before: "было", teaches: "этому научит курс" },
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
     stepsSubtitle: "Голосовые задания есть в курсах с потоком.",
@@ -119,6 +129,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       sticker: { figure: "10–15", unit: "minutes a day" },
       note: "it’s normal: understanding and speaking are different skills",
     },
+    stage: { chipsLabel: "Phrases from the courses", before: "before", teaches: "a course teaches this" },
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",
     stepsSubtitle: "Voice tasks are part of cohort courses.",

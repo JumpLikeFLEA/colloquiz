@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Курсы — динозавр наконец говорит</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4B3FD8}a:hover{color:#2E2499}
+.fade{transition:opacity .3s ease}
+.act.card{animation:rise .5s .55s cubic-bezier(.2,.8,.2,1) both}
+.act.say{animation:pop .45s .45s cubic-bezier(.2,1.4,.4,1) both;transform-origin:0 100%}
+.act .mo{animation:wig 1.6s 1s ease-in-out infinite alternate}
+.dino{animation:bob 1.8s ease-in-out infinite alternate;transform-origin:50% 100%}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.tail{transform-box:view-box;transform-origin:46px 105px}
+.dz:hover .tail,.dz:focus-visible .tail{animation:wag .16s ease-in-out infinite alternate}
+.dz .hint{animation:nudge 1.4s ease-in-out infinite alternate}
+@keyframes nudge{from{transform:translateX(0)}to{transform:translateX(-5px)}}
+.fa .sp{animation:flA .9s ease both}.fb .sp{animation:flB .9s ease both}
+.sp2{animation-delay:.12s!important}.sp3{animation-delay:.24s!important}
+.drop{opacity:0}.fa .drop{animation:drA 1.1s ease both}.fb .drop{animation:drB 1.1s ease both}
+.secret{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.ph{transition:background .15s ease}.ph:hover{background:#F1EFFD}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}}
+@keyframes wig{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(6deg)}}
+@keyframes flA{0%,100%{opacity:0}30%,60%{opacity:1}}@keyframes flB{0%,100%{opacity:0}30%,60%{opacity:1}}
+@keyframes drA{0%,35%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(8px)}}@keyframes drB{0%,35%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.card,.say,.mo,.dino,.eye,.tail,.sp,.drop,.ph,.secret,.hint{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="box-sizing:border-box;padding:72px 24px;overflow-x:hidden;font-family:Inter,sans-serif;color:#141414;background-color:#FAFAFD;background-image:linear-gradient(#EDEDF5 1px,transparent 1px),linear-gradient(90deg,#EDEDF5 1px,transparent 1px);background-size:28px 28px">
+<div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:36px">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:560px">
+<div style="font:500 24px Caveat,cursive;color:#4B3FD8">Каталог</div>
+<h2 style="margin:0;font:800 48px/1 Archivo,sans-serif">Курсы</h2>
+</div>
+<a href="#" style="font:600 17px Inter,sans-serif">Все 7 курсов →</a>
+</div>
+<div onMouseEnter="{{hoverOn}}" onMouseLeave="{{hoverOff}}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:-14px">
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="6">
+<button class="ph" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="min-height:44px;padding:0 16px;border:{{p.border}};border-radius:999px;background:{{p.bg}};color:{{p.fg}};font:500 14px Inter,sans-serif;cursor:pointer">{{p.short}}</button>
+</sc-for>
+</div>
+
+<div onMouseEnter="{{hoverOn}}" onMouseLeave="{{hoverOff}}" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;border-bottom:3px dashed #141414">
+
+<div style="position:relative;width:360px;max-width:100%;height:300px;flex:none">
+<div style="position:absolute;left:4px;bottom:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;transform:rotate(-6deg)">
+<span style="border:2px solid #9A9AA8;border-radius:999px;padding:2px 12px;font:500 19px Caveat,cursive;color:#9A9AA8;text-decoration:line-through">ээ…мм</span>
+<span style="font:500 16px Caveat,cursive;color:#6B6B78;padding-left:10px">было</span>
+</div>
+
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="6">
+<div class="say fade {{p.cls}}" aria-live="polite" style="position:absolute;left:112px;bottom:96px;max-width:240px;box-sizing:border-box;background:#fff;border:2.5px solid #141414;border-radius:18px 18px 18px 4px;box-shadow:4px 4px 0 #4B3FD8;padding:12px 16px;font:800 18px/1.25 Archivo,sans-serif;opacity:{{p.op}}">
+<sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}">{{p.text}}</sc-if>
+</div>
+</sc-for>
+
+<button class="dz" aria-label="Следующая фраза" onClick="{{next}}" style="position:absolute;left:0;bottom:0;width:150px;padding:0;border:0;background:transparent;cursor:pointer">
+<span class="hint" aria-hidden="true" style="position:absolute;left:150px;bottom:6px;white-space:nowrap;font:700 18px Caveat,cursive;color:#4B3FD8">← нажми, скажу ещё</span>
+<div class="dino">
+<svg aria-hidden="true" viewBox="0 28 160 112" width="150" height="105" style="display:block;overflow:visible">
+<g stroke="#141414" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path class="tail" d="M44 88 C36 98 24 106 6 112 C18 116 34 120 48 122 L58 104 Z" fill="#E4E1FB"/>
+<path d="M44 88 C48 70 54 52 70 44 C82 36 104 36 114 46 C122 54 122 66 114 72 C106 78 94 78 88 76 C88 86 92 94 96 100 L106 98 L108 104 L98 108 C100 118 96 126 90 130 L92 137 L104 137 L84 139 L80 128 C74 130 68 130 62 128 L60 137 L72 137 L50 139 L48 122 Z" fill="#E4E1FB" stroke="none"/>
+<path d="M41 92 C42 91 43 89 44 88 C48 70 54 52 70 44 C82 36 104 36 114 46 C122 54 122 66 114 72 C106 78 94 78 88 76 C88 86 92 94 96 100 L106 98 L108 104 L98 108 C100 118 96 126 90 130 L92 137 L104 137 L84 139 L80 128 C74 130 68 130 62 128 L60 137 L72 137 L50 139 L48 122 L45 121.6" fill="none"/>
+<path d="M106 65 Q111 69 117 64 M80 104 l-3 6 M86 102 l-2 6" fill="none"/>
+</g>
+<g class="{{flashCls}}">
+<path d="M47 76 L40 73 M51 65 L44 61 M57 55 L51 50" stroke="#141414" stroke-width="4.2" stroke-linecap="round"/>
+<path class="sp sp1" d="M47 76 L40 73" stroke="#F7DC4A" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+<path class="sp sp2" d="M51 65 L44 61" stroke="#F7DC4A" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+<path class="sp sp3" d="M57 55 L51 50" stroke="#F7DC4A" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+<path class="drop" d="M126 30 C130 37 132 42 128 46 C124 49 120 45 122 40 Z" fill="#4B3FD8"/>
+</g>
+<g class="eye"><circle id="dino-eye" cx="100" cy="53" r="8" fill="#fff" stroke="#141414" stroke-width="2.8"/><circle cx="{{pupilX}}" cy="{{pupilY}}" r="4" fill="#141414"/></g>
+</svg>
+</div>
+</button>
+</div>
+
+<div aria-hidden="true" style="flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 20px Caveat,cursive;color:#4B3FD8;margin-bottom:30px">
+<span>этому научит курс</span>
+<svg width="70" height="20" viewBox="0 0 70 20"><path d="M3 12 C20 4 40 16 62 9" fill="none" stroke="#4B3FD8" stroke-width="2.5" stroke-linecap="round"/><path d="M54 3 L63 9 L55 16" fill="none" stroke="#4B3FD8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+
+<div style="position:relative;flex:1 1 340px;max-width:440px;min-width:0;height:262px;margin-bottom:28px">
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="6">
+<a class="card fade {{p.cls}}" href="#" aria-hidden="{{p.hidden}}" tabIndex="{{p.tab}}" style="position:absolute;inset:0 0 auto 0;box-sizing:border-box;display:flex;flex-direction:column;background:{{p.cbg}};color:{{p.cfg}};border:2.5px solid #141414;border-radius:20px;box-shadow:6px 6px 0 #1E1B3A;overflow:hidden;text-decoration:none;opacity:{{p.op}};pointer-events:{{p.pe}}">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 14px 14px 22px">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+<span style="font:500 18px Caveat,cursive;color:{{p.kc}}">курс</span>
+<span style="font:800 32px/1.05 Archivo,sans-serif">{{p.course}}</span>
+</div>
+<div class="mo" aria-hidden="true" style="flex:none">
+<sc-if value="{{p.isTruck}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><rect x="6" y="14" width="66" height="38" rx="4" fill="#F7DC4A" stroke="#141414" stroke-width="3"/><rect x="14" y="21" width="50" height="10" fill="#E4E1FB" stroke="#141414" stroke-width="2"/><path d="M72 26h22l14 14v12H72z" fill="#F7DC4A" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="56" r="7" fill="#fff" stroke="#141414" stroke-width="5"/><circle cx="92" cy="56" r="7" fill="#fff" stroke="#141414" stroke-width="5"/></svg></sc-if>
+<sc-if value="{{p.isCharger}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><path d="M50 10v10M66 10v10" stroke="#141414" stroke-width="4" stroke-linecap="round"/><rect x="40" y="20" width="36" height="30" rx="7" fill="#fff" stroke="#141414" stroke-width="3"/><path d="M61 25l-8 11h7l-4 9 10-12h-7l4-8z" fill="#4B3FD8" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/><path d="M58 50c0 14 30 14 46 4" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/></svg></sc-if>
+<sc-if value="{{p.isCups}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><path d="M18 30h30v22a8 8 0 0 1-8 8H26a8 8 0 0 1-8-8z" fill="#fff" stroke="#141414" stroke-width="3"/><path d="M48 36h5a6 6 0 0 1 0 12h-5" fill="none" stroke="#141414" stroke-width="3"/><path d="M64 30h30v22a8 8 0 0 1-8 8H72a8 8 0 0 1-8-8z" fill="#F7DC4A" stroke="#141414" stroke-width="3"/><path d="M94 36h5a6 6 0 0 1 0 12h-5" fill="none" stroke="#141414" stroke-width="3"/><path d="M28 22c-3-4 3-6 0-12M38 22c-3-4 3-6 0-12M74 22c-3-4 3-6 0-12M84 22c-3-4 3-6 0-12" fill="none" stroke="#4B3FD8" stroke-width="2.5" stroke-linecap="round"/></svg></sc-if>
+<sc-if value="{{p.isHeadphones}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><path d="M30 46V36a30 30 0 0 1 60 0v10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="22" y="40" width="16" height="24" rx="6" fill="#F7DC4A" stroke="#141414" stroke-width="3"/><rect x="82" y="40" width="16" height="24" rx="6" fill="#F7DC4A" stroke="#141414" stroke-width="3"/><path d="M54 30v-14l14-4v14" fill="none" stroke="#F7DC4A" stroke-width="3" stroke-linejoin="round"/><circle cx="51" cy="31" r="4" fill="#F7DC4A"/><circle cx="65" cy="27" r="4" fill="#F7DC4A"/></svg></sc-if>
+<sc-if value="{{p.isPen}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><path d="M22 56L82 14l12 12-60 42-16 4z" fill="#fff" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><path d="M74 20l12 12" stroke="#141414" stroke-width="3"/><path d="M82 14l12 12 4-4c3-3 3-7 0-10l-2-2c-3-3-7-3-10 0z" fill="#4B3FD8" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><path d="M18 64l4-8 8 8z" fill="#141414"/></svg></sc-if>
+<sc-if value="{{p.isBadge}}" hint-placeholder-val="{{ false }}"><svg width="104" height="61" viewBox="0 0 120 70"><g transform="rotate(-5 60 35)"><rect x="22" y="10" width="76" height="52" rx="8" fill="#fff" stroke="#141414" stroke-width="3"/><path d="M22 18a8 8 0 0 1 8-8h60a8 8 0 0 1 8 8v8H22z" fill="#4B3FD8" stroke="#141414" stroke-width="3"/><text x="60" y="23" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="10" fill="#fff">HELLO</text><path d="M34 44h52" stroke="#141414" stroke-width="2.5" stroke-dasharray="4 4"/></g></svg></sc-if>
+</div>
+</div>
+<div style="background:#fff;color:#141414;border-top:2px solid #141414;padding:14px 22px 16px;display:flex;flex-direction:column;gap:12px">
+<span style="font-size:16px;line-height:1.5;color:#3A3A44">{{p.desc}}</span>
+<span style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+<span style="display:flex;align-items:center;gap:8px"><span style="background:#F7DC4A;border:2px solid #141414;border-radius:999px;padding:1px 10px;font:600 12px Inter,sans-serif">{{p.level}}</span><span style="font-size:13px;color:#5E5E6B">{{p.meta}}</span></span>
+<span style="font:600 15px Inter,sans-serif;color:#4B3FD8;white-space:nowrap">Открыть курс →</span>
+</span>
+</div>
+</a>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{secret}}" hint-placeholder-val="{{ false }}"><a class="secret" href="Game.dc.html" style="align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:0 18px;margin-top:-18px;background:#F7DC4A;border:2px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #141414;color:#141414;font:700 19px Caveat,cursive;text-decoration:none">псс… секретная игра →</a></sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":760}}'>
+const COURSES = {
+  noway: { course: 'No way!', level: 'A2', meta: '9 уроков', desc: 'Как реагировать на неожиданные новости живыми фразами, а не Yes и OK.', cbg: '#4B3FD8', cfg: '#fff', kc: '#F7DC4A' },
+  pairs: { course: 'Tricky Pairs', level: 'A2', meta: 'слова-близнецы', desc: 'Borrow или lend, say или tell: пары слов, которые легко перепутать.', cbg: '#F7DC4A', cfg: '#141414', kc: '#4B3FD8' },
+  fine: { course: 'Fine, thanks. And you?', level: 'A2', meta: '9 уроков · ~120 мин', desc: 'Как поддержать разговор на английском, даже если вы новичок.', cbg: '#E4E1FB', cfg: '#141414', kc: '#4B3FD8' },
+  dm: { course: 'Depeche Mode', level: 'B1', meta: '4 урока · ~29 мин', desc: 'Английский через клип, текст песни с переводом и короткий подкаст.', cbg: '#16163A', cfg: '#fff', kc: '#F7DC4A' }
+};
+const P = [
+  { icon: 'truck', c: 'noway', text: 'No way! You bought a food truck?', short: 'No way!' },
+  { icon: 'charger', c: 'pairs', text: 'Can I borrow your charger?', short: 'Can I borrow…?' },
+  { icon: 'cups', c: 'fine', text: 'Fine, thanks. And you?', short: 'Fine, thanks' },
+  { icon: 'headphones', c: 'dm', text: 'I can’t get this song out of my head!', short: 'Out of my head' },
+  { icon: 'pen', c: 'pairs', text: 'Could you lend me a pen?', short: 'Could you lend…?' },
+  { icon: 'badge', c: 'fine', text: 'I’m a designer. What about you?', short: 'What about you?' }
+];
+class Component extends DCLogic {
+  componentDidMount() {
+    let reduced = false;
+    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    this.reduced = reduced;
+    this.timer = setInterval(() => {
+      const s = this.state || {};
+      if (this.reduced || s.hover) return;
+      this.setState({ idx: ((s.idx || 0) + 1) % P.length });
+    }, 4200);
+    this.onMove = (e) => {
+      if (this.raf) return;
+      this.raf = requestAnimationFrame(() => {
+        this.raf = null;
+        const el = document.getElementById('dino-eye');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 80) * 3.2;
+        this.setState({ px: dx / d * k, py: dy / d * k });
+      });
+    };
+    window.addEventListener('mousemove', this.onMove);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+    window.removeEventListener('mousemove', this.onMove);
+    if (this.raf) cancelAnimationFrame(this.raf);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const idx = s.idx || 0;
+    return {
+      phrases: P.map((p, i) => {
+        const on = i === idx;
+        return {
+          ...COURSES[p.c], ...p,
+          isTruck: p.icon === 'truck', isCharger: p.icon === 'charger', isCups: p.icon === 'cups', isHeadphones: p.icon === 'headphones', isPen: p.icon === 'pen', isBadge: p.icon === 'badge',
+          on, cls: on ? 'act' : '', hidden: !on, op: on ? 1 : 0, pe: on ? 'auto' : 'none', tab: on ? 0 : -1,
+          bg: on ? '#4B3FD8' : '#fff', fg: on ? '#fff' : '#141414', border: on ? '1.5px solid #4B3FD8' : '1.5px solid #141414',
+          pick: () => this.setState({ idx: i })
+        };
+      }),
+      flashCls: idx % 2 ? 'fb' : 'fa',
+      pupilX: 100 + (s.px || 0) * 1.1,
+      pupilY: 53 + (s.py || 0) * 1.1,
+      secret: !!s.secret,
+      next: () => {
+        const now = Date.now();
+        this.clicks = (this.clicks || []).filter((t) => now - t < 2500).concat([now]);
+        this.setState({ idx: (idx + 1) % P.length, secret: s.secret || this.clicks.length >= 3 });
+      },
+      hoverOn: () => this.setState({ hover: true }),
+      hoverOff: () => this.setState({ hover: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Секретная игра — динозавр учится говорить</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Caveat:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#4B3FD8}a:hover{color:#2E2499}
+.run{animation:trot .22s ease-in-out infinite alternate}
+@keyframes trot{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
+.pop{animation:up .9s ease-out both}
+@keyframes up{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-50px) scale(1.15)}}
+#dino-game-area:focus-visible{outline:3px solid #4B3FD8;outline-offset:4px}
+</style>
+</helmet>
+<div style="box-sizing:border-box;padding:56px 24px 72px;font-family:Inter,sans-serif;color:#141414;background-color:#FAFAFD;background-image:linear-gradient(#EDEDF5 1px,transparent 1px),linear-gradient(90deg,#EDEDF5 1px,transparent 1px);background-size:28px 28px">
+<div style="max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+
+<a href="Main.dc.html" style="align-self:flex-start;font:600 15px Inter,sans-serif;text-decoration:none">← Назад к курсам</a>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font:700 26px Caveat,cursive;color:#4B3FD8">секретная игра</div>
+<h1 style="margin:0;font:800 44px/1.05 Archivo,sans-serif">Динозавр учится говорить</h1>
+<p style="margin:0;font-size:17px;line-height:1.5;color:#5E5E6B;max-width:640px">Перепрыгивайте заминки и паузы — «ээ…», «м-м-м…», «…» — и собирайте английские фразы. Прыжок — клик, тап или пробел.</p>
+</div>
+<div style="display:flex;gap:10px">
+<div style="background:#fff;border:2px solid #141414;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:center"><span style="font:800 26px Archivo,sans-serif;color:#4B3FD8">{{score}}</span><span style="font-size:12px;color:#55555F">фраз</span></div>
+<div style="background:#fff;border:2px solid #141414;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:center"><span style="font:800 26px Archivo,sans-serif">{{passed}}</span><span style="font-size:12px;color:#55555F">заминок</span></div>
+<div style="background:#F7DC4A;border:2px solid #141414;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;align-items:center"><span style="font:800 26px Archivo,sans-serif">{{best}}</span><span style="font-size:12px;color:#3A3A44">рекорд</span></div>
+</div>
+</div>
+
+<div style="position:relative;height:400px;background:#fff;border:2.5px solid #141414;border-radius:20px;box-shadow:8px 8px 0 #1E1B3A;overflow:hidden">
+<button id="dino-game-area" aria-label="Игровое поле: прыжок — клик или пробел" onPointerDown="{{jumpPointer}}" onKeyDown="{{keyDown}}" onKeyUp="{{keyUp}}" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background-color:transparent;background-image:linear-gradient(#F1F0F8 1px,transparent 1px),linear-gradient(90deg,#F1F0F8 1px,transparent 1px);background-size:28px 28px;cursor:pointer;touch-action:manipulation">
+<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:40px;height:0;border-top:3px dashed #141414;background:none"></span>
+<span aria-hidden="true" style="position:absolute;left:0;right:0;bottom:22px;height:3px;background-image:linear-gradient(90deg,#CFCFDA 50%,transparent 50%);background-size:40px 3px;background-position:{{groundPos}} 0"></span>
+
+<sc-for list="{{obstacles}}" as="o" hint-placeholder-count="2">
+<span aria-hidden="true" style="position:absolute;bottom:42px;left:{{o.left}};width:{{o.w}};height:42px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:21px 21px 21px 6px;white-space:nowrap;{{o.look}}">{{o.label}}</span>
+</sc-for>
+
+<sc-for list="{{phrases}}" as="p" hint-placeholder-count="1">
+<span aria-hidden="true" style="position:absolute;bottom:{{p.bottom}};left:{{p.left}};width:{{p.w}};height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#4B3FD8;border:2.5px solid #141414;border-radius:20px;box-shadow:3px 3px 0 #141414;font:800 14px Archivo,sans-serif;color:#fff;white-space:nowrap">{{p.label}}</span>
+</sc-for>
+
+<sc-for list="{{pops}}" as="q" hint-placeholder-count="1">
+<span class="pop" aria-hidden="true" style="position:absolute;left:{{q.left}};bottom:{{q.bottom}};font:800 18px Archivo,sans-serif;color:#4B3FD8;white-space:nowrap">+1 · {{q.label}}</span>
+</sc-for>
+
+<span aria-hidden="true" style="position:absolute;left:70px;bottom:{{dinoBottom}};width:110px;height:66px;display:block">
+<span class="{{dinoCls}}" style="display:block">
+<svg viewBox="90 465 920 550" width="110" height="66" style="display:block;overflow:visible">
+<g stroke="#141414" stroke-width="26" stroke-linejoin="round" stroke-linecap="round">
+<path d="M107 816 C200 790 250 740 300 705 C400 640 500 600 590 575 C630 500 680 483 735 483 C800 483 870 495 910 522 L922 566 L800 585 L905 636 C870 680 790 690 735 683 C700 720 670 755 655 788 L700 805 L690 833 L637 815 C622 838 606 858 588 868 L625 982 L678 990 L572 999 L520 887 C490 895 450 896 423 888 L405 985 L460 993 L345 1004 L327 875 L250 858 C210 848 160 835 107 816 Z" fill="#E4E1FB"/>
+<path d="M357 630 L385 665 M430 588 L455 628 M503 560 L523 602" fill="none"/>
+</g>
+<circle cx="748" cy="532" r="34" fill="#fff" stroke="#141414" stroke-width="20"/>
+<circle cx="758" cy="532" r="17" fill="#141414"/>
+</svg>
+</span>
+</span>
+</button>
+
+<sc-if value="{{isReady}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+<div style="pointer-events:auto;background:#fff;border:2.5px solid #141414;border-radius:18px;box-shadow:6px 6px 0 #4B3FD8;padding:24px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;max-width:380px">
+<div style="font:800 24px/1.2 Archivo,sans-serif">Поможете ему заговорить?</div>
+<div style="font-size:15px;line-height:1.5;color:#3A3A44">Серые «ээ…» и паузы «…» — перепрыгивать. Фиолетовые фразы — собирать.</div>
+<button onClick="{{start}}" style="min-height:48px;padding:0 26px;background:#4B3FD8;border:2px solid #141414;border-radius:12px;box-shadow:4px 4px 0 #141414;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">Начать</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isOver}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(250,250,253,.6);pointer-events:none">
+<div style="pointer-events:auto;background:#fff;border:2.5px solid #141414;border-radius:18px;box-shadow:6px 6px 0 #4B3FD8;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:420px">
+<div style="font:700 22px Caveat,cursive;color:#4B3FD8">{{overNote}}</div>
+<div style="font:800 30px/1.15 Archivo,sans-serif">{{overTitle}}</div>
+<div style="font-size:15px;line-height:1.5;color:#3A3A44">А в настоящем разговоре такие фразы помогают курсы — по 10–15 минут в день.</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px">
+<button onClick="{{start}}" style="min-height:48px;padding:0 22px;background:#fff;border:2px solid #141414;border-radius:12px;box-shadow:4px 4px 0 #141414;color:#141414;font:600 16px Inter,sans-serif;cursor:pointer">Ещё раз</button>
+<a href="#" style="display:inline-flex;align-items:center;min-height:48px;box-sizing:border-box;padding:0 22px;background:#4B3FD8;border:2px solid #141414;border-radius:12px;box-shadow:4px 4px 0 #141414;color:#fff;font:600 16px Inter,sans-serif;text-decoration:none">Подобрать курс →</a>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":760}}'>
+const SOUNDS = ['ээ…', 'м-м-м…', 'эм…', 'ну…', 'а-а-а…'];
+const SILENCE = [{ label: '…', w: 64 }, { label: '……', w: 104 }, { label: '………', w: 144 }];
+const PHR = ['No way!', 'Can I borrow…?', 'Fine, thanks!', 'And you?', 'Could you lend…?', 'What about you?', 'Food truck?!', 'Enjoy the silence'];
+const DX = 70, DW = 110, DH = 66, GROUND = 40, GRAV = 2600, JUMP = 900;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+class Component extends DCLogic {
+  componentDidMount() {
+    let best = 0;
+    try { best = +(localStorage.getItem('dinoTalkBest') || 0); } catch (e) {}
+    this.uid = 0;
+    this.g = { mode: 'ready', y: 0, vy: 0, speed: 340, items: [], pops: [], t: 0, score: 0, passed: 0, ground: 0, best };
+    this.loop = (now) => {
+      const g = this.g;
+      if (g.mode !== 'run') return;
+      const dt = Math.min(0.033, (now - this.last) / 1000);
+      this.last = now;
+      const area = document.getElementById('dino-game-area');
+      const W = area ? area.clientWidth : 1000;
+      g.t += dt;
+      g.speed = Math.min(820, 340 + g.t * 11);
+      if (g.y > 0 || g.vy > 0) {
+        g.vy -= GRAV * dt; g.y += g.vy * dt;
+        if (g.y <= 0) { g.y = 0; g.vy = 0; }
+      }
+      g.next -= dt;
+      if (g.next <= 0) {
+        if (Math.random() < 0.35) {
+          const sl = pick(SILENCE);
+          g.items.push({ k: 'o', id: ++this.uid, x: W + 20, w: sl.w, label: sl.label, quiet: true });
+        } else {
+          const label = pick(SOUNDS);
+          g.items.push({ k: 'o', id: ++this.uid, x: W + 20, w: 30 + label.length * 12, label });
+        }
+        g.next = rand(1.05, 2.0);
+      }
+      g.nextP -= dt;
+      if (g.nextP <= 0) {
+        const label = pick(PHR);
+        g.items.push({ k: 'p', id: ++this.uid, x: W + 20, w: 34 + label.length * 9, h: rand(150, 190), label });
+        g.nextP = rand(1.4, 2.8);
+      }
+      const dL = DX + 14, dR = DX + DW * 0.78, dB = GROUND + g.y + 4, dT = GROUND + g.y + DH * 0.82;
+      let dead = false;
+      g.items = g.items.filter((it) => {
+        it.x -= g.speed * dt;
+        if (it.x + it.w < -40) return false;
+        if (it.k === 'o') {
+          if (!it.passed && it.x + it.w < dL) { it.passed = true; g.passed++; }
+          const hit = it.x + 8 < dR && it.x + it.w - 8 > dL && dB < GROUND + 34;
+          if (hit) dead = true;
+          return true;
+        }
+        const got = it.x < dR && it.x + it.w > dL && dT > it.h && dB < it.h + 40;
+        if (got) { g.score++; g.pops.push({ id: it.id, x: it.x, y: it.h + 30, label: it.label, t: 0 }); return false; }
+        return true;
+      });
+      g.pops = g.pops.filter((p) => (p.t += dt) < 0.9);
+      g.ground = (g.ground + g.speed * dt) % 40;
+      if (dead) {
+        g.mode = 'over';
+        if (g.score > g.best) { g.best = g.score; try { localStorage.setItem('dinoTalkBest', String(g.best)); } catch (e) {} }
+        this.forceUpdate();
+        return;
+      }
+      this.forceUpdate();
+      this.raf = requestAnimationFrame(this.loop);
+    };
+    this.forceUpdate();
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  start() {
+    const g = this.g;
+    Object.assign(g, { mode: 'run', y: 0, vy: 0, speed: 340, items: [], pops: [], t: 0, score: 0, passed: 0, next: 0.9, nextP: 1.8 });
+    const area = document.getElementById('dino-game-area');
+    if (area) area.focus();
+    cancelAnimationFrame(this.raf);
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.loop);
+    this.forceUpdate();
+  }
+  jump() {
+    const g = this.g;
+    if (!g) return;
+    if (g.mode !== 'run') { this.start(); return; }
+    if (g.y === 0) g.vy = JUMP;
+  }
+  renderVals() {
+    const g = this.g || { mode: 'ready', y: 0, items: [], pops: [], score: 0, passed: 0, best: 0, ground: 0 };
+    const isJump = (k) => k === ' ' || k === 'Spacebar' || k === 'ArrowUp' || k === 'Enter';
+    return {
+      score: g.score, passed: g.passed, best: g.best,
+      isReady: g.mode === 'ready', isOver: g.mode === 'over',
+      dinoBottom: (GROUND + g.y) + 'px',
+      dinoCls: g.mode === 'run' && g.y === 0 ? 'run' : '',
+      groundPos: (-g.ground) + 'px',
+      obstacles: g.items.filter((i) => i.k === 'o').map((i) => ({ label: i.label, left: i.x + 'px', w: i.w + 'px', look: i.quiet ? 'background:rgba(255,255,255,.7);border:2.5px dashed #B4B4C0;color:#9A9AA8;font:800 22px Inter,sans-serif;letter-spacing:2px;padding-bottom:8px' : 'background:#EDEDF2;border:2.5px solid #9A9AA8;color:#6B6B78;font:700 20px Caveat,cursive' })),
+      phrases: g.items.filter((i) => i.k === 'p').map((i) => ({ label: i.label, left: i.x + 'px', w: i.w + 'px', bottom: i.h + 'px' })),
+      pops: g.pops.map((p) => ({ label: p.label, left: p.x + 'px', bottom: p.y + 'px' })),
+      overNote: g.score > 0 && g.score >= g.best ? 'новый рекорд!' : 'ой, заминка',
+      overTitle: 'Вы сказали ' + g.score + ' ' + plural(g.score, 'фразу', 'фразы', 'фраз') + '!',
+      start: () => this.start(),
+      jumpPointer: () => this.jump(),
+      keyDown: (e) => { if (isJump(e.key)) { e.preventDefault(); if (!e.repeat) this.jump(); } },
+      keyUp: (e) => { if (isJump(e.key)) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

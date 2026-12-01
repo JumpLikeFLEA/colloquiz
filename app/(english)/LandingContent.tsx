@@ -60,6 +60,7 @@ export function LandingContent({
   heroTitle,
   heroBio,
   comic,
+  coursesStage,
   account,
 }: {
   courseCount: number;
@@ -67,6 +68,8 @@ export function LandingContent({
   heroTitle: Record<SurfaceLang, ReactNode>;
   heroBio: Record<SurfaceLang, ReactNode>;
   comic: Record<SurfaceLang, ReactNode>;
+  /** The courses block's stage (0277), server-rendered per language; null with no phrases. */
+  coursesStage: Record<SurfaceLang, ReactNode> | null;
   account: Record<SurfaceLang, ReactNode> | null;
 }) {
   const [lang, setLang] = useState<SurfaceLang>(initialLang);
@@ -138,6 +141,7 @@ export function LandingContent({
                 {c.empty}
               </p>
             )}
+            {coursesStage?.[lang]}
           </section>
 
           <section className="reveal-on-scroll flex flex-col gap-6">

@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPublishedCourses } from "@/lib/publicCatalogue";
+import { daySeed, phraseRotation } from "@/lib/coursePhrases/pool";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
 import { ComicPanel } from "./ComicPanel";
+import { CoursesStage } from "./CoursesStage";
 import { HeroBio } from "./HeroBio";
 import { HeroTitle } from "./HeroTitle";
 import { LandingContent } from "./LandingContent";
@@ -52,6 +54,9 @@ export default async function EnglishLandingPage({
 
   // The courses block's "All N courses" link counts the listed courses (0277).
   const courses = await getPublishedCourses();
+  // The dino's phrases in today's order (0277): computed once here, so the first phrase is in
+  // the HTML and the browser never re-derives the order.
+  const rotation = phraseRotation(courses, daySeed(new Date()));
 
   // Read on the server so a returning visitor who picked RU gets it in the
   // FIRST response — no client-side re-render/flash, and no hydration
@@ -97,6 +102,7 @@ export default async function EnglishLandingPage({
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}
         heroBio={perLang((lang) => <HeroBio lang={lang} />)}
         comic={perLang((lang) => <ComicPanel lang={lang} />)}
+        coursesStage={rotation.length > 0 ? perLang((lang) => <CoursesStage lang={lang} rotation={rotation} courses={courses} />) : null}
         account={account}
       />
     </main>

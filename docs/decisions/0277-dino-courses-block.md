@@ -116,3 +116,43 @@ Evidence, step 4 (local stack, `http://127.0.0.1:54321`):
   its 179 KB before (0276) and after (186,634 B).
 - Edge, light and dark, EN and RU: `/`, `/courses`, `/courses?level=B1` 360/360 and 1280/1280,
   `<html lang>` the saved choice; signed in (`prog002-learner`) `/courses` 360/360 and 1280/1280.
+
+### 4. The landing stage, static (step 5)
+
+- The block under the landing's "Courses" heading is `CoursesStage` (`app/(english)/CoursesStage.tsx`),
+  laid out after the owner's prototype (`docs/design/alina-cher/Main.dc.html`): phrase chips, then the
+  small dinosaur on a dashed ground line with a crossed-out "uhh… um" / "ээ…мм" and "before" / "было"
+  beside it, its bubble, a hand-written "a course teaches this" / "этому научит курс" with an arrow, and
+  the course's `CourseCard`. From `lg` one row; below it the stage stacks (dino, line with a down arrow,
+  card) and the ground line runs under the dino only.
+- The dinosaur is the prototype's drawing, not the hero comic's (`DinoTalker.tsx`), with its parts kept
+  apart (tail behind the body, outline, three spikes with a flash each, the drop, eye and pupil) and
+  named `dino-*` for step 6's CSS. The prototype's colours became tokens: ink lines, `--comic-dino-big`
+  body, `--highlight` flash, `--brand-text` drop and `--brand` bubble shadow, `--card` eye and bubble,
+  `--muted-foreground` crossed note. No new token.
+- The prototype's per-course card colours and icons (a truck, a charger, cups…) are not ported: a
+  course's look is its cover (Decision 1, "Dropped from the spec").
+- Static: a Server Component rendered once per language by page.tsx (the `account` pattern, 0086).
+  page.tsx computes today's rotation (`phraseRotation`, `daySeed`) once, so the first phrase is in the
+  HTML and the browser never derives the order.
+- Until step 6, each chip is a link to the course that teaches its phrase, and the dino is a drawing,
+  not a button: a control that does nothing is not shipped, even for one commit. The chip of the phrase
+  on stage is filled violet. Step 6 decides whether chips switch the phrase instead.
+- The bubble and the chips carry `lang="en"` (English text inside a Russian page).
+- With no phrase in the pool the stage is absent; the heading and "All N courses →" stay, so the block
+  and `#catalogue` remain.
+
+Evidence, step 5 (local stack, `http://127.0.0.1:54321`; four phrases added there by hand to
+tricky-pairs, songs-enjoy-the-silence and future-imperfect beside no-way's five, which already
+included an 80-character one):
+- `npx tsx scripts/dino-stage-local-run.ts` (Edge, `next build` + `start`): `scrollWidth/innerWidth`
+  360/360 and 1280/1280, light and dark, EN and RU (8 of 8), with 8 chips, the bubble, the dino and the
+  card on the page, `<html lang>` the saved choice. With the bubble's text replaced by 80 characters (a
+  52-letter unbroken word): its top 41 px inside the stage at 360 and 29 px at 1280, its right edge 0 and
+  8 px inside, the page still 360/360 and 1280/1280. At 1280 the card's bottom plus its margin meets the
+  ground line (1406 + 28 = 1434, the stage's bottom).
+- `npm run budget:local`: `/` 195,983 → 196,076 B (+93 B, the stage's strings in `landingCopy.ts`, which
+  the client `LandingContent` imports), `/` phone 188,906 → 188,999 B. Every other route identical to
+  step 4's run (true-or-false 274,386 B, applied-practice 302,999 B, `/courses` 180,374 B);
+  `/runs/…f1a1` 186,634 B is over its 179 KB before and after.
+- Not measured: a phone, Safari, real cover images (the local fixtures' cover URLs don't resolve).
