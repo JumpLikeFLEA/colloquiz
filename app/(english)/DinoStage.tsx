@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FocusEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 
 /**
@@ -16,11 +17,17 @@ import { Pause, Play } from "lucide-react";
  * by itself and "polite" otherwise, so a screen reader hears only the phrases the visitor asked
  * for. The pupil follows the pointer on a computer only (a fine pointer that hovers) with motion
  * allowed, one update per animation frame, written to the element without a React render.
+ *
+ * The secret (step 7, docs/decisions/0278): three presses of the dino within 2.5 s show a yellow
+ * link to the game at /dino under the stage, as in the prototype. Keyboard presses count (they
+ * are clicks on the button). It is announced through a polite live region and stays for the visit.
  */
 
 export type StagePhrase = { id: string; text: string; chip: string; courseSlug: string };
 
 const TURN_MS = 4200;
+const SECRET_PRESSES = 3;
+const SECRET_WINDOW_MS = 2500;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
@@ -53,6 +60,7 @@ export function DinoStage({
     um: string;
     before: string;
     teaches: string;
+    secret: string;
   };
 }) {
   const [index, setIndex] = useState(0);
@@ -68,6 +76,15 @@ export function DinoStage({
   const playing = choice === "play" || (choice === null && !reduced);
   const turning = playing && !hovered && !focused && phrases.length > 1;
   const dinoRef = useRef<HTMLButtonElement>(null);
+  const presses = useRef<number[]>([]);
+  const [secret, setSecret] = useState(false);
+
+  // The click's own timestamp (ms since the page loaded), not Date.now(): the gap is what counts.
+  const pressDino = (now: number) => {
+    presses.current = [...presses.current.filter((at) => now - at < SECRET_WINDOW_MS), now];
+    if (presses.current.length >= SECRET_PRESSES) setSecret(true);
+    show((index + 1) % phrases.length);
+  };
 
   const show = (next: number) => {
     setIndex(next);
@@ -189,7 +206,7 @@ export function DinoStage({
           <button
             ref={dinoRef}
             type="button"
-            onClick={() => show((index + 1) % phrases.length)}
+            onClick={(e) => pressDino(e.timeStamp)}
             aria-label={labels.next}
             className="dino-button absolute bottom-0 left-0 w-[150px] cursor-pointer rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
@@ -215,6 +232,18 @@ export function DinoStage({
         <div key={current.courseSlug} className={`${animate ? "dino-card " : ""}min-w-0 flex-1 lg:mb-7 lg:max-w-[27.5rem]`}>
           {cards[current.courseSlug]}
         </div>
+      </div>
+
+      {/* Empty, the -mt-6 cancels the column's gap; shown, the pill sits 0.5rem closer to the stage. */}
+      <div aria-live="polite" className={secret ? "-mt-2" : "-mt-6"}>
+        {secret && (
+          <Link
+            href="/dino"
+            className="dino-secret inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-highlight px-4 font-accent text-xl font-bold text-highlight-foreground shadow-[3px_3px_0_0_var(--ink)] outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          >
+            {labels.secret}
+          </Link>
+        )}
       </div>
     </div>
   );

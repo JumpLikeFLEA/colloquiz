@@ -67,6 +67,8 @@ type LandingStrings = {
     /** The rotation's Pause / Play button names. */
     pause: string;
     play: string;
+    /** The link three dino presses reveal, to the secret game (0278). */
+    secret: string;
   };
   stepsEyebrow: string;
   stepsHeading: string;
@@ -100,7 +102,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       sticker: { figure: "10–15", unit: "минут в день" },
       note: "это нормально: понимать и говорить — разные навыки",
     },
-    stage: { chipsLabel: "Фразы из курсов", before: "было", teaches: "этому научит курс", next: "Следующая фраза", hint: "← нажми, скажу ещё", pause: "Остановить смену фраз", play: "Запустить смену фраз" },
+    stage: { chipsLabel: "Фразы из курсов", before: "было", teaches: "этому научит курс", next: "Следующая фраза", hint: "← нажми, скажу ещё", pause: "Остановить смену фраз", play: "Запустить смену фраз", secret: "псс… секретная игра →" },
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
     stepsSubtitle: "Голосовые задания есть в курсах с потоком.",
@@ -135,7 +137,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       sticker: { figure: "10–15", unit: "minutes a day" },
       note: "it’s normal: understanding and speaking are different skills",
     },
-    stage: { chipsLabel: "Phrases from the courses", before: "before", teaches: "a course teaches this", next: "Next phrase", hint: "← tap, I’ll say more", pause: "Pause the phrases", play: "Play the phrases" },
+    stage: { chipsLabel: "Phrases from the courses", before: "before", teaches: "a course teaches this", next: "Next phrase", hint: "← tap, I’ll say more", pause: "Pause the phrases", play: "Play the phrases", secret: "psst… secret game →" },
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",
     stepsSubtitle: "Voice tasks are part of cohort courses.",

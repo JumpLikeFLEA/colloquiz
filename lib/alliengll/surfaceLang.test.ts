@@ -44,6 +44,14 @@ describe("footerLangForPath", () => {
     expect(pageLangForPath("/start/x", "en")).toBe("ru");
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the secret dino game (0278), and nothing under it", (saved) => {
+    expect(pageLangForPath("/dino", saved)).toBe(saved);
+    expect(pageLangForPath("/dino/", saved)).toBe(saved);
+    expect(footerLangForPath("/dino", saved)).toBe(saved);
+    expect(pageLangForPath("/dino/x", saved)).toBe("ru");
+    expect(pageLangForPath("/dinosaur", saved)).toBe("ru");
+  });
+
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course-complete share page", (saved) => {
     expect(pageLangForPath("/completed/future-imperfect", saved)).toBe(saved);
     expect(footerLangForPath("/completed/future-imperfect", saved)).toBe(saved);

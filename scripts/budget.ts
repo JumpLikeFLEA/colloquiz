@@ -149,6 +149,12 @@ const ROUTES: RouteBudget[] = [
   // rounded up (the PLAY-012 precedent, 0057). `seeded`: the cards are the local fixture's courses.
   { path: "/courses", budgetKB: 184, guardForbiddenSignatures: true, seeded: true },
   { path: "/courses", budgetKB: 184, guardForbiddenSignatures: true, seeded: true, phone: true },
+  // docs/decisions/0278: the secret dino game, one client component (the field) over the engine.
+  // Measured on the local stack, 2026-12-01: 180.8 KB (185,108 B) desktop and phone. Budget is that
+  // plus ~4.5%, rounded up (the PLAY-012 precedent, 0057). `seeded`: with no signature phrases the page
+  // is the "come back soon" card and loads no game.
+  { path: "/dino", budgetKB: 189, guardForbiddenSignatures: true, seeded: true },
+  { path: "/dino", budgetKB: 189, guardForbiddenSignatures: true, seeded: true, phone: true },
   { path: "/start", budgetKB: 174, guardForbiddenSignatures: true },
   { path: "/start", budgetKB: 174, guardForbiddenSignatures: true, phone: true },
   { path: "/start?g=talk&l=1&talk=1", budgetKB: 184, guardForbiddenSignatures: true },

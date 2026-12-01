@@ -466,6 +466,7 @@ async function main() {
   await seedNotebookFixture(finalScreenId, editorId);
   await seedOnboardingFixture(editorId);
   await seedCatalogueTopics();
+  await seedCoursePhrases();
 
   console.log("Done.");
 }
@@ -1039,6 +1040,31 @@ async function seedCatalogueTopics(): Promise<void> {
     if (linkErr) throw new Error(`catalogue topics: link failed (${slug}): ${linkErr.message}`);
   }
   console.log("Catalogue topics:", Object.keys(CATALOGUE_TOPIC_TAGS).join(", "));
+}
+
+// docs/decisions/0277 / 0278: signature phrases for the landing's talking dino and the secret
+// game's pickups. Only on a course this script seeds itself (future-imperfect), so a fresh
+// `db reset` + seed has a pool and e2e/dinoGame.spec.ts finds pickups whose labels it knows.
+// Upserted on (course_id, position): re-running keeps exactly these three.
+const DINO_PHRASES: Record<string, { position: number; text_en: string; chip_label: string | null }[]> = {
+  "future-imperfect": [
+    { position: 1, text_en: "This time next week I'll be on a beach.", chip_label: "This time next week" },
+    { position: 2, text_en: "Will you be using the car tonight?", chip_label: "Using the car?" },
+    { position: 3, text_en: "By then I'll have finished.", chip_label: "By then" },
+  ],
+};
+
+async function seedCoursePhrases(): Promise<void> {
+  for (const [slug, phrases] of Object.entries(DINO_PHRASES)) {
+    const { data: course, error } = await supabase.from("courses").select("id").eq("slug", slug).maybeSingle();
+    if (error) throw new Error(`course phrases: course read failed (${slug}): ${error.message}`);
+    if (!course) continue; // that fixture is not seeded in this run
+    const { error: upErr } = await supabase
+      .from("course_phrases")
+      .upsert(phrases.map((p) => ({ course_id: course.id, ...p })), { onConflict: "course_id,position" });
+    if (upErr) throw new Error(`course phrases: upsert failed (${slug}): ${upErr.message}`);
+  }
+  console.log("Course phrases:", Object.keys(DINO_PHRASES).join(", "));
 }
 
 main().catch((e) => {

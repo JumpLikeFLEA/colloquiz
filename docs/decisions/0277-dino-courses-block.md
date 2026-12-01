@@ -199,3 +199,10 @@ Evidence, step 6 (local stack, `npx tsx scripts/dino-stage-local-run.ts`, Edge, 
   274,432; applied-practice 302,999 → 303,004), not traced to a chunk; every other route identical.
   `/runs/…f1a1` 186,634 B is over its 179 KB before and after.
 - Not measured: a real phone, Safari, a screen reader.
+
+## Step 7 (2026-12-01): the secret game
+
+Built and recorded in its own file, docs/decisions/0278: `/dino` (the game) and the landing's
+secret link, three presses of the dino within 2.5 s, as planned in step 6 above. One change to this
+block: `DinoStage` counts the presses by the click's own timestamp and shows the yellow link under
+the stage in a polite live region.

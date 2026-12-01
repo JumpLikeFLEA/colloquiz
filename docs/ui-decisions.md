@@ -4031,3 +4031,26 @@ Appended to in the same commit as the change it records. Referenced from
   hover pause, chip, dino button and reduced motion as listed in 0277 step 6. `npm run budget:local`
   `/` 196,076 → 199,983 B of 202 KB, phone 188,999 → 192,906 of 194 KB. Not measured: a real phone,
   Safari, a screen reader. Do not autoplay under reduced motion, and do not drop the Pause button.
+- Secret dino game at `/dino` and its door on the landing (2026-12-01, ad hoc, owner, docs/decisions/0278,
+  0277 step 7). On the landing, three presses of the dino within 2.5 s show, under the stage, a yellow
+  link "psst… secret game →" / «псс… секретная игра →» (`min-h-11 rounded-full border-2 border-ink
+  bg-highlight text-highlight-foreground font-accent`, an ink `3px` offset shadow, a pop under motion),
+  in a polite live region; it stays for the visit. `/dino` is grid paper with `BandTopBar` ("← Back to
+  courses" to `/courses`, the account pill), a `font-accent text-brand-text` eyebrow, the `font-display`
+  `h1` "The dino learns to talk" / «Динозавр учится говорить», a lead, three ink-outlined score tiles
+  (phrases in `text-brand-text`, jumped, best on `bg-highlight`), then the field: one `<button>` in a
+  `rounded-2xl border-2 border-ink bg-card shadow-offset` frame, 360 px tall (400 from `sm`), grid
+  paper inside, a dashed ink floor, moving `--border` ground dashes, hesitations as `bg-muted
+  border-muted-foreground font-accent` bubbles, pauses as dashed outlines, phrases as `bg-brand
+  text-white font-display` pills with an ink shadow, "+1 · phrase" floating up in `text-brand-text`, and
+  the prototype's big dinosaur (ink lines, `--comic-dino-big` body) trotting while it runs. Start and end
+  cards sit over the field (`border-2 border-ink bg-card`, the violet offset shadow): "Help the dino
+  talk?" with the violet offset "Start"; "new best!" or "oops, a hesitation" in the accent face, "The dino
+  said N phrases!", a line on the courses, an outlined "Play again" and the violet offset "Find a course →"
+  to `/start`. The saved EN/RU choice, no toggle; noindex. No signature phrase short enough: a dashed box
+  "come back soon" with "All courses →". Existing classes and tokens; no new colours. Measured: e2e
+  360/360 in WebKit and Chromium (landing with the link, /dino ready, over, over in RU); Edge 360/360 and
+  1280/1280, light and dark, EN and RU, ready, running and over; the end card 324 px inside the 360 px
+  field. `npm run budget:local`: `/dino` 185,108 B (budget 189 KB), `/` 199,983 → 200,171 B, phone
+  192,906 → 193,094. Not measured: a real phone, Safari, a screen reader. Do not add a window-wide key
+  listener, and do not let a press on the field restart a run that has just ended.

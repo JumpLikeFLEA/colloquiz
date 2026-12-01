@@ -39,8 +39,9 @@ const RUN_PAGE = /^\/runs\/[^/]+$/;
 const MY_PAGE = /^\/my(\/settings|\/notebook|\/messages(\/[^/]+)?)?$/;
 // PROG-008 (docs/decisions/0209): a course-complete share link's page.
 const COMPLETED_PAGE = /^\/completed\/[^/]+$/;
-// ONB-002 (docs/decisions/0257): the onboarding quiz follows the saved choice, no toggle.
-const START_PAGE = /^\/start$/;
+// ONB-002 (docs/decisions/0257): the onboarding quiz follows the saved choice, no toggle; so
+// does the secret dino game (0278), in the same pattern rather than a new one.
+const START_PAGE = /^\/(start|dino)$/;
 // docs/decisions/0276: the author's lesson preview draws the lesson page, whose chrome is English.
 const PREVIEW_PAGE = /^\/preview\/lessons\/[^/]+$/;
 
@@ -67,7 +68,8 @@ function trimPath(pathname: string): string {
  *                             (PROG-002, owner 2026-10-11, docs/decisions/0120;
  *                             the pages under it, 0151, 0181 and 0240)
  *   /completed/<course>     → the saved choice, no toggle (PROG-008, 0209)
- *   /start                  → the saved choice, no toggle (ONB-002, owner 2026-11-28, 0257)
+ *   /start, /dino           → the saved choice, no toggle (ONB-002, owner 2026-11-28, 0257;
+ *                             the secret game, 0278)
  *   /courses/<c>/<lesson>   → "en" (lesson chrome is always English)
  *   /invite/<token>         → "en" (the claim page, COH-003, no toggle)
  *   /runs/<run>             → "en" (the before/after screen, COH-005, no toggle)

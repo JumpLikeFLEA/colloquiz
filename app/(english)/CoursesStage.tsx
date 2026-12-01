@@ -58,6 +58,7 @@ export function CoursesStage({
         um: landingCopy[lang].comic.um,
         before: t.before,
         teaches: t.teaches,
+        secret: t.secret,
       }}
     />
   );

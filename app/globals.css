@@ -743,3 +743,34 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
     transform: translateY(14px);
   }
 }
+
+/* The secret game (docs/decisions/0278), from the owner's prototype `Game.dc.html`: the dino
+   trots while it runs on the floor, a collected phrase floats up as "+1", and the landing's
+   secret link pops in (0277 step 7). Off under prefers-reduced-motion: the run still plays,
+   the "+1" then stays put for its 0.9 s. No colours here. */
+@media (prefers-reduced-motion: no-preference) {
+  .dino-run {
+    animation: dino-trot 0.22s ease-in-out infinite alternate;
+  }
+  .dino-pop-up {
+    animation: dino-float 0.9s ease-out both;
+  }
+  .dino-secret {
+    animation: dino-pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+
+@keyframes dino-trot {
+  from {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+@keyframes dino-float {
+  to {
+    opacity: 0;
+    transform: translateY(-50px) scale(1.15);
+  }
+}
