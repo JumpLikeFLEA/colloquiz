@@ -8,17 +8,21 @@
  * `display` is the Alina Cher look (SHELL-027, docs/decisions/0165): a
  * handwritten eyebrow and a display-face title. Off by default, so the course
  * page keeps its heading until SHELL-028 restyles it.
+ *
+ * `as="h1"` when the heading is the page's title (`/courses`, docs/decisions/0277).
  */
 export function SectionHeading({
   eyebrow,
   title,
   subtitle,
   display = false,
+  as: Heading = "h2",
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   display?: boolean;
+  as?: "h1" | "h2";
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -28,7 +32,7 @@ export function SectionHeading({
         ) : (
           <span className="text-xs font-semibold uppercase tracking-wider text-brand-text">{eyebrow}</span>
         ))}
-      <h2
+      <Heading
         className={
           display
             ? "font-display text-2xl font-extrabold leading-tight tracking-tight text-foreground sm:text-3xl"
@@ -36,7 +40,7 @@ export function SectionHeading({
         }
       >
         {title}
-      </h2>
+      </Heading>
       {subtitle && <p className="text-sm text-muted-foreground sm:text-base">{subtitle}</p>}
     </div>
   );

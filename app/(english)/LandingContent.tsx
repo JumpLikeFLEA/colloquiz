@@ -4,12 +4,11 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import type { CatalogueCourse } from "@/lib/courseCatalogue";
-import type { CatalogueTopic } from "@/lib/catalogueFilter";
 import { LandingHeader } from "./LandingHeader";
 import { PageLang } from "./HtmlLang";
 import { EnglishFooter } from "./EnglishFooter";
-import { CatalogueBrowser } from "./CatalogueBrowser";
+import { catalogueCopy } from "./courses/catalogueCopy";
+import { pluralize } from "@/lib/pluralCategory";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { landingCopy } from "./landingCopy";
 import { LivePaper } from "./LivePaper";
@@ -37,7 +36,8 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  * supersedes 0078's gradient landing): the whole page is grid paper. A header,
  * then the hero (headline with the marker, subtitle, the one-tap CTA, the bio
  * line and social row on the left; the comic panel and sticker on the right),
- * the catalogue, "how it works" (record, feedback, compare) and a closing
+ * the courses block (the filtered catalogue itself is `/courses` since 0277),
+ * "how it works" (record, feedback, compare) and a closing
  * yellow card repeating the hero's one-tap link. The hero's words are the
  * owner's mockups (SHELL-031, docs/decisions/0167), which have no eyebrow and
  * no "no account" line. `heroTitle`, `heroBio` and `comic` are
@@ -55,16 +55,14 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  * exactly like the root layout does for every other route's footer.
  */
 export function LandingContent({
-  courses,
-  topics,
+  courseCount,
   initialLang,
   heroTitle,
   heroBio,
   comic,
   account,
 }: {
-  courses: CatalogueCourse[];
-  topics: CatalogueTopic[];
+  courseCount: number;
   initialLang: SurfaceLang;
   heroTitle: Record<SurfaceLang, ReactNode>;
   heroBio: Record<SurfaceLang, ReactNode>;
@@ -73,6 +71,7 @@ export function LandingContent({
 }) {
   const [lang, setLang] = useState<SurfaceLang>(initialLang);
   const t = landingCopy[lang];
+  const c = catalogueCopy[lang];
 
   const primaryCta = (
     <SparkCta>
@@ -107,14 +106,10 @@ export function LandingContent({
               </p>
               <div className={`${HERO_ENTER_CLASS} delay-200 flex flex-wrap items-center gap-x-6 gap-y-2`}>
                 {primaryCta}
-                {/* A plain <a>, not Link: see LandingHeader's "Courses". */}
-                <a
-                  href="#catalogue"
-                  className={PAPER_LINK_CLASS}
-                >
+                <Link href="/courses" className={PAPER_LINK_CLASS}>
                   {t.catalogueLink}
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
+                </Link>
               </div>
               <div className={`${HERO_ENTER_CLASS} delay-300`}>{heroBio[lang]}</div>
             </div>
@@ -126,14 +121,22 @@ export function LandingContent({
         </div>
 
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex w-full flex-1 flex-col gap-16 pb-16 sm:gap-20 lg:gap-24 lg:pb-24`}>
+          {/* The courses block (0277). The filtered catalogue lives at /courses; this block keeps
+              the id so an old `/#catalogue` link still lands here. */}
           <section id="catalogue" className="reveal-on-scroll flex scroll-mt-6 flex-col gap-6">
-            <SectionHeading display eyebrow={t.catalogueEyebrow} title={t.coursesHeading} subtitle={t.catalogueSubtitle} />
-            {courses.length === 0 ? (
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <SectionHeading display eyebrow={c.catalogueEyebrow} title={c.coursesHeading} subtitle={c.catalogueSubtitle} />
+              {courseCount > 0 && (
+                <Link href="/courses" className={PAPER_LINK_CLASS}>
+                  {c.allCourses} {courseCount} {pluralize(courseCount, lang, c.courses)}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+            {courseCount === 0 && (
               <p className="rounded-2xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
-                {t.empty}
+                {c.empty}
               </p>
-            ) : (
-              <CatalogueBrowser courses={courses} topics={topics} lang={lang} />
             )}
           </section>
 

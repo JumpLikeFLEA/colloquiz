@@ -144,6 +144,11 @@ const ROUTES: RouteBudget[] = [
   // the PLAY-012 precedent (0057), and no higher than `/`'s own rows (202, 194). The result URL is
   // one route's result (talk, A2, "I get lost"); it needs no seed, since a course that is not live
   // shows Coming soon.
+  // docs/decisions/0277: the catalogue's own page (the filters and cards that left `/`). Measured on
+  // the local stack, 2026-12-01: 176.1 KB (180,374 B) desktop and phone. Budget is that plus ~4.5%,
+  // rounded up (the PLAY-012 precedent, 0057). `seeded`: the cards are the local fixture's courses.
+  { path: "/courses", budgetKB: 184, guardForbiddenSignatures: true, seeded: true },
+  { path: "/courses", budgetKB: 184, guardForbiddenSignatures: true, seeded: true, phone: true },
   { path: "/start", budgetKB: 174, guardForbiddenSignatures: true },
   { path: "/start", budgetKB: 174, guardForbiddenSignatures: true, phone: true },
   { path: "/start?g=talk&l=1&talk=1", budgetKB: 184, guardForbiddenSignatures: true },

@@ -209,6 +209,11 @@ moves to M3; the RLS denial path is still tested in M2, on seeded data.
 **Catalogue shape (owner, 2026-09-24):** the catalogue is course cards — a
 cover image, the title and a short description. Tapping the cover opens a
 course page with the detailed information and the lesson list.
+**Moved (owner, 2026-12-01, docs/decisions/0277):** the catalogue is its own
+page, `/courses`, with the filters below. The landing keeps a courses block
+in its place: the little dinosaur from the hero comic says each course's
+"signature phrases" (short English lines, stored per course, migration 117)
+and links to the course that teaches it, with "All N courses" to `/courses`.
 
 **Catalogue filters (owner, 2026-11-30, docs/decisions/0271).** Above the
 cards, three groups of chips filter the catalogue: level, topic and price.
@@ -348,6 +353,9 @@ What it means concretely:
   choice there. **The learner home `/my` follows the same saved choice
   with no toggle of its own (owner, 2026-10-11, docs/decisions/0120).**
   So does the onboarding quiz at /start (owner, 2026-11-28, 0257).
+  **The catalogue at `/courses` carries the same toggle (owner, 2026-12-01,
+  docs/decisions/0277)**, as the course page does; its strings are in
+  `app/(english)/courses/catalogueCopy.ts`.
   Every other route has no toggle and keeps a single language. **Lesson chrome is English (owner, 2026-10-07, docs/decisions/
   0080 Decision 5), reversing the 2026-09-24 rule above for the lesson
   page:** player buttons, the lesson band, the progress strip, the

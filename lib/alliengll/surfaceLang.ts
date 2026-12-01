@@ -29,6 +29,8 @@ export function parseSurfaceLang(value: string | undefined): SurfaceLang {
 }
 
 const COURSE_PAGE = /^\/courses\/[^/]+$/;
+// docs/decisions/0277: the catalogue's own page, with the shared toggle.
+const CATALOGUE_PAGE = /^\/courses$/;
 const LESSON_PAGE = /^\/courses\/[^/]+\/[^/]+$/;
 const INVITE_PAGE = /^\/invite\/[^/]+$/;
 const RUN_PAGE = /^\/runs\/[^/]+$/;
@@ -58,6 +60,7 @@ function trimPath(pathname: string): string {
  * `<html lang>` must say (WCAG 2.1 SC 3.1.1; SHELL-018):
  *
  *   /                       → the saved choice (the landing has the toggle)
+ *   /courses                → the saved choice (the catalogue has the toggle, 0277)
  *   /courses/<course>       → the saved choice (the page has the toggle)
  *   /my, /my/settings, /my/notebook,
  *   /my/messages[/<teacher>] → the saved choice, with no toggle of its own
@@ -73,7 +76,7 @@ function trimPath(pathname: string): string {
  */
 export function pageLangForPath(pathname: string, savedLang: SurfaceLang): SurfaceLang {
   const path = trimPath(pathname);
-  if (path === "/" || MY_PAGE.test(path) || COURSE_PAGE.test(path) || COMPLETED_PAGE.test(path) || START_PAGE.test(path)) return savedLang;
+  if (path === "/" || MY_PAGE.test(path) || CATALOGUE_PAGE.test(path) || COURSE_PAGE.test(path) || COMPLETED_PAGE.test(path) || START_PAGE.test(path)) return savedLang;
   if (LESSON_PAGE.test(path) || PREVIEW_PAGE.test(path) || INVITE_PAGE.test(path) || RUN_PAGE.test(path)) return "en";
   return BOUNDARY_LANG;
 }

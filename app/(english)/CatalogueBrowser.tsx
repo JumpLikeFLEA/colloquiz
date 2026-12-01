@@ -18,14 +18,15 @@ import {
 import { pluralize } from "@/lib/pluralCategory";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { CourseCard } from "./CourseCard";
-import { landingCopy } from "./landingCopy";
+import { catalogueCopy } from "./courses/catalogueCopy";
 import { PAPER_EMPTY_BOX_CLASS, PAPER_LINK_INLINE_CLASS } from "./surfaceClasses";
 
 /**
- * SHELL-041 (docs/decisions/0271, 0275): the landing catalogue with its three filter
- * groups (level, topic, price). The selection is the URL, read with `useSearchParams` (so the
- * first server render is already filtered, 0275 Decision 3); a tap updates the address with
- * `history.replaceState` (no navigation, no scroll jump, `#catalogue` kept), so a copied
+ * SHELL-041 (docs/decisions/0271, 0275): the catalogue with its three filter groups (level,
+ * topic, price), on its own page, `/courses`, since 0277 (it was on the landing). The
+ * selection is the URL, read with `useSearchParams` (so the first server render is already
+ * filtered, 0275 Decision 3); a tap updates the address with `history.replaceState` (no
+ * navigation, no scroll jump), so a copied
  * link carries the picks and Back from a course lands on the same selection. The matching
  * and counting rules are lib/catalogueFilter.ts's; this file only draws them.
  *
@@ -44,7 +45,7 @@ export function CatalogueBrowser({
   topics: CatalogueTopic[];
   lang: SurfaceLang;
 }) {
-  const t = landingCopy[lang];
+  const t = catalogueCopy[lang];
   // The URL is the state. useSearchParams reads the request's params on the server, so the
   // first render is already filtered, and Next syncs it with `history.replaceState` below, so
   // Back (which restores a client tree rendered for the entry's ORIGINAL props) lands on the
@@ -58,7 +59,7 @@ export function CatalogueBrowser({
   const apply = (next: typeof selection) => {
     const query = serializeSelection(next, topics);
     // null, not history.state: Next patches replaceState and skips its router sync when handed its own state object (0275).
-    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}#catalogue`);
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   };
 
   const chips = buildChips(courses, topics, selection);

@@ -5,7 +5,7 @@ import type { CatalogueCourse } from "@/lib/courseCatalogue";
 import { pluralize } from "@/lib/pluralCategory";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { cardTopics, type CatalogueTopic } from "@/lib/catalogueFilter";
-import { landingCopy } from "./landingCopy";
+import { catalogueCopy } from "./courses/catalogueCopy";
 
 /**
  * SHELL-010 — one catalogue card: cover, level, title, summary
@@ -45,7 +45,7 @@ export function CourseCard({
   topics?: CatalogueTopic[];
   selectedTopics?: string[];
 }) {
-  const t = landingCopy[lang];
+  const t = catalogueCopy[lang];
   const courseTopics = cardTopics(course.topics, topics, selectedTopics);
   const meta =
     course.lessonCount > 0

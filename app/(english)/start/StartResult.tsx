@@ -139,7 +139,7 @@ export function StartResult({ shown, copy, lang }: { shown: ShownResult; copy: S
         <Link href={START_PATH} prefetch={false} className={OUTLINE_CTA_CLASS}>
           {copy.startOver}
         </Link>
-        <Link href="/#catalogue" className={OUTLINE_CTA_CLASS}>
+        <Link href="/courses" className={OUTLINE_CTA_CLASS}>
           {copy.allCourses}
         </Link>
       </div>

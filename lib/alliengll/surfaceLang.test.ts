@@ -24,6 +24,11 @@ describe("footerLangForPath", () => {
     expect(footerLangForPath("/", "en")).toBeNull();
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the catalogue page (0277)", (saved) => {
+    expect(footerLangForPath("/courses", saved)).toBe(saved);
+    expect(footerLangForPath("/courses/", saved)).toBe(saved);
+  });
+
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course page", (saved) => {
     expect(footerLangForPath("/courses/future-imperfect", saved)).toBe(saved);
     expect(footerLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
@@ -79,7 +84,7 @@ describe("footerLangForPath", () => {
     }
   });
 
-  it.each([["/courses"], ["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
+  it.each([["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
     "stays Russian anywhere else (%s)",
     (path) => {
       expect(footerLangForPath(path, "en")).toBe("ru");
@@ -92,6 +97,11 @@ describe("pageLangForPath", () => {
     expect(pageLangForPath("/", saved)).toBe(saved);
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the catalogue page (0277)", (saved) => {
+    expect(pageLangForPath("/courses", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/", saved)).toBe(saved);
+  });
+
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course page", (saved) => {
     expect(pageLangForPath("/courses/future-imperfect", saved)).toBe(saved);
     expect(pageLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
@@ -102,7 +112,7 @@ describe("pageLangForPath", () => {
     expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
   });
 
-  it.each([["/courses"], ["/courses/a/b/c"], ["/completed"], ["/completed/a/b"], ["/privacy"], ["/no-such-page"]])(
+  it.each([["/courses/a/b/c"], ["/completed"], ["/completed/a/b"], ["/privacy"], ["/no-such-page"]])(
     "is the boundary language anywhere else (%s)",
     (path) => {
       expect(pageLangForPath(path, "en")).toBe(BOUNDARY_LANG);

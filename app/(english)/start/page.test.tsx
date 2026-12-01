@@ -148,7 +148,7 @@ describe("/start result", () => {
     expect(hrefs(html)).toContain("/courses/no-way");
     expect(html.match(/Coming soon/g)).toHaveLength(3); // the other three p1 courses are not live
     expect(html).toContain("Start over");
-    expect(hrefs(html)).toContain("/#catalogue");
+    expect(hrefs(html)).toContain("/courses");
     expect(html).not.toMatch(/[$€]|price/i);
   });
 

@@ -119,7 +119,7 @@ export function CourseHero({
     <section>
       <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-12 pt-5 sm:pb-16 lg:gap-12 lg:pb-20 lg:pt-6`}>
         <BandTopBar
-          back={{ href: "/#catalogue", label: c.backToCatalogue }}
+          back={{ href: "/courses", label: c.backToCatalogue }}
           toggle={<LanguageToggle lang={lang} label={c.languageGroupLabel} />}
           account={account}
          

@@ -19,7 +19,6 @@
  */
 
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
-import type { PluralForms } from "@/lib/pluralCategory";
 
 /** Alina's public profiles (docs/decisions/0156 Decision 14). */
 export const SOCIAL_LINKS = {
@@ -54,25 +53,6 @@ type LandingStrings = {
     /** The line under the panel. */
     note: string;
   };
-  catalogueEyebrow: string;
-  coursesHeading: string;
-  catalogueSubtitle: string;
-  courses: PluralForms;
-  lessons: PluralForms;
-  minutes: string;
-  /** The catalogue card's tap cue; the whole card is the link. */
-  openCourse: string;
-  empty: string;
-  /** SHELL-041: the catalogue filters. */
-  filters: {
-    levelGroup: string;
-    topicGroup: string;
-    priceGroup: string;
-    free: string;
-    paid: string;
-    reset: string;
-    noMatch: string;
-  };
   stepsEyebrow: string;
   stepsHeading: string;
   stepsSubtitle: string;
@@ -104,23 +84,6 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       um: "ээ...мм",
       sticker: { figure: "10–15", unit: "минут в день" },
       note: "это нормально: понимать и говорить — разные навыки",
-    },
-    catalogueEyebrow: "Каталог",
-    coursesHeading: "Курсы",
-    catalogueSubtitle: "Около часа на курс — его можно пройти за неделю.",
-    courses: { one: "курс", few: "курса", many: "курсов", other: "курса" },
-    lessons: { one: "урок", few: "урока", many: "уроков", other: "урока" },
-    minutes: "мин",
-    openCourse: "Открыть курс",
-    empty: "Курсы скоро появятся — загляни позже.",
-    filters: {
-      levelGroup: "Уровень",
-      topicGroup: "Тема",
-      priceGroup: "Цена",
-      free: "Бесплатно",
-      paid: "Платно",
-      reset: "Сбросить фильтры",
-      noMatch: "Нет курсов с такими фильтрами.",
     },
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
@@ -155,23 +118,6 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       um: "uhh... um",
       sticker: { figure: "10–15", unit: "minutes a day" },
       note: "it’s normal: understanding and speaking are different skills",
-    },
-    catalogueEyebrow: "Catalogue",
-    coursesHeading: "Courses",
-    catalogueSubtitle: "About an hour per course — finish one in a week.",
-    courses: { one: "course", other: "courses" },
-    lessons: { one: "lesson", other: "lessons" },
-    minutes: "min",
-    openCourse: "Open course",
-    empty: "Courses are coming soon — check back later.",
-    filters: {
-      levelGroup: "Level",
-      topicGroup: "Topic",
-      priceGroup: "Price",
-      free: "Free",
-      paid: "Paid",
-      reset: "Reset filters",
-      noMatch: "No courses match these filters.",
     },
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",

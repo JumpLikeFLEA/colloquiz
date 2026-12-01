@@ -117,7 +117,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
           <BandTopBar
            
-            back={{ href: "/#catalogue", label: m.backToCatalogue }}
+            back={{ href: "/courses", label: m.backToCatalogue }}
             // Sign-out from here returns to `/`: `/my` itself would only
             // bounce a signed-out visitor to the sign-in page.
             account={signedIn && <AccountPill account={signedIn} lang={lang} current />}
@@ -173,7 +173,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           {home.courses.length === 0 ? (
             <div className={`${EMPTY_BOX_CLASS} flex flex-col items-center gap-4`}>
               <p className="text-sm text-muted-foreground">{m.coursesEmpty}</p>
-              <Link href="/#catalogue" className={LINK_BUTTON_CLASS}>
+              <Link href="/courses" className={LINK_BUTTON_CLASS}>
                 {m.browseCourses}
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>

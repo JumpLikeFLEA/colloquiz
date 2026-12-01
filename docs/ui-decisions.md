@@ -3981,3 +3981,19 @@ Appended to in the same commit as the change it records. Referenced from
   a duplicate: 2 errors shown, Save disabled) and after a save and reload (order kept); 1280/1280 and
   `main` 1024/1024 saved. Not measured: dark mode, a lapsed seat in a browser, a phone. Do not decide in
   the client what may be saved: `set_course_phrases` re-checks every rule.
+- The catalogue moves to `/courses`; the landing keeps a courses block (2026-12-01, ad hoc, owner,
+  docs/decisions/0277), SUPERSEDING where SHELL-010 (0070) and SHELL-041 (0275) put the catalogue (the
+  filters, cards and their rules stand). `/courses` is grid paper with `BandTopBar` (wordmark, the
+  shared EN/RU `LanguageToggle`, the account pill; no back link), then `SectionHeading display as="h1"`
+  ("Catalogue" / "Courses" and the subtitle) and `CatalogueBrowser` as it was. The landing's section
+  keeps `id="catalogue"` and is, until the dino stage lands, the same heading as an `h2` with a
+  `PAPER_LINK_CLASS` "All N courses →" / «Все N курсов →» to `/courses` at its right (wrapping below
+  it on a phone), or the dashed empty box with no course. The header's "Courses" and the hero's "All
+  courses" go to `/courses` as `Link`s, SUPERSEDING the 2026-10-23 "plain `<a>`" entry. `SectionHeading`
+  gains `as` ("h1" | "h2", default "h2"). Existing classes and tokens; no new colours. Measured: e2e
+  360/360 in WebKit and Chromium on `/courses` (no filter, filtered, empty, RU, a redirected filter
+  link) and the landing block; Edge 360/360 and 1280/1280, light and dark, EN and RU, on `/`,
+  `/courses` and `/courses?level=B1`, and signed in on `/courses`. `npm run budget:local`: `/` 195,983 B
+  (was 198,486), `/courses` 180,374 B of 184 KB. Not measured: a phone, the toggle pressed on
+  `/courses` in a browser. Do not put the filters back on `/`, and do not drop `id="catalogue"` from
+  the landing block: old `/#catalogue` links land on it.

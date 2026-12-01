@@ -66,15 +66,13 @@ export function LandingHeader({
         <span className="sm:order-4 sm:ml-2.5">
           <LanguageToggle lang={lang} label={t.languageGroupLabel} onChange={onSetLang} />
         </span>
-        {/* A plain <a>, not Link: a Link to the hash already in the URL does not
-            scroll (Next scrolls only when the hash changes, `onlyHashChange` in
-            next/dist/client/components/segment-cache/navigation.js). */}
-        <a
-          href="#catalogue"
+        {/* The catalogue's own page since 0277 (it was `#catalogue` on this page). */}
+        <Link
+          href="/courses"
           className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand sm:order-3 sm:ml-auto"
         >
           {t.navCourses}
-        </a>
+        </Link>
       </div>
     </header>
   );

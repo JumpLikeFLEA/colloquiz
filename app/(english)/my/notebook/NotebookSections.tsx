@@ -367,7 +367,7 @@ export function EmptyNotebook({ lang }: { lang: SurfaceLang }) {
     <section className={`${PAPER_EMPTY_BOX_CLASS} flex flex-col items-center gap-4 p-6 text-center sm:p-10`} data-notebook="empty-notebook">
       <h2 className="text-lg font-semibold text-foreground">{m.emptyTitle}</h2>
       <p className="max-w-md text-sm text-muted-foreground sm:text-base">{m.emptyBody}</p>
-      <Link href="/#catalogue" className={OFFSET_CTA_CLASS}>
+      <Link href="/courses" className={OFFSET_CTA_CLASS}>
         {m.chooseCourse}
         <ArrowRight className="size-4" aria-hidden="true" />
       </Link>

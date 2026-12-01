@@ -78,3 +78,41 @@ the plan; a section is added in the commit that makes its decision.
 - A failed read hides the section rather than showing an empty list, because saving an empty list
   would delete the course's phrases.
 - The Studio Guide gains "Signature phrases" (lib/studioGuide/articles.ts).
+
+### 3. The catalogue at `/courses` (step 4)
+
+- `app/(english)/courses/page.tsx` draws the filters and cards that were the landing's "Courses"
+  section (`CatalogueBrowser`, `CourseCard`, unchanged), under `BandTopBar` with the EN/RU toggle and
+  the account pill, and an `h1` (`SectionHeading as="h1"`). `pageLangForPath` gives `/courses` the
+  saved choice, so `<html lang>` and the footer follow it.
+- The catalogue's strings moved from `landingCopy.ts` to `courses/catalogueCopy.ts`, word for word,
+  because `landingCopy.ts` is landing-only by its own rule.
+- The selection is still the URL; `replaceState` no longer appends `#catalogue`.
+- Old links:
+  - `/` with `level`, `topic` or `price` redirects to `/courses` with the same picks (server-side,
+    in `page.tsx`). The browser carries the fragment across the redirect, so such a link ends on
+    `/courses?…#catalogue`, which names nothing there and does nothing.
+  - A bare `/#catalogue` stays on the landing: the courses block keeps `id="catalogue"`.
+  - Every in-app link to `/#catalogue` (header "Courses", hero "All courses", the course page's back
+    link, `/my`'s back link and empty state, the notebook's empty state, the quiz result's "See all
+    courses") now goes to `/courses`. The two landing links are `Link` again: the plain `<a>` was for
+    a same-page hash (2026-10-23 entry), which they no longer are.
+- Until the dino stage lands (step 5), the landing's block is its header alone: "Catalogue /
+  Courses", the subtitle, and "All N courses →" (N = listed published courses).
+
+Evidence, step 4 (local stack, `http://127.0.0.1:54321`):
+- `npm run e2e -- e2e/catalogueFilters.spec.ts`: 16 passed (WebKit iPhone 13 and Chromium Pixel 7,
+  every state 360/360), including two new cases: an old filter link redirects with its picks, and the
+  landing block links to `/courses` with "All 7 courses". `npm run e2e` (all specs): 96 passed.
+- The spec's fixture (7 listed courses, `cal-demo` among them) is not what `seed-local-fixtures.ts`
+  produces: the seed creates no `cal-demo` and lists only three courses; 088 listed the others only
+  because they existed when it first ran. The first run here showed 3 cards and failed for that reason.
+  Local data was brought to the spec's documented fixture by hand (three courses listed, `cal-demo`
+  created as an A2 copy of `play-006-smoke` with one entitled lesson). Proposed as its own card.
+- `npm run budget:local`: `/` 195,983 B (was 198,486 B in the 0276 run), `/` phone 188,906 B (was
+  191,277 B), `/courses` 180,374 B desktop and phone (new entry, budget 184 KB). Lesson pages grew
+  127 B (true-or-false 274,386 B of 274,432; applied-practice 302,999 of 303,104), not traced to a
+  chunk; the one shared change is a regex in `lib/alliengll/surfaceLang.ts`. `/runs/…f1a1` is over
+  its 179 KB before (0276) and after (186,634 B).
+- Edge, light and dark, EN and RU: `/`, `/courses`, `/courses?level=B1` 360/360 and 1280/1280,
+  `<html lang>` the saved choice; signed in (`prog002-learner`) `/courses` 360/360 and 1280/1280.

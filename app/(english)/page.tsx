@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
-import { getCatalogueTopics, getPublishedCourses } from "@/lib/publicCatalogue";
+import { redirect } from "next/navigation";
+import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
@@ -29,10 +30,28 @@ import { LandingContent } from "./LandingContent";
  * the header's "Courses" are unchanged: the one-tap path to a course page
  * and from there to a lesson is still there for a visitor who browses.
  */
-export default async function EnglishLandingPage() {
-  // SHELL-041: the catalogue filters live in the URL; CatalogueBrowser reads them with
-  // useSearchParams, which renders them on the server too, so the first render is filtered.
-  const [courses, topics] = await Promise.all([getPublishedCourses(), getCatalogueTopics()]);
+/** The catalogue's filter params (SHELL-041, 0275), which lived on `/` until 0277. */
+const CATALOGUE_PARAMS = ["level", "topic", "price"] as const;
+
+export default async function EnglishLandingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // docs/decisions/0277: the filtered catalogue moved to /courses. A shared filter link to
+  // the landing (`/?level=B1&topic=songs#catalogue`) goes there with its picks; the hash is
+  // never sent to the server, so it is simply dropped. A bare `/#catalogue` stays here and
+  // lands on the courses block, which keeps that id.
+  const params = await searchParams;
+  const carried = new URLSearchParams();
+  for (const key of CATALOGUE_PARAMS) {
+    const value = params[key];
+    if (typeof value === "string") carried.set(key, value);
+  }
+  if (carried.size > 0) redirect(`/courses?${carried.toString().replace(/%2C/gi, ",")}`);
+
+  // The courses block's "All N courses" link counts the listed courses (0277).
+  const courses = await getPublishedCourses();
 
   // Read on the server so a returning visitor who picked RU gets it in the
   // FIRST response — no client-side re-render/flash, and no hydration
@@ -73,8 +92,7 @@ export default async function EnglishLandingPage() {
     // route's EnglishFooter) to the bottom without forcing a scrollbar.
     <main className="flex flex-1 flex-col">
       <LandingContent
-        courses={courses}
-        topics={topics}
+        courseCount={courses.length}
         initialLang={initialLang}
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}
         heroBio={perLang((lang) => <HeroBio lang={lang} />)}
