@@ -2,6 +2,7 @@ import { z } from "zod";
 import { authoredString } from "../authoredString";
 import { CEFR_LEVELS } from "../courseLevels";
 import { LESSON_SLUG_RE } from "../lessonSlug";
+import { CoursePhrasesFileSchema } from "../coursePhrases/phrases";
 
 /**
  * The authored-file shape for one course plus every one of its lessons
@@ -46,6 +47,10 @@ export const CourseFileSchema = z
     // here (offline); whether a code exists and is active is checked against the
     // database by the importer. Absent leaves the course's topics untouched.
     topics: z.array(slugField()).optional(),
+    // docs/decisions/0279: the course's 4–5 signature phrases ({ text, chip }), written by
+    // whoever imports the file (the import-course skill). The importer replaces the
+    // course's phrases with these; absent leaves them untouched.
+    phrases: CoursePhrasesFileSchema.optional(),
     status: z.enum(["draft", "published"]).default("draft"),
     lessons: z.array(LessonFileSchema).min(1),
   })
@@ -72,3 +77,13 @@ export const CourseFileSchema = z
 
 export type CourseFile = z.infer<typeof CourseFileSchema>;
 export type LessonFile = z.infer<typeof LessonFileSchema>;
+
+/**
+ * docs/decisions/0279: what `import-lesson.ts --phrases-only` reads, the backfill path for a
+ * course that is already in the database. A small `{ slug, phrases }` file, or a whole course
+ * file (its other keys are ignored here; the lessons are not validated or written).
+ */
+export const CoursePhrasesOnlyFileSchema = z.object({
+  slug: slugField(),
+  phrases: CoursePhrasesFileSchema,
+});

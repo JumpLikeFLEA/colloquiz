@@ -197,6 +197,8 @@ describe("runCourseImport", () => {
     expect(claude.calls.every((c) => c.document.kind === "text")).toBe(true);
     expect(store.committed).toHaveLength(1);
     expect(store.committed[0].lessons.map((l) => l.slug)).toEqual(["why-two-tenses", "signal-words"]);
+    // docs/decisions/0279: the plan's phrases ride on the commit, from the same plan call.
+    expect(store.committed[0].phrases).toEqual(PLAN.phrases);
     // The usage is stored per call.
     expect((store.row.usage as { step: string }[]).map((u) => u.step)).toEqual(["plan", "lesson-1", "lesson-2"]);
     expect(files.removed).toEqual(["u1/source"]);

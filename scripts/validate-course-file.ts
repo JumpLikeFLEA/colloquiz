@@ -126,6 +126,18 @@ function run(): void {
     }
   });
 
+  // docs/decisions/0279: advisory, like the matching warning. A course file with no
+  // `phrases` imports fine and leaves the course's phrases as they are, but a new course
+  // would then stay out of the landing's talking-dino block and the dino game.
+  if (fileCheck.success) {
+    if (fileCheck.data.phrases) {
+      console.log(`Signature phrases (${fileCheck.data.phrases.length}):`);
+      fileCheck.data.phrases.forEach((p, i) => console.log(`  ${i + 1}. ${p.text}  [chip: ${p.chip}]`));
+    } else {
+      console.warn("warning: no `phrases` (4–5 signature phrases): a new course stays out of the landing's dino block.");
+    }
+  }
+
   if (issueCount > 0) {
     console.error(`\n${issueCount} issue(s) found in ${filePath}.`);
     process.exitCode = 1;

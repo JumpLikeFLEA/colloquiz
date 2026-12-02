@@ -21,8 +21,11 @@ describe("promptBody / promptFileName", () => {
   });
 
   it("names the files for the prompt version in use", () => {
-    expect(IMPORT_PROMPT_VERSION).toBe("course-import-v2");
+    expect(IMPORT_PROMPT_VERSION).toBe("course-import-v3");
     expect(promptFileName("system")).toBe("system-v2.md");
+    // v3 changes only the plan (docs/decisions/0279).
+    expect(promptFileName("plan")).toBe("plan-v3.md");
+    expect(promptFileName("lesson")).toBe("lesson-v2.md");
   });
 
   it.each(["system", "plan", "lesson", "repair"] as ImportPromptName[])("the %s prompt file exists and has a body", (name) => {

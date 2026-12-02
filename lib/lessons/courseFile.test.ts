@@ -60,3 +60,23 @@ describe("CourseFileSchema topics", () => {
     if (!dup.success) expect(dup.error.issues[0].path).toEqual(["topics", 1]);
   });
 });
+
+// docs/decisions/0279: the optional `phrases` field, 4–5 { text, chip }.
+describe("CourseFileSchema phrases", () => {
+  const base = { slug: "c", title: "C", level: "B1", lessons: [{ slug: "l", title: "L", document: [] }] };
+  const phrase = (text: string) => ({ text, chip: text });
+
+  it("accepts an absent field and 4 or 5 phrases (positive control)", () => {
+    expect(CourseFileSchema.safeParse(base).success).toBe(true);
+    expect(CourseFileSchema.safeParse({ ...base, phrases: ["a", "b", "c", "d"].map(phrase) }).success).toBe(true);
+    expect(CourseFileSchema.safeParse({ ...base, phrases: ["a", "b", "c", "d", "e"].map(phrase) }).success).toBe(true);
+  });
+
+  it("rejects 3 phrases, an empty list and a long chip, under the phrases path", () => {
+    for (const phrases of [["a", "b", "c"].map(phrase), [], [...["a", "b", "c"].map(phrase), { text: "d", chip: "y".repeat(25) }]]) {
+      const r = CourseFileSchema.safeParse({ ...base, phrases });
+      expect(r.success).toBe(false);
+      if (!r.success) expect(r.error.issues[0].path[0]).toBe("phrases");
+    }
+  });
+});

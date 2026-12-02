@@ -4,7 +4,8 @@
  * `scrollWidth/innerWidth`, whether the bubble, the dino and the course card are on the page, and
  * the stage's boxes (bubble inside the stage, card below the stage on a phone). Screenshots go to
  * the directory given as the first argument (default: the OS temp dir). Reads only: phrases must
- * already exist on the local stack (Studio, or `set_course_phrases`).
+ * already exist on the local stack (`scripts/seed-local-fixtures.ts`, or `import-lesson.ts --phrases-only`,
+ * docs/decisions/0279).
  *
  *   npx tsx scripts/dino-stage-local-run.ts <screenshot dir>
  */

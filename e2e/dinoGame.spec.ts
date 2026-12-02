@@ -1,7 +1,7 @@
 /**
  * docs/decisions/0278: the secret dino game at /dino and its door on the landing (0277 step 7),
  * anonymous, on both phone engines at 360px with touch. Needs signature phrases in the local data
- * (scripts/seed-local-fixtures.ts `seedCoursePhrases`: future-imperfect's three), so the pool is not
+ * (scripts/seed-local-fixtures.ts `seedCoursePhrases`: future-imperfect's five), so the pool is not
  * empty and the landing draws the talking dino.
  */
 

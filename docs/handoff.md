@@ -212,7 +212,8 @@ course page with the detailed information and the lesson list.
 **Moved (owner, 2026-12-01, docs/decisions/0277):** the catalogue is its own
 page, `/courses`, with the filters below. The landing keeps a courses block
 in its place: the little dinosaur from the hero comic says each course's
-"signature phrases" (short English lines, stored per course, migration 117)
+"signature phrases" (short English lines, 4–5 per course, migration 117, written by the course
+import since 0279, migration 118)
 and links to the course that teaches it, with "All N courses" to `/courses`.
 
 **Catalogue filters (owner, 2026-11-30, docs/decisions/0271).** Above the

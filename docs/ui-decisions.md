@@ -4054,3 +4054,19 @@ Appended to in the same commit as the change it records. Referenced from
   field. `npm run budget:local`: `/dino` 185,108 B (budget 189 KB), `/` 199,983 → 200,171 B, phone
   192,906 → 193,094. Not measured: a real phone, Safari, a screen reader. Do not add a window-wide key
   listener, and do not let a press on the field restart a run that has just ended.
+- Course editor: "Signature phrases" is read-only (2026-12-02, ad hoc, docs/decisions/0279),
+  SUPERSEDING the 2026-12-01 "Course editor: Signature phrases" entry. Phrases are written by the
+  course import, not typed in Studio, so the editable rows, the up/down/remove buttons, "Add
+  phrase" and "Save phrases" are gone, with their API route. In the same place after Topics,
+  `CoursePhrasesCard` (Server Component, no controls): a `rounded-2xl border bg-card p-4` card
+  headed "Signature phrases", a muted `text-xs` lead, then a numbered list of `rounded-xl border`
+  rows. Each row has the phrase (`break-words`, the number in muted `tabular-nums`) and, when it
+  differs from the phrase, "Chip: …" in muted `text-xs`, beside it from `sm` and under it below.
+  With none, one muted line: "None yet, so the course doesn't appear in the dinosaur block. Ask
+  the site admin to add them." A failed read hides the card. Existing classes and tokens; no new
+  colours. Measured (local stack, `next start` against the e2e build, Edge, `play006-editor`):
+  `npm run viewport360 --expect="None yet"` and `--expect="Chip: A food truck?"` 360/360. In a
+  browser script, both states, document 360/360 and `main` 360/360 at 360 (card x 36 to 324), and
+  1280/1280 with `main` 1024/1024. The filled state had 4 phrases, one with a 60-character
+  unbroken word. Not measured: dark mode, a phone. Do not put an editable control back without
+  redoing 0279.

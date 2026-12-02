@@ -72,3 +72,15 @@ describe("buildQa", () => {
     expect(qa.lessons[0].notes).toEqual(["q1: explanation drafted, not sourced"]);
   });
 });
+
+// docs/decisions/0279: a course-level flag when the plan's phrases are missing or invalid.
+describe("buildQa phrases", () => {
+  it("adds no flag with valid phrases (control), and one when there are none or they fail", () => {
+    expect(buildQa({ plan: PLAN, lessons: [drafted("a"), drafted("b"), drafted("c")], conversion: null }).flags).toEqual([]);
+    const { phrases: _drop, ...noPhrases } = PLAN;
+    const none = buildQa({ plan: noPhrases, lessons: [drafted("a"), drafted("b"), drafted("c")], conversion: null });
+    expect(none.flags).toEqual([expect.stringMatching(/^No signature phrases were written \(the plan listed none\)/)]);
+    const bad = buildQa({ plan: { ...PLAN, phrases: [{ text: "x", chip: "x" }] }, lessons: [drafted("a"), drafted("b"), drafted("c")], conversion: null });
+    expect(bad.flags[0]).toMatch(/No signature phrases were written/);
+  });
+});

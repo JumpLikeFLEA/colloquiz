@@ -6,7 +6,8 @@ import { ImportStepError } from "./errors";
 import { COURSE_IMPORT_FORMAT_INFO, type CourseImportFormat } from "./formats";
 import { readStoredLessons, validateLessonResponse, type DraftedLesson } from "./lessonResponse";
 import type { CourseImportMode } from "./mode";
-import { parsePlanResponse, readStoredPlan, type ImportPlan } from "./plan";
+import { parsePlanResponse, planPhrases, readStoredPlan, type ImportPlan } from "./plan";
+import type { CoursePhraseFile } from "../coursePhrases/phrases";
 import { buildQa, type ConversionNotes } from "./qa";
 import {
   buildLessonMessage,
@@ -75,6 +76,8 @@ export type CommitArgs = {
   description?: string;
   qa: unknown;
   lessons: { slug: string; title: string; description?: string; estimatedMinutes?: number; document: unknown[] }[];
+  /** The plan's signature phrases when they pass (docs/decisions/0279); the store writes them after the course. */
+  phrases?: CoursePhraseFile[];
 };
 
 export type CommitResult = { ok: true; courseId: string } | { ok: false; error: string };
@@ -318,10 +321,12 @@ async function runSteps(importId: string, row: ImportRow, deps: PipelineDeps): P
         if (!check.success || !documentsOk) return (await fail("invalid_course"));
 
         const qa = buildQa({ plan, lessons: stored, conversion });
+        const phrases = planPhrases(plan);
         const result = await store.commit(importId, {
           subtitle: plan.subtitle,
           description: plan.description,
           qa,
+          ...(phrases.ok ? { phrases: phrases.phrases } : {}),
           lessons: stored.map((d) => ({
             slug: d.lesson.slug,
             title: d.lesson.title,

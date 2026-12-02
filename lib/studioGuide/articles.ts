@@ -156,16 +156,15 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   {
     slug: "signature-phrases",
     title: "Signature phrases",
-    purpose: "The English lines the home page's little dinosaur says, each linking to your course.",
+    purpose: "The English lines the home page's little dinosaur says, each linking to your course. They are written for you when the course is imported.",
     steps: [
-      "Open the course and find **Signature phrases**.",
-      "Press **Add phrase** and type a short English line a learner can say after the course, such as \"No way! You bought a food truck?\".",
-      "If the line is long, give it a **Chip label** (optional): the short text on the home page's phrase button.",
-      "Add two to five, put them in order with the arrows, and press **Save phrases**.",
+      "Open the course and find **Signature phrases** to see the four or five lines the dinosaur says for it, and the short text on each phrase button.",
+      "Nothing to fill in: the lines are taken from the course's own material when it is imported.",
+      "A course with none (for example one built here by hand) doesn't appear in the dinosaur block. Ask the site admin to add them.",
     ],
     tips: [
-      "A phrase is one line of at most 80 characters; a chip label at most 24. The same phrase can't be in the list twice.",
-      "The dinosaur only says phrases of published courses that are listed in the catalogue. A course with no phrases doesn't appear there.",
+      "The dinosaur only says phrases of published courses that are listed in the catalogue.",
+      "The same lines are the words to collect in the hidden dinosaur game.",
       "Duplicating a course doesn't copy its phrases.",
     ],
     goTo: { label: "Open your courses", path: "/studio/courses" },

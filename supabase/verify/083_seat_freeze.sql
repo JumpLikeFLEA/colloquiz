@@ -266,14 +266,15 @@ BEGIN
   -- (listed from pg_proc on the local stack, 2026-11-05, docs/decisions/0217),
   -- plus (116, CNT-020) create_topic, update_topic_labels, reorder_topics,
   -- set_topic_archived and set_course_topics: 45 + 5 (docs/decisions/0272),
-  -- plus (117) set_course_phrases: 50 + 1 (docs/decisions/0277);
+  -- plus (117) set_course_phrases: 50 + 1 (docs/decisions/0277), dropped again by 118
+  -- (docs/decisions/0279; replace_course_phrases is service-role only, no user): 50;
   -- every OTHER function that uses an editor or teacher gate is a
   -- read, a learner-side path, or a reply (listed, so a new unguarded write
   -- RPC fails here).
   PERFORM pg_temp.check_eq('guarded functions (prosrc calls _studio_can_write), excluding the helpers',
     (SELECT count(*)::text FROM pg_proc
       WHERE pronamespace = 'public'::regnamespace AND prosrc LIKE '%_studio_can_write(%'
-        AND proname NOT IN ('studio_can_write', '_studio_can_write')), '51');
+        AND proname NOT IN ('studio_can_write', '_studio_can_write')), '50');
   PERFORM pg_temp.check_eq('gate users WITHOUT the guard are exactly the reads, learner paths and replies',
     (SELECT string_agg(proname, ',' ORDER BY proname) FROM pg_proc
       WHERE pronamespace = 'public'::regnamespace

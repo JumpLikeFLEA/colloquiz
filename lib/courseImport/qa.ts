@@ -1,5 +1,5 @@
 import type { DraftedLesson } from "./lessonResponse";
-import type { ImportPlan } from "./plan";
+import { planPhrases, type ImportPlan } from "./plan";
 
 /**
  * The QA report an author reviews before publishing (CNT-018 → CNT-019, docs/decisions/0203).
@@ -56,6 +56,13 @@ export function buildQa(input: {
     );
   }
   for (const w of conversion?.warnings ?? []) flags.push(`DOCX conversion: ${w}`);
+  const phrases = planPhrases(plan);
+  if (!phrases.ok) {
+    flags.push(
+      `No signature phrases were written (${phrases.reason}), so the course won't appear in the home page's dinosaur block. ` +
+        "Ask the site admin to add them.",
+    );
+  }
 
   return {
     markMapping: plan.markMapping,

@@ -1,52 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { coursePhraseErrorMessage, CoursePhrasesInputSchema, phraseErrors, toPhrasePayload } from "./phrases";
+import { CoursePhrasesFileSchema, replacePhrasesErrorMessage } from "./phrases";
 
-const row = (text: string, label = "") => ({ text, label });
+const p = (text: string, chip = text.slice(0, 24)) => ({ text, chip });
+const four = [p("No way!"), p("You bought a food truck?", "A food truck?"), p("Tell me everything."), p("That's amazing!")];
 
-describe("phraseErrors", () => {
-  it("passes good rows (positive control)", () => {
-    expect(phraseErrors([row("No way!"), row("  To go.  ", " Coffee "), row("x".repeat(80), "y".repeat(24))])).toEqual([null, null, null]);
+describe("CoursePhrasesFileSchema", () => {
+  it("accepts 4 and 5 phrases, trimmed (positive control)", () => {
+    const parsed = CoursePhrasesFileSchema.parse([...four.slice(0, 3), p("  Spaces around  ", " Spaces ")]);
+    expect(parsed[3]).toEqual({ text: "Spaces around", chip: "Spaces" });
+    expect(CoursePhrasesFileSchema.safeParse([...four, p("Fifth one")]).success).toBe(true);
+    expect(CoursePhrasesFileSchema.safeParse([...four.slice(0, 3), p("x".repeat(80), "y".repeat(24))]).success).toBe(true);
   });
 
-  it("marks each rule the SQL enforces", () => {
-    expect(phraseErrors([row("   ")])).toEqual(["empty"]);
-    expect(phraseErrors([row("x".repeat(81))])).toEqual(["too_long"]);
-    expect(phraseErrors([row("one\ntwo")])).toEqual(["too_long"]);
-    expect(phraseErrors([row("ok", "y".repeat(25))])).toEqual(["label_too_long"]);
+  it("refuses 3 and 6 phrases", () => {
+    expect(CoursePhrasesFileSchema.safeParse(four.slice(0, 3)).success).toBe(false);
+    expect(CoursePhrasesFileSchema.safeParse([...four, p("Five"), p("Six")]).success).toBe(false);
   });
 
-  it("marks the later of two equal phrases, case and spaces aside", () => {
-    expect(phraseErrors([row("Hello"), row("World"), row(" hello ")])).toEqual([null, null, "duplicate"]);
+  it("refuses each rule the SQL enforces", () => {
+    const bad = (last: unknown) => CoursePhrasesFileSchema.safeParse([...four.slice(0, 3), last]).success;
+    expect(bad(p("x".repeat(81), "x"))).toBe(false);
+    expect(bad(p("ok", "y".repeat(25)))).toBe(false);
+    expect(bad(p("one\ntwo", "one"))).toBe(false);
+    expect(bad(p("   ", "a"))).toBe(false);
+    expect(bad({ text: "no chip" })).toBe(false);
+    expect(bad({ text: "extra", chip: "extra", label: "x" })).toBe(false);
   });
-});
 
-describe("toPhrasePayload", () => {
-  it("trims, and sends a blank label as null", () => {
-    expect(toPhrasePayload([row("  Hi  ", "  "), row("To go.", " Coffee ")])).toEqual([
-      { text: "Hi", label: null },
-      { text: "To go.", label: "Coffee" },
-    ]);
-  });
-});
-
-describe("CoursePhrasesInputSchema", () => {
-  const courseId = "00000000-0000-4000-8000-000000000001";
-  it("accepts up to five and refuses six", () => {
-    const five = Array.from({ length: 5 }, (_, i) => ({ text: `p${i}`, label: null }));
-    expect(CoursePhrasesInputSchema.safeParse({ courseId, phrases: five }).success).toBe(true);
-    expect(CoursePhrasesInputSchema.safeParse({ courseId, phrases: [...five, { text: "six" }] }).success).toBe(false);
-  });
-  it("refuses a course id that is not a uuid", () => {
-    expect(CoursePhrasesInputSchema.safeParse({ courseId: "x", phrases: [] }).success).toBe(false);
+  it("refuses the same phrase twice, case and spaces aside", () => {
+    const r = CoursePhrasesFileSchema.safeParse([...four.slice(0, 3), p(" no WAY! ", "dup")]);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].path).toEqual([3, "text"]);
   });
 });
 
-describe("coursePhraseErrorMessage", () => {
-  it("names each SQL refusal and falls back for an unknown one", () => {
-    for (const code of ["forbidden", "course_not_found", "invalid_shape", "too_many", "empty", "too_long", "label_too_long", "duplicate"]) {
-      expect(coursePhraseErrorMessage(code)).not.toBe("Could not save the phrases.");
-    }
-    expect(coursePhraseErrorMessage("nope")).toBe("Could not save the phrases.");
-    expect(coursePhraseErrorMessage(undefined)).toBe("Could not save the phrases.");
+describe("replacePhrasesErrorMessage", () => {
+  it("names the refusal and its position", () => {
+    expect(replacePhrasesErrorMessage({ error: "chip_too_long", position: 2 })).toBe(
+      "a chip is longer than 24 characters or has a line break (phrase 2)",
+    );
+    expect(replacePhrasesErrorMessage({ error: "too_few" })).toBe("fewer than 4 phrases");
+    expect(replacePhrasesErrorMessage({ error: "mystery" })).toBe("mystery");
+    expect(replacePhrasesErrorMessage(null)).toBe("unknown refusal");
   });
 });

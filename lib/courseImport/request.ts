@@ -6,15 +6,25 @@ import type { ImportPlan, ImportPlanLesson } from "./plan";
  * that follows it is cached after the first call. Each step's instruction is a prompt file
  * (plan, lesson, repair); everything the author typed or wrote is data inside tags.
  *
+ * v3 (docs/decisions/0279) changes only the plan: it also writes the course's signature
+ * phrases. The system, lesson and repair files are v2's, unchanged.
+ *
  * Nothing here takes a user id, a name or an email, so none can reach the provider.
  */
 
-export const IMPORT_PROMPT_VERSION = "course-import-v2";
+export const IMPORT_PROMPT_VERSION = "course-import-v3";
 
 export type ImportPromptName = "system" | "plan" | "lesson" | "repair";
 
+const PROMPT_FILES: Record<ImportPromptName, string> = {
+  system: "system-v2.md",
+  plan: "plan-v3.md",
+  lesson: "lesson-v2.md",
+  repair: "repair-v2.md",
+};
+
 export function promptFileName(name: ImportPromptName): string {
-  return `${name}-v2.md`;
+  return PROMPT_FILES[name];
 }
 
 /** The prompt files start with an HTML comment for maintainers; the model never sees it. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PLAN, planAnswer } from "./__fixtures__/lesson";
-import { extractJson, MAX_IMPORT_LESSONS, parsePlanResponse, readStoredPlan } from "./plan";
+import { extractJson, MAX_IMPORT_LESSONS, parsePlanResponse, planPhrases, readStoredPlan } from "./plan";
 
 describe("extractJson", () => {
   it("reads bare JSON", () => {
@@ -95,5 +95,34 @@ describe("readStoredPlan", () => {
   it("is null for null and for garbage", () => {
     expect(readStoredPlan(null)).toBeNull();
     expect(readStoredPlan({ lessons: "no" })).toBeNull();
+  });
+});
+
+// docs/decisions/0279: the plan carries the course's signature phrases, read leniently.
+describe("planPhrases", () => {
+  it("returns the plan's 4 phrases (positive control)", () => {
+    const parsed = parsePlanResponse(planAnswer());
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(planPhrases(parsed.plan)).toEqual({ ok: true, phrases: PLAN.phrases });
+  });
+
+  it("a plan with no phrases or bad ones still parses, and planPhrases says why", () => {
+    const { phrases: _drop, ...noPhrases } = PLAN;
+    const parsed = parsePlanResponse(JSON.stringify(noPhrases));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(planPhrases(parsed.plan)).toEqual({ ok: false, reason: "the plan listed none" });
+
+    const three = parsePlanResponse(JSON.stringify({ ...PLAN, phrases: (PLAN.phrases as unknown[]).slice(0, 3) }));
+    expect(three.ok).toBe(true);
+    if (three.ok) {
+      const r = planPhrases(three.plan);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.reason).toMatch(/4 to 5 phrases/);
+    }
+  });
+
+  it("a stored v2 plan, with no phrases key, still reads", () => {
+    const { phrases: _drop, ...v2 } = PLAN;
+    expect(readStoredPlan(v2)).not.toBeNull();
   });
 });

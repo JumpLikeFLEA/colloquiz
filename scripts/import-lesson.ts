@@ -70,6 +70,15 @@
  * --dry-run reads the current database state (to compute what WOULD change)
  *   but writes nothing.
  * --adopt overwrites a lesson whose latest version has source='editor'.
+ * --phrases-only (docs/decisions/0279) writes ONLY the course's signature phrases, to a
+ *   course that already exists by slug: no course metadata, no lesson, no version. The
+ *   file is a `{ "slug", "phrases" }` file or a whole course file. It is the backfill
+ *   path for a course already imported or built in Studio, and it cannot clobber an
+ *   in-app edit to a lesson.
+ *
+ * PHRASES (docs/decisions/0279): a course file's optional `phrases` (4–5 { text, chip })
+ * replace the course's signature phrases through `replace_course_phrases` (118, service
+ * role only) after the course is written. Absent leaves them untouched.
  * --env-file=.env.local is required (tsx does not load .env automatically);
  * NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY must be set (the
  * service-role key bypasses RLS — this script runs with no user session, so
@@ -79,9 +88,15 @@
  * `courses`/`course_stages`/`questions` directly).
  */
 
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { readFileSync } from "fs";
-import { CourseFileSchema, type CourseFile, type LessonFile } from "../lib/lessons/courseFile";
+import {
+  CourseFileSchema,
+  CoursePhrasesOnlyFileSchema,
+  type CourseFile,
+  type LessonFile,
+} from "../lib/lessons/courseFile";
+import { replacePhrasesErrorMessage, type CoursePhraseFile } from "../lib/coursePhrases/phrases";
 import { parseLessonDocument } from "../lib/lessons";
 import { matchingPresentationWarning } from "../lib/items/matching";
 import {
@@ -100,6 +115,7 @@ const dryRun = process.argv.includes("--dry-run");
 // (source='editor'). Without it, such a lesson is SKIPPED with a printed
 // reason — the file in authored/ should not silently clobber an in-app fix.
 const adopt = process.argv.includes("--adopt");
+const phrasesOnly = process.argv.includes("--phrases-only");
 
 function die(msg: string): never {
   console.error(msg);
@@ -107,23 +123,24 @@ function die(msg: string): never {
 }
 
 if (!filePath) {
-  die("Usage: import-lesson.ts <file> [--dry-run] [--adopt]");
+  die("Usage: import-lesson.ts <file> [--dry-run] [--adopt] [--phrases-only]");
 }
 if (!url || !key) {
   die("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in env");
 }
 
 // ── Load + validate (file shape, then every lesson's document) ──────────
-function loadCourseFile(path: string): CourseFile {
+function readJson(path: string): unknown {
   const raw = readFileSync(path, "utf-8");
-
-  let parsed: unknown;
   try {
-    parsed = JSON.parse(raw);
+    return JSON.parse(raw);
   } catch (e) {
     die(`${path}: invalid JSON — ${(e as Error).message}`);
   }
+}
 
+function loadCourseFile(path: string): CourseFile {
+  const parsed = readJson(path);
   const result = CourseFileSchema.safeParse(parsed);
   if (!result.success) {
     console.error(`Validation failed in ${path}:`);
@@ -192,6 +209,47 @@ function printMatchingPresentationWarnings(course: CourseFile): void {
       }
     }
   }
+}
+
+// ── Signature phrases (docs/decisions/0279) ───────────────────────────────
+function printPhrases(phrases: readonly CoursePhraseFile[]): void {
+  console.log(`Signature phrases (${phrases.length}):`);
+  phrases.forEach((p, i) => console.log(`  ${i + 1}. ${p.text}  [chip: ${p.chip}]`));
+}
+
+async function writePhrases(
+  supabase: SupabaseClient,
+  courseId: string,
+  phrases: readonly CoursePhraseFile[],
+): Promise<void> {
+  const { data, error } = await supabase.rpc("replace_course_phrases", { p_course_id: courseId, p_phrases: [...phrases] });
+  if (error) die(`phrases: ${error.message}`);
+  const result = data as { ok?: boolean; error?: string; position?: number; count?: number } | null;
+  if (!result?.ok) die(`phrases: refused, ${replacePhrasesErrorMessage(result)}`);
+  console.log(`Phrases applied: ${result.count}.`);
+}
+
+/** --phrases-only: the phrases of a course that already exists, nothing else. */
+async function runPhrasesOnly(): Promise<void> {
+  const parsed = CoursePhrasesOnlyFileSchema.safeParse(readJson(filePath!));
+  if (!parsed.success) {
+    console.error(`Validation failed in ${filePath}:`);
+    for (const issue of parsed.error.issues) console.error(`  [${issue.path.join(".")}] ${issue.message}`);
+    process.exit(1);
+  }
+  const { slug, phrases } = parsed.data;
+  const supabase = createClient(url!, key!);
+  const { data: course, error } = await supabase.from("courses").select("id, title").eq("slug", slug).maybeSingle();
+  if (error) die(`course read failed: ${error.message}`);
+  if (!course) die(`course "${slug}" does not exist: --phrases-only never creates a course`);
+
+  console.log(`Course "${slug}" (${course.title as string}): phrases only.`);
+  printPhrases(phrases);
+  if (dryRun) {
+    console.log("Dry run — nothing written.");
+    return;
+  }
+  await writePhrases(supabase, course.id as string, phrases);
 }
 
 // ── Plan: what each lesson would do, computed against current DB state ──
@@ -311,6 +369,8 @@ async function run() {
     console.log(`Skipped (use --adopt to overwrite):`);
     for (const p of skipped) console.log(`  ${p.slug}: ${p.reason}`);
   }
+  if (course.phrases) printPhrases(course.phrases);
+  else console.log("No signature phrases in the file: the course's phrases are left as they are.");
 
   if (dryRun) {
     console.log("Dry run — nothing written.");
@@ -359,6 +419,9 @@ async function run() {
   );
   if (topicsOutcome.status === "failed") die(`topics: ${topicsOutcome.message}`);
   if (topicsOutcome.status === "applied") console.log(`Topics applied: ${topicsOutcome.count}.`);
+
+  // docs/decisions/0279: absent `phrases` leaves the course's phrases untouched.
+  if (course.phrases) await writePhrases(supabase, courseId!, course.phrases);
 
   for (const plan of plans) {
     const { lesson } = plan;
@@ -425,7 +488,7 @@ async function run() {
   );
 }
 
-run().catch((e) => {
+(phrasesOnly ? runPhrasesOnly() : run()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

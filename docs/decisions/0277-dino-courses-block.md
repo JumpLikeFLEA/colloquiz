@@ -21,6 +21,10 @@ the plan; a section is added in the commit that makes its decision.
 
 ### 1. Storage (migration 117)
 
+**Revised by 0279 (2026-12-02):** 4–5 phrases per course, with a chip required, written by the
+course import through `replace_course_phrases` (118, service role only). `set_course_phrases` is
+dropped and the guard count is back to 50. The table and its read path below stand.
+
 - `course_phrases(course_id, position 1–5, text_en, chip_label)`. `text_en` is trimmed, 1–80
   characters, one line; `chip_label` is optional, trimmed, 1–24 characters. The table's CHECKs hold
   these even for a service-role write.
@@ -71,6 +75,9 @@ the plan; a section is added in the commit that makes its decision.
 - The importer (CNT-018) should draft phrases: that is its own card.
 
 ### 2. Studio (step 3)
+
+**Superseded by 0279 (2026-12-02):** the section below is removed. Studio shows the phrases
+read-only (`CoursePhrasesCard`), and nobody types them.
 
 - One section in the course editor, after Topics: up to five rows (phrase and optional chip label),
   reorder with arrows, one Save. The same rules as the SQL show under each row before the round

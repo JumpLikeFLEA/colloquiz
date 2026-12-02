@@ -77,7 +77,21 @@ export function createImportStore(admin: SupabaseClient): ImportStore {
       const { data, error } = await admin.rpc("course_import_commit", { p_id: id, p_course: course });
       if (error) rpcFailed("course_import_commit", error);
       const r = data as { ok: boolean; error?: string; course_id?: string };
-      return r.ok && r.course_id ? { ok: true, courseId: r.course_id } : { ok: false, error: r.error ?? "invalid_course" };
+      if (!(r.ok && r.course_id)) return { ok: false, error: r.error ?? "invalid_course" };
+      // docs/decisions/0279: the plan's signature phrases, after the course exists. Not part of
+      // the course's transaction and never a reason to fail an import that is already stored:
+      // a refusal is logged, and the course simply has no phrases until a session adds them.
+      if (course.phrases) {
+        const { data: put, error: putErr } = await admin.rpc("replace_course_phrases", {
+          p_course_id: r.course_id,
+          p_phrases: course.phrases,
+        });
+        const refused = put as { ok?: boolean; error?: string } | null;
+        if (putErr || !refused?.ok) {
+          console.error(`course import ${id}: phrases not written:`, putErr?.message ?? refused?.error);
+        }
+      }
+      return { ok: true, courseId: r.course_id };
     },
 
     async cleaned(id) {

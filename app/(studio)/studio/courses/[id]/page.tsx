@@ -15,7 +15,7 @@ import { CourseDetailView } from "./CourseDetailView";
 import { CourseGrantees } from "./CourseGrantees";
 import { ListedSwitch } from "./ListedSwitch";
 import { CourseTopicsSection } from "./CourseTopicsSection";
-import { CoursePhrasesSection } from "./CoursePhrasesSection";
+import { CoursePhrasesCard } from "./CoursePhrasesCard";
 import type { CoursePhrase } from "@/lib/coursePhrases/phrases";
 import { getCourseTopicsView } from "@/lib/topics/courseTopicsServer";
 import { courseTopicChoices } from "@/lib/topics/courseTopics";
@@ -73,7 +73,7 @@ export default async function AdminCourseDetailPage({
           canManage={topicsView.canManage}
         />
       )}
-      {phrases && <CoursePhrasesSection courseId={id} phrases={phrases} />}
+      {phrases && <CoursePhrasesCard phrases={phrases} />}
       {listing && (
         <section className="mt-8 space-y-2 rounded-2xl border border-border bg-card p-4">
           <h2 className="text-lg font-semibold text-foreground">Catalogue</h2>
@@ -164,9 +164,9 @@ async function getTopicsSection(courseId: string) {
   }
 }
 
-// 0277: the course's signature phrases (117), read under the editor's own RLS (the
-// policy follows the course). null when the read fails, so the editor renders without the
-// section instead of an empty list that a save would then write over.
+// 0277, 0279: the course's signature phrases (117), read-only, under the editor's own RLS
+// (the policy follows the course). null when the read fails, so the editor renders without
+// the card instead of "None yet".
 async function getPhrasesSection(courseId: string): Promise<CoursePhrase[] | null> {
   const supabase = await createClient();
   const { data, error } = await supabase

@@ -242,6 +242,11 @@ refactor.
     Mode `COURSE_IMPORT_MODE` is `off` unless set to `on`. Studio pages:
     `/studio/imports`, `/new`, `/[id]` (CNT-019, docs/decisions/0204); `access.ts` asks
     `can_import_course()`, `qaView.ts` reads the stored report.
+  - `lib/coursePhrases/` — a course's 4–5 signature phrases for the landing's talking dino
+    and `/dino` (docs/decisions/0277, 0279): the course-file schema (`phrases.ts`), the
+    daily rotation (`pool.ts`), and the course-as-text walker (`sourceText.ts`). Written by
+    the course import only (`replace_course_phrases`, 118, service role); Studio shows them
+    read-only.
 - `supabase/migrations/NNN_*.sql` — schema. Numbered, applied in order, by me
   or by a session that passed "The hosted-apply gate". Latest applied: 055
   (owner-confirmed 2026-10-10 that every migration through 055 is applied to
@@ -268,6 +273,12 @@ refactor.
     never publishes. Supersedes the retired `scripts/import-course.ts`
     (removed, 0018 Decision 1) — the Colloquiz course schema it imported into
     no longer exists.
+  - `scripts/course-text.ts` — read-only: a course's lessons as plain text (published
+    version, else latest), or `--list` of courses with their phrase counts. The session reads
+    it to write a course's signature phrases (docs/decisions/0279).
+  - `.claude/skills/import-course/` — the course import procedure as a project skill:
+    source → course file (with `phrases`) → validate → local import → hosted only on my
+    word → report, plus the phrases-only backfill (`import-lesson.ts --phrases-only`).
   - `scripts/validate-course-file.ts` — offline shape check (CourseFileSchema
     + `parseLessonDocument` per lesson, no network, no env var) for a course
     file before it reaches `import-lesson.ts`. CNT-005's scripted LLM

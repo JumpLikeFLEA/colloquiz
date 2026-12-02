@@ -11,6 +11,12 @@ export const PLAN: ImportPlan = {
     { slug: "signal-words", title: "Signal words", covers: "Section B" },
   ],
   notes: ["Sections C and D were merged: D only works on C's text."],
+  phrases: [
+    { text: "I've just finished it.", chip: "Just finished" },
+    { text: "I saw her yesterday.", chip: "Saw her yesterday" },
+    { text: "Have you ever been there?", chip: "Ever been there?" },
+    { text: "We've lived here since 2019.", chip: "Since 2019" },
+  ],
 };
 
 export function selectionBlock(id: string, extra: Record<string, unknown> = {}) {
