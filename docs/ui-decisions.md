@@ -4085,3 +4085,17 @@ Appended to in the same commit as the change it records. Referenced from
   1280/1280; one focusable card each time. `npm run budget:local` `/` 200,171 → 200,234 B of 202 KB,
   phone 193,094 → 193,157 of 194 KB. Not measured: a phone, dark mode, real covers (the hidden cards'
   cover images now load with the page). Do not mount only the current card again.
+- Site icon is the dinosaur's head (2026-12-02, ad hoc, owner). The tab icon (`app/icon.tsx`, 32px,
+  7px corners) and the iOS home-screen icon (`app/apple-icon.tsx`, 180px, square) are one drawing,
+  `app/siteMark.tsx`: the landing's small dinosaur (`DinoTalker`'s paths, unchanged) cropped to its
+  head and three spikes, on the marker yellow, with thicker lines so it reads at 16px. It replaces the
+  Colloquiz graduation cap on the indigo gradient, for the whole domain (English surface, Studio and
+  `/app`, owner's choice). `app/favicon.ico`, create-next-app's default (the black triangle browsers
+  showed, since they asked for `/favicon.ico` before `/icon`), is deleted; `/favicon.ico` is now a 404
+  and every page's `<link rel="icon">` points at `/icon`. The colours are the light-theme values of
+  `--highlight`, `--ink`, `--comic-dino-big` and `--card`, repeated as literals in `lib/site.ts`
+  because Satori cannot read CSS variables (the existing exemption). Measured (local production
+  build): `/icon` and `/apple-icon` 200 `image/png`, `/favicon.ico` 404, the `<link>` tags on
+  `/courses` and `/login`; rendered at 16, 32 and 180px and checked by eye. Not measured: how each
+  browser caches the old favicon (a hard reload may be needed). Do not put a `favicon.ico` back: it
+  wins over `/icon` in browsers.
