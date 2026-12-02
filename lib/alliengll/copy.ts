@@ -5,8 +5,8 @@
  * (owner, 2026-10-07, docs/decisions/0080 Decision 5, reversing the
  * 2026-09-24 Russian-chrome rule for lessons); the 404 and the page
  * metadata stay Russian (docs/handoff.md, "Audience and language"). Not an
- * i18n layer: no locale selection, no library, no fallback. The landing page (app/(english)/landingCopy.ts), the course page
- * (courses/[courseSlug]/courseCopy.ts) and the footer (footerCopy.ts) follow
+ * i18n layer: no locale selection, no library, no fallback. The landing page (app/(english)/landingCopy.ts) and the course page
+ * (courses/[courseSlug]/courseCopy.ts) follow
  * the shared EN/RU toggle instead and keep their strings beside the page
  * (docs/decisions/0080).
  *
@@ -17,8 +17,7 @@
  * imports this module ships the WHOLE object (~2.2 KB gzip) to the browser.
  * On the lesson page that's unavoidable (the player is client-side). Keep it
  * out of client components that render on `/` or the course page. That is
- * why the footer is server-rendered and handed to `EnglishFooterGate` as
- * props, and why the error boundary's four strings live in
+ * why the error boundary's four strings live in
  * ./errorCopy.ts.
  */
 
@@ -192,7 +191,4 @@ export const alliengllCopy = {
   // (docs/decisions/0079, "Budget"): the boundary is a Client Component that
   // ships with every page, and importing this object there put all of it in
   // the client JS of `/`.
-
-  // The footer's strings moved to app/(english)/footerCopy.ts (docs/
-  // decisions/0080): the footer follows the EN/RU choice on course pages.
 } as const;

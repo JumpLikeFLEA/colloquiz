@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { LandingHeader } from "./LandingHeader";
 import { PageLang } from "./HtmlLang";
-import { EnglishFooter } from "./EnglishFooter";
 import { catalogueCopy } from "./courses/catalogueCopy";
 import { pluralize } from "@/lib/pluralCategory";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
@@ -46,13 +45,9 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  * from 0086); `account` is the header's account pill the same way, null for a
  * signed-out visitor, who gets the "Log in" link. Sections below the hero fade
  * up on scroll via the CSS-only `.reveal-on-scroll` (app/globals.css), no
- * observer, no script.
- *
- * The footer renders here, with the toggle's live `lang` (the root layout's
- * copy, gated by `EnglishFooterGate.tsx`, renders nothing on `/`), so it
- * switches language with the rest of the page. The content div takes `flex-1`
- * to grow and push the footer to the bottom of `<main>` when content is short,
- * exactly like the root layout does for every other route's footer.
+ * observer, no script. The paper div takes `flex-1` so the paper reaches the
+ * bottom of the viewport on a short page; there is no footer (owner,
+ * 2026-12-02).
  */
 export function LandingContent({
   courseCount,
@@ -168,7 +163,6 @@ export function LandingContent({
           </section>
         </div>
       </div>
-      <EnglishFooter lang={lang} />
     </>
   );
 }

@@ -4099,3 +4099,22 @@ Appended to in the same commit as the change it records. Referenced from
   `/courses` and `/login`; rendered at 16, 32 and 180px and checked by eye. Not measured: how each
   browser caches the old favicon (a hard reload may be needed). Do not put a `favicon.ico` back: it
   wins over `/icon` in browsers.
+- English footer removed (2026-12-02, ad hoc, owner: "slowly going away from Colloquiz legacy"),
+  SUPERSEDING the footer in the SHELL-012 entry (0062), the 2026-09-28 landing entry's item 4, the
+  0080 "footer follows the route" rule and every "the footer stays the only path to `/app`" note
+  above. No English page has a `<footer>`: `EnglishFooter`, `EnglishFooterGate`, `FooterLayout`,
+  `footerCopy.ts` and `footerLangForPath` are deleted. Nothing on the English surface links to `/app`
+  any more, and the public pages no longer link to `/privacy` (the sign-up consent and `/my/settings`
+  still do; owner's choice, told this). The layout's full-height column stays (`body` `flex min-h-svh
+  flex-col`, a `flex-1` wrapper, `flex-1` page roots), so grid paper still reaches the bottom of a
+  short page. The layout renders one `<Link href="/" hidden prefetch={false} />`, which draws nothing:
+  without a Link in the layout, Turbopack gave each page its own copy of next/link's client code and
+  `/start` loaded it twice. Measured (local stack, `npm run budget:local`, footer vs no footer vs no
+  footer + the anchor): `/start` 170,312 / 178,493 / 170,215 B, the free lesson 274,390 / 282,174 /
+  274,293, `/my/settings` 206,002 / 214,080 / 205,905; with the anchor every route is within budget
+  and a little lighter than with the footer (`/runs/…f1a1` 186,639 → 176,556 B, now under its
+  179 KB). `npm run viewport360` 360/360 on `/`, `/courses`, a course page, a lesson, `/start`,
+  `/dino`, and signed in on `/my`, `/my/settings` and a cohort course page; 0 `<footer>` elements;
+  the page root's bottom equals the viewport at 360x2000 and 1280x2400 on `/start` and a course page;
+  the hidden link has a 0px box. Not measured: a phone, dark mode. Do not remove the hidden link
+  without `npm run budget:local` before and after.

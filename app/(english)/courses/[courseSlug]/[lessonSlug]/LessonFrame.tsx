@@ -46,7 +46,7 @@ export type LessonPageProps = {
 
 /**
  * The frame both lesson clients draw: the grid-paper wrapper (`flex-1` so the
- * paper reaches the footer, 2026-10-24), the server-rendered `header` band,
+ * paper reaches the bottom of the page, 2026-10-24), the server-rendered `header` band,
  * and the player with its sticky progress strip (docs/decisions/0079 D5; the
  * wrapper is the strip's sticky containing block). The two clients differ only
  * in the `practiceRenderer` and `voiceTasks` they pass, which is why this is

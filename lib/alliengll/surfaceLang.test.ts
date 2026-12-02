@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BOUNDARY_LANG, DEFAULT_SURFACE_LANG, footerLangForPath, pageLangForPath, parseSurfaceLang } from "./surfaceLang";
+import { BOUNDARY_LANG, DEFAULT_SURFACE_LANG, pageLangForPath, parseSurfaceLang } from "./surfaceLang";
 
 describe("parseSurfaceLang", () => {
   it.each([
@@ -18,26 +18,20 @@ describe("parseSurfaceLang", () => {
   });
 });
 
-describe("footerLangForPath", () => {
-  it("renders no shared footer on the landing page", () => {
-    expect(footerLangForPath("/", "ru")).toBeNull();
-    expect(footerLangForPath("/", "en")).toBeNull();
-  });
-
+describe("pageLangForPath by route", () => {
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the catalogue page (0277)", (saved) => {
-    expect(footerLangForPath("/courses", saved)).toBe(saved);
-    expect(footerLangForPath("/courses/", saved)).toBe(saved);
+    expect(pageLangForPath("/courses", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course page", (saved) => {
-    expect(footerLangForPath("/courses/future-imperfect", saved)).toBe(saved);
-    expect(footerLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the onboarding quiz, with or without a trailing slash", (saved) => {
     expect(pageLangForPath("/start", saved)).toBe(saved);
     expect(pageLangForPath("/start/", saved)).toBe(saved);
-    expect(footerLangForPath("/start", saved)).toBe(saved);
   });
 
   it("does not claim a path under /start", () => {
@@ -47,23 +41,21 @@ describe("footerLangForPath", () => {
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the secret dino game (0278), and nothing under it", (saved) => {
     expect(pageLangForPath("/dino", saved)).toBe(saved);
     expect(pageLangForPath("/dino/", saved)).toBe(saved);
-    expect(footerLangForPath("/dino", saved)).toBe(saved);
     expect(pageLangForPath("/dino/x", saved)).toBe("ru");
     expect(pageLangForPath("/dinosaur", saved)).toBe("ru");
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a course-complete share page", (saved) => {
     expect(pageLangForPath("/completed/future-imperfect", saved)).toBe(saved);
-    expect(footerLangForPath("/completed/future-imperfect", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("is always English on a lesson page, whatever was saved (%s)", (saved) => {
-    expect(footerLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
-    expect(footerLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
   });
 
   it.each([["ru"], ["en"]] as const)("is always English on the author's lesson preview, whatever was saved (%s)", (saved) => {
-    expect(footerLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe("en");
     // Only that one page: anything else under /preview is the 404's Russian.
     expect(pageLangForPath("/preview", saved)).toBe("ru");
@@ -71,23 +63,22 @@ describe("footerLangForPath", () => {
   });
 
   it.each([["ru"], ["en"]] as const)("is always English on the invite claim page, whatever was saved (%s)", (saved) => {
-    expect(footerLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca", saved)).toBe("en");
+    expect(pageLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca", saved)).toBe("en");
     expect(pageLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca/", saved)).toBe("en");
   });
 
   it.each([["ru"], ["en"]] as const)("is always English on the before/after screen, whatever was saved (%s)", (saved) => {
-    expect(footerLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe("en");
+    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe("en");
     expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1/", saved)).toBe("en");
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the learner home", (saved) => {
-    expect(footerLangForPath("/my", saved)).toBe(saved);
+    expect(pageLangForPath("/my", saved)).toBe(saved);
     expect(pageLangForPath("/my/", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the pages under /my", (saved) => {
     for (const path of ["/my/settings", "/my/settings/", "/my/notebook", "/my/notebook/", "/my/messages", "/my/messages/2f3ea82e286ca70dbcb775895b09d9ca"]) {
-      expect(footerLangForPath(path, saved)).toBe(saved);
       expect(pageLangForPath(path, saved)).toBe(saved);
     }
   });
@@ -95,7 +86,7 @@ describe("footerLangForPath", () => {
   it.each([["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
     "stays Russian anywhere else (%s)",
     (path) => {
-      expect(footerLangForPath(path, "en")).toBe("ru");
+      expect(pageLangForPath(path, "en")).toBe("ru");
     },
   );
 });
@@ -129,13 +120,5 @@ describe("pageLangForPath", () => {
 
   it("keeps the 404 and error pages Russian", () => {
     expect(BOUNDARY_LANG).toBe("ru");
-  });
-
-  it("agrees with the footer on every route but /", () => {
-    for (const path of ["/courses/x", "/courses/x/y", "/my", "/my/settings", "/my/messages/x", "/privacy", "/no-such-page"]) {
-      for (const saved of ["ru", "en"] as const) {
-        expect(footerLangForPath(path, saved)).toBe(pageLangForPath(path, saved));
-      }
-    }
   });
 });

@@ -71,7 +71,7 @@ export default async function EnglishLandingPage({
   // SHELL-019 (docs/decisions/0086): resolved here, server-side, so `/`
   // ships no session-reading JS. Both languages are rendered so the
   // landing's client-side toggle can switch the menu with the rest of the
-  // page, the same way the root layout hands EnglishFooterGate both footers.
+  // page.
   const signedIn = await getSignedInAccount();
   const account = signedIn
     ? {
@@ -89,12 +89,10 @@ export default async function EnglishLandingPage({
 
   return (
     // flex-1 (not min-h-svh): the root layout's wrapper div already sizes
-    // itself to fill the viewport-minus-footer space (EnglishFooterGate
-    // renders null on this route, so that's the whole viewport here).
-    // flex-1 + flex-col lets THIS <main> stretch to fill that wrapper and
-    // hand the space down to LandingContent's own flex layout, which is
-    // what pushes the footer (rendered inside main, unlike every other
-    // route's EnglishFooter) to the bottom without forcing a scrollbar.
+    // itself to fill the viewport. flex-1 + flex-col lets THIS <main>
+    // stretch to fill that wrapper and hand the space down to
+    // LandingContent's paper div, so the paper reaches the bottom without
+    // forcing a scrollbar.
     <main className="flex flex-1 flex-col">
       <LandingContent
         courseCount={courses.length}

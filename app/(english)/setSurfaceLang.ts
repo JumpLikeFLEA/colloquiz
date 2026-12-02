@@ -14,7 +14,7 @@ import {
  * re-render the current page AND its layouts in the same round trip
  * (node_modules/next/dist/docs/01-app/01-getting-started/07-mutating-data.md,
  * "Cookies"). The course page's server-rendered strings and the root
- * layout's footer both depend on that re-render; a client-only cookie write
+ * layout's `<html lang>` both depend on that re-render; a client-only cookie write
  * would leave them in the old language until the next full load.
  *
  * Callable by anyone, like every Server Action: the argument is untrusted,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SITE_URL } from "@/lib/site";
@@ -7,8 +8,6 @@ import { pageLangForPath, parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/al
 import { PATHNAME_HEADER } from "@/lib/requestPath";
 import { englishThemeScript } from "@/lib/theme";
 import { getThemePreference } from "@/lib/themePreferenceServer";
-import { EnglishFooter } from "./EnglishFooter";
-import { EnglishFooterGate } from "./EnglishFooterGate";
 import { EntryViewBeacon } from "./EntryViewBeacon";
 import { HtmlLangSync } from "./HtmlLang";
 import { landingShareText } from "./landingCopy";
@@ -55,8 +54,8 @@ export default async function EnglishRootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // The saved EN/RU choice, for the course page's footer (docs/decisions/
-  // 0080). Reading cookies here costs nothing extra: every route under this
+  // The saved EN/RU choice (docs/decisions/0080), for `<html lang>`.
+  // Reading cookies here costs nothing extra: every route under this
   // layout is already dynamic (each reads the Supabase session cookies).
   // It stays current because the toggle saves through a Server Action,
   // which re-renders the layout too, not just the page.
@@ -76,20 +75,29 @@ export default async function EnglishRootLayout({
     // which HtmlLang.tsx may set after load.
     <html lang={lang} suppressHydrationWarning className={`${bodyFont.variable} ${unbounded.variable} ${caveat.variable} surface-alina h-full antialiased`}>
       {/* flex column + min-h-svh here (not on any page's own <main>) is the
-          one sticky-footer anchor for the whole surface: the wrapper below
-          grows (flex-1) to fill whatever's left of the viewport after
-          EnglishFooterGate's natural height, so short content pushes the
-          footer to the bottom without forcing a scrollbar, and long content
-          just pushes the wrapper past 100svh as normal. A page's own <main>
-          reintroducing min-h-svh double-forces height against this and was
-          the earlier landing-page bug (docs/ui-decisions.md, 2026-09-28) —
-          don't add it back on any page under this layout. */}
+          one full-height anchor for the whole surface: the wrapper below
+          grows (flex-1) to fill the viewport, and each page's root takes
+          flex-1 so its grid paper reaches the bottom on a short page, while
+          long content just pushes past 100svh as normal. There is no footer
+          (owner, 2026-12-02, docs/ui-decisions.md). A page's own <main>
+          reintroducing min-h-svh double-forces height against this — don't
+          add it back on any page under this layout. */}
       <body className="flex min-h-svh flex-col">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <EntryViewBeacon />
         <div className="flex flex-1 flex-col">{children}</div>
+        {/* A bundling anchor, not a link anyone sees (`hidden`: no box, not
+            in the accessibility tree, never prefetched). Turbopack puts
+            next/link's client code in this layout's chunk only when the
+            layout itself renders a Link; the removed footer was that Link.
+            Without it every English page got its own copy, and /start
+            loaded it twice: +7.8 KB on most routes (measured on the local
+            stack, 2026-12-02: /start 170,312 -> 178,493 B, the free lesson
+            274,390 -> 282,174 B; with this anchor back, /start's scripts
+            537,162 B uncompressed against 537,499 B with the footer). Remove
+            it only with `npm run budget:local` before and after. */}
+        <Link href="/" hidden prefetch={false} />
         <HtmlLangSync savedLang={savedLang} />
-        <EnglishFooterGate savedLang={savedLang} ru={<EnglishFooter lang="ru" />} en={<EnglishFooter lang="en" />} />
         {/* Kept per docs/decisions/0046: the only source of field Web
             Vitals, which is the evidence the Performance boundary's own
             budget requirement asks for. Cookieless, same as the Colloquiz

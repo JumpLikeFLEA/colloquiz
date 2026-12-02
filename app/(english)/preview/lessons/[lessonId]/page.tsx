@@ -15,7 +15,7 @@ import { PreviewBar } from "./PreviewBar";
 /**
  * docs/decisions/0276 — the author's lesson preview, on the learner's own
  * surface: this route group's root layout (the Alina Cher violet, its fonts,
- * grid paper, the theme script and the footer) and the lesson page's own
+ * grid paper and the theme script) and the lesson page's own
  * pieces (`LessonBand`, `LessonPageClient` with its sticky strip, contents
  * rail and course-aware completion card), drawn as a visitor who isn't
  * signed in meets them, for one stored version. It replaces AUTH-005's

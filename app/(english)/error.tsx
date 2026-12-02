@@ -32,7 +32,7 @@ export default function EnglishError({
   return (
     // flex-1 (not min-h-svh): renders inside the root layout's flex-1
     // wrapper, so this fills the space already sized for it instead of
-    // forcing its own full-viewport height against the footer below it
+    // forcing its own full-viewport height
     // (docs/ui-decisions.md, 2026-09-28).
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       {/* Russian chrome on whatever path threw (SHELL-018, docs/decisions/0091). */}

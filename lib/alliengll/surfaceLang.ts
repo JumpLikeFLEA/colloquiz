@@ -5,7 +5,7 @@
  * surface (404, error boundary) stays Russian.
  *
  * Pure, so it is unit-tested and safe to import from a Client Component
- * (EnglishFooterGate). Reading the cookie itself (`next/headers`) stays in
+ * (HtmlLangSync). Reading the cookie itself (`next/headers`) stays in
  * the Server Components and the Server Action that need it.
  */
 
@@ -81,15 +81,4 @@ export function pageLangForPath(pathname: string, savedLang: SurfaceLang): Surfa
   if (path === "/" || MY_PAGE.test(path) || CATALOGUE_PAGE.test(path) || COURSE_PAGE.test(path) || COMPLETED_PAGE.test(path) || START_PAGE.test(path)) return savedLang;
   if (LESSON_PAGE.test(path) || PREVIEW_PAGE.test(path) || INVITE_PAGE.test(path) || RUN_PAGE.test(path)) return "en";
   return BOUNDARY_LANG;
-}
-
-/**
- * Which language the shared footer renders in on `pathname`: the page's own
- * language (`pageLangForPath`), or null on `/`, whose `LandingContent`
- * renders its own footer so it follows the landing's client-side toggle
- * state.
- */
-export function footerLangForPath(pathname: string, savedLang: SurfaceLang): SurfaceLang | null {
-  if (trimPath(pathname) === "/") return null;
-  return pageLangForPath(pathname, savedLang);
 }

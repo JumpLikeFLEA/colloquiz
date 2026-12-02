@@ -38,7 +38,7 @@ const OAUTH_PROVIDERS: OAuthProvider[] = ["google", "custom:telegram"];
  * theme, sign-in methods, and data export and account deletion, the parts of
  * Colloquiz's `/app/settings` that apply to an Alina Cher learner, reached
  * from the account card's "Settings" without leaving this surface (0062:
- * the footer stays the only path to /app). The chrome follows the saved
+ * the footer was the only path to /app until it was removed, 2026-12-02). The chrome follows the saved
  * EN/RU choice with no toggle of its own, like `/my` (0120).
  *
  * Everything that decides is elsewhere: the identities come from Supabase

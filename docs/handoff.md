@@ -350,8 +350,8 @@ What it means concretely:
   2026-10-07, docs/decisions/0080):** `/` and `/courses/[courseSlug]` share
   one toggle and one saved choice (a cookie read server-side, so a reload
   or the next page is already in the chosen language). The course page's
-  strings live beside it in `courseCopy.ts`, and the footer follows the
-  choice there. **The learner home `/my` follows the same saved choice
+  strings live beside it in `courseCopy.ts` (the footer that followed the
+  choice there was removed, owner, 2026-12-02). **The learner home `/my` follows the same saved choice
   with no toggle of its own (owner, 2026-10-11, docs/decisions/0120).**
   So does the onboarding quiz at /start (owner, 2026-11-28, 0257).
   **The catalogue at `/courses` carries the same toggle (owner, 2026-12-01,
@@ -669,7 +669,11 @@ sales of evergreen courses are wanted.
   (2026-10-11, SHELL-021, docs/decisions/0109 Decision 4 + 0117):** a user
   who can edit at least one course and signs in with `next` absent or `/`
   lands on `/studio`. An explicit deeper `next` (a lesson, an invite) still
-  wins, and a learner still lands on `/`.
+  wins, and a learner still lands on `/`. **Changed (owner, 2026-12-02,
+  "slowly going away from Colloquiz legacy"):** the English footer is
+  removed, so nothing on the English surface links to `/app` any more;
+  Colloquiz is reached by its URL. The footer's Privacy link went with it:
+  the privacy policy stays linked from the sign-up consent and `/my/settings`.
 - The partner's role beyond content and promotion — revenue split, capital,
   whether this stays one codebase under one owner. Named as valid, not yet
   answered. Content ownership and purchaser access ARE settled; the commercial

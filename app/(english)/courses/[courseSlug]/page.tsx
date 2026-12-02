@@ -154,8 +154,8 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
 
   const main = (
     // No min-h-svh: the root layout's wrapper div already sizes itself to
-    // the viewport-minus-footer space, so main forcing its own full-viewport
-    // height double-counted against EnglishFooter and forced a scrollbar on
+    // the viewport, so main forcing its own full-viewport
+    // height double-counted against the old footer and forced a scrollbar on
     // a short course (same bug as the landing page, docs/ui-decisions.md,
     // 2026-09-28).
     <main className="grid-paper flex-1">

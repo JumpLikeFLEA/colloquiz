@@ -12,7 +12,7 @@ import { pageLangForPath, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
  * across client-side navigation, so its `<html lang>` would go stale on a
  * soft navigation between a course page (saved choice) and a lesson (always
  * English). `HtmlLangSync` re-applies `pageLangForPath` on every pathname
- * change, the same way `EnglishFooterGate` picks the footer.
+ * change.
  *
  * `PageLang` is for a page that knows its chrome language better than its
  * path does: the 404 and the error boundary (Russian on any path they
