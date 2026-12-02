@@ -11,7 +11,8 @@ import { Pause, Play } from "lucide-react";
  * props, so the only client code is this file: the dinosaur's SVG and every `CourseCard` arrive
  * as server-rendered markup.
  *
- * Rotation (WCAG 2.2.2): a new phrase every 4.2 s, paused while the pointer is over the block or
+ * Rotation (WCAG 2.2.2): a new phrase every 7 s (owner, 2026-12-02: 4.2 s left ~3 s to read once the
+ * card had risen), paused while the pointer is over the block or
  * focus is inside it, and stopped by the Pause button. Under prefers-reduced-motion nothing
  * rotates until the visitor presses Play. The bubble's live region is "off" while the block turns
  * by itself and "polite" otherwise, so a screen reader hears only the phrases the visitor asked
@@ -25,7 +26,7 @@ import { Pause, Play } from "lucide-react";
 
 export type StagePhrase = { id: string; text: string; chip: string; courseSlug: string };
 
-const TURN_MS = 4200;
+const TURN_MS = 7000;
 const SECRET_PRESSES = 3;
 const SECRET_WINDOW_MS = 2500;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
@@ -229,8 +230,22 @@ export function DinoStage({
           </svg>
         </div>
 
-        <div key={current.courseSlug} className={`${animate ? "dino-card " : ""}min-w-0 flex-1 lg:mb-7 lg:max-w-[27.5rem]`}>
-          {cards[current.courseSlug]}
+        {/* Every card sits in one grid cell, the others invisible and inert, so the stage is as tall
+            as the tallest card and the page under it never moves when the card changes. */}
+        <div className="grid min-w-0 flex-1 lg:mb-7 lg:max-w-[27.5rem]">
+          {Object.entries(cards).map(([slug, card]) => {
+            const shown = slug === current.courseSlug;
+            return (
+              <div
+                key={slug}
+                aria-hidden={shown ? undefined : true}
+                inert={!shown}
+                className={`[grid-area:1/1] *:h-full ${shown ? (animate ? "dino-card" : "") : "invisible"}`}
+              >
+                {card}
+              </div>
+            );
+          })}
         </div>
       </div>
 

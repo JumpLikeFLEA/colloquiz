@@ -4070,3 +4070,18 @@ Appended to in the same commit as the change it records. Referenced from
   1280/1280 with `main` 1024/1024. The filled state had 4 phrases, one with a 60-character
   unbroken word. Not measured: dark mode, a phone. Do not put an editable control back without
   redoing 0279.
+- The talking dino's card no longer moves the page; slower rotation (2026-12-02, ad hoc, owner,
+  docs/decisions/0277 step 6), REVISING the 2026-12-01 "The talking dino moves" entry's 4.2 s.
+  Owner: "the game area twitches depending on the size of the course card". The stage was as tall
+  as the card on show, so each change moved everything under it. `DinoStage` now renders every
+  course card in the rotation in one grid cell (`[grid-area:1/1]`), the others `invisible`, `inert`
+  and `aria-hidden`, so the stage is as tall as the tallest card; each card fills that height
+  (`*:h-full`), so a short one shows the same frame with its meta line at the bottom. The rise
+  animation still plays on the card that comes on. A new phrase every 7 s (was 4.2: with the card
+  rising ~1 s in, it left about 3 s to read). Measured on the local stack (`next build` + `start`,
+  Edge, phrases seeded for four courses, removed after), pressing each of 8 chips: stage heights
+  before 696 / 716 / 743 px at 360, 554 / 578 / 581 / 607 at 768, 439 / 463 / 492 at 1280; after
+  743, 607 and 492, the next section's top constant; `scrollWidth/innerWidth` 360/360, 768/768,
+  1280/1280; one focusable card each time. `npm run budget:local` `/` 200,171 → 200,234 B of 202 KB,
+  phone 193,094 → 193,157 of 194 KB. Not measured: a phone, dark mode, real covers (the hidden cards'
+  cover images now load with the page). Do not mount only the current card again.

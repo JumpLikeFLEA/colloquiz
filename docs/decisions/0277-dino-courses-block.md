@@ -169,7 +169,7 @@ included an 80-character one):
 - One client island, `DinoStage.tsx`, imported only by `CoursesStage`. The dinosaur's SVG and every
   course card stay server-rendered and arrive as props, so the island's own code is the state and the
   markup around them.
-- Rotation: a new phrase every 4.2 s (the prototype's interval). It pauses while a mouse is over the
+- Rotation: a new phrase every 4.2 s (the prototype's interval; 7 s since 2026-12-02, see the end of this file). It pauses while a mouse is over the
   block or focus is inside it, and a 44 px Pause / Play button (top right of the stage) stops it
   (WCAG 2.2.2). Under prefers-reduced-motion it does not start until Play is pressed, and the server
   snapshot assumes reduced motion, so nothing turns before hydration.
