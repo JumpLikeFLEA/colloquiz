@@ -9,6 +9,14 @@ import { SignedInLessonPageClient } from "./SignedInLessonPageClient";
  * client only, and on a lesson with no exercises too (back link and button, no bar, no count).
  */
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+// A signed-in player records the lesson open and attempts through this client; with no
+// Supabase env the real one throws and logs after the test ends (the CI teardown race).
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    auth: { getSession: vi.fn().mockResolvedValue({ data: { session: null } }) },
+    rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+  }),
+}));
 
 // The player fires funnel events through fetch; answer them so nothing logs after teardown.
 beforeEach(() => vi.stubGlobal("fetch", vi.fn(async () => new Response("{}"))));

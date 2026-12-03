@@ -33,6 +33,8 @@ export default defineConfig({
           // parallel; the same files pass alone and with --maxWorkers=2 (OPS-032 run).
           testTimeout: 20000,
           include: ["app/**/*.test.{ts,tsx}"],
+          // A default no-network `fetch` per test: see the file for the CI race it closes.
+          setupFiles: ["./vitest.setup.editor.ts"],
         },
       },
     ],
