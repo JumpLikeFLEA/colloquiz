@@ -6673,6 +6673,51 @@ export const CARDS = [
     notes:
       'From the 2026-12-03 audit, job C. Only the password path is affected: OAuth and email confirmation pass dest through /auth/callback and /auth/confirm, which use safeNext.',
   },
+  // Proposed in OPS-052's closing comment (#363), 2026-12-03.
+  {
+    key: 'OPS-053',
+    title: 'Revoke TRUNCATE from anon and authenticated, and anon\'s table UPDATE on profiles',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3600,
+    dependsOn: [],
+    goal:
+      'Supabase\'s default grants left TRUNCATE to anon and authenticated on public tables. TRUNCATE ignores row-level security. Read-only counts on 2026-12-03 (information_schema.role_table_grants, schema public, privilege TRUNCATE): local anon 21, authenticated 21; hosted anon 22, authenticated 22. Why hosted has one more table was not checked. ' +
+      'Separately, anon holds table-level UPDATE on profiles on local and hosted (OPS-052\'s probes printed "anon|…,TRUNCATE,UPDATE"); only RLS stops it, because auth.uid() is NULL for anon. ' +
+      'Neither is reachable through PostgREST today (it issues no TRUNCATE, and the profiles policy admits no anon row), so this removes grants nothing should hold rather than closing a live hole. Hypothesis, unverified: no app code, RPC or script relies on either grant.',
+    acceptance: [
+      'Every TRUNCATE in app/, lib/, scripts/, e2e/ and supabase/ is listed (`rg -n -i "truncate" app lib scripts e2e supabase`), and every SECURITY INVOKER function that truncates; any that runs as anon or authenticated is named before the migration is written.',
+      'A verify script, shown to print FAIL first on the local stack: as anon and as authenticated, TRUNCATE on profiles and on one other public table is refused (42501) and the row counts are unchanged; anon UPDATE on profiles is refused; an authenticated allow-listed profiles UPDATE (city) still succeeds (positive control). One PASS line, ends in ROLLBACK.',
+      'A new migration revokes TRUNCATE on every public table from anon and authenticated, and table UPDATE on profiles from anon. It also makes tables created later lose it, e.g. through ALTER DEFAULT PRIVILEGES, or the card records why it does not. The verify script prints PASS locally, and earlier verify scripts re-run and print PASS.',
+      'Applied to hosted only through the hosted-apply gate; after it, the same read-only TRUNCATE count prints 0 for anon and authenticated on local and hosted, and the verify script prints PASS on hosted with no row left.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'From OPS-052 (#363), "Proposed new cards"; kept out of that card as scope growth (docs/decisions/0282, "Left out"). Security hygiene, so in scope for shared tables despite the quiz freeze (docs/decisions/0280).',
+  },
+  {
+    key: 'OPS-054',
+    title: '082\'s verify script fails on current data: its seat-backfill check is a one-time check',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3610,
+    dependsOn: [],
+    goal:
+      'supabase/verify/082_author_seats.sql:106-110 asserts that every non-deleted course_editors holder it did not seed holds an author seat, as evidence that 082\'s backfill ran. That holds only at the moment 082 was applied: an editor added later without a seat makes it fail, and the script stops there, so none of its later assertions (seats, delete_my_account) run. ' +
+      'Failing output on the local stack, 2026-12-03 (OPS-052, #363): "TCH-007 FAIL: backfill: every existing editor holds a seat (got 1, want 0)", the same with migration 119 present or reverted. The holder is a local example.com account created 2026-11-29. A copy with only that assertion neutralised printed "TCH-007 PASS: 082 full protocol". ' +
+      'Hypothesis, unverified: an editor without a seat is a legitimate state after 082 (an admin can add any account as an editor, docs/decisions/0227 "Someone else"), so the assertion is wrong, not the data. Not checked on hosted.',
+    acceptance: [
+      'Whether a course_editors holder without a seat is a legitimate state today is settled from the source (the routes and RPCs that write course_editors since 082), with file:line pointers, before the script is changed.',
+      'If legitimate: the assertion checks only what the backfill could have made (for example, editors whose grant predates 082\'s seat rows), or moves out of the verify script into the decision record as a one-time check, with the reason in a comment. If not legitimate: the card stops and proposes the data or code fix instead.',
+      'The empty-set guard stays: the script still fails if there is nothing to check.',
+      '082 prints "TCH-007 PASS" on the current local stack without seeding a seat for the example.com holder, and still prints FAIL when a seat row the backfill made is deleted inside its transaction (negative control).',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'From OPS-052 (#363), "Surprises" and "Proposed new cards". Test-only unless the first acceptance line finds a real gap.',
+  },
 ];
 
 export function rankOf(key) {
