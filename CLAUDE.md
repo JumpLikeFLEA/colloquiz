@@ -126,7 +126,13 @@ refactor.
   from a user session needs its own GRANT, or the write fails with
   "permission denied for table profiles" — a grant error, checked BEFORE RLS,
   not a policy failure. Columns written only by a SECURITY DEFINER RPC get no
-  GRANT (see 036, 037).
+  GRANT (see 036, 037). A user session can neither INSERT nor DELETE a
+  `profiles` row (119, OPS-052): with both granted, a user deleted their own
+  row and inserted it back as `role = 'admin'`. Rows are made by
+  `handle_new_user()` and anonymised by `delete_my_account()`, both SECURITY
+  DEFINER; never grant INSERT or DELETE on `profiles` back to `anon` or
+  `authenticated`. `supabase/verify/119_profiles_no_reinsert.sql` is the
+  regression check.
 - **The quiz platform is frozen** (docs/decisions/0280). Quiz code and quiz
   tables get breakage and security fixes only. Nothing new on the English
   surface, in Studio or in shared code may import quiz code or read or write
@@ -267,9 +273,10 @@ refactor.
     the course import only (`replace_course_phrases`, 118, service role); Studio shows them
     read-only.
 - `supabase/migrations/NNN_*.sql` — schema. Numbered, applied in order, by me
-  or by a session that passed "The hosted-apply gate". Latest applied: 118
-  (`npx supabase@2.120.0 migration list --linked`, 2026-12-03: local and
-  remote matched for every version from 001 to 118). This line had read 055
+  or by a session that passed "The hosted-apply gate". Latest applied: 119
+  (`npx supabase@2.120.0 migration list --linked`, 2026-12-03, after OPS-052
+  applied 119 through the gate: local and remote matched for every version
+  from 001 to 119). This line had read 055
   while 056 through 118 went in. Re-derive by probing
   (`migration list --linked`, or `db query --linked`, the gate's item 3) or
   ask, never carry this number forward by assumption.
