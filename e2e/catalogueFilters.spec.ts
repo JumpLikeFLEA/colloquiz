@@ -152,7 +152,9 @@ test("the landing's courses block links to /courses with the live count (0277)",
   await expect(page.locator("#catalogue")).toHaveCount(1);
   const all = page.locator("#catalogue").getByRole("link", { name: /^All 7 courses/ });
   await expect(all).toHaveAttribute("href", "/courses");
-  await expect(page.locator('main a[href^="/courses/"]')).toHaveCount(0);
+  // No catalogue grid on the landing. The only course links are the talking dino's card, which sits in
+  // the `data-paper-quiet` stage (the seed gives one course signature phrases, so the stage is drawn).
+  await expect(page.locator('main a[href^="/courses/"]:not([data-paper-quiet] *)')).toHaveCount(0);
   await measure(page, "landing, courses block");
   await all.click();
   await expect(page).toHaveURL(/\/courses$/);

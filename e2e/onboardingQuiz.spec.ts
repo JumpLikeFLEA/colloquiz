@@ -16,22 +16,24 @@ async function measure(page: Page, label: string) {
   expect(m.sw, `${label} scrolls sideways`).toBeLessThanOrEqual(PHONE_WIDTH);
 }
 
+const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+
 const progressMax = (page: Page) => page.getByRole("progressbar").getAttribute("aria-valuemax");
 
 test("landing → Q1 → Q2 → Q3 → result → the first lesson plays; Back returns to the result", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("link", { name: "Start for free" }).first().click();
   await expect(page).toHaveURL(/\/start$/);
-  await expect(page.getByText("What do you need English for most right now?")).toBeVisible();
+  await expect(page.locator("main").getByText("What do you need English for most right now?")).toBeVisible();
   await measure(page, "Q1");
 
   await page.getByLabel("To talk with people more freely").check();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("Which sounds most like you?")).toBeVisible();
+  await expect(heading(page, "Which sounds most like you?")).toBeVisible();
   await measure(page, "Q2");
 
   await page.getByRole("link", { name: /I understand simple phrases/ }).click();
-  await expect(page.getByText("What happens most often when you talk to someone?")).toBeVisible();
+  await expect(heading(page, "What happens most often when you talk to someone?")).toBeVisible();
   await measure(page, "Q3");
 
   await page.getByRole("link", { name: /I get lost and don't know how to react/ }).click();
@@ -60,7 +62,7 @@ test("three goals: the error shows and the picks are kept", async ({ page }) => 
 
   await page.getByLabel("For work").uncheck();
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByText("Which sounds most like you?")).toBeVisible();
+  await expect(heading(page, "Which sounds most like you?")).toBeVisible();
 });
 
 test("no goal ticked: the error shows", async ({ page }) => {
@@ -104,7 +106,7 @@ test("two routes at 360", async ({ page }) => {
 test("the saved Russian choice gives Russian copy", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "colloquiz_landing_lang", value: "ru", url: baseURL! }]);
   await page.goto("/start", { waitUntil: "networkidle" });
-  await expect(page.getByText("Найдём, с чего начать именно вам")).toBeVisible();
-  await expect(page.getByText("Для чего вам сейчас больше всего нужен английский?")).toBeVisible();
+  await expect(heading(page, "Найдём, с чего начать именно вам")).toBeVisible();
+  await expect(page.locator("main").getByText("Для чего вам сейчас больше всего нужен английский?")).toBeVisible();
   await measure(page, "Q1 (ru)");
 });
