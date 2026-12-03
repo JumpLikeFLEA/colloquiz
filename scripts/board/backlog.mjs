@@ -6525,6 +6525,83 @@ export const CARDS = [
       'Follows the 0276 pattern; lib/lessonPreviewHref.ts and scripts/lesson-preview-local-run.ts are the starting points. ' +
       'Not here: a signed-in learner’s view of a gated lesson, or a viewer toggle (0276 "Revisit if").',
   },
+  {
+    key: 'OPS-047',
+    title: 'Remove 8 unreferenced exports and 2 unread copy keys',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3530,
+    dependsOn: [],
+    goal:
+      'knip (docs/decisions/0281) reports 117 unused exports and 91 unused types. Re-checked one by one (a git grep -w per symbol, then scout and rg): these eight exports have no reference anywhere in tracked code, and two copy keys have no reader. docs/audits/2026-12-03-B.md, B1, has the table and the commands. LIFT_CARD_CLASS (app/(english)/surfaceClasses.ts:18), shortAppVersion (lib/appVersion.ts:29), MatchingPair (lib/items/matching.ts:53), OrderingElement (lib/items/ordering.ts:40), SelectionGridRow (lib/items/selectionGrid.ts:37), SlotGap (lib/items/slots.ts:38), SelectionOption (lib/items/selection.ts:39), TaskBlockType (lib/lessons/taskBlocks.ts:20); leaveCancel (app/(english)/my/myCopy.ts:53, 121, 183) and freeSampleBadge (lib/alliengll/copy.ts:50).',
+    acceptance: [
+      'Before, printed: `rg -nw "LIFT_CARD_CLASS|shortAppVersion|MatchingPair|OrderingElement|SelectionGridRow|SlotGap|SelectionOption|TaskBlockType|leaveCancel|freeSampleBadge" app lib scripts e2e` shows only the definition lines (and, for leaveCancel, its type and two strings). Any other hit stops the card for that symbol.',
+      'Removed: the eight exports (a z.infer alias goes with its export; the schema it came from stays), and leaveCancel from the MyStrings type and from both languages. The same rg prints 0 hits.',
+      'freeSampleBadge: docs/ui-decisions.md:771 says it stays unused until a free/paid badge is built, and CourseCard has had a price pill since 0275. Owner\'s gate: remove it (and the sentence in the log stays as history), or keep it and drop it from this card. Either answer is written in the evidence.',
+      'docs/ui-decisions.md is not edited: it is a dated log, and its three mentions of LIFT_CARD_CLASS (lines 1447, 1906, 1971) name the class as it was.',
+      '`npm run check && npm test` exit 0, and `npm run knip` prints none of the removed names (the report\'s other lines are unchanged).',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job B. Not in this card: the 162 exports used only inside their own file (an export keyword nobody needs; knip\'s ignoreExportsUsedInFile would silence them, a separate decision), and quiz-only dead exports (docs/decisions/0280; M6 removes them).',
+  },
+  {
+    key: 'OPS-048',
+    title: 'The lesson player\'s shuffle and the image backfill stop importing quiz-listed modules',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3540,
+    dependsOn: [],
+    goal:
+      'docs/decisions/0280 Decision 2: nothing in the English surface, Studio or shared code may depend on quiz code, so M6 can delete it without touching the product. lib/items/shuffle.ts:1 imports shuffleOptions from ../shuffleOptions (calls at :30 and :57). Every practice renderer (SlotsRenderer, SelectionRenderer, OrderingRenderer, MatchingRenderer, BucketRenderer) and LessonPlayer reaches it through lib/items/shuffle.ts. docs/colloquiz-legacy.md:36 lists lib/shuffleOptions.ts among the quiz libraries and MIG-009 deletes quiz-only modules, so M6 would break every lesson. The decision that chose the reuse is 0007, written before 0280. Smaller case of the same rule: scripts/backfill-image-webp.ts:52 imports AVATAR_BUCKET and AVATAR_MAX_WIDTH from lib/avatar.ts, which the legacy doc lists as serving /app/settings. Evidence: docs/audits/2026-12-03-B.md, B2 (rg and scout output).',
+    acceptance: [
+      'Owner\'s gate, first: how to break the dependency. Option A: lib/items/ gets its own copy of the seeded shuffle (hashSeed and mulberry32, about 30 lines), and lib/shuffleOptions.ts stays quiz-only. Option B: MIG-004 classifies lib/shuffleOptions.ts as shared and this card is closed with that written down. The choice and its date go in a docs/decisions entry that supersedes 0007\'s reuse clause.',
+      'Before any change, a vitest pins the shuffled order of a fixed list for three fixed seeds through shuffleForItem and through shuffleOrderingIndices (both in lib/items/shuffle.ts). The printed arrays are the golden values.',
+      'After (option A): the same vitest passes unchanged, so a learner\'s scramble for the same attemptId and item is the same as before the change. `rg -n "shuffleOptions" lib/items app/components` prints no import of lib/shuffleOptions.ts. The quiz page (app/(colloquiz)/(main)/app/quiz/[id]/page.tsx:4) still imports it and is not edited (0280).',
+      'scripts/backfill-image-webp.ts no longer imports lib/avatar.ts: the two constants are declared in the script (or read from a shared module), and `rg -n "lib/avatar" scripts` prints 0 hits. `npm run backfill:images` without --apply (its dry run) prints the same object counts before and after; a zero count is recorded as zero and is not taken as evidence.',
+      '`npm run check && npm test` exit 0. `npm run budget:local` before and after: the free lesson and applied-practice lines named; no route grows by more than 0.1 KB.',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job B. Also read: lib/accountExportReads.ts reads results, user_achievements, group_members and get_my_duels for the shared data export. That is deliberate (the export must include a learner\'s quiz data while it exists) and MIG-004 names the export for classification, so it is not part of this card.',
+  },
+  {
+    key: 'OPS-049',
+    title: 'Delete scripts/requirements.txt: it serves a script that no longer exists',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3550,
+    dependsOn: [],
+    goal:
+      'scripts/requirements.txt (sympy, lark) names scripts/verify_math.py, the course importer\'s answer check. `ls scripts/verify_math.py` exits 2 (no such file) and `git ls-files \'*.py\' | wc -l` prints 0, so the repo has no Python. Last change to the file: 4b035b9, 2026-08-04, "Courses - deactivated". scout found no other mention of requirements.txt, verify_math, sympy or lark outside the file itself. First seen in docs/audits/2026-12-03-A.md (Not filed), confirmed in 2026-12-03-B.md, B3.',
+    acceptance: [
+      'Before, printed: `ls scripts/verify_math.py` fails, `git ls-files \'*.py\' | wc -l` prints 0, and `rg -n "requirements.txt|verify_math|sympy" . --glob \'!docs/audits/**\' --glob \'!package-lock.json\' --glob \'!node_modules\'` prints only the lines inside scripts/requirements.txt. A positive control: the same rg for `validate-course-file` prints its known hits.',
+      '`git rm scripts/requirements.txt`. After: `git ls-files scripts/requirements.txt` prints nothing, and the same rg (audits excluded) prints 0 hits.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job B. Not here: scripts/seed-questions.ts reading the missing data/questions.json. It is quiz tooling (docs/colloquiz-legacy.md, "Content and tooling"), frozen by 0280 and removed by MIG-009.',
+  },
+  {
+    key: 'OPS-050',
+    title: 'Decide whether .design-sync stays, and drop the 24 ui components and 19 packages that only it uses',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3560,
+    dependsOn: [],
+    goal:
+      '24 of the 46 vendored components in app/components/ui/ are not imported by anything in the app, directly or through another ui component: accordion, alert, aspect-ratio, avatar, breadcrumb, carousel, chart, collapsible, command, context-menu, drawer, form, hover-card, input-otp, menubar, navigation-menu, pagination, progress, resizable, scroll-area, table, tabs, toggle-group, toggle. Nineteen npm packages are imported only by them: @radix-ui/react-accordion, -aspect-ratio, -avatar, -collapsible, -context-menu, -hover-card, -menubar, -navigation-menu, -progress, -scroll-area, -tabs, -toggle, -toggle-group, cmdk, embla-carousel-react, input-otp, react-hook-form, react-resizable-panels, vaul (npm run knip lists them under Unused dependencies). The only thing that uses the components is .design-sync (47 tracked files, one commit, b1a04cb, 2026-07-20): its NOTES.md says build-pkg.mjs copies every ui/*.tsx into a staging package for the claude.ai design sync, and its previews import them by name. Nothing under app/, lib/, scripts/, package.json or .github/ calls it; CI runs only npm run check and npm test. It is named in .gitignore (lines 48-54), CLAUDE.md:188, codemap.config.json:5 and eslint.config.mjs:66. Whether the design sync is still used is not recorded in the repo. docs/audits/2026-12-03-B.md, B4.',
+    acceptance: [
+      'Owner\'s gate, first: is the claude.ai design sync still in use? If yes, this card closes with one line in docs/decisions/0281-knip.md recording that these components and packages are design-sync-only, and knip.json gets them in ignoreDependencies so the report stops listing them. If no, the rest applies.',
+      'If dropped, before, printed: for each of the 19 packages, `rg -l "<package>" app lib scripts e2e proxy.ts` lists only its ui component; for each of the 24 components, `rg -n "components/ui/<name>" app lib scripts e2e` prints 0 hits (a positive control: the same rg for components/ui/button prints many). recharts stays: quiz code imports it directly (docs/decisions/0280).',
+      'If dropped: .design-sync/ removed from git, the 24 component files deleted, the 19 packages removed with npm uninstall, CLAUDE.md:188 and its tw-input.css line deleted, the .design-sync entries in .gitignore (48-54), codemap.config.json and eslint.config.mjs removed, and knip.json\'s .design-sync ignore removed. components.json is checked and left alone if the shadcn CLI still reads it.',
+      'If dropped: `npm run check && npm test` exit 0; `next build` exits 0; `npm run knip` no longer lists the 19 packages or any ui file; `npm run budget:local` identical on every route (no route imported them).',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job B. The decision is the owner\'s: the files are vendored shadcn code (re-vendored on each add, CLAUDE.md), so deleting is cheap to undo from the shadcn registry. Not here: recharts itself, which quiz code imports directly (app/(colloquiz)/(main)/app/progress/DashboardView.tsx) and M6 removes.',
+  },
 ];
 
 export function rankOf(key) {
