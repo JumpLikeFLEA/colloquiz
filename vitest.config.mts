@@ -35,6 +35,15 @@ export default defineConfig({
           include: ["app/**/*.test.{ts,tsx}"],
           // A default no-network `fetch` per test: see the file for the CI race it closes.
           setupFiles: ["./vitest.setup.editor.ts"],
+          // A signed-in player records the lesson open and attempts through the browser
+          // client. Without these the client throws and the catch logs after the test has
+          // ended (7 such lines in CI run 47114393928, the same teardown race). With them
+          // the client is created, finds no session and returns before any request
+          // (lib/lessonPlayer/attemptStore.ts, lessonOpen.ts). `.test` never resolves.
+          env: {
+            NEXT_PUBLIC_SUPABASE_URL: "https://supabase.test",
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
+          },
         },
       },
     ],
