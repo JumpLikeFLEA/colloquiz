@@ -33,15 +33,18 @@ Repo map (short; `CLAUDE.md` "Repo map" is authoritative where they differ):
 - `app/(studio)/studio/` author workspace `/studio/**` (courses, reviews,
   writing, voice, learners, homework, messages, calendar, authors, catalogue,
   topics, costs, imports, guide). Classes in `studioClasses.ts`.
-- `app/(colloquiz)/` the quiz app under `/app`, plus `(auth)` (login, signup,
-  reset-password) and `(legal)`.
+- `app/(colloquiz)/`: shared `(auth)` (login, signup, reset-password) and
+  `(legal)`, plus `(main)/app/**`, the LEGACY quiz platform under `/app`
+  (frozen; its files are listed in `docs/colloquiz-legacy.md`). When a question
+  is about the product, say so if the only match is quiz-platform code.
 - `app/api/**` route handlers; `app/components/` shared UI (`ui/**`, `figma/**`,
   `react-bits/**` are vendored), `app/components/lesson-player/` the player.
 - `lib/` pure modules (one per file, tests beside them): `items/` item types and
   scoring, `lessonPlayer/`, `voice/`, `writing/`, `notebook/`, `courseImport/`,
   `coursePhrases/`, `studio*`, `supabase/` (`admin.ts` = service role).
   Access: `lib/courseAccess.ts`, `lib/studioEditor.ts`; entitlement is decided
-  in SQL, not TypeScript.
+  in SQL (`_lesson_access_at`, `course_lesson_states`, migration 058), not
+  TypeScript.
 - `proxy.ts` route gating (`publicRoutes`); `next.config.ts` headers/CSP.
 - `supabase/migrations/NNN_*.sql` schema and RPCs; `supabase/verify/NNN_*.sql`
   their checks.

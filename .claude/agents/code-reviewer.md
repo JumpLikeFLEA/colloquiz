@@ -25,7 +25,10 @@ Check, in this order:
   did not update. Grep for every caller, do not reason about it.
 - A decision made in the code but not recorded in docs/decisions/.
 - Schema changes, new dependencies, or anything contradicting docs/handoff.md.
-- Module invocation: `python -m src.<name>`, never `python src/<name>.py`.
+- Anything new that depends on the frozen quiz platform: an English, Studio or
+  shared file importing quiz code, or reading or writing quiz tables or quiz-only
+  columns, and any quiz change beyond a breakage or security fix
+  (docs/decisions/0280, docs/colloquiz-legacy.md).
 - Then ordinary quality: naming, error handling, duplication, dead code.
 
 Report as:

@@ -1,16 +1,19 @@
 # Handoff — purpose, audience, scope
 
-Read this before any design decision. It holds why both surfaces exist, who
-they are for, what is deliberately out of scope, and the failure modes this
+Read this before any design decision. It holds why the product exists, who
+it is for, what is deliberately out of scope, and the failure modes this
 project has already identified.
 
-Status: M0 (foundations & item engine) complete — the five item types score
-under test, `/app` carries Colloquiz (decision 0005), and a demo player
-exists. M2 (public surface) is in progress; its exit is the launch
-rehearsal, OPS-010. M3 was redefined on 2026-10-07 as the first paid cohort
-course; its cards are scoped from the partner's answers recorded under "Open
-questions". Update this file in the same commit as any work that contradicts
-it.
+The product is the English mini-courses. Colloquiz, the quiz platform this
+repo started as, is legacy and frozen (owner, 2026-12-03, docs/decisions/0280)
+and is removed under M6 once MIG-004 is decided; see "The product and the
+legacy quiz platform" and `docs/colloquiz-legacy.md`.
+
+Status (re-derived 2026-12-03 from the GitHub milestones): M0 to M3 are
+complete (M2's exit was the launch rehearsal, OPS-010; M3 was redefined on
+2026-10-07 as the first paid cohort course). Open: M4 progression & polish,
+M5 technical debt, M6 separation from Colloquiz. Update this file in the same
+commit as any work that contradicts it.
 
 ## Product thesis
 
@@ -48,8 +51,8 @@ the learner at once. Speech-to-text keeps the fillers, then Claude marks
 the expressions the learner used, one main error, a goal, and how the
 final recording compares with the first. It is feedback, not a grade; it
 is never scored. On a cohort course it sits alongside the partner's
-written feedback. Planned (M4, VOICE-009..016, OPS-026/027); production
-stays without it until the legal revision (OPS-026) is published.
+written feedback. Built (M4, VOICE-009..016) and live after the legal
+revision (OPS-026, OPS-027, both closed).
 
 **The notebook (owner, 2026-11-24, docs/decisions/0235).** A signed-in learner's
 notebook keeps the phrases they said, their fixes, the AI summaries and
@@ -99,31 +102,33 @@ nothing, stores nothing and gates nothing. Every result leads to a free
 lesson, and the catalogue stays one tap from the landing. Spec:
 docs/onboarding-quiz.md.
 
-## The two surfaces
+## The product and the legacy quiz platform
 
-**Colloquiz** — a general quiz platform. 16 subjects, Quick Play / Deep Dive /
-My Quizzes / Groups / Duels / Leaderboard / Achievements, XP progression, an
-AI question-generation pipeline behind an admin review queue. Public signup,
-free, no payment. This surface is established; its conventions are in
-`CLAUDE.md` and `docs/ui-decisions.md`.
+**English mini-courses** — the product. A catalogue of short English courses
+for a Russian-speaking audience at A2–B1–B2, built with a partner who authors
+the content and promotes it through her social media. Its own landing page,
+free content readable without registration, paid content opened by a grant
+(see "Payments"). Around it: Studio for authors and teachers, and `/my` for
+learners.
 
-**English mini-courses** — a catalogue of short English courses for a
-Russian-speaking audience at A2–B1–B2, built with a partner who authors the
-content and promotes it through her social media. Its own landing page, free
-content readable without registration, paid content behind a merchant-of-record
-checkout.
+**Colloquiz** — the general quiz platform the repo started as (subjects, Quick
+Play / Deep Dive / My Quizzes / Groups / Duels / Leaderboard / Achievements,
+XP, an AI question generator behind an admin review queue). **Legacy and
+frozen (owner, 2026-12-03, docs/decisions/0280):** breakage and security fixes
+only; nothing new may depend on its code or tables. Its rules are in
+`docs/colloquiz-legacy.md`. Nothing on the English surface links to it
+(2026-12-02, the footer went); it is reached by its URL.
 
 **One domain: colloquiz.app, already owned.** There is no second hostname and
 no hostname rewrite — an earlier plan assumed one and is superseded. The
-English platform is the PRIMARY surface on that domain. Colloquiz is secondary,
-reached through a toggle, and is not what a first-time visitor sees.
+English platform is the only surface a visitor is sent to on that domain.
 
 One Next.js app, one Supabase project, one account per person.
 
-**Planned (owner, 2026-11-12, docs/decisions/0226):** if the English product
-goes well, Colloquiz closes and the English product moves to its own domain and
-organisation. Until MIG-004 is decided, everything in this file stands as
-written.
+**Planned (owner, 2026-11-12, docs/decisions/0226):** the quiz product is
+removed completely, then the English product moves to its own domain and
+organisation (M6). Every step waits on MIG-004, the owner's go. Until then the
+rest of this file stands as written.
 
 `/` is the English landing. Colloquiz lives under `/app` (SHELL-001, decision
 0005), so the English surface owns the clean URLs.
@@ -132,8 +137,8 @@ written.
 at `/studio`. It holds:
 
 - course editing, moved from `/app/admin/courses`;
-- the voice review queue, and written answers beside it (planned, docs/decisions/0225: "Reviews", with
-  tabs Recordings | Written answers | AI feedback);
+- "Reviews", with tabs Recordings | Written answers | AI feedback
+  (docs/decisions/0225, built: WRITE-003);
 - the learners roster;
 - an inbox of what needs attention;
 - for admins, a Costs page (`/studio/costs`, docs/decisions/0207): usage from a durable ledger, bills and limits typed in by hand.
@@ -141,7 +146,8 @@ at `/studio`. It holds:
 It is author-only: anyone with `can_edit_course`. It has its own root
 layout, its chrome is English, and it has no JS budget of its own. Nothing
 from it may reach an English route. It is a tool, not a third product
-surface. The Colloquiz admin tools stay at `/app/admin`.
+surface. The Colloquiz admin tools stay at `/app/admin` until M6 removes
+them (0226 Decision 1).
 
 The PDF -> JSON -> import path stays, run by the maintainer.
 **Changed (owner, 2026-10-24, docs/decisions/0203, AUTH-021, CNT-018,
@@ -149,9 +155,10 @@ CNT-019, OPS-030):** an author with an admin-given import grant on their
 seat can also upload a PDF, DOCX, Markdown or text file in Studio. Claude
 (`claude-opus-5-5`) drafts it into a new, unlisted draft course that
 the author reviews and publishes. Built through CNT-019 (Studio's
-`/studio/imports`, docs/decisions/0204); production stays off until the
-legal revision (OPS-030) is published.
-**Planned (owner, 2026-10-11, docs/decisions/0125, AUTH-015 to
+`/studio/imports`, docs/decisions/0204); its production go-live was OPS-030,
+closed (the legal revision, then the switch). Whether `COURSE_IMPORT_MODE` is
+`on` in production right now is not recorded here: check, don't assume.
+**Built (owner, 2026-10-11, docs/decisions/0125, AUTH-015 to
 AUTH-018):** an author who already edits a course can also build one in
 Studio: create a course, add exercises from the lesson editor, group a
 lesson's blocks into chapters (a chapter is a level-1 heading, so a lesson
@@ -160,7 +167,7 @@ played. Creating a course is built (AUTH-015, docs/decisions/0126,
 migration 067), and so are adding exercises from the lesson editor
 (AUTH-016, docs/decisions/0127) and the chapter outline (AUTH-017,
 docs/decisions/0128). Deleting a draft course is built (AUTH-018,
-docs/decisions/0129) and waits on migration 068, which is not yet applied.
+docs/decisions/0129; migration 068, applied).
 The learner home
 (PROG-002, docs/decisions/0120) lives on the English surface at `/my`,
 under that surface's budget, reusing Studio's components but not its
@@ -466,9 +473,9 @@ longer has to review a take before the learner hears back. Every take a
 signed-in learner sends gets an AI analysis at once, on every course. On a
 cohort course the partner's written feedback continues alongside it. The
 analysis is still never scored and still outside the lesson score and
-completion. Planned, M4.
+completion. Built, M4.
 
-**Writing tasks (owner, 2026-11-10, docs/decisions/0225; planned, M4,
+**Writing tasks (owner, 2026-11-10, docs/decisions/0225; built, M4,
 WRITE-001..005)** are a second task type beside voice: a prompt and a free
 text answer, never scored, outside the lesson score and completion like a
 voice task. The author ticks whether answers go to a teacher. If ticked, a

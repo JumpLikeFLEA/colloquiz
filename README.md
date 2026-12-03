@@ -1,33 +1,36 @@
-# Colloquiz
+# Alina Cher: English mini-courses
 
-One web app at [colloquiz.app](https://colloquiz.app) with two products on the
-same code, the same database and the same user accounts.
+Short English courses for Russian speakers at levels A2 to B2, at
+[colloquiz.app](https://colloquiz.app). A course is 3 to 8 lessons of 10 to 15
+minutes each: a little theory, then a few exercises, repeated. The content is
+written by a partner, who promotes it on social media.
 
-**Alliengll: English mini-courses** (the main focus now). Short English
-courses for Russian speakers at levels A2 to B2. A course is 3 to 8 lessons of
-10 to 15 minutes each: a little theory, then a few exercises, repeated. The
-content is written by a partner, who promotes it on social media. The site
-opens on these courses. The first courses are free; later ones will be sold
-per course, each with a few free lessons as a sample.
-
-**Colloquiz: the quiz platform** (where the project started). Quizzes on
-general subjects, with progress, streaks, achievements, groups, duels and a
-leaderboard. Tutors can invite students and assign quizzes. An AI generator
-writes new questions, and an admin reviews them before anyone sees them. It
-now lives under `/app`.
+- **Learners** play free lessons without an account, record voice tasks and get
+  AI feedback on them, keep a notebook of their phrases, and follow their
+  courses at `/my`. A cohort course runs four weeks with a teacher's feedback.
+- **Authors and teachers** build courses in Studio (`/studio`), or import one
+  from a file, and review recordings and written answers, link students, set
+  homework and answer messages.
 
 ## Where things stand
 
-- **Quiz platform:** live.
-- **English courses:** the exercise engine, the lesson player and the course
-  editor (with preview) are built. Next: the public landing page, the course
-  catalogue and playing without an account. Payments come after that.
+- **Built:** the landing and catalogue, anonymous play, sign-in (email,
+  Telegram, Google), cohort courses with invites, AI voice feedback, writing
+  tasks, the notebook, Studio with seats for teachers, course import (per-seat
+  grant).
+- **Paid access** is granted by hand for now; self-serve checkout is not built.
+- **Next:** the product moves to its own name, domain and organisation (M6).
+
+**Legacy: Colloquiz, the quiz platform** the project started as, still runs
+under `/app`. It is frozen and will be removed (see
+[`docs/colloquiz-legacy.md`](docs/colloquiz-legacy.md)).
 
 ## Built with
 
 Next.js 16 and React 19 (TypeScript), Tailwind CSS, Supabase (Postgres with
-row-level security and auth), hosted on Vercel. The Anthropic API powers the
-question generator.
+row-level security, auth and storage), hosted on Vercel. The Anthropic API
+drafts imported courses and analyses voice recordings; AssemblyAI transcribes
+them.
 
 ## Map of the code
 
@@ -240,9 +243,11 @@ npx github:JumpLikeFLEA/codemap --write README.md
 
 - [`docs/setup.md`](docs/setup.md): running it locally, environment
   variables, scripts, benchmarking.
-- [`docs/handoff.md`](docs/handoff.md): why both products exist, who they
-  are for, and the rules that follow from that. Read this first.
-- [`docs/architecture.md`](docs/architecture.md): how the quiz platform works
-  (partly out of date, see its note).
+- [`docs/handoff.md`](docs/handoff.md): why the product exists, who it is
+  for, and the rules that follow from that. Read this first.
+- [`docs/architecture.md`](docs/architecture.md): a short map of the
+  product, then the legacy quiz platform.
+- [`docs/colloquiz-legacy.md`](docs/colloquiz-legacy.md): the frozen quiz
+  platform and the rules that hold until it is removed.
 - [`docs/decisions/`](docs/decisions): every decision made while building.
 - [`CLAUDE.md`](CLAUDE.md): working rules for AI coding sessions.

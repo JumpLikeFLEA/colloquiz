@@ -1,9 +1,14 @@
 ---
 name: import-question-batch
-description: Import a new batch of externally-authored quiz questions into the Supabase questions table. Use when a batch of question JSON arrives (e.g. in authored/), when asked to import authored questions, enrich the question bank, or ingest a new subject's questions.
+description: LEGACY (quiz platform, frozen). Import a batch of externally-authored quiz questions into the Supabase questions table. Use only when the owner explicitly asks to import quiz questions; never for English course content (that is the import-course skill).
 ---
 
 # Importing a new question batch
+
+> **Legacy, frozen (docs/decisions/0280).** The quiz platform takes breakage and
+> security fixes only, so adding questions is not routine work. Run this only on the
+> owner's explicit request in this session, and say before starting that it adds
+> content to a platform M6 will remove. See `docs/colloquiz-legacy.md`.
 
 Authored batches are JSON arrays produced by an external LLM. Each element carries
 exactly seven keys — no system fields:

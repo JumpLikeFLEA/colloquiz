@@ -4,13 +4,19 @@
 @docs/handoff.md
 @docs/ui-decisions.md
 
-Colloquiz — a quiz platform (Next.js 16 / React 19 / TypeScript / Tailwind v4 /
-Supabase, deployed to Vercel), now carrying a second surface: a catalogue of
-English mini-courses for a Russian-speaking A2–B1–B2 audience, on the same app,
-the same database and the same accounts.
+English mini-courses for a Russian-speaking A2–B1–B2 audience (the "Alina
+Cher" surface), with the author's workspace (Studio) and the learner's area
+(`/my`): Next.js 16 / React 19 / TypeScript / Tailwind v4 / Supabase, deployed
+to Vercel on colloquiz.app. This is the product.
 
-Read `docs/handoff.md` before any design decision: it holds the purpose of both
-surfaces, the audience, the monetisation constraints and the failure modes this
+The repo still carries Colloquiz, the quiz platform it started as, under
+`/app`. It is **legacy and frozen** (docs/decisions/0280): breakage and
+security fixes only, and nothing new may depend on it. It is removed under M6
+(docs/decisions/0226) once MIG-004 is decided. Its rules are in
+`docs/colloquiz-legacy.md`; read that only when a task touches quiz code.
+
+Read `docs/handoff.md` before any design decision: it holds the product's
+purpose, the audience, the monetisation constraints and the failure modes this
 project has already hit. `docs/ui-decisions.md` is the running record of
 deliberate UI decisions — read the relevant entry before "fixing" anything
 that looks wrong.
@@ -121,6 +127,12 @@ refactor.
   "permission denied for table profiles" — a grant error, checked BEFORE RLS,
   not a policy failure. Columns written only by a SECURITY DEFINER RPC get no
   GRANT (see 036, 037).
+- **The quiz platform is frozen** (docs/decisions/0280). Quiz code and quiz
+  tables get breakage and security fixes only. Nothing new on the English
+  surface, in Studio or in shared code may import quiz code or read or write
+  quiz tables or quiz-only columns, so M6 can delete them without touching the
+  product. Its own rules (the rating, leaderboard names, its lint
+  suppressions, its admin tools) are in `docs/colloquiz-legacy.md`.
 - **The root layout carries nothing surface-specific.** A visitor landing on
   the English surface must not download the Colloquiz shell: `AppSidebar`,
   `NotificationBell`, `DuelRealtime` and its realtime subscription all belong
@@ -132,25 +144,23 @@ refactor.
   decides independently, the two will disagree, and the direction they
   disagree in is "paid content served for free". Never gate paid content on a
   client-side check alone.
-- **The rating is never rendered.** `player_ratings` has RLS on with no
-  policies and no grants; only the tier reaches the client.
-- **Leaderboards use `display_name`, never `full_name`.**
 - **The running app is the visual source of truth.** `/figma-export` was it
   until 2026-09-20 and has been deleted; the port is finished and the app has
   moved past it. There is no external reference to diff against, so the
   constraint is now internal consistency:
   - New UI composes from components already in `app/components/` and from
-    classes already used elsewhere in the app. This is the NotificationBell /
-    Groups / Leaderboard / Duels precedent, which by now is most of the app.
-    It governs the whole English surface, which never had a design source.
+    classes already used elsewhere in the app (on the English surface, the
+    paper look: `surfaceClasses.ts`, `PAPER_*` classes; in Studio,
+    `studioClasses.ts`). The English surface never had a design source; this
+    rule is its design system.
   - Colours come from tokens (`--brand`, `--brand-subtle`, `--primary`,
     `--card`, the destructive-* set), never new hex literals. A new colour
     is a token decision, not a class. The existing backlog (re-derived
-    2026-09-23, SHELL-003) is 78 hex-literal occurrences across 34 distinct
-    values in `app/` and `lib/`, outside `app/globals.css` (the token
-    definitions), `app/components/ui/**` and `app/components/figma/**`
-    (vendored, unlinted) —
-    `rg -o --no-filename "#[0-9a-fA-F]{3,8}\b" app lib -g '!app/globals.css' -g '!app/components/ui/**' -g '!app/components/figma/**' | wc -l`
+    2026-12-03; 78 across 34 on 2026-09-23, SHELL-003) is 84 hex-literal
+    occurrences across 37 distinct values in `app/` and `lib/`, outside
+    `app/globals.css` (the token definitions) and the vendored, unlinted
+    `app/components/ui/**`, `figma/**` and `react-bits/**` —
+    `rg -o --no-filename "#[0-9a-fA-F]{3,8}\b" app lib -g '!app/globals.css' -g '!app/components/ui/**' -g '!app/components/figma/**' -g '!app/components/react-bits/**' | wc -l`
     (unique values: pipe through `| tr 'A-F' 'a-f' | sort -u | wc -l`). It is
     not being migrated (see `docs/handoff.md`, "Visual work" §1); it is
     frozen by `scripts/check-hex-literals.mjs`, run as part of `npm run
@@ -182,21 +192,15 @@ refactor.
 ## Repo map
 
 - `app/` — Next.js app router.
-  - `app/(auth)/` — AuthScreen, reset-password. `AuthLeftPanel` and `Field`
-    are exported from AuthScreen for reuse.
-  - `app/(main)/` — the signed-in shell: dashboard, progress, groups,
-    leaderboard, duels, settings, quiz, my-quizzes, admin.
-  - `app/(legal)/` — /terms, /privacy, /subprocessors. Rendered at build time
-    from `docs/release/legal/*.md` through `lib/legalDoc.tsx`, a deliberately
-    small Markdown-SUBSET renderer that must not become a general engine.
-  - `app/(english)/` — the English mini-courses surface: landing, catalogue,
-    course, lesson player. The PRIMARY surface on colloquiz.app; owns `/`.
-    Its layout carries nothing from the Colloquiz shell — see the performance
-    boundary in `docs/handoff.md`, which is enforced with a First Load JS
-    budget per route. **Planned (M2), not yet present; route namespacing is
-    an open decision that blocks it.** The author's lesson preview lives here
-    too, editor-only, at `/preview/lessons/[lessonId]?version=` (docs/decisions/
-    0276): the learner's page drawn for one stored version, nothing saved.
+  - `app/(english)/` — the product: the English mini-courses surface. It owns
+    `/`: the landing, `/courses` (catalogue), course and lesson pages, `/my/**`
+    (learner home, notebook, messages, settings), `/start` (onboarding quiz),
+    `/dino`, `/invite`, `/join`, `/runs`, `/completed`. Its layout carries
+    nothing from the Colloquiz shell — see the performance boundary in
+    `docs/handoff.md`, which is enforced with a First Load JS budget per route.
+    The author's lesson preview lives here too, editor-only, at
+    `/preview/lessons/[lessonId]?version=` (docs/decisions/0276): the learner's
+    page drawn for one stored version, nothing saved.
   - `app/(studio)/` — the author's workspace at `/studio` (docs/decisions/
     0109): course editing (moved from `/app/admin/courses`), the review
     queue, learners, the inbox. Its own root layout, author-only
@@ -212,25 +216,40 @@ refactor.
     seat freezes every Studio write (TCH-008, docs/decisions/0155, migration 083:
     `_studio_can_write` is the one predicate; a new write RPC must call it; owner-applied
     2026-10-17).
-  - `app/api/` — route handlers: `account/export`, `account/delete`, `duels/`,
-    `results/`.
+  - `app/(colloquiz)/` — the route group holding two shared pieces and the
+    legacy quiz platform:
+    - `(auth)/` — sign-in for the English surface and the quiz platform: AuthScreen (with its English
+      paper look, 0222), reset-password.
+    - `(legal)/` — /terms, /privacy, /subprocessors. Rendered at build time
+      from `docs/release/legal/*.md` through `lib/legalDoc.tsx`, a deliberately
+      small Markdown-SUBSET renderer that must not become a general engine.
+    - `(main)/app/**` — the quiz platform under `/app`. Legacy and frozen; see
+      `docs/colloquiz-legacy.md`.
+  - `app/api/` — route handlers: English ones (`account/`, `voice/`,
+    `writing/`, `notebook/`, `messages/`, `telegram/`, `studio/`, `cron/`,
+    `admin/courses/` and others) beside the quiz platform's
+    (`docs/colloquiz-legacy.md` lists them).
   - `app/components/` — shared components. `ui/**` (vendored shadcn/Radix) and
     `figma/**` (vendored runtime helpers, incl. `ImageWithFallback`) are
     UNLINTED on purpose; they are upstream code, re-vendored on each add.
     `figma/**` is live code despite the name — see the standing rules.
-- `lib/` — pure modules, unit-testable without a database: `scoring.ts`,
-  `shuffleOptions.ts`, `history.ts`, `historyFilters.ts`, `subjectStats.ts`,
-  `difficultyFilter.ts`, `accountExport.ts`, `accountDelete.ts`,
-  `notificationPrefs.ts`, `profileFields.ts`, `avatar.ts`, `site.ts`,
-  `legalDoc.tsx`, `supabase/` (incl. `admin.ts`, the
-  service-role client — server-only, bypasses RLS, never reaches the browser).
+- `lib/` — pure modules, one per file, unit-testable without a database, tests
+  beside them. Shared: `accountExport.ts`, `accountDelete.ts`, `site.ts`,
+  `legalDoc.tsx`, `supabase/` (incl. `admin.ts`, the service-role client —
+  server-only, bypasses RLS, never reaches the browser). The quiz platform's
+  modules are listed in `docs/colloquiz-legacy.md`.
   - `lib/items/` — the item-type registry: one module per type (`selection`,
     `selectionGrid`, `ordering`, `matching`, `slots`), each exporting `parse`,
     `score` and its renderer contract. Scores `{ earned, possible,
-    subResults[] }`, not a boolean. This is what replaces exact string
-    equality in `scoring.ts` for course items. **Planned (M0).**
-  - `lib/entitlement.ts` — the client-side MIRROR of the entitlement SQL
-    function. Mirror only; the function is the authority. **Planned (M3).**
+    subResults[] }`, not a boolean.
+  - `lib/lessonPlayer/`, `lib/lessons/`, `lib/voice/`, `lib/writing/`,
+    `lib/notebook/`, `lib/homework/`, `lib/messages/`, `lib/onboarding/`,
+    `lib/alliengll/` (English-surface copy), `lib/studio*` — one folder per
+    feature.
+  - Entitlement has no TypeScript mirror. The decision is SQL:
+    `_lesson_access_at` and `course_lesson_states` (latest definitions in
+    migration 058). TypeScript reads the state those return
+    (`lib/publicLesson.ts`, `lib/coursePage.ts`) and never recomputes it.
   - `lib/courseImport/` — the course import pipeline (CNT-018, docs/decisions/
     0203): a granted author's PDF, DOCX, Markdown or text file becomes a draft
     course. `pipeline.ts` is the step machine over injected deps (store, files,
@@ -248,13 +267,12 @@ refactor.
     the course import only (`replace_course_phrases`, 118, service role); Studio shows them
     read-only.
 - `supabase/migrations/NNN_*.sql` — schema. Numbered, applied in order, by me
-  or by a session that passed "The hosted-apply gate". Latest applied: 055
-  (owner-confirmed 2026-10-10 that every migration through 055 is applied to
-  the hosted project; 055's hosted before/after counts are in #150's comments;
-  a read-only probe on 2026-10-16 found everything through 080 present). This
-  line had read 049 while 050 through 055 went in. Re-derive by probing
-  (`db query --linked`, the gate's item 3) or ask, never carry this number
-  forward by assumption.
+  or by a session that passed "The hosted-apply gate". Latest applied: 118
+  (`npx supabase@2.120.0 migration list --linked`, 2026-12-03: local and
+  remote matched for every version from 001 to 118). This line had read 055
+  while 056 through 118 went in. Re-derive by probing
+  (`migration list --linked`, or `db query --linked`, the gate's item 3) or
+  ask, never carry this number forward by assumption.
 - `scripts/`
   - `scripts/board/` — `backlog.mjs` (board data, incl. `rankOf()`),
     `bootstrap-board.mjs` (backlog → GitHub issues/board), `board-move.mjs`,
@@ -263,11 +281,10 @@ refactor.
     picked card's latest `SESSION HANDOFF` comment if it has one; see
     "Working on a board issue" and "Session handoff"). Node ESM over the `gh`
     CLI — deliberately not Python, so the repo keeps one toolchain.
-    **Planned (M0, first issue).**
   - `scripts/session/context-guard.mjs` — `PreToolUse` hook registered in
     `.claude/settings.json`; injects the `CONTEXT SOFT LIMIT` message and
     denies non-essential tool calls past `CONTEXT HARD LIMIT` (see "Session
-    handoff"). **Planned (M0).**
+    handoff").
   - `scripts/import-lesson.ts` — imports an authored `authored/courses/
     <slug>.json` course file into draft `lesson_versions` rows (CNT-004);
     never publishes. Supersedes the retired `scripts/import-course.ts`
@@ -290,6 +307,8 @@ refactor.
   - `ui-decisions.md` — the running log of deliberate UI decisions (until
     2026-09-20, of deviations from the deleted `/figma-export`). Reference
     material, not agreement; that is why it lives here and not in this file.
+  - `colloquiz-legacy.md` — the frozen quiz platform: what it is, the freeze
+    rule, the rules that hold until M6 removes it (docs/decisions/0280).
   - `adr/NNNN-<slug>.md` — architecture decisions (0002 is account erasure).
   - `decisions/NNNN-<slug>.md` — every decision made while working an issue,
     not only `type:decision` issues (see "Working on a board issue" step 5).
@@ -303,7 +322,8 @@ refactor.
 Exact commands:
 
 ```
-npm run check                      # tsc --noEmit && eslint .  — the static gate
+npm run check                      # tsc --noEmit && eslint . && the hex-literal and terms-version guards
+                                    # — the static gate
 npm run lint / npm run lint:fix
 npm test                           # vitest, scoped to pure lib/ modules
 npm run dev
@@ -315,6 +335,8 @@ npm run budget:local               # the same, built and served against the seed
 npm run e2e [-- --url=<origin>] [playwright args]   # phone engines: WebKit (iPhone 13) and Chromium (Pixel 7)
                                     # at 360px with touch, built and served against the seeded local stack
                                     # (OPS-045, 0247; browsers: `npx playwright install webkit chromium`)
+npm run seed:local                 # seed the local stack's fixtures; refuses on .env.local's hosted URL,
+                                    # so pass the local URL and key (see the verify skill)
 
 node scripts/board/next-card.mjs
 node scripts/board/board-move.mjs <KEY> "In progress"
@@ -525,8 +547,9 @@ Example: "Planning brief since 2026-09-12"
 
 ## Linting
 
-- `npm run check` (`tsc --noEmit && eslint .`) is the static gate; it exits 0
-  on a clean tree.
+- `npm run check` (`tsc --noEmit && eslint .`, then
+  `scripts/check-hex-literals.mjs` and `scripts/check-terms-version.mjs`) is
+  the static gate; it exits 0 on a clean tree.
 - Tier is `eslint-config-next/core-web-vitals` + `/typescript`. Type-aware
   rules (`projectService`) are deliberately NOT enabled — they would roughly
   triple run time for rules we have not needed yet.
@@ -550,7 +573,5 @@ Example: "Planning brief since 2026-09-12"
   token, never taken from a component's default.
 - Deliberately-unused bindings use the `_name` convention, honoured via
   `argsIgnorePattern` / `varsIgnorePattern` in the config.
-- Two `react-hooks/refs` suppressions exist (`QuizSession.tsx`,
-  `DuelRealtime.tsx`), each with a comment explaining why the ref is assigned
-  during render. These are known debt, not oversights — read the comment
-  before "fixing" them.
+- The two `react-hooks/refs` suppressions are in quiz-platform files; see
+  `docs/colloquiz-legacy.md` before touching them.

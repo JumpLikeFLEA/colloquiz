@@ -97,12 +97,13 @@ command, migration number or "do not" rule.
    read when touching that surface). This is a proposal for the owner, not a
    change.
 
-Known seeds to confirm or reject (not to trust): `.claude/agents/code-reviewer.md`'s
-`python -m src.<name>` rule; CLAUDE.md marks `scripts/board/`,
-`context-guard.mjs`, `lib/items/` and `app/(english)/` as planned;
-`lib/entitlement.ts`; "Latest applied: 055"; `app/(auth)/` placed directly
-under `app/`; handoff's "Status:" paragraph (M2 in progress); the command list
-missing `seed:local` and the two extra checks inside `npm run check`.
+6. **Quiz-first framing.** The quiz platform is legacy and frozen
+   (docs/decisions/0280). Flag guidance that still treats it as an active
+   product, invites new work on it, or puts its rules among the product's.
+
+Start from the last run: `docs/audits/<latest>-A.md`. On 2026-12-03, A1-A4 were
+fixed in the commit that recorded 0280; A5 (instruction weight) and A6
+(ui-decisions notes) were left open.
 
 **Card shape:** one card per file family ("CLAUDE.md: correct N stale claims"),
 each acceptance line one claim with its replacement text's source.
@@ -149,8 +150,11 @@ add a throwaway unused export, show knip reports it, remove it. Commit:
    file (hosted-apply gate item 4).
 10. Budget/e2e/fixture entries for routes or components that no longer exist.
 
-**Out of scope:** Colloquiz (`/app`) code that is unreachable from the English
-surface but still served: that is M6's call. Redirect shims.
+**Out of scope:** the frozen quiz platform's code, tables and dependencies
+(docs/colloquiz-legacy.md): M6 removes them (MIG-008, MIG-009, MIG-011), so a
+waste card for them is work thrown away. One exception is in scope: English,
+Studio or shared code that imports quiz code or reads quiz tables. That
+breaks 0280's rule, so it gets a card. Redirect shims are out of scope too.
 
 **Card shape:** one card per category, the files listed in acceptance with
 "rg <name> prints 0 hits outside the file" as the check.
@@ -163,8 +167,11 @@ Run on Opus at high effort. Scout may locate code; it never assesses it.
 
 **Where to look**, ranked; stop when the context budget says so:
 
-1. Stakes (CLAUDE.md "full protocol"): entitlement and the lesson-access SQL
-   function and its TS mirror call sites; RLS on tables a learner writes;
+0. Scope: the English product, Studio and shared code. Look at the frozen quiz
+   platform only for security problems (0280 allows those fixes), never for
+   ordinary bugs.
+1. Stakes (CLAUDE.md "full protocol"): entitlement (the lesson-access SQL
+   functions and the TypeScript that reads their state); RLS on tables a learner writes;
    account deletion and export; grants (`course_entitlements`, run enrolments,
    invites); `lib/supabase/admin.ts` callers (service role reached from a
    request without its own authorisation check); `next`/redirect validation
