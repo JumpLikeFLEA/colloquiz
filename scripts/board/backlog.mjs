@@ -6602,6 +6602,28 @@ export const CARDS = [
     notes:
       'From the 2026-12-03 audit, job B. The decision is the owner\'s: the files are vendored shadcn code (re-vendored on each add, CLAUDE.md), so deleting is cheap to undo from the shadcn registry. Not here: recharts itself, which quiz code imports directly (app/(colloquiz)/(main)/app/progress/DashboardView.tsx) and M6 removes.',
   },
+  // Owner, 2026-12-03: found while closing OPS-046 (#351).
+  {
+    key: 'OPS-051',
+    title: 'Deflake selectionSave "a drag still completes after the chip has shown and hidden" in webkit-iphone',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3570,
+    dependsOn: [],
+    goal:
+      'e2e/selectionSave.spec.ts:615 ("applied-practice: a drag still completes after the chip has shown and hidden") fails intermittently in [webkit-iphone] only: `[data-selection-save="button"]` is not found within 5 s, so the save chip never appeared after the selection. ' +
+      'Observed 2026-12-03 while closing OPS-046: one full `npm run e2e` printed 1 failed, 2 skipped, 103 passed with this test as the failure, and the selectionSave spec run five times (scripts/e2e.ts ignored the -g filter) printed 1 failed, 5 skipped, 206 passed, again this test; it never failed in chromium-pixel. ' +
+      'Not shown to be independent of the edits made under OPS-046 by a stash run, but those touched only e2e/onboardingQuiz.spec.ts and e2e/catalogueFilters.spec.ts. Cause unknown: do not assume a timing race or an app bug until a trace shows it. Code under test: PROG-023/024, docs/decisions/0253-0256.',
+    acceptance: [
+      'Reproduced first: the test run with `--repeat-each=20` on webkit-iphone before any change, failures counted and printed (zero is a valid result, recorded as such), with a trace of one failing run attached or described.',
+      'The cause is named from the trace (the selection never reached the handler, the chip rendered and hid before the assertion, the page was not ready, or something else), with a pointer to the trace line that shows it.',
+      'The fix is in the spec or in the app depending on that cause; no timeout raised, no retry added, no test skipped. If it is an app bug, the card says so and records the decision before changing app code.',
+      'After: the same `--repeat-each=20` prints 0 failed in both webkit-iphone and chromium-pixel, and a full `npm run e2e` prints 0 failed (counts printed).',
+    ],
+    notes:
+      'From the OPS-046 closing comment (#351). Separate from OPS-046, which was test-only for a different locator clash. Possibly related, not part of this card: scripts/e2e.ts ignores `-g`, and a failed run leaves its `next start -p 4174` running, which made later runs fail with "did not become ready"; propose its own card if wanted.',
+  },
 ];
 
 export function rankOf(key) {
