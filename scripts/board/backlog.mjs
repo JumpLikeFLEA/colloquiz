@@ -6624,6 +6624,55 @@ export const CARDS = [
     notes:
       'From the OPS-046 closing comment (#351). Separate from OPS-046, which was test-only for a different locator clash. Possibly related, not part of this card: scripts/e2e.ts ignores `-g`, and a failed run leaves its `next start -p 4174` running, which made later runs fail with "did not become ready"; propose its own card if wanted.',
   },
+  // Audit C, 2026-12-03 (docs/audits/2026-12-03-C.md).
+  {
+    key: 'OPS-052',
+    title: 'Bug: any signed-in user can make themselves admin by deleting and re-inserting their own profile',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3580,
+    dependsOn: [],
+    goal:
+      'Migration 006 (supabase/migrations/006_*.sql:33-37) revoked table-level UPDATE on profiles from authenticated and granted a column allow-list, but left INSERT and DELETE granted. The policy "profiles: owner read/write" is FOR ALL USING (auth.uid() = id) with no WITH CHECK, so the USING clause also passes an insert, and the only rule on role is CHECK (role IN (\'user\',\'admin\')). ' +
+      'Scenario: a learner, with their own JWT, sends DELETE /rest/v1/profiles?id=eq.<me>, then POST /rest/v1/profiles {"id":"<me>","role":"admin"}. Expected: one of them is refused and role stays user. Actual: both succeed and is_admin(<me>) returns true, which opens Studio admin, every course through can_edit_course, costs, seats and grants. ' +
+      'Failing output, SQL as authenticated on the local stack (rolled back): "NOTICE: direct role update: refused (permission denied for table profiles)" (the control), "DELETE 1", "INSERT 0 1", "FAIL: user re-inserted own profile as role=admin". ' +
+      'Failing output, a scripted request against local PostgREST: {"before":[{"role":"user"}],"patchRoleStatus":403,"deleteStatus":200,"insertStatus":201,"after":[{"role":"admin"}],"is_admin":true}. ' +
+      'Hosted, one read-only count of authenticated\'s INSERT and DELETE grants on profiles: 2. The hole is live there; the hosted policy body was not read. docs/audits/2026-12-03-C.md, C1.',
+    acceptance: [
+      'A verify script supabase/verify/NNN_profiles_no_reinsert.sql, written first and shown to print FAIL on the local stack before the fix: in one transaction ending in ROLLBACK, create an auth user, then as authenticated with that user\'s JWT claims (a) UPDATE city succeeds (positive control), (b) UPDATE role is refused, (c) DELETE of the own profile row is refused, (d) INSERT of a profiles row is refused; it prints one PASS line and leaves no row.',
+      'A new migration that removes the hole, for example REVOKE INSERT, DELETE ON profiles FROM anon, authenticated (the signup trigger inserts as SECURITY DEFINER) and a WITH CHECK on the owner policy. Every place the app inserts or deletes a profiles row from a user session is listed first (`rg -n "from\\(\\"profiles\\"\\)\\.(insert|upsert|delete)" app lib`, with a positive control on `.update(`), so nothing the app does breaks.',
+      'The verify script prints PASS on the local stack; the scripted PostgREST request (fresh local user: PATCH role, DELETE, POST role=admin, is_admin) prints 403, a refusal, a refusal and false; earlier verify scripts that touch profiles (036, 037 and every delete_my_account verify) re-run and print PASS.',
+      'Applied to hosted only through the hosted-apply gate, with its probes; after it, the same read-only count of INSERT/DELETE grants for authenticated on profiles prints 0, and the verify script prints PASS on hosted with no row left behind.',
+      'A read-only check that no account became admin this way, posted as counts only: profiles with role = \'admin\' on hosted, compared with the admins the owner expects.',
+      '`npm run check && npm test` exit 0; the verify script is kept as the regression check.',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job C. Security, so in scope for shared code despite the quiz freeze (docs/decisions/0280). OPS because no product epic owns the profiles table. The reproduction scripts were on a deleted scratch branch; their steps are in the goal and the first acceptance line.',
+  },
+  {
+    key: 'ANON-020',
+    title: 'Bug: password sign-in follows next=/\\evil.example to another site',
+    milestone: 'M5',
+    epic: 'ANON',
+    type: 'task',
+    rank: 3590,
+    dependsOn: [],
+    goal:
+      'lib/authRedirect.ts:19-21 authDest accepts any value that starts with "/" and not "//". AuthScreen.tsx:321 calls router.push(dest) for every dest other than "/" (:316 sends only "/" through /auth/after-sign-in). Next resolves the href with new URL(href, location.href) (node_modules/next/dist/client/components/app-router-instance.js:219) and does a hard navigation when the origin differs (:231, router-reducer/reducers/navigate-reducer.js:34); URL parsing reads "/\\host" as "//host". The server routes use safeNext (lib/safeNext.ts), which compares origins, and are not affected. ' +
+      'Scenario: a link to /login?next=/%5Cevil.example/x; the visitor signs in with a password. Expected: they land on a colloquiz.app page. Actual: authDest returns a path that resolves to https://evil.example/x. ' +
+      'Failing output (vitest; safeNext on the same inputs is the control): × resolves "/\\\\evil.example/x" on https://colloquiz.app; × resolves "/\\\\/evil.example"; × resolves "/\\t/evil.example"; AssertionError: expected \'https://evil.example\' to be \'https://colloquiz.app\'; Tests 3 failed | 3 passed (6). ' +
+      'Not observed end to end in a browser: the navigation step is cited from Next\'s source. docs/audits/2026-12-03-C.md, C2.',
+    acceptance: [
+      'A test beside lib/authRedirect.test.ts, shown failing first: for "/\\\\evil.example/x", "/\\\\/evil.example" and "/\\t/evil.example", new URL(authDest(next), "https://colloquiz.app/login").origin is "https://colloquiz.app"; "/courses/x?y=1#z" and "/" are returned unchanged (positive controls).',
+      'authDest stays on this origin for those inputs, for example by resolving through the same rule as safeNext; the test passes and is kept.',
+      'proxy.ts:135 repeats the same inline check; it is moved onto the shared rule, or the card records with a test why its pathname assignment cannot leave the origin.',
+      'A browser check on the local stack: password sign-in at /login?next=/%5Cevil.example/x ends on a colloquiz origin (URL printed); a normal deep next still lands on its lesson.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'From the 2026-12-03 audit, job C. Only the password path is affected: OAuth and email confirmation pass dest through /auth/callback and /auth/confirm, which use safeNext.',
+  },
 ];
 
 export function rankOf(key) {
