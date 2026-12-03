@@ -51,6 +51,27 @@ The server routes (`/auth/callback`, `/auth/confirm`, `/auth/after-sign-in`,
 `/auth/sign-out`) are unchanged. They join `safeNext`'s result to their own
 origin, so a leading "//" stays a path there (0068).
 
+## Measured
+
+Local stack (`http://127.0.0.1:54321`), `next build` + `next start -p 3100`,
+system Edge headless, a throwaway user created and deleted through the Admin
+API. Requests to any other host were aborted and logged. Output, 2026-12-04:
+
+```
+password, next=/%5Cevil.example/x -> http://localhost:3100/
+proxy, signed in, next=/%5Cevil.example/x -> http://localhost:3100/
+proxy, signed in, next=%2Fcourses%2Ffuture-imperfect%3Fa%3D1%23lessons -> http://localhost:3100/courses/future-imperfect?a=1#lessons
+password, next=/courses/future-imperfect/true-or-false -> http://localhost:3100/courses/future-imperfect/true-or-false
+  h1: True or false?
+off-site requests: none
+test user deleted
+```
+
+The hostile run's control is the deep-`next` run with the same user, which
+signed in and landed on its lesson. The second line shows the session was live
+when the proxy bounced it off /login. The old code was not rebuilt for a
+browser run: the vitest failure on it is the evidence that it left the origin.
+
 ## Revisit if
 
 - A caller needs the normalised path itself and not just a verdict. It then
