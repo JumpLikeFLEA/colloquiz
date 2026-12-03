@@ -10,6 +10,21 @@ describe("authDest", () => {
     expect(authDest("//evil.com")).toBe("/");
     expect(authDest("https://evil.com")).toBe("/");
   });
+
+  // ANON-020 (docs/audits/2026-12-03-C.md, C2): the parser reads "/\host" as
+  // "//host", and AuthScreen router.push()es the result.
+  const LOGIN = "https://colloquiz.app/login";
+  it.each(["/\\evil.example/x", "/\\/evil.example", "/\t/evil.example", "/.//evil.example"])(
+    "stays on this origin for %j",
+    (next) => {
+      expect(new URL(authDest(next), LOGIN).origin).toBe(ORIGIN);
+    },
+  );
+
+  it("returns a local path unchanged", () => {
+    expect(authDest("/courses/x?y=1#z")).toBe("/courses/x?y=1#z");
+    expect(authDest("/")).toBe("/");
+  });
 });
 
 describe("isEnglishSurfaceEntry", () => {

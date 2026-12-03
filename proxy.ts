@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { authUserFrom } from '@/lib/auth'
 import { PATHNAME_HEADER } from '@/lib/requestPath'
+import { isLocalPath } from '@/lib/safeNext'
 
 export async function proxy(request: NextRequest) {
   // Forwarded to Server Components; see lib/requestPath.ts. Set before the
@@ -123,18 +124,18 @@ export async function proxy(request: NextRequest) {
     // there after signing in. Only relative, single-slash paths are kept.
     url.search = ''
     const dest = request.nextUrl.pathname + request.nextUrl.search
-    if (dest !== '/' && dest.startsWith('/') && !dest.startsWith('//')) {
+    if (dest !== '/' && isLocalPath(dest)) {
       url.searchParams.set('next', dest)
     }
     return NextResponse.redirect(url)
   }
 
   if (user && isAuthRoute) {
-    const url = request.nextUrl.clone()
+    // ANON-020: the same rule as AuthScreen's authDest (lib/safeNext.ts
+    // isLocalPath). Resolved, not assigned to `pathname`, which kept the host
+    // but encoded a next's "?" and "#" into the path (docs/decisions/0284).
     const next = request.nextUrl.searchParams.get('next')
-    url.pathname = next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
-    url.search = ''
-    return NextResponse.redirect(url)
+    return NextResponse.redirect(new URL(next && isLocalPath(next) ? next : '/', request.url))
   }
 
   // Legacy paths merged into the Progress route. Canonicalize them HERE rather

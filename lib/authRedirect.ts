@@ -8,16 +8,19 @@
  */
 
 import type { FunnelSource } from "./funnelSource";
+import { isLocalPath } from "./safeNext";
 
 /** The OAuth providers this app offers. Telegram is the hosted project's
  * custom OIDC provider (docs/decisions/0098), which auth-js types as
  * `custom:${string}`. */
 export type OAuthProvider = "google" | "custom:telegram";
 
-/** Where AuthScreen sends the user after auth. Kept relative and
- * single-slash to prevent open redirects; anything else falls back to "/". */
+/** Where AuthScreen sends the user after auth (it `router.push`es this).
+ * A path that stays on this origin is returned unchanged; anything else falls
+ * back to "/". ANON-020: a "starts with / but not //" check let "/\host"
+ * through, which the URL parser reads as "//host" (`isLocalPath`). */
 export function authDest(redirectTo: string | undefined): string {
-  return redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/";
+  return redirectTo && isLocalPath(redirectTo) ? redirectTo : "/";
 }
 
 /**

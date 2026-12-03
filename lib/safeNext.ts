@@ -20,6 +20,32 @@
  * question answered is "where would this actually navigate to," not "does
  * it look dangerous."
  */
+/**
+ * ANON-020 (docs/audits/2026-12-03-C.md, C2): true when `next` is a path that
+ * stays on whatever origin it is resolved against, so a client-side
+ * `router.push(next)` or a `new URL(next, request.url)` cannot leave the site.
+ * For a caller with no origin to hand (AuthScreen picks its destination during
+ * render, before `window` exists on the server).
+ *
+ * Same idea as `safeNext`: ask the URL parser, don't pattern-match. A path
+ * resolves to its base's origin for ANY base; a scheme-relative or absolute URL
+ * ("/\host" is read as "//host") names a host of its own, so it cannot match
+ * two different bases. Returns the input's verdict, never a normalised copy:
+ * normalising "/.//host" gives the pathname "//host", which does leave.
+ */
+const PATH_PROBE_BASES = ["https://a.local-path.invalid", "http://b.local-path.invalid:8080"] as const;
+
+export function isLocalPath(next: string): boolean {
+  if (!next.startsWith("/")) return false;
+  return PATH_PROBE_BASES.every((base) => {
+    try {
+      return new URL(next, base).origin === base;
+    } catch {
+      return false;
+    }
+  });
+}
+
 export function safeNext(next: string, origin: string): string {
   let resolved: URL;
   try {

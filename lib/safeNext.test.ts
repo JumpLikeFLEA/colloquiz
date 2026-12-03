@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeNext } from "./safeNext";
+import { isLocalPath, safeNext } from "./safeNext";
 
 /**
  * Pre-push review of ANON-004 found `${origin}${next}` (the pattern every
@@ -50,5 +50,30 @@ describe("safeNext", () => {
     it("the bare root path", () => {
       expect(safeNext("/", origin)).toBe("/");
     });
+  });
+});
+
+describe("isLocalPath (ANON-020)", () => {
+  // Each verdict is checked against where the string really resolves from a
+  // page on this site, the way router.push and new URL(next, request.url) do.
+  const page = "https://colloquiz.app/login";
+
+  it.each(["/", "/courses/x?y=1#z", "/.//evil.example", "/a/../app"])("accepts %j, which stays on the page's origin", (next) => {
+    expect(new URL(next, page).origin).toBe("https://colloquiz.app");
+    expect(isLocalPath(next)).toBe(true);
+  });
+
+  it.each(["/\\evil.example/x", "/\\/evil.example", "/\t/evil.example", "//evil.example", "/\\\\evil.example"])(
+    "refuses %j, which leaves the page's origin",
+    (next) => {
+      expect(new URL(next, page).origin).not.toBe("https://colloquiz.app");
+      expect(isLocalPath(next)).toBe(false);
+    },
+  );
+
+  it("refuses anything not written as a path", () => {
+    for (const next of ["", "courses/x", "https://evil.example/", "javascript:alert(1)", "@evil.example"]) {
+      expect(isLocalPath(next)).toBe(false);
+    }
   });
 });
