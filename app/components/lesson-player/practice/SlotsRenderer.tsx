@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -10,7 +10,8 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
+import { OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
@@ -353,13 +354,22 @@ const BANK_DROPPABLE_ID = "__slots_bank__";
  * `input: 'drag'` — the option bank is ALWAYS visible above the sentence with
  * the gaps, after the instruction (`GapLayout`'s `bank`; not gated behind
  * selecting a gap), and every chip and every gap is a
- * `@dnd-kit/core` draggable/droppable. Tap flow is kept alongside it: tap a
- * gap to select it (highlighted), then tap a bank chip to fill it; or tap a
- * bank chip with no gap selected to fill the first empty gap
- * (`firstEmptyGapId`). Both flows, and every drag drop (chip-to-gap,
+ * `@dnd-kit/core` draggable/droppable. Tap flow is kept alongside it: tap an
+ * empty gap to select it (highlighted), then tap a bank chip to fill it; or
+ * tap a bank chip with no gap selected to fill the first empty gap
+ * (`firstEmptyGapId`). One tap (or Delete / Backspace) on a placed word sends
+ * it back to the bank and selects its gap, so the next bank tap refills the
+ * same gap; "Clear all" empties every gap (docs/decisions/0288). Only an EMPTY
+ * gap is ever selected. Both flows, and every drag drop (chip-to-gap,
  * chip-to-bank, gap-to-gap), resolve through `moveChipToGap`/
  * `moveChipToBank` — this component only ever decides WHICH chip/gap ids to
  * pass in, never how the placement map changes.
+ *
+ * A drag never also removes the word it moved: once a pointer or touch drag
+ * starts, dnd-kit swallows the click that follows (a capture-phase listener on
+ * the document, removed 50 ms after the drag ends; @dnd-kit/core 6.3.1,
+ * `AbstractPointerSensor.handleStart`/`detach`), and a keyboard drag's Space /
+ * Enter keydown is `preventDefault`ed by its activator.
  */
 function DragSlots({
   item,
@@ -389,6 +399,18 @@ function DragSlots({
   );
   const usedChipIds = new Set(placedChip.values());
 
+  // The empty gap's buttons, by gap id, and the gap to focus after the next
+  // render: removing a word unmounts its button (focus would fall to <body>),
+  // and "Clear all" disables itself once the bank is full again.
+  const gapButtons = useRef(new Map<string, HTMLButtonElement>());
+  const pendingFocusGap = useRef<string | null>(null);
+  useEffect(() => {
+    const gapId = pendingFocusGap.current;
+    if (gapId === null) return;
+    pendingFocusGap.current = null;
+    gapButtons.current.get(gapId)?.focus();
+  });
+
   // Shared sensor config (docs/decisions/0032, extracted to a hook by 0040)
   // — see useLessonPlayerSensors for what each constraint does and why.
   const sensors = useLessonPlayerSensors();
@@ -407,6 +429,20 @@ function DragSlots({
     setActiveGap(null);
   }
 
+  function removeChipAt(gapId: string) {
+    const chipId = placedChip.get(gapId);
+    if (!chipId) return;
+    setPlacedChip((prev) => moveChipToBank(prev, chipId));
+    setActiveGap(gapId);
+    pendingFocusGap.current = gapId;
+  }
+
+  function clearAll() {
+    setPlacedChip(new Map());
+    setActiveGap(null);
+    pendingFocusGap.current = gapIds[0] ?? null;
+  }
+
   function handleDragStart(event: DragStartEvent) {
     setDraggingChipId(event.active.id as string);
   }
@@ -420,6 +456,9 @@ function DragSlots({
       setPlacedChip((prev) => moveChipToBank(prev, chipId));
     } else {
       setPlacedChip((prev) => moveChipToGap(prev, chipId, over.id as string));
+      // A selected gap is always an empty one: filling it by a drop ends the
+      // selection, as filling it by a tap does.
+      setActiveGap((prev) => (prev === over.id ? null : prev));
     }
   }
 
@@ -450,7 +489,12 @@ function DragSlots({
                 submitted={submitted}
                 correct={subResult?.correct}
                 active={activeGap === gap.id}
-                onTapToggle={() => setActiveGap((prev) => (prev === gap.id ? null : gap.id))}
+                onTapEmpty={() => setActiveGap((prev) => (prev === gap.id ? null : gap.id))}
+                onRemove={() => removeChipAt(gap.id)}
+                emptyButtonRef={(element) => {
+                  if (element) gapButtons.current.set(gap.id, element);
+                  else gapButtons.current.delete(gap.id);
+                }}
               />
             );
           }}
@@ -463,18 +507,6 @@ function DragSlots({
             />
           }
         />
-        {!submitted && activeGap && placedChip.has(activeGap) && (
-          <button
-            type="button"
-            onClick={() => {
-              setPlacedChip((prev) => moveChipToBank(prev, placedChip.get(activeGap)!));
-              setActiveGap(null);
-            }}
-            className="mb-3 min-h-11 rounded-md border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors cursor-pointer hover:border-destructive-border"
-          >
-            {alliengllCopy.player.clear}
-          </button>
-        )}
         <DragOverlay>
           {draggingChipId ? <ChipPreview text={chipTextById.get(draggingChipId) ?? ""} /> : null}
         </DragOverlay>
@@ -483,9 +515,23 @@ function DragSlots({
         <GapExplanations gaps={gaps} subResultById={subResultById} explanationByGapId={explanationByGapId} />
       )}
       {!submitted && (
-        <button type="button" onClick={submit} className={submitButtonClassName()}>
-          {alliengllCopy.player.submit}
-        </button>
+        // Check on the left, as in every renderer; "Clear all" at the far
+        // right, never beside it. Disabled (not hidden) while nothing is
+        // placed, so the row keeps its shape.
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <button type="button" onClick={submit} className={SUBMIT_BUTTON_CLASS}>
+            {alliengllCopy.player.submit}
+          </button>
+          <button
+            type="button"
+            onClick={clearAll}
+            disabled={placedChip.size === 0}
+            className={`${OUTLINE_CTA_CLASS} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            {alliengllCopy.player.clearAll}
+          </button>
+        </div>
       )}
     </div>
   );
@@ -502,7 +548,9 @@ function GapDropTarget({
   submitted,
   correct,
   active,
-  onTapToggle,
+  onTapEmpty,
+  onRemove,
+  emptyButtonRef,
 }: {
   gapId: string;
   index: number;
@@ -511,7 +559,9 @@ function GapDropTarget({
   submitted: boolean;
   correct: boolean | undefined;
   active: boolean;
-  onTapToggle: () => void;
+  onTapEmpty: () => void;
+  onRemove: () => void;
+  emptyButtonRef: (element: HTMLButtonElement | null) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: gapId, disabled: submitted });
 
@@ -521,7 +571,7 @@ function GapDropTarget({
       className={gapControlClassName({ submitted, correct, filled: Boolean(chipId && chipText), active, over: isOver })}
     >
       {chipId && chipText ? (
-        <DraggableChip id={chipId} text={chipText} submitted={submitted} onTap={onTapToggle} />
+        <DraggableChip id={chipId} text={chipText} index={index} submitted={submitted} onRemove={onRemove} />
       ) : (
         // The box is 32px tall (28px inside its border) on a 44px line. The
         // ::before reaches the box's edges sideways and 8px past it up and
@@ -529,10 +579,12 @@ function GapDropTarget({
         // without the box filling its line. On the button, not the span: a
         // click on the span's pseudo-element would not reach the button.
         <button
+          ref={emptyButtonRef}
           type="button"
           disabled={submitted}
           aria-label={`Gap ${index + 1}, empty`}
-          onClick={onTapToggle}
+          aria-pressed={submitted ? undefined : active}
+          onClick={onTapEmpty}
           className="relative flex w-full cursor-pointer items-center justify-center self-stretch before:absolute before:-inset-x-2.5 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed"
         />
       )}
@@ -546,24 +598,39 @@ function GapDropTarget({
   );
 }
 
-/** A chip already placed at a gap — draggable (to move it), and tappable
- * (to select its gap, same as tapping an empty gap does). No tap-area
+/** A chip already placed at a gap — draggable (to move it), and tappable or
+ * Delete / Backspace (to send it back to the bank). Space and Enter belong to
+ * dnd-kit's keyboard drag, so removing by keyboard needs keys of its own. No tap-area
  * extension past its box, unlike the empty gap: it carries
  * `touch-action: none`, so a larger hit area would take a scroll that starts
  * near it as a drag (docs/decisions/0287). */
 function DraggableChip({
   id,
   text,
+  index,
   submitted,
-  onTap,
+  onRemove,
 }: {
   id: string;
   text: string;
+  index: number;
   submitted: boolean;
-  onTap: () => void;
+  onRemove: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled: submitted });
   const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+
+  // dnd-kit's own keydown first (it starts a keyboard drag on Space / Enter),
+  // then Delete / Backspace, which it ignores. Not while a keyboard drag is
+  // under way: its keys are handled on the document then.
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    listeners?.onKeyDown?.(event);
+    if (submitted || isDragging) return;
+    if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      onRemove();
+    }
+  }
 
   return (
     <button
@@ -571,13 +638,15 @@ function DraggableChip({
       style={style}
       type="button"
       disabled={submitted}
-      aria-label={`"${text}" in this gap — tap to select, or drag to move`}
-      onClick={onTap}
+      aria-label={`"${text}" in gap ${index + 1}. Tap to remove, or drag to move`}
+      aria-keyshortcuts={submitted ? undefined : "Delete Backspace"}
+      onClick={onRemove}
       className={`flex w-full cursor-grab items-center justify-center self-stretch disabled:cursor-not-allowed ${
         isDragging ? "opacity-40" : ""
       }`}
       {...attributes}
       {...listeners}
+      onKeyDown={handleKeyDown}
     >
       {text}
     </button>

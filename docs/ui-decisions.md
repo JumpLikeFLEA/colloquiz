@@ -4165,3 +4165,52 @@ Appended to in the same commit as the change it records. Referenced from
   Not measured: dark mode, a phone, a drag (taps only), a placed chip long enough to wrap at 360,
   `npm run budget:local`. Do not put the bank back under the sentence, do not draw an empty gap
   with `border-border`, and do not give the placed chip the tap extension without redoing 0287.
+- Drag gaps: one tap removes a word, "Clear all" (2026-12-04, ad hoc, owner, docs/decisions/0288),
+  REVISING the 2026-12-04 "Drag gaps" entry's "selected (empty or filled)" state: only an empty gap
+  is ever selected now. One tap on a placed word (or Delete / Backspace while it has focus, named in
+  `aria-keyshortcuts`) sends it back to the bank, selects its gap and focuses it, so the next bank
+  tap refills that gap. The word's label is `"<word>" in gap N. Tap to remove, or drag to move`.
+  A drop that fills the selected gap ends the selection. The empty gap's button carries
+  `aria-pressed`. The per-gap "Clear" button that appeared under the sentence while a filled gap was
+  selected (`text-xs text-muted-foreground`, 1px `border-border`) is gone, with
+  `alliengllCopy.player.clear`. The action row is `mt-2 flex items-center justify-between gap-3`:
+  Check (`SUBMIT_BUTTON_CLASS`, 44px) on the left, "Clear all" (`OUTLINE_CTA_CLASS`, 48px, a
+  `RotateCcw` icon, plus `cursor-pointer disabled:cursor-not-allowed disabled:opacity-50`) at the
+  far right. Clear all is disabled while nothing is placed, absent after Check, and returns every
+  word, ends the selection and focuses gap 1. Typed gaps, matching and the bucket renderer are
+  unchanged. Existing classes and tokens; no new colours. Measured
+  (`scripts/drag-gaps-remove-local-run.ts`: local stack, `next build` + `start` under the memory
+  guard, a scratch course with the owner's "Max and Kate argue" exercise and a two-gap control,
+  removed after):
+  - `npm run viewport360 --expect="Clear all"` 360/360, and `--width=1280` 1280/1280.
+  - Edge, `scrollWidth/innerWidth` with the card height (360 / 1280): nothing placed 360/360, 816 px
+    / 1280/1280, 564; some placed (3 of 6) 764 / 564; all placed 758 / 558; after one tap on
+    "said" 764 / 564 (gap 3 empty, selected and focused, "said" in the bank); after Clear all 816 /
+    564 (focus "Gap 1, empty"); after Check 710 / 510, both buttons gone. The card's height moves
+    with the bank's rows only. The action row stays put in every unsubmitted state: Check x 33-118,
+    Clear all x 202-327 at 360; 325-410 and 830-955 at 1280.
+  - Clear all's contrast from computed colours: light text 19.80:1, 2px border 16.61:1 on
+    `rgb(255,255,255)`; dark text 17.18:1, border 15.90:1 on `rgb(23,23,23)`.
+  - Edge mouse at 1280: "attractive" dragged from gap 1 onto gap 2 moved there ("saying" to the
+    bank); "said" dragged 50px away and back onto gap 3 stayed, the bank unchanged.
+  - Edge keyboard: Space keydown on a placed word started dnd-kit's keyboard drag (`aria-pressed`
+    true); after the keyup the word was still in its gap, so no click leaked. Enter: the same.
+    Escape cancelled both. Delete on "mean" removed it and focused "Gap 4, empty". Enter on Clear
+    all emptied every gap and focused "Gap 1, empty".
+  - Touch at 360: a quick tap on "said" removed it and selected gap 3 in WebKit (iPhone 13) and
+    Chromium (Pixel 7). Chromium only: a 350 ms press on "mean", moved 30px out and back and
+    released on its own gap, left every word in place (captured by the PointerSensor, not the
+    TouchSensor); a 60px swipe up in 6 steps of 16 ms starting on "just" removed no word by click,
+    but was taken as a drag: "just" moved from gap 5 to gap 4 and "mean" went to the bank, and the
+    page did not scroll (scrollY 276 -> 276). The sensors and `touch-action: none` are unchanged by
+    this change; that behaviour was not re-measured on the old code. Proposed as a card.
+  - `npm run budget:local` before / after: true-or-false 274,293 / 274,296 B of 268 KB,
+    applied-practice 302,906 / 302,909 of 296 KB, `/courses` 180,282 / 180,301, the course pages
+    180,770 / 180,783; every other route identical; all within budget.
+  Not measured: WebKit long-press and swipe (Playwright has no touch-move API there,
+  e2e/touchDrag.ts), a real phone, dark mode beyond the contrast figures, a screen reader. The
+  jsdom test covers the click swallowed after a pointer drag (with a sub-5px press as its control);
+  a jsdom drag ONTO another gap was not written (dnd-kit's collision needs mocked rects for every
+  gap), and the browser run above covers it. Do not bring back a control that appears inside the
+  card to remove one word, do not put Clear all next to Check, and do not add a click guard after
+  a drag without a measurement that a click leaks (0288 Decision 5).

@@ -85,7 +85,9 @@ export const alliengllCopy = {
     // PLAY-015: an ordering row that is in the wrong place says where it belongs.
     correctPositionPrefix: "Correct position",
     gapLabel: "Gap",
-    clear: "Clear",
+    // Drag gaps: returns every placed word to the bank (one tap on a placed
+    // word returns just that one).
+    clearAll: "Clear all",
     allWordsPlaced: "All words placed",
     // docs/decisions/0088: the note above a lesson a signed-in learner has
     // already attempted, so a fresh page doesn't read as lost progress.
