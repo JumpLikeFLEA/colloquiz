@@ -23,6 +23,18 @@ const appVersion =
 
 const isDev = process.env.NODE_ENV === "development";
 
+// `npm run dev` (webpack) keeps its compile cache in memory, not on disk
+// (docs/decisions/0285, "In-memory dev cache"): writing the on-disk cache about a
+// minute after a compile took commit from 1,487 to 4,378 MB within 2.6 s on the
+// owner's laptop, and the in-memory cache peaked at 1.9 GB where the disk cache
+// peaked at 3.2-3.3 GB. Only on a webpack dev server: Next sets TURBOPACK for every
+// Turbopack run (`next build`, the budget, `dev:turbopack`, Vercel), and Next 16
+// fails a Turbopack build that finds a `webpack` key.
+const devMemoryCache: NextConfig["webpack"] = (config, { dev }) => {
+  if (dev) config.cache = { type: "memory" };
+  return config;
+};
+
 // ── Content Security Policy ──────────────────────────────────────────────
 // Shipped REPORT-ONLY first (locked decision): it observes and logs violations
 // without blocking anything, so the real policy can be tightened against real
@@ -87,6 +99,7 @@ const nextConfig: NextConfig = {
     // OPS-033: the sponsor report embeds PT Sans (Cyrillic) read from disk at request time.
     "/api/studio/costs/report": ["./assets/fonts/**/*"],
   },
+  ...(isDev && !process.env.TURBOPACK ? { webpack: devMemoryCache } : {}),
   // Drop the `X-Powered-By: Next.js` banner — no reason to advertise the stack.
   poweredByHeader: false,
   // Required because app/(english)/ and app/(colloquiz)/ are now two root

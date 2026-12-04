@@ -137,7 +137,8 @@ refactor.
   `npm run dev`, `npm test`, `budget`, `budget:local` and `e2e` run under
   `scripts/memGuard.mjs`; `npx next dev` and `npx vitest run` do not. On the owner's
   laptop a cold route compile needs up to 2.3 GB of commit and a full test run 1.6 GB
-  (4 workers), with 2-3.5 GB free while Docker runs; at 0 every new node process dies
+  (4 workers), with 2-3.5 GB free while Docker ran on a 1.4 GB page file (25.6 GB
+  free after the owner set it to 16-32 GB on 2026-12-04); at 0 every new node process dies
   at startup and the machine stops responding, and a dead dev server's PostCSS workers
   outlive it (49 held 2.2 GB once), which the guard now sweeps (docs/decisions/0285). A guard refusal
   (exit 3) or stop (exit 4) is reported to the owner, not bypassed with

@@ -157,9 +157,87 @@ crash). `experimental.webpackMemoryOptimizations: true` did not help (2,812 MB o
 routes, from a cold cache after the config change) and was not kept. A larger page file remains
 the fix that removes the squeeze.
 
+## In-memory dev cache, and the page file (owner, 2026-12-04, later)
+
+The owner's `npm run dev` was still stopped soon after it started. Measured in this session:
+
+**Commit, not RAM, is what runs out.** With nothing running: 6,478 MB of physical memory free
+but 4,905 MB of free commit (commit limit 17,084 MB = RAM plus a 1,390 MB system-managed page
+file). After six routes in the browser pane, the webpack dev server held 4,400 MB of commit
+and 1,801 MB of working set. The System log has three "low virtual memory condition" events
+(Resource-Exhaustion-Detector 2004) on 2026-11-29. A system-managed page file grows only after
+commit has run out; the allocations made at that moment have already failed.
+
+**Where the webpack server's commit goes.** In a run whose disk cache was already partly
+filled, commit went from 1,487 MB to 4,378 MB between two samples 2.6 s apart, about a minute
+after the last compile, with the working set going from 1,273 to 1,568 MB, and stayed there.
+That is webpack writing its on-disk cache (`.next/dev/cache/webpack`, gzip in dev:
+`node_modules/next/dist/build/webpack-config.js` 1923-1937); with the memory cache there is no
+such jump (table below). Next already gives the dev server
+a heap limit of half the RAM when NODE_OPTIONS sets none (`next/dist/cli/next-dev.js`
+225-230), and webpack's own memory cache is already 0 generations in dev.
+
+Measured with a Playwright walk (session scratch `devmem.mjs`): each route once, then again,
+then 75 s idle, `.next/dev/cache/webpack` removed before each run, from 4.6-4.8 GB free.
+
+| Dev server variant | Routes | Peak server commit | Lowest free | First pass |
+|---|---|---|---|---|
+| disk cache (as before) | 7 | 2,825 MB | 1,628 MB | 28,038 ms |
+| disk cache, `--max-old-space-size=3072` | 7 | 2,938 MB | 1,525 MB | 30,016 ms |
+| disk cache without gzip | 7 | 2,078 MB | 2,088 MB | 29,126 ms |
+| memory cache (`cache: { type: "memory" }`) | 7 | 1,647 MB | 2,171 MB | 26,028 ms |
+| disk cache, two runs | 8 (with a lesson) | 3,288 / 3,172 MB | 1,231 / 1,086 MB | 36,832 / 43,538 ms |
+| memory cache, two runs | 8 (with a lesson) | 1,860 / 1,867 MB | 1,831 / 1,766 MB | 34,742 / 34,656 ms |
+
+The second pass took 6.2-7.0 s (7 routes) and 9.0-9.6 s (8 routes) in every variant. Every
+route answered 200 and no run passed 7 node processes. The cost of the memory cache is the
+restart: nothing survives it, so each page compiles once from scratch. One run each: 7 routes
+took 19,912 ms from a warm disk cache and 26,028 ms with the memory cache.
+
+**Turbopack's workers cannot be capped from outside.** Next 16.2.6's config has
+`turbopackMemoryLimit` only (no help, above), and the only pool-related environment variable
+in the Turbopack binary is `TOKIO_WORKER_THREADS`, Turbopack's Rust thread count. With it at 2,
+`dev:turbopack` reached 72 node processes, free commit fell from 4,750 to 1,199 MB, the guard
+stopped it at 50 in the tree within 15 s of the first request, and it swept 39 PostCSS workers
+(2,193 MB) that `taskkill /T` had missed. A guard can only kill workers, which fails the
+compile they were doing; it cannot make the pool smaller.
+
+**Decision (owner):** stay on webpack for dev, with the compile cache in memory: a `webpack`
+hook in `next.config.ts`, present only when `NODE_ENV` is development and `TURBOPACK` is unset.
+Next sets `TURBOPACK` for every Turbopack run (`next/dist/lib/bundler.js` 76, 83), and Next 16
+stops a Turbopack run that finds a `webpack` key and no `turbopack` key
+(`next/dist/lib/turbopack-warning.js`). Checked:
+
+- positive control, the hook without the `TURBOPACK` condition: `npm run dev:turbopack` printed
+  "ERROR: This build is using Turbopack, with a `webpack` config and no `turbopack` config." and
+  exited 1. With the condition: the config loaded ("globalNotFound"), no error;
+- `npm run dev` with the hook, the 8-route walk: peak 1,867 MB, every route 200, no
+  `.next/dev/cache/webpack` written;
+- `npm run build` (Turbopack) exit 0; `npm run check` exit 0.
+
+Not built: a Windows Job Object around the guarded tree (kill on close, so no worker outlives
+the guard, and an optional commit ceiling). Offered for Turbopack; the owner chose webpack.
+
+**The page file (owner).** Set to 16,384-32,768 MB on C: and restarted: commit limit
+32,077 MB, 25,655 MB free with nothing running. The 8-route walk above then had 22,470 MB at
+its lowest. The guard's limits are unchanged.
+
+**Found on the way: webpack dev breaks `check` and `build` after it compiles `/login`.** The
+webpack dev server's `NextTypesPlugin` writes a type check per compiled page under
+`.next/dev/types/app/` (`webpack-config.js` 1756, not tied to the cache), and `tsconfig.json`
+includes `.next/dev/types/**/*.ts`. `app/(colloquiz)/(auth)/login/page.tsx` exports
+`RECOVERY_EXPIRED_MESSAGE`, which a page may not, so after the walk visited `/login`,
+`npm run check` failed with TS2344 and `npm run build` with the same type error; with
+`.next/dev/types/app` removed both passed. Hypothesis, not reproduced: this has held since
+`npm run dev` became webpack, with or without the hook (the plugin's condition is read from
+the source, not tested without the hook).
+
 ## Revisit if
 
-- The page file is raised or the machine changes: the minimums can come down.
+- The page file is raised or the machine changes: the minimums can come down. (Raised on
+  2026-12-04, commit limit 32,077 MB; the minimums are not lowered yet.)
+- A dev restart's cold compile starts to cost more than the memory it saves: put the disk
+  cache back.
 - A run is refused or stopped while the machine was fine (the guard prints its numbers;
   compare them with the table above).
 - Vitest's 108 s becomes the bottleneck: 6 workers is the next step to measure.
