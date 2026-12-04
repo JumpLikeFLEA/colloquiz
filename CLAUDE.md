@@ -273,10 +273,10 @@ refactor.
     the course import only (`replace_course_phrases`, 118, service role); Studio shows them
     read-only.
 - `supabase/migrations/NNN_*.sql` — schema. Numbered, applied in order, by me
-  or by a session that passed "The hosted-apply gate". Latest applied: 120
-  (`npx supabase@2.120.0 migration list --linked`, 2026-12-03, after OPS-053
-  applied 120 through the gate: local and remote matched for every version
-  from 001 to 120). This line had read 055
+  or by a session that passed "The hosted-apply gate". Latest applied: 121
+  (`npx supabase@2.120.0 migration list --linked`, 2026-12-04, after OPS-055
+  applied 121 through the gate: local and remote matched for every version
+  from 001 to 121). This line had read 055
   while 056 through 118 went in. Re-derive by probing
   (`migration list --linked`, or `db query --linked`, the gate's item 3) or
   ask, never carry this number forward by assumption.

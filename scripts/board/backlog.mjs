@@ -6718,6 +6718,28 @@ export const CARDS = [
     notes:
       'From OPS-052 (#363), "Surprises" and "Proposed new cards". Test-only unless the first acceptance line finds a real gap.',
   },
+  // Ad hoc, owner, 2026-12-04: a dev-server log of a lesson_opens check violation.
+  {
+    key: 'OPS-055',
+    title: 'record_lesson_open never writes an earlier last_opened_at (migration 121)',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3620,
+    dependsOn: [],
+    goal:
+      'A signed-in learner\'s first open of a lesson logged "new row for relation \\"lesson_opens\\" violates check constraint \\"lesson_opens_check\\"" from recordLessonOpen (lib/lessonPlayer/lessonOpen.ts). ' +
+      'record_lesson_open (056, its only definition) upserts with DO UPDATE SET last_opened_at = NOW(), and NOW() is the transaction\'s start time: of two overlapping calls on a new lesson, the one that started first can take the conflict branch after the other inserted the row, and writes last_opened_at < first_opened_at. ' +
+      'Reproduced on the local stack on 2026-12-04 with two psql sessions. Nothing is lost (the other call records the open); the player only logs the error.',
+    acceptance: [
+      'A migration re-emits record_lesson_open from 056 with only the conflict branch changed to GREATEST(lesson_opens.last_opened_at, NOW()), keeping SECURITY DEFINER, search_path and the REVOKE/GRANT; no table change; re-applying it is shown safe.',
+      'A verify script shows the race case (a stored row newer than the call\'s NOW()) failing with 23514 against 056\'s body and passing after; a second call moves last_opened_at forward; anonymous and unreadable callers are refused beside positive controls; seeded rows, one PASS line, ends in ROLLBACK.',
+      'The real two-session race on the local stack commits both calls after the migration, and the verify scripts that seed lesson_opens (068, 107, 112) still print PASS.',
+      'Applied to hosted only through the hosted-apply gate; the verify script prints PASS on hosted with no seeded row left, and CLAUDE.md\'s "Latest applied" line is updated.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes: 'Decision: docs/decisions/0286.',
+  },
 ];
 
 export function rankOf(key) {
