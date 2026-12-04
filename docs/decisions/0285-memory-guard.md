@@ -232,6 +232,14 @@ includes `.next/dev/types/**/*.ts`. `app/(colloquiz)/(auth)/login/page.tsx` expo
 `npm run dev` became webpack, with or without the hook (the plugin's condition is read from
 the source, not tested without the hook).
 
+Fixed the same day (owner): the constant moved to `app/(colloquiz)/(auth)/recoveryExpiredMessage.ts`,
+imported by the login page and `ResetPasswordScreen` (which had imported it from the page
+module). A sweep of every `page` and `layout` file found no other value export outside Next's
+list; `my-quizzes/page.tsx` exports a type, which the check does not see. Checked: a dev walk
+through `/login` and `/reset-password` rewrote both pages' type checks (9 under
+`.next/dev/types/app`), then `npm run check` exit 0, `npm run build` exit 0, and the auth
+tests 15 of 15.
+
 ## Revisit if
 
 - The page file is raised or the machine changes: the minimums can come down. (Raised on

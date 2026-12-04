@@ -1,10 +1,6 @@
 import { loginNotice } from "@/lib/loginNotice";
 import { AuthScreen } from "../AuthScreen";
-
-// Exported so ResetPasswordScreen (SHELL-015) can show the identical copy
-// inline instead of duplicating the string.
-export const RECOVERY_EXPIRED_MESSAGE =
-  "Your password reset link is invalid or has expired. Please request a new one via “Forgot password?”.";
+import { RECOVERY_EXPIRED_MESSAGE } from "../recoveryExpiredMessage";
 
 const ERROR_MESSAGES: Record<string, string> = {
   confirm_expired:

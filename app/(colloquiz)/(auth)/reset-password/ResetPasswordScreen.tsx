@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PAPER_PANEL_CLASS } from "@/app/(english)/surfaceClasses";
 import { Field } from "../AuthScreen";
 import { PAPER_AUTH_CARD_CLASS, PAPER_PRIMARY_BUTTON_CLASS, PaperAuthFrame, PaperHeading } from "../PaperAuthFrame";
-import { RECOVERY_EXPIRED_MESSAGE } from "../login/page";
+import { RECOVERY_EXPIRED_MESSAGE } from "../recoveryExpiredMessage";
 
 interface ResetPasswordScreenProps {
   // Whether ANY session exists server-side at page load — not recovery-
