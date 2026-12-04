@@ -6740,6 +6740,31 @@ export const CARDS = [
     ],
     notes: 'Decision: docs/decisions/0286.',
   },
+  // Proposed in docs/decisions/0288 ("Proposed card"), owner asked for it 2026-12-04.
+  {
+    key: 'PLAY-023',
+    title: 'Phone: a swipe that starts on a drag chip scrolls the page',
+    milestone: 'M4',
+    epic: 'PLAY',
+    type: 'task',
+    rank: 3630,
+    dependsOn: [],
+    goal:
+      'useLessonPlayerSensors (app/components/lesson-player/practice/useLessonPlayerSensors.ts) says the TouchSensor\'s 200 ms hold lets a normal swipe scroll the page and only a press-and-hold drags. ' +
+      'Measured on 2026-12-04 (scripts/drag-gaps-remove-local-run.ts, Chromium Pixel 7 at 360, docs/decisions/0288 "Measured"): a 60px swipe up in 6 steps of 16 ms with no hold, starting on a placed word in a drag-gaps exercise, ' +
+      'was captured by the PointerSensor ("pointerdown → PointerSensor"), moved the word from gap 5 to gap 4, sent gap 4\'s word to the bank, and did not scroll the page (scrollY 276 -> 276). ' +
+      'Every touch press in that run was captured by the PointerSensor (distance 5), not the TouchSensor. Hypothesis, unverified: the same happens on bank chips, ordering handles and matching chips (same hook, `touch-action: none`), and it predates 0288 (not re-measured on the old code); WebKit was not driven (e2e/touchDrag.ts).',
+    acceptance: [
+      'The swipe is reproduced before any change, in chromium-pixel at 360, on a placed drag-gaps word, a bank chip, an ordering handle and a matching chip, with what each did printed (placements, captured sensor, scrollY); the cause is re-derived from @dnd-kit/core\'s source with a pointer, not assumed from this card.',
+      'After the change, the same 60px swipe without a hold scrolls the page and leaves every placement unchanged on all four, while a 300 ms hold then a move still drags (positive control), and a mouse drag past 5px on a desktop still drags.',
+      'A quick tap on a placed drag-gaps word still removes it (0288), and the click after a drag is still swallowed (SlotsRenderer.test.tsx).',
+      'WebKit: what can be driven is driven (taps); what cannot is written down as not measured, with the reason.',
+      'Measured at 360px (`npm run viewport360`) on a lesson with each exercise type; a docs/ui-decisions.md entry and a decision file.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'From docs/decisions/0288 ("Proposed card"); kept out of that change as scope growth. The sensor hook is shared by ordering, matching and drag gaps (docs/decisions/0032, 0040), so a change reaches all three.',
+  },
 ];
 
 export function rankOf(key) {
