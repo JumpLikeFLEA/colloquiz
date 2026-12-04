@@ -14,6 +14,11 @@ import { defineConfig } from "vitest/config";
 // to match tsconfig so these components can import the same way app code does.
 export default defineConfig({
   test: {
+    // Four workers, not one per CPU thread: with the default (15 on the owner's
+    // laptop) a full run took over 2.2 GB of free commit and was stopped by the
+    // memory guard; with 4 it peaked at 1,562 MB and took 108 s instead of 61
+    // (docs/decisions/0285 "Measured"). `--maxWorkers=N` still overrides it.
+    maxWorkers: 4,
     projects: [
       {
         test: {

@@ -133,6 +133,15 @@ refactor.
   DEFINER; never grant INSERT or DELETE on `profiles` back to `anon` or
   `authenticated`. `supabase/verify/119_profiles_no_reinsert.sql` is the
   regression check.
+- **Start a server or a test run only through its npm script, one at a time.**
+  `npm run dev`, `npm test`, `budget`, `budget:local` and `e2e` run under
+  `scripts/memGuard.mjs`; `npx next dev` and `npx vitest run` do not. On the owner's
+  laptop a cold route compile needs up to 2.3 GB of commit and a full test run 1.6 GB
+  (4 workers), with 2-3.5 GB free while Docker runs; at 0 every new node process dies
+  at startup and the machine stops responding, and a dead dev server's PostCSS workers
+  outlive it (49 held 2.2 GB once), which the guard now sweeps (docs/decisions/0285). A guard refusal
+  (exit 3) or stop (exit 4) is reported to the owner, not bypassed with
+  `MEMGUARD_OFF=1` or a lowered limit unless the owner says so.
 - **The quiz platform is frozen** (docs/decisions/0280). Quiz code and quiz
   tables get breakage and security fixes only. Nothing new on the English
   surface, in Studio or in shared code may import quiz code or read or write
@@ -332,8 +341,9 @@ Exact commands:
 npm run check                      # tsc --noEmit && eslint . && the hex-literal and terms-version guards
                                     # — the static gate
 npm run lint / npm run lint:fix
-npm test                           # vitest, scoped to pure lib/ modules
-npm run dev
+npm test                           # vitest, scoped to pure lib/ modules (4 workers, memory-guarded)
+npm run dev                        # next dev --webpack, memory-guarded, like test, budget, budget:local and e2e (0285)
+npm run dev:turbopack              # the Turbopack dev server: starts ~80 PostCSS workers on this laptop (0285)
 npm run viewport360 -- --base=<origin> [--as=email:password] --expect="<text>" /path   # 360px overflow check
 npm run budget                     # cold-load JS byte budget per route (OPS-006), --url=<origin> to
                                     # point at an already-running server; kept out of `check` (slow)

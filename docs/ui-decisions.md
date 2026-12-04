@@ -3858,7 +3858,7 @@ Appended to in the same commit as the change it records. Referenced from
   retired topics: …" when the course has any. With no topic the card is one muted line saying who can add
   them. The list and button sit in `WriteArea`, so a lapsed seat sees them disabled. Existing classes and
   tokens; no new colours. 360px NOT measured (no dev server was started from the session, see the
-  avoid-next-dev-process-storm note): run `npm run viewport360 -- --base=<origin> --as=<editor> --expect="Topics"
+  avoid-next-dev-process-storm note, since written down as docs/decisions/0285): run `npm run viewport360 -- --base=<origin> --as=<editor> --expect="Topics"
   /studio/courses/<id>` with 0, 3 and 8 topics ticked and one retired. Do not show retired topics as
   checkboxes: saving cannot remove them.
 - Studio: Topics page and the seat card's Topics switch (2026-11-30, AUTH-027, docs/decisions/0273).
