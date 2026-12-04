@@ -27,6 +27,7 @@ import {
   setGapAnswer,
   splitPromptOnGaps,
 } from "@/lib/lessonPlayer/slotsResponse";
+import { splitSlotsLead } from "@/lib/lessonPlayer/slotsLead";
 import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { useLessonPlayerSensors } from "./useLessonPlayerSensors";
 import { LineBreaks } from "../LineBreaks";
@@ -87,35 +88,60 @@ export function SlotsRenderer({
  * gap controls (docs/decisions/0032 — `TypedSlots` needs more room than
  * `DragSlots`' default so wrapped lines don't collide) without every caller
  * re-declaring the shared text styling. */
+/** The prompt's own line style. The drag variant's instruction (its lead) keeps
+ * it whatever `lineClassName` the text with the gaps gets: a two-line
+ * instruction at the gaps' 44px line height reads as spaced out. */
+const LEAD_LINE_CLASS = "mb-3 text-sm leading-8 text-foreground lg:text-base";
+
+/** A 44px line, so a 32px drag gap box, or a typed gap's tap padding, fits its
+ * line with room to spare: about 12px between boxes on neighbouring lines. */
+const GAP_LINE_CLASS = "mb-3 text-sm leading-[44px] text-foreground lg:text-base";
+
 function GapLayout({
   prompt,
   segments,
   gapCount,
   renderGap,
-  lineClassName = "mb-3 text-sm leading-8 text-foreground lg:text-base",
+  lineClassName = LEAD_LINE_CLASS,
+  bank,
 }: {
   prompt: string;
   segments: string[] | null;
   gapCount: number;
   renderGap: (index: number) => ReactNode;
   lineClassName?: string;
+  /** The drag variant's word bank, drawn above the text with the gaps: after
+   * the instruction (the prompt's first paragraph, else its first line, before
+   * the first gap; `splitSlotsLead`) when there is one, else above the whole
+   * prompt. */
+  bank?: ReactNode;
 }) {
   if (segments) {
+    const { lead, segments: body } = bank ? splitSlotsLead(segments) : { lead: null, segments };
     return (
-      <p className={lineClassName}>
-        {segments.map((segment, index) => (
-          <span key={index}>
-            <LineBreaks text={segment} />
-            {index < gapCount && renderGap(index)}
-          </span>
-        ))}
-      </p>
+      <>
+        {lead !== null && (
+          <p className={LEAD_LINE_CLASS}>
+            <LineBreaks text={lead} />
+          </p>
+        )}
+        {bank}
+        <p className={lineClassName}>
+          {body.map((segment, index) => (
+            <span key={index}>
+              <LineBreaks text={segment} />
+              {index < gapCount && renderGap(index)}
+            </span>
+          ))}
+        </p>
+      </>
     );
   }
 
   return (
     <>
       <p className={`mb-3 ${PROMPT_TEXT_CLASS}`}><LineBreaks text={prompt} /></p>
+      {bank}
       <div className="mb-3 flex flex-col gap-2">
         {Array.from({ length: gapCount }, (_, index) => (
           <div key={index} className="flex items-center gap-2">
@@ -180,17 +206,33 @@ function submitButtonClassName(): string {
   return `mt-2 ${SUBMIT_BUTTON_CLASS}`;
 }
 
+/** A drag gap's box. Before Check: empty is a dashed violet outline (it is
+ * the gap's only boundary, so it must read on the card), filled is the violet
+ * fill, selected adds a soft ring (the matching slots' states, 0258), and a
+ * chip held over it a solid ring. After Check: green or red. */
 function gapControlClassName({
   submitted,
   correct,
+  filled,
+  active,
+  over,
 }: {
   submitted: boolean;
   correct: boolean | undefined;
+  filled: boolean;
+  active: boolean;
+  over: boolean;
 }): string {
   const base =
-    "relative mx-1 inline-flex min-h-11 min-w-20 items-center justify-center rounded-md border px-2 py-1 text-sm font-normal transition-colors align-middle lg:text-base";
+    "relative mx-0.5 inline-flex min-h-8 min-w-20 items-center justify-center rounded-md border-2 px-2 py-0 text-sm font-normal transition-colors align-middle lg:text-base";
   if (!submitted) {
-    return `${base} border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`;
+    const fill = filled
+      ? "border-brand bg-brand-subtle text-brand-text"
+      : active
+        ? "border-dashed border-brand bg-brand-subtle text-muted-foreground"
+        : "border-dashed border-brand bg-card text-muted-foreground";
+    const ring = over ? "ring-2 ring-brand" : active ? "ring-2 ring-brand/30" : "";
+    return `${base} ${fill} ${ring} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand`;
   }
   return correct
     ? `${base} border-success-border bg-success-subtle text-success`
@@ -260,7 +302,7 @@ function TypedSlots({
         prompt={prompt}
         segments={segments}
         gapCount={gaps.length}
-        lineClassName="mb-3 text-sm leading-[44px] text-foreground lg:text-base"
+        lineClassName={GAP_LINE_CLASS}
         renderGap={(index) => {
           const gap = gaps[index];
           const subResult = subResultById.get(gap.id);
@@ -308,8 +350,9 @@ function TypedSlots({
 const BANK_DROPPABLE_ID = "__slots_bank__";
 
 /**
- * `input: 'drag'` — the option bank is ALWAYS visible below the prompt (not
- * gated behind selecting a gap), and every chip and every gap is a
+ * `input: 'drag'` — the option bank is ALWAYS visible above the sentence with
+ * the gaps, after the instruction (`GapLayout`'s `bank`; not gated behind
+ * selecting a gap), and every chip and every gap is a
  * `@dnd-kit/core` draggable/droppable. Tap flow is kept alongside it: tap a
  * gap to select it (highlighted), then tap a bank chip to fill it; or tap a
  * bank chip with no gap selected to fill the first empty gap
@@ -393,6 +436,7 @@ function DragSlots({
           prompt={prompt}
           segments={segments}
           gapCount={gaps.length}
+          lineClassName={GAP_LINE_CLASS}
           renderGap={(index) => {
             const gap = gaps[index];
             const chipId = placedChip.get(gap.id);
@@ -410,12 +454,14 @@ function DragSlots({
               />
             );
           }}
-        />
-        <ChipBank
-          chips={shuffledChips}
-          usedChipIds={usedChipIds}
-          submitted={submitted}
-          onTapChip={fillFromChip}
+          bank={
+            <ChipBank
+              chips={shuffledChips}
+              usedChipIds={usedChipIds}
+              submitted={submitted}
+              onTapChip={fillFromChip}
+            />
+          }
         />
         {!submitted && activeGap && placedChip.has(activeGap) && (
           <button
@@ -472,22 +518,23 @@ function GapDropTarget({
   return (
     <span
       ref={setNodeRef}
-      className={`${gapControlClassName({ submitted, correct })} ${
-        !submitted && isOver ? "ring-2 ring-brand" : ""
-      } ${!submitted && active ? "border-brand bg-brand-subtle" : ""}`}
+      className={gapControlClassName({ submitted, correct, filled: Boolean(chipId && chipText), active, over: isOver })}
     >
       {chipId && chipText ? (
         <DraggableChip id={chipId} text={chipText} submitted={submitted} onTap={onTapToggle} />
       ) : (
+        // The box is 32px tall (28px inside its border) on a 44px line. The
+        // ::before reaches the box's edges sideways and 8px past it up and
+        // down, so the empty gap's tap area is the box's width by 44px
+        // without the box filling its line. On the button, not the span: a
+        // click on the span's pseudo-element would not reach the button.
         <button
           type="button"
           disabled={submitted}
           aria-label={`Gap ${index + 1}, empty`}
           onClick={onTapToggle}
-          className="flex h-full w-full cursor-pointer items-center justify-center disabled:cursor-not-allowed"
-        >
-          ___
-        </button>
+          className="relative flex w-full cursor-pointer items-center justify-center self-stretch before:absolute before:-inset-x-2.5 before:-inset-y-2 before:content-[''] disabled:cursor-not-allowed"
+        />
       )}
       {submitted &&
         (correct ? (
@@ -500,7 +547,10 @@ function GapDropTarget({
 }
 
 /** A chip already placed at a gap — draggable (to move it), and tappable
- * (to select its gap, same as tapping an empty gap does). */
+ * (to select its gap, same as tapping an empty gap does). No tap-area
+ * extension past its box, unlike the empty gap: it carries
+ * `touch-action: none`, so a larger hit area would take a scroll that starts
+ * near it as a drag (docs/decisions/0287). */
 function DraggableChip({
   id,
   text,
@@ -523,7 +573,7 @@ function DraggableChip({
       disabled={submitted}
       aria-label={`"${text}" in this gap — tap to select, or drag to move`}
       onClick={onTap}
-      className={`flex h-full w-full cursor-grab items-center justify-center disabled:cursor-not-allowed ${
+      className={`flex w-full cursor-grab items-center justify-center self-stretch disabled:cursor-not-allowed ${
         isDragging ? "opacity-40" : ""
       }`}
       {...attributes}

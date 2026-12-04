@@ -4118,3 +4118,50 @@ Appended to in the same commit as the change it records. Referenced from
   the page root's bottom equals the viewport at 360x2000 and 1280x2400 on `/start` and a course page;
   the hidden link has a 0px box. Not measured: a phone, dark mode. Do not remove the hidden link
   without `npm run budget:local` before and after.
+- Drag gaps: word bank above the text, gap states (2026-12-04, ad hoc, owner). In a "Drag words
+  into gaps" exercise (`slots`, `input: "drag"`) the word bank moves from under the sentence to
+  above it. The instruction is not a field of its own, so the prompt's text before the first gap, up
+  to its first blank line, else up to its first line break (`splitSlotsLead`,
+  lib/lessonPlayer/slotsLead.ts; the line-break fallback and its trade-off are docs/decisions/0287),
+  stays above the bank as the instruction, at the prompt's `leading-8`. With no line break before
+  the first gap, the bank sits above the whole prompt. "Clear" stays under the sentence. Before Check, an empty gap is a 2px dashed `border-brand` on `bg-card` (it was a
+  1px `border-border`, 1.25:1 on the card, the same faint line the typed-gap entry replaced), a
+  filled gap is solid `border-brand bg-brand-subtle text-brand-text`, a selected gap (empty or
+  filled) adds `ring-2 ring-brand/30` (matching slots, 0258), and a chip held over a gap
+  `ring-2 ring-brand`. After Check: green or red as before, now at 2px. Typed gaps are unchanged.
+  Existing tokens; no new colours. Measured (local stack, `next dev` under the memory guard, Edge,
+  a scratch version of `play-006-smoke/gaps-lesson` with the owner's six-gap exercise and a
+  two-gap one with no instruction line, removed after): at 360 and 1280 the instruction, bank and
+  message are in that order and the message starts "Kai, where are you?"; the no-instruction
+  exercise has its bank first. Empty gap `2px dashed rgb(91, 63, 217)` on `rgb(255, 255, 255)`;
+  selected empty gap fill `rgb(242, 240, 252)` with the ring; filled gap `solid rgb(91, 63, 217)`,
+  fill `rgb(242, 240, 252)`, text `rgb(91, 63, 217)`; `scrollWidth/innerWidth` 360/360 and
+  1280/1280, with a gap selected too. Not measured: dark mode, a phone, the drag (only taps were
+  driven), `npm run budget:local` (not run: the renderer is a lazy chunk, and the machine had
+  2,234 MB of free commit against the guard's 3,072 MB start minimum, docs/decisions/0285).
+  **Revised same day (owner: the bank sat above everything in "Max and Kate argue", and the gap
+  boxes touched the boxes on the lines above and below):** the instruction also ends at a single
+  line break (above, 0287). A gap box is `min-h-8` (32px, `py-0`, `mx-0.5`) on a 44px line (the
+  typed gaps' `leading-[44px]`, now one constant), with no "___" inside an empty gap: the dashed
+  outline marks it, and its name stays "Gap N, empty". The empty gap's button carries a `::before`
+  10px out sideways and 8px up and down, so its tap area is the whole box widened to 44px tall;
+  a placed chip has none (0287: it is `touch-action: none`), so its target is the box's inside,
+  28px tall. Both buttons are `self-stretch`: `h-full` did not resolve in the box. Checked state
+  and its corner mark unchanged. Measured (local stack, `npm run dev` under the memory guard, Edge,
+  a scratch course with `can-men-and-women-be-friends`' "Max and Kate argue" exercise and a two-gap
+  control whose first gap is on its first line, removed after), at 360 and 1280 alike:
+  - before: box 44.0px, line pitch 44px (`leading-8` grown by the box), 0.0px between boxes on
+    neighbouring lines, the empty gap's button 60.0x24.0px (taps on the box's padding missed it);
+  - after: box 32.0px, line pitch 44px, 12.0px between boxes on neighbouring lines, empty-gap tap
+    area 80x44.0px; neighbouring rows' tap areas 0.0px apart (they touch, no overlap); a tap 5px
+    above or below each of the six empty boxes hits that gap, 7px out hits the text or the
+    neighbouring row's gap; placed chips 28.0px tall, 16.0px apart between rows;
+  - order: instruction bottom 435 / bank 447-561 / "Max: Okay" top 573 at 360 (426 / 438-500 /
+    512 at 1280); the control's bank above its text, with only the "Exercise 2 of 2" pill above it;
+  - states: empty `2px dashed rgb(91, 63, 217)` on `rgb(255, 255, 255)`, no text; selected fill
+    `rgb(242, 240, 252)` with the ring; filled `solid rgb(91, 63, 217)` on `rgb(242, 240, 252)`;
+    checked `rgb(167, 243, 208)` border on `rgb(236, 253, 245)` with its mark;
+  - `scrollWidth/innerWidth` 360/360 (`npm run viewport360`, and in every state) and 1280/1280.
+  Not measured: dark mode, a phone, a drag (taps only), a placed chip long enough to wrap at 360,
+  `npm run budget:local`. Do not put the bank back under the sentence, do not draw an empty gap
+  with `border-border`, and do not give the placed chip the tap extension without redoing 0287.
