@@ -34,9 +34,6 @@ const SelectionOptionSchema = z.strictObject({
   text: authoredString(1, { allowNewlines: true }),
 });
 
-/** One selectable option. `id` is what a response references; `text` is what
- * the learner reads — scoring never reads `text`. */
-export type SelectionOption = z.infer<typeof SelectionOptionSchema>;
 
 const SelectionPayloadSchema = z
   .strictObject({

@@ -50,8 +50,6 @@ const MatchingPairSchema = z.strictObject({
   explanationRef: z.string().min(1),
 });
 
-export type MatchingPair = z.infer<typeof MatchingPairSchema>;
-
 const MatchingPayloadSchema = z
   .strictObject({
     prompt: authoredString(1, { allowNewlines: true }),

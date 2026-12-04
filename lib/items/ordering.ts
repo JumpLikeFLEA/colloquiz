@@ -37,8 +37,6 @@ const OrderingElementSchema = z.strictObject({
   explanationRef: z.string().min(1),
 });
 
-export type OrderingElement = z.infer<typeof OrderingElementSchema>;
-
 const OrderingPayloadSchema = z
   .strictObject({
     prompt: authoredString(1, { allowNewlines: true }),

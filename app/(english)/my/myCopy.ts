@@ -50,7 +50,6 @@ type MyStrings = {
   leave: string;
   leaveConfirm: (teacher: string) => string;
   leaveConfirmYes: string;
-  leaveCancel: string;
   /** The Messages section (TCH-004, docs/decisions/0151). */
   messagesTitle: string;
   messagesOpen: string;
@@ -118,7 +117,6 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     leave: "Отключиться",
     leaveConfirm: (teacher) => `Отключиться от ${teacher}? Преподаватель перестанет видеть ваши ответы и результаты. Переписка останется у вас обоих, но новые сообщения будут недоступны.`,
     leaveConfirmYes: "Да, отключиться",
-    leaveCancel: "Отмена",
     messagesTitle: "Сообщения",
     messagesOpen: "Переписка с преподавателями",
     messagesNew: (n) => `Новых: ${n}`,
@@ -180,7 +178,6 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     leave: "Leave",
     leaveConfirm: (teacher) => `Leave ${teacher}? They will no longer see your answers or scores. Your conversation stays readable to both of you but takes no new messages.`,
     leaveConfirmYes: "Yes, leave",
-    leaveCancel: "Cancel",
     messagesTitle: "Messages",
     messagesOpen: "Conversations with your teachers",
     messagesNew: (n) => `${n} new`,

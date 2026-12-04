@@ -25,7 +25,3 @@ const RAW = process.env.NEXT_PUBLIC_APP_VERSION;
  */
 export const APP_VERSION: string = RAW && RAW.length > 0 ? RAW : "dev";
 
-/** The first 7 characters, for display next to a report in an admin view. */
-export function shortAppVersion(version: string = APP_VERSION): string {
-  return /^[0-9a-f]{40}$/i.test(version) ? version.slice(0, 7) : version;
-}

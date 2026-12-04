@@ -12,12 +12,6 @@
 export const HERO_ENTER_CLASS =
   "animate-in fade-in slide-in-from-bottom-4 duration-700 fill-mode-both motion-reduce:animate-none";
 
-/** A tappable card on the page background that lifts on hover — the
- * catalogue card's interaction (0078), reused by the course page's lesson
- * rows. */
-export const LIFT_CARD_CLASS =
-  "group rounded-2xl border border-border bg-card outline-none transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg hover:shadow-brand/10 focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0";
-
 /** The Alina Cher primary button on the paper ground (SHELL-027, docs/decisions/
  * 0165): violet fill, ink outline, the hard offset shadow. It presses down on
  * `active`; the lift and press are dropped under prefers-reduced-motion. */

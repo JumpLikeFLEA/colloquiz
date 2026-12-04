@@ -17,7 +17,6 @@ import { InlineContentSchema } from "./inline";
  */
 
 export const TASK_BLOCK_TYPES = ["voice", "writing"] as const;
-export type TaskBlockType = (typeof TASK_BLOCK_TYPES)[number];
 
 /** Which end of a cohort course this recording belongs to, for the
  * before/after screen (COH-005). At most one of each per course, enforced at

@@ -35,8 +35,6 @@ const SlotGapSchema = z.strictObject({
   explanationRef: z.string().min(1),
 });
 
-export type SlotGap = z.infer<typeof SlotGapSchema>;
-
 const SlotsPayloadSchema = z
   .strictObject({
     prompt: authoredString(1, { allowNewlines: true }),

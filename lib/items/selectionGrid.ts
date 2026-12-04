@@ -34,8 +34,6 @@ const SelectionGridRowSchema = z.strictObject({
   explanationRef: z.string().min(1),
 });
 
-export type SelectionGridRow = z.infer<typeof SelectionGridRowSchema>;
-
 const SelectionGridPayloadSchema = z
   .strictObject({
     prompt: authoredString(1, { allowNewlines: true }),
