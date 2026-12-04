@@ -3,7 +3,7 @@
  * the `avatars` and `lesson-images` buckets to WebP, in place.
  *
  * Same-path overwrite is DELIBERATE, not the CDN-staleness gap the
- * fresh-UUID-per-upload convention (lib/avatar.ts, lib/lessonImages.ts)
+ * fresh-UUID-per-upload convention (the avatar upload code, lib/lessonImages.ts)
  * exists to avoid: that convention guards against a stale cached response
  * showing the WRONG image after a user-initiated replace. Here the bytes
  * change but the picture doesn't — a re-encode of the same source — so a
@@ -49,8 +49,12 @@ import { createClient } from "@supabase/supabase-js";
 import { mkdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import sharp from "sharp";
-import { AVATAR_BUCKET, AVATAR_MAX_WIDTH } from "../lib/avatar";
 import { LESSON_IMAGE_BUCKET, LESSON_IMAGE_MAX_WIDTH_THEORY } from "../lib/lessonImages";
+
+// Declared here, not imported: the avatar module serves the
+// frozen /app/settings (docs/decisions/0280, 0289). Keep in step by hand.
+const AVATAR_BUCKET = "avatars";
+const AVATAR_MAX_WIDTH = 512;
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

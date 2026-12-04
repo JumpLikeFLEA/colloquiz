@@ -1,9 +1,43 @@
-import { shuffleOptions } from "../shuffleOptions";
+function hashSeed(s: string): number {
+  let h = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++) {
+    h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function mulberry32(seed: number): () => number {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Shuffles `options` deterministically using `seed`.
+ * Use seed = `${quizId}:${questionId}` for per-question, per-quiz stability.
+ */
+function shuffleSeeded<T>(options: T[], seed: string): T[] {
+  if (options.length <= 1) return options.slice();
+  const rand = mulberry32(hashSeed(seed));
+  const arr = options.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
 /**
  * Seeded shuffling for item PRESENTATION — option order, pair order, and the
- * initial scramble for ordering items. Reuses lib/shuffleOptions (xmur3 +
- * mulberry32) rather than a second PRNG; see docs/decisions/0007-item-shuffle-seed.md.
+ * initial scramble for ordering items. Carries its own copy of the seeded PRNG (hash + mulberry32), so the
+ * lesson player does not depend on the frozen quiz library
+ * lib/shuffleOptions.ts (docs/decisions/0289, superseding 0007's reuse
+ * clause). Output is identical, pinned by shuffleGolden.test.ts.
  *
  * Seed convention: ONE SEED PER ATTEMPT + ITEM (`${attemptId}:${itemId}`).
  * attemptId scopes it per learner-attempt, not per learner or per lesson —
@@ -27,7 +61,7 @@ export function itemShuffleSeed(attemptId: string, itemId: string): string {
  * convention instead of each re-deriving its own seed string.
  */
 export function shuffleForItem<T>(options: T[], attemptId: string, itemId: string): T[] {
-  return shuffleOptions(options, itemShuffleSeed(attemptId, itemId));
+  return shuffleSeeded(options, itemShuffleSeed(attemptId, itemId));
 }
 
 function isIdentityOrder(indices: readonly number[]): boolean {
@@ -54,7 +88,7 @@ function isIdentityOrder(indices: readonly number[]): boolean {
 export function shuffleOrderingIndices(n: number, attemptId: string, itemId: string): number[] {
   const identity = Array.from({ length: n }, (_, i) => i);
   if (n <= 1) return identity;
-  const shuffled = shuffleOptions(identity, itemShuffleSeed(attemptId, itemId));
+  const shuffled = shuffleSeeded(identity, itemShuffleSeed(attemptId, itemId));
   if (!isIdentityOrder(shuffled)) return shuffled;
   const fixed = shuffled.slice();
   [fixed[0], fixed[1]] = [fixed[1], fixed[0]];
