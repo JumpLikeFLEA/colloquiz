@@ -614,7 +614,11 @@ test.describe("signed in as prog002-learner", () => {
 
   test("applied-practice: a drag still completes after the chip has shown and hidden", async ({ page, browserName }) => {
     await page.goto(DRAG_LESSON, { waitUntil: "networkidle" });
-    await selectRange(page, "Put these four sentences in order", "Put these four");
+    // Select in the lesson band's heading, not in an exercise prompt: the practice renderers are
+    // next/dynamic, and their card is replaced when the chunk arrives after networkidle, which
+    // collapses a selection inside it (OPS-051, docs/decisions/0291).
+    const heading = (await page.locator("h1").first().textContent())!.trim();
+    await selectRange(page, heading, heading.split(" ")[0]);
     await expect(saveButton(page)).toBeVisible();
     await collapse(page);
     await expectHidden(page);
