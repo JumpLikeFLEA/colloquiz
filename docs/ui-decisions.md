@@ -4238,6 +4238,12 @@ Appended to in the same commit as the change it records. Referenced from
   (were ~484), cover 289x163, rows 435 / 445 / 486 / 450 px, 3 per row, 0 summaries clipped (2 at a
   six-line clamp before raising it to 7); `scrollWidth/innerWidth` 1280/1280, 1440/1440, 360/360
   (EN and RU), and 360 unchanged (card 328 px, 0 clipped). Not measured: dark mode, a phone,
-  `npm run budget:local`. Pre-existing and left alone: from `sm` to `lg` (the one-column horizontal
-  card) the `sm:line-clamp-4` cuts 8 of 10 summaries at 768. Do not raise the clamp below 7 at `lg`
-  without lowering the subtitle cap.
+  `npm run budget:local`.
+  **Extended same day (owner: "fix the 768px range too"):** from `sm` to `lg` (the one-column
+  horizontal card) the `sm:line-clamp-4 sm:text-base` summary cut 8 of 10 at 768. With `compact` the
+  summary is now `text-sm` at every width with one `sm:line-clamp-7` (the separate `lg` clamp is
+  gone). The text column is 285 px from 640 to 1023 (measured at 640, 768 and 1023), where the
+  200-character summary needs 6 lines. Measured the same way: 0 of 10 clipped at 640, 768 and 1023;
+  768 card heights 210 to 313 px (were 246 to 325); `scrollWidth/innerWidth` 640/640, 768/768,
+  1023/1023; 1280, 1440 and 360 unchanged from above. Do not lower the clamp below 7, or put the
+  summary back at `text-base` from `sm`, without lowering the subtitle cap.

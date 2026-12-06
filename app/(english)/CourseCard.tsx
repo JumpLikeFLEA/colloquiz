@@ -26,7 +26,8 @@ import { catalogueCopy } from "./courses/catalogueCopy";
  * This replaced the 80px square cover beside the text on a phone and the
  * three-column grid of ~315px cards (then ~486px at `lg`). On /courses the grid is three
  * columns again from `lg` (owner, 2026-12-06: the two-column cards read too large), with
- * `compact` type so the summary still fits uncut in ~315px (the 200-character cap needs seven lines; the clamp is seven).
+ * `compact` type so the summary still fits uncut: `text-sm` at every width, clamped at seven lines
+ * from `sm`, which the 200-character cap needs at ~285-317px (measured, docs/ui-decisions.md).
  *
  * A course with no cover gets a tile showing its level (0078) instead of the
  * grey "no cover" caption, which read as a broken image in a grid of real
@@ -47,8 +48,8 @@ export function CourseCard({
   /** The active topics, for the labels (SHELL-041). */
   topics?: CatalogueTopic[];
   selectedTopics?: string[];
-  /** The /courses grid's three-column card from `lg` (2026-12-06): tighter padding and smaller
-   * type there; below `lg` it is the wide card. The landing's dino stage leaves it off. */
+  /** The /courses card (2026-12-06): from `lg` the three-column card's tighter padding and type,
+   * and from `sm` a `text-sm` summary clamped at seven lines. The landing's dino stage leaves it off. */
   compact?: boolean;
 }) {
   const t = catalogueCopy[lang];
@@ -98,8 +99,8 @@ export function CourseCard({
         </h3>
         {course.subtitle && (
           <p
-            className={`break-words text-sm text-muted-foreground sm:line-clamp-4 sm:text-base${
-              compact ? " lg:line-clamp-7 lg:text-sm" : ""
+            className={`break-words text-sm text-muted-foreground ${
+              compact ? "sm:line-clamp-7" : "sm:line-clamp-4 sm:text-base"
             }`}
           >{course.subtitle}</p>
         )}
