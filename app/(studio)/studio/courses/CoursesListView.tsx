@@ -24,6 +24,7 @@ import { pluralize } from "@/lib/format";
 import { slugifyLessonTitle } from "@/lib/lessonSlug";
 import type { AuthoredCourse } from "@/lib/courseAuthoring";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
+import { LocalTime } from "./[id]/LocalTime";
 
 const STATUS_STYLE: Record<AuthoredCourse["status"], string> = {
   draft: "bg-muted text-muted-foreground",
@@ -41,7 +42,21 @@ function slugFromTitle(title: string): string {
   return title.trim() === "" ? "" : slugifyLessonTitle(title);
 }
 
-function CoursesListViewInner({ courses, canImport = false }: { courses: AuthoredCourse[]; canImport?: boolean }) {
+// `courses` is the filtered list and `total` the count before filters; the page
+// filters on the server (lib/studioCourseFilter.ts) and passes the filter row
+// in `filters`, which sits outside WriteArea so a lapsed seat can still use it
+// (TCH-008: filters stay enabled).
+export function CoursesListView({
+  courses,
+  total,
+  filters,
+  canImport = false,
+}: {
+  courses: AuthoredCourse[];
+  total: number;
+  filters?: React.ReactNode;
+  canImport?: boolean;
+}) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [slug, setSlug] = useState("");
@@ -114,20 +129,33 @@ function CoursesListViewInner({ courses, canImport = false }: { courses: Authore
               </Link>
             </>
           )}
-          <button
-            onClick={() => setCreating(true)}
-            className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-hover transition-colors"
-          >
-            <Plus className="size-4" />
-            New course
-          </button>
+          {/* TCH-008 (docs/decisions/0155): a frozen seat disables the write controls,
+              with the reason as the tooltip; unfrozen, nothing is rendered around them. */}
+          <WriteArea>
+            <button
+              onClick={() => setCreating(true)}
+              className="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand text-white text-sm font-medium hover:bg-brand-hover transition-colors"
+            >
+              <Plus className="size-4" />
+              New course
+            </button>
+          </WriteArea>
         </div>
       </div>
 
-      {courses.length === 0 ? (
+      {total > 0 && filters}
+
+      {total === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground rounded-2xl border border-dashed border-border">
           <BookOpen size={32} className="mb-2 opacity-40" />
           <p className="text-sm">No courses yet. Create the first one.</p>
+        </div>
+      ) : courses.length === 0 ? (
+        <div className="flex flex-col items-center justify-center gap-1 p-6 text-center text-muted-foreground rounded-2xl border border-dashed border-border">
+          <p className="text-sm">No courses match these filters.</p>
+          <Link href="/studio/courses" className="min-h-11 inline-flex items-center text-sm text-brand-text hover:underline">
+            Reset filters
+          </Link>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
@@ -147,8 +175,8 @@ function CoursesListViewInner({ courses, canImport = false }: { courses: Authore
                     {c.status === "published" ? "Published" : "Draft"}
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {c.slug} · {pluralize(c.lessonCount, "lesson")}
+                <p className="text-xs text-muted-foreground mt-0.5 break-words">
+                  {c.slug} · {pluralize(c.lessonCount, "lesson")} · Created <LocalTime iso={c.createdAt} dateOnly />
                 </p>
               </div>
               <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
@@ -157,6 +185,7 @@ function CoursesListViewInner({ courses, canImport = false }: { courses: Authore
         </div>
       )}
 
+      <WriteArea>
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent>
           <DialogHeader>
@@ -244,16 +273,7 @@ function CoursesListViewInner({ courses, canImport = false }: { courses: Authore
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </WriteArea>
     </div>
-  );
-}
-
-// TCH-008 (docs/decisions/0155): a frozen seat disables everything inside, with the
-// reason as the tooltip; unfrozen, this renders exactly the component above.
-export function CoursesListView(props: React.ComponentProps<typeof CoursesListViewInner>) {
-  return (
-    <WriteArea>
-      <CoursesListViewInner {...props} />
-    </WriteArea>
   );
 }

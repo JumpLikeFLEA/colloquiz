@@ -2,6 +2,8 @@ import { ShieldAlert } from "lucide-react";
 import { canEnterStudio, getCourseAccess } from "@/lib/courseAccess";
 import { canImportCourse } from "@/lib/courseImport/access";
 import { listAuthoredCourses } from "@/lib/courseAuthoring";
+import { applyCoursesFilters, parseCoursesFilters } from "@/lib/studioCourseFilter";
+import { CourseFilters } from "./CourseFilters";
 import { CoursesListView } from "./CoursesListView";
 
 // Admin sees every course; a non-admin course_editors delegate sees only the
@@ -12,7 +14,11 @@ import { CoursesListView } from "./CoursesListView";
 // Everyone past that gate sees "New course"; create_course (082) lets an
 // admin or an active author seat through and answers anyone else with its own
 // message (docs/decisions/0125 D2, 0154).
-export default async function AdminCoursesPage() {
+export default async function AdminCoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const access = await getCourseAccess();
   const { isAdmin, editableCourseIds } = access;
 
@@ -28,11 +34,24 @@ export default async function AdminCoursesPage() {
     );
   }
 
-  const [courses, canImport] = await Promise.all([listAuthoredCourses(isAdmin ? undefined : editableCourseIds), canImportCourse()]);
+  const [courses, canImport, params] = await Promise.all([
+    listAuthoredCourses(isAdmin ? undefined : editableCourseIds),
+    canImportCourse(),
+    searchParams,
+  ]);
+  // Status, creation window and sort from the URL (lib/studioCourseFilter.ts),
+  // applied here so the client never re-filters with its own clock.
+  const filters = parseCoursesFilters(params);
+  const shown = applyCoursesFilters(courses, filters, new Date());
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
-      <CoursesListView courses={courses} canImport={canImport} />
+      <CoursesListView
+        courses={shown}
+        total={courses.length}
+        canImport={canImport}
+        filters={<CourseFilters filters={filters} shown={shown.length} total={courses.length} />}
+      />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { getCourseAccess } from "@/lib/courseAccess";
 import { getCourseListing } from "@/lib/listedCoursesServer";
+import { applyCatalogueStatus, parseCatalogueStatus } from "@/lib/studioCourseFilter";
+import { CatalogueFilters } from "./CatalogueFilters";
 import { CourseListingPanel } from "./CourseListingPanel";
 
 // /studio/catalogue — which published courses the public catalogue lists
@@ -11,11 +13,18 @@ import { CourseListingPanel } from "./CourseListingPanel";
 
 export const metadata = { title: "Catalogue" };
 
-export default async function CataloguePage() {
+export default async function CataloguePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const access = await getCourseAccess();
   if (!access.isAdmin) notFound();
 
-  const courses = await getCourseListing();
+  const [courses, params] = await Promise.all([getCourseListing(), searchParams]);
+  // Status only, from the URL (lib/studioCourseFilter.ts); no creation date here.
+  const status = parseCatalogueStatus(params);
+  const shown = applyCatalogueStatus(courses, status);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -26,7 +35,8 @@ export default async function CataloguePage() {
           when you list it here. Each course&apos;s editor has the same switch.
         </p>
       </div>
-      <CourseListingPanel courses={courses} />
+      {courses.length > 0 && <CatalogueFilters status={status} shown={shown.length} total={courses.length} />}
+      <CourseListingPanel courses={shown} filtered={courses.length > 0} />
     </div>
   );
 }

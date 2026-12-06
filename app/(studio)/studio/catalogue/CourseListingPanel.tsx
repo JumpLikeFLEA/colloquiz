@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ListedSwitch } from "@/app/(studio)/studio/courses/[id]/ListedSwitch";
 import type { CourseListingRow } from "@/lib/listedCourses";
 
@@ -8,10 +9,19 @@ import type { CourseListingRow } from "@/lib/listedCourses";
 // colours.
 const PILL = "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium";
 
-export function CourseListingPanel({ courses }: { courses: CourseListingRow[] }) {
+// `filtered`: the list before the status filter had courses, so an empty `courses`
+// means nothing matched, not that there are none.
+export function CourseListingPanel({ courses, filtered = false }: { courses: CourseListingRow[]; filtered?: boolean }) {
   return (
     <section className="space-y-3" aria-label="Courses">
-      {courses.length === 0 ? (
+      {courses.length === 0 && filtered ? (
+        <div className="flex flex-wrap items-center gap-x-3 rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <p>No courses match this filter.</p>
+          <Link href="/studio/catalogue" className="min-h-11 inline-flex items-center text-brand-text hover:underline">
+            Reset filter
+          </Link>
+        </div>
+      ) : courses.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
           No courses yet.
         </p>

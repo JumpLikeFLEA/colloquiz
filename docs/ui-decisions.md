@@ -4247,3 +4247,42 @@ Appended to in the same commit as the change it records. Referenced from
   768 card heights 210 to 313 px (were 246 to 325); `scrollWidth/innerWidth` 640/640, 768/768,
   1023/1023; 1280, 1440 and 360 unchanged from above. Do not lower the clamp below 7, or put the
   summary back at `text-base` from `sm`, without lowering the subtitle cap.
+- Studio course lists: filters (2026-12-07, ad hoc, owner). Studio only.
+  - **`/studio/courses`** gains a filter row under the header, in the review queue's look
+    (`ui/select`, two columns at 360px, URL-driven, `router.push`):
+    - Status: All statuses / Published / Draft.
+    - Sort: Title A–Z (the old order and the default) / Newest first / Oldest first.
+    - Created: any time / in the last 7, 30 or 90 days / in the last 12 months. These are rolling
+      windows, so the answer doesn't depend on a time zone.
+    - Each row's meta line adds "· Created <date>" (`LocalTime dateOnly`, the editor's zone) and now
+      wraps (`break-words`).
+  - **`/studio/catalogue`** gains one Status Select: All courses / Published / Draft / Listed /
+    "Published, not listed". The last leaves drafts out, since a draft can't be listed. No creation
+    date here (owner).
+  - **Both pages:**
+    - While anything is picked, "Showing N of M" and a "Reset filters" link (`text-brand-text`,
+      `min-h-11`) sit under the row.
+    - When nothing matches, a dashed box says so and links to the reset.
+    - The row is absent while the list is empty.
+    - Filters are parsed and applied on the server (`lib/studioCourseFilter.ts`, unknown values fall
+      back to the defaults), so the client never re-filters with its own clock.
+  - **`CoursesListView` no longer sits whole inside `WriteArea`.** Only "New course" and its dialog
+    do, so a lapsed seat keeps the filters (TCH-008: filters stay enabled).
+  - Existing classes and tokens; no new colours.
+
+  Measured (local stack, `npm run dev`, a scratch admin, deleted after; 13 courses: 5 drafts, 8
+  published, 7 of them listed):
+  - `npm run viewport360` 360/360 on `/studio/courses` (default), `?status=published&created=7d&sort=newest`
+    ("Showing 1 of 13"), `?status=draft` ("Showing 5 of 13"), `/studio/catalogue`, `?status=unlisted`
+    ("Showing 1 of 13") and `?status=listed` ("Showing 7 of 13"). The counts match a SQL count of the
+    same buckets.
+  - Edge, document and Studio's `main`: 360/360 and 360/360 at 360, 1280/1280 and 1024/1024 at 1280,
+    on both pages loaded and in both no-match states. The no-match states were reached by backdating
+    the drafts and listing the unlisted course, restored after.
+  - Picking Status → Published, then Sort → Newest first, gave
+    `/studio/courses?status=published&sort=newest`, "Showing 8 of 13", rows newest first, and 360/360
+    on both measures. Reset filters went back to `/studio/courses` with no count line.
+
+  Not measured: dark mode, a phone, a lapsed seat's banner with the row.
+
+  Do not put the filter row inside `WriteArea`, and do not filter on the client.
