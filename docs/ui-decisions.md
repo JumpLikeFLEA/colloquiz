@@ -4286,3 +4286,26 @@ Appended to in the same commit as the change it records. Referenced from
   Not measured: dark mode, a phone, a lapsed seat's banner with the row.
 
   Do not put the filter row inside `WriteArea`, and do not filter on the client.
+
+  **Title search added the same day (owner).** `/studio/courses`' filter row opens with a full-width
+  `role="search"` form:
+  - a `type="search"` box ("Search by title", `min-h-11`, the New course dialog's input classes,
+    `focus:border-brand`, at most 120 characters);
+  - a 44px outlined icon button (`Search`, named "Search") beside it.
+
+  Behaviour:
+  - It submits on Enter or the button, not per keystroke: one request per search, and no URL update
+    racing text still being typed. The value goes to the URL as `q`.
+  - The match is case-insensitive, on any part of the title, with runs of spaces treated as one.
+  - The box follows `q` when it changes from outside: Reset filters empties it, Back refills it.
+  - The Catalogue page has no search.
+
+  Measured (local stack, `npm run dev`, Edge, a scratch admin deleted after, the same 13 courses):
+  - `"  THE  "` + Enter gave `?q=THE` and "Showing 2 of 13" (2 rows, both titles containing "the").
+  - Adding Status → Draft gave `?q=THE&status=draft` and 1 row.
+  - `zzzz` via the button gave the no-match box.
+  - Reset emptied the box (13 rows); Back restored `zzzz`.
+  - A 150-character query was held at 120.
+  - Every step 360/360 with `main` 360/360 at 360, and 1280/1280 with `main` 1024/1024 at 1280.
+
+  Not measured: dark mode, a phone's keyboard "search" key.

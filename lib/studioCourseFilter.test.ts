@@ -26,7 +26,8 @@ const titles = (rows: { title: string }[]) => rows.map((r) => r.title);
 
 describe("parseCoursesFilters", () => {
   it("reads every known value", () => {
-    expect(parseCoursesFilters({ status: "draft", created: "30d", sort: "newest" })).toEqual({
+    expect(parseCoursesFilters({ q: "alp", status: "draft", created: "30d", sort: "newest" })).toEqual({
+      q: "alp",
       status: "draft",
       created: "30d",
       sort: "newest",
@@ -43,9 +44,9 @@ describe("parseCoursesFilters", () => {
 describe("coursesFiltersQuery", () => {
   it("leaves out defaults and round-trips through the parser", () => {
     expect(coursesFiltersQuery(DEFAULT_COURSES_FILTERS)).toBe("");
-    const f = { status: "published", created: "7d", sort: "oldest" } as const;
+    const f = { q: "new year & me", status: "published", created: "7d", sort: "oldest" } as const;
     const q = coursesFiltersQuery(f);
-    expect(q).toBe("?status=published&created=7d&sort=oldest");
+    expect(q).toBe("?q=new+year+%26+me&status=published&created=7d&sort=oldest");
     expect(parseCoursesFilters(Object.fromEntries(new URLSearchParams(q.slice(1))))).toEqual(f);
   });
 });
@@ -55,6 +56,31 @@ describe("coursesFiltersNarrow", () => {
     expect(coursesFiltersNarrow({ ...DEFAULT_COURSES_FILTERS, sort: "newest" })).toBe(false);
     expect(coursesFiltersNarrow({ ...DEFAULT_COURSES_FILTERS, status: "draft" })).toBe(true);
     expect(coursesFiltersNarrow({ ...DEFAULT_COURSES_FILTERS, created: "90d" })).toBe(true);
+    expect(coursesFiltersNarrow({ ...DEFAULT_COURSES_FILTERS, q: "a" })).toBe(true);
+  });
+});
+
+describe("title search", () => {
+  it("normalises the query from the URL", () => {
+    expect(parseCoursesFilters({ q: "  Bra   vo  " }).q).toBe("Bra vo");
+    expect(parseCoursesFilters({ q: "   " }).q).toBe("");
+    expect(parseCoursesFilters({ q: "x".repeat(200) }).q).toHaveLength(120);
+    expect(parseCoursesFilters({ q: ["first", "second"] }).q).toBe("first");
+  });
+
+  it("matches part of the title, ignoring case and runs of spaces", () => {
+    const f = (q: string) => ({ ...DEFAULT_COURSES_FILTERS, q });
+    expect(titles(applyCoursesFilters(COURSES, f("ar"), NOW))).toEqual(["Charlie"]);
+    expect(titles(applyCoursesFilters(COURSES, f("A"), NOW))).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
+    expect(titles(applyCoursesFilters(COURSES, f("zulu"), NOW))).toEqual([]);
+    const ru = [{ title: "Новый  Год", status: "draft" as const, createdAt: ago(1) }];
+    expect(titles(applyCoursesFilters(ru, f("новый год"), NOW))).toEqual(["Новый  Год"]);
+  });
+
+  it("combines with status", () => {
+    expect(
+      titles(applyCoursesFilters(COURSES, { ...DEFAULT_COURSES_FILTERS, q: "a", status: "draft" }, NOW)),
+    ).toEqual(["Bravo", "Delta"]);
   });
 });
 
@@ -111,9 +137,9 @@ describe("applyCoursesFilters", () => {
 
   it("combines status, window and sort, and can match nothing", () => {
     expect(
-      titles(applyCoursesFilters(COURSES, { status: "published", created: "90d", sort: "newest" }, NOW)),
+      titles(applyCoursesFilters(COURSES, { q: "", status: "published", created: "90d", sort: "newest" }, NOW)),
     ).toEqual(["Charlie"]);
-    expect(applyCoursesFilters(COURSES, { status: "published", created: "7d", sort: "title" }, NOW)).toEqual([]);
+    expect(applyCoursesFilters(COURSES, { q: "", status: "published", created: "7d", sort: "title" }, NOW)).toEqual([]);
   });
 
   it("does not reorder the caller's array", () => {

@@ -1,7 +1,8 @@
 // Studio's course-list filters (ad hoc, 2026-12-07; docs/ui-decisions.md
 // "Studio course lists: filters"). Two lists use them:
 //
-// - /studio/courses: status (published / draft), a creation window and a sort;
+// - /studio/courses: a title search, status (published / draft), a creation
+//   window and a sort;
 // - /studio/catalogue: status only, with "listed" and "not listed" beside
 //   published and draft (owner, 2026-12-07: no creation date there).
 //
@@ -40,12 +41,26 @@ const WINDOW_DAYS: Record<Exclude<CreatedWindow, "any">, number> = { "7d": 7, "3
 export const COURSE_SORTS = ["title", "newest", "oldest"] as const;
 export type CourseSort = (typeof COURSE_SORTS)[number];
 
-export type CoursesFilters = { status: CourseStatusFilter; created: CreatedWindow; sort: CourseSort };
+/** Longest title search kept from the URL; a course title is at most 120. */
+export const TITLE_QUERY_MAX = 120;
 
-export const DEFAULT_COURSES_FILTERS: CoursesFilters = { status: "all", created: "any", sort: "title" };
+export type CoursesFilters = { q: string; status: CourseStatusFilter; created: CreatedWindow; sort: CourseSort };
+
+export const DEFAULT_COURSES_FILTERS: CoursesFilters = { q: "", status: "all", created: "any", sort: "title" };
+
+/** Trimmed, inner whitespace collapsed, cut to TITLE_QUERY_MAX. */
+export function normaliseTitleQuery(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/\s+/g, " ").slice(0, TITLE_QUERY_MAX);
+}
+
+function titleMatches(title: string, q: string): boolean {
+  if (q === "") return true;
+  return title.replace(/\s+/g, " ").toLocaleLowerCase().includes(q.toLocaleLowerCase());
+}
 
 export function parseCoursesFilters(params: Params): CoursesFilters {
   return {
+    q: normaliseTitleQuery(first(params.q)),
     status: pick(COURSE_STATUSES, first(params.status), "all"),
     created: pick(CREATED_WINDOWS, first(params.created), "any"),
     sort: pick(COURSE_SORTS, first(params.sort), "title"),
@@ -55,6 +70,7 @@ export function parseCoursesFilters(params: Params): CoursesFilters {
 /** The query string for `f`, defaults left out ("" when nothing is picked). */
 export function coursesFiltersQuery(f: CoursesFilters): string {
   const entries: [string, string][] = [];
+  if (f.q !== "") entries.push(["q", f.q]);
   if (f.status !== "all") entries.push(["status", f.status]);
   if (f.created !== "any") entries.push(["created", f.created]);
   if (f.sort !== "title") entries.push(["sort", f.sort]);
@@ -63,7 +79,7 @@ export function coursesFiltersQuery(f: CoursesFilters): string {
 
 /** True when a filter narrows the list. The sort alone hides nothing. */
 export function coursesFiltersNarrow(f: CoursesFilters): boolean {
-  return f.status !== "all" || f.created !== "any";
+  return f.q !== "" || f.status !== "all" || f.created !== "any";
 }
 
 type CourseRow = { title: string; status: "draft" | "published"; createdAt: string };
@@ -76,7 +92,10 @@ function createdMs(row: CourseRow): number {
 export function applyCoursesFilters<T extends CourseRow>(rows: readonly T[], f: CoursesFilters, now: Date): T[] {
   const since = f.created === "any" ? null : now.getTime() - WINDOW_DAYS[f.created] * 24 * 60 * 60 * 1000;
   const kept = rows.filter(
-    (r) => (f.status === "all" || r.status === f.status) && (since === null || createdMs(r) >= since),
+    (r) =>
+      titleMatches(r.title, f.q) &&
+      (f.status === "all" || r.status === f.status) &&
+      (since === null || createdMs(r) >= since),
   );
   if (f.sort === "title") return kept; // already in title order from the read
   const sign = f.sort === "newest" ? -1 : 1;
