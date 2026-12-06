@@ -161,23 +161,23 @@ describe("drag gaps: Clear all", () => {
 
 describe("drag gaps: a drag does not also remove", () => {
   /**
-   * A pointer drag that ends on its own gap (no `over` change): the click the
-   * browser fires after pointerup lands on the chip itself. dnd-kit swallows it
+   * A mouse drag that ends on its own gap (MouseSensor; touch is the TouchSensor's, PLAY-023) (no `over` change): the click the
+   * browser fires after mouseup lands on the chip itself. dnd-kit swallows it
    * (a capture-phase click listener on the document, kept 50 ms after the drag
    * ends), so the word stays.
    */
-  it("a pointer drag past the 5px activation distance, then the trailing click, keeps the word placed", async () => {
+  it("a mouse drag past the 5px activation distance, then the trailing click, keeps the word placed", async () => {
     renderDrag();
     placeAll();
     const red = placedChip("red", 1);
     act(() => {
-      fireEvent.pointerDown(red, { isPrimary: true, button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+      fireEvent.mouseDown(red, { button: 0, clientX: 10, clientY: 10 });
     });
     act(() => {
-      fireEvent.pointerMove(document, { isPrimary: true, clientX: 30, clientY: 10, pointerId: 1 });
+      fireEvent.mouseMove(document, { clientX: 30, clientY: 10 });
     });
     act(() => {
-      fireEvent.pointerUp(document, { isPrimary: true, clientX: 30, clientY: 10, pointerId: 1 });
+      fireEvent.mouseUp(document, { clientX: 30, clientY: 10 });
     });
     fireEvent.click(placedChip("red", 1));
     expect(placedChip("red", 1)).toBeDefined();
@@ -191,9 +191,9 @@ describe("drag gaps: a drag does not also remove", () => {
     renderDrag();
     placeAll();
     const red = placedChip("red", 1);
-    fireEvent.pointerDown(red, { isPrimary: true, button: 0, clientX: 10, clientY: 10, pointerId: 1 });
-    fireEvent.pointerMove(document, { isPrimary: true, clientX: 12, clientY: 10, pointerId: 1 });
-    fireEvent.pointerUp(document, { isPrimary: true, clientX: 12, clientY: 10, pointerId: 1 });
+    fireEvent.mouseDown(red, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseMove(document, { clientX: 12, clientY: 10 });
+    fireEvent.mouseUp(document, { clientX: 12, clientY: 10 });
     fireEvent.click(red);
     expect(bankChip("red")).toBeDefined();
   });

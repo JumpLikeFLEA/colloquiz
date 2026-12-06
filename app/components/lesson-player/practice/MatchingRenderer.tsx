@@ -375,7 +375,7 @@ function DraggableSlotChip({
     id: `slot:${leftId}`,
     disabled: submitted,
   });
-  const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+  const style = { transform: CSS.Translate.toString(transform), touchAction: "manipulation" };
 
   return (
     <button
@@ -454,7 +454,7 @@ function BankChip({
     id: `bank:${rightId}`,
     disabled: submitted,
   });
-  const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+  const style = { transform: CSS.Translate.toString(transform), touchAction: "manipulation" };
 
   return (
     <button

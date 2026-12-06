@@ -238,5 +238,5 @@ function rowClassName({
 }
 
 function dragHandleClassName(): string {
-  return "flex size-11 shrink-0 touch-none items-center justify-center rounded-md text-muted-foreground transition-colors cursor-grab outline-none active:cursor-grabbing hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40";
+  return "flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-md text-muted-foreground transition-colors cursor-grab outline-none active:cursor-grabbing hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-40";
 }

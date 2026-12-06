@@ -4214,3 +4214,14 @@ Appended to in the same commit as the change it records. Referenced from
   gap), and the browser run above covers it. Do not bring back a control that appears inside the
   card to remove one word, do not put Clear all next to Check, and do not add a click guard after
   a drag without a measurement that a click leaks (0288 Decision 5).
+- Drag chips: a swipe scrolls the page, a hold drags (2026-12-06, PLAY-023, docs/decisions/0292),
+  REVISING the 0288 entry's "`touch-action: none`" and 0287's tap-area reasoning for placed chips. On a
+  phone a swipe that starts on a placed gap word, a bank chip, an ordering handle or a matching chip
+  now scrolls the page and leaves every placement as it was; a 200 ms hold then a move still drags.
+  Cause: dnd-kit's `PointerSensor` takes touch pointers, so the sensor hook uses `MouseSensor`, and the
+  draggables carry `touch-action: manipulation` instead of `none`. No visual change. Measured (local
+  stack, Chromium Pixel 7 at 360, `scripts/touch-swipe-local-run.ts`): before, all four swipes captured
+  by the PointerSensor with scrollY unchanged and the card changed; after, TouchSensor, scrollY +45 each,
+  card unchanged; hold control drags on all four; `npm run viewport360` 360/360 and 1280/1280. Not
+  measured: WebKit, a real phone, the sort-bucket renderer in a browser. Do not put `touch-action: none`
+  or a `PointerSensor` back on a lesson chip.

@@ -1,6 +1,6 @@
 import {
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -17,8 +17,11 @@ import {
  * unchanged by this extraction — this hook only removes the copy-paste, not
  * the reasoning:
  *
- * `distance: 5` on `PointerSensor` keeps a plain tap/click from arming a
- * drag. `delay: 200, tolerance: 5` on `TouchSensor` is the touch-scroll
+ * `distance: 5` on `MouseSensor` keeps a plain tap/click from arming a
+ * drag. It is the MouseSensor, not the PointerSensor, on purpose (PLAY-023,
+ * docs/decisions/0292): `PointerSensor.activators` has no `pointerType` check, so a
+ * touch `pointerdown` armed it after 5px, before the TouchSensor's hold, and a swipe
+ * on a chip dragged it instead of scrolling the page. `delay: 200, tolerance: 5` on `TouchSensor` is the touch-scroll
  * answer: a touch has to stay within `tolerance` px for `delay` ms before a
  * drag is armed, so a normal vertical swipe scrolls the page as always and
  * only a deliberate press-and-hold-then-move gesture starts a drag.
@@ -31,7 +34,7 @@ import {
  */
 export function useLessonPlayerSensors(coordinateGetter?: KeyboardCoordinateGetter) {
   return useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } }),
     useSensor(KeyboardSensor, coordinateGetter ? { coordinateGetter } : undefined),
   );

@@ -601,9 +601,9 @@ function GapDropTarget({
 /** A chip already placed at a gap — draggable (to move it), and tappable or
  * Delete / Backspace (to send it back to the bank). Space and Enter belong to
  * dnd-kit's keyboard drag, so removing by keyboard needs keys of its own. No tap-area
- * extension past its box, unlike the empty gap: it carries
- * `touch-action: none`, so a larger hit area would take a scroll that starts
- * near it as a drag (docs/decisions/0287). */
+ * extension past its box, unlike the empty gap: a larger hit area would take a press
+ * near it as a tap on the word (docs/decisions/0287). Its `touch-action` is
+ * `manipulation` (PLAY-023, 0292): a swipe scrolls the page, a 200 ms hold drags. */
 function DraggableChip({
   id,
   text,
@@ -618,7 +618,7 @@ function DraggableChip({
   onRemove: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled: submitted });
-  const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+  const style = { transform: CSS.Translate.toString(transform), touchAction: "manipulation" };
 
   // dnd-kit's own keydown first (it starts a keyboard drag on Space / Enter),
   // then Delete / Backspace, which it ignores. Not while a keyboard drag is
@@ -698,7 +698,7 @@ function BankChip({
   onTap: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id, disabled: submitted });
-  const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+  const style = { transform: CSS.Translate.toString(transform), touchAction: "manipulation" };
 
   return (
     <button

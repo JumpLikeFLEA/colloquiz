@@ -344,7 +344,7 @@ function StatementChip({
     id: statement.id,
     disabled: submitted,
   });
-  const style = { transform: CSS.Translate.toString(transform), touchAction: "none" };
+  const style = { transform: CSS.Translate.toString(transform), touchAction: "manipulation" };
 
   return (
     <div className="flex flex-col gap-1">
