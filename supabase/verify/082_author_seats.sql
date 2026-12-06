@@ -61,6 +61,7 @@ DO $$
 DECLARE
   a  UUID := gen_random_uuid();   -- admin, no seat
   p  UUID := gen_random_uuid();   -- plain user: no seat, no editor row
+  b  UUID := gen_random_uuid();   -- pre-082 editor for the backfill check (seeded, then removed)
   e  UUID := gen_random_uuid();   -- old-style editor: course_editors row, NO seat
   t  UUID := gen_random_uuid();   -- seated teacher, open-ended, no course yet
   tl UUID := gen_random_uuid();   -- seated teacher whose seat has lapsed
@@ -75,8 +76,6 @@ DECLARE
   v_res TEXT;
   v_exp TIMESTAMPTZ;
   v_exp2 TIMESTAMPTZ;
-  v_unseeded_holders INTEGER;
-  v_unseeded_unseated INTEGER;
   v_long TEXT := repeat('x', 1001);
 BEGIN
   INSERT INTO auth.users (id, aud, role, email) VALUES
@@ -95,23 +94,37 @@ BEGIN
   UPDATE profiles SET display_name = 'Handle TM', full_name = 'Real Name TM' WHERE id = tm;
   UPDATE profiles SET deleted_at = now() WHERE id = td;
 
-  -- The backfill ran when 082 was applied, before this script. Its evidence:
-  -- every non-deleted course_editors holder that this script did NOT seed has
-  -- a seat, and there are such holders (an empty set would prove nothing).
-  SELECT count(DISTINCT ce.user_id) INTO v_unseeded_holders
-    FROM course_editors ce JOIN profiles pr ON pr.id = ce.user_id
-   WHERE pr.deleted_at IS NULL;
-  PERFORM pg_temp.check_eq('backfill: there are course_editors holders to check (guards an empty set)',
-    (v_unseeded_holders > 0)::text, 'true');
-  SELECT count(DISTINCT ce.user_id) INTO v_unseeded_unseated
-    FROM course_editors ce JOIN profiles pr ON pr.id = ce.user_id
-   WHERE pr.deleted_at IS NULL
-     AND NOT EXISTS (SELECT 1 FROM author_seats s WHERE s.user_id = ce.user_id);
-  PERFORM pg_temp.check_eq('backfill: every existing editor holds a seat', v_unseeded_unseated::text, '0');
-  PERFORM pg_temp.check_eq('backfill: those seats are open-ended teacher seats',
-    (SELECT count(*)::text FROM author_seats s
-      WHERE s.user_id IN (SELECT user_id FROM course_editors)
-        AND (s.kind <> 'teacher' OR s.expires_at IS NOT NULL)), '0');
+  -- Backfill (082 section 6). Whether a given database was backfilled depends
+  -- on when 082 reached it, and an editor granted later may legitimately hold
+  -- no seat (grant_course_editor, 029, is admin-only and checks no seat;
+  -- docs/decisions/0227 "Someone else"), so existing rows prove nothing here
+  -- (OPS-054). The check seeds its own pre-082 editor `b` (no seat, a grant a
+  -- year old) and a non-editor `p`, re-runs the backfill INSERT copied from
+  -- 082 section 6, and asserts the outcome. If section 6 changes, change this
+  -- copy with it. The seeded set is never empty, so the check cannot pass on
+  -- nothing.
+  INSERT INTO auth.users (id, aud, role, email) VALUES (b, 'authenticated', 'authenticated', 'b-' || b || '@verify.test');
+  INSERT INTO courses (slug, title, level, status) VALUES ('v82-b', 'Backfill course', 'A2', 'draft')
+    RETURNING id INTO v_course;
+  INSERT INTO course_editors (course_id, user_id, granted_by, granted_at)
+    VALUES (v_course, b, a, now() - interval '1 year');
+  PERFORM pg_temp.check_eq('backfill: seeded pre-082 editor starts with no seat',
+    (SELECT count(*)::text FROM author_seats WHERE user_id = b), '0');
+  INSERT INTO author_seats (user_id, kind, public_name, expires_at, notes, granted_by)
+  SELECT p2.id, 'teacher', COALESCE(NULLIF(left(btrim(p2.display_name), 80), ''), 'Teacher'), NULL, NULL, NULL
+  FROM profiles p2
+  WHERE p2.deleted_at IS NULL
+    AND p2.id IN (SELECT ce.user_id FROM course_editors ce)
+  ON CONFLICT (user_id) DO NOTHING;
+  PERFORM pg_temp.check_eq('backfill: the pre-082 editor now holds a seat',
+    (SELECT count(*)::text FROM author_seats WHERE user_id = b), '1');
+  PERFORM pg_temp.check_eq('backfill: that seat is an open-ended teacher seat',
+    (SELECT count(*)::text FROM author_seats WHERE user_id = b AND kind = 'teacher' AND expires_at IS NULL), '1');
+  PERFORM pg_temp.check_eq('backfill: a non-editor gets no seat',
+    (SELECT count(*)::text FROM author_seats WHERE user_id = p), '0');
+  -- b's seat and course are removed so the checks below see the seeded state they expect.
+  DELETE FROM author_seats WHERE user_id = b;
+  DELETE FROM course_editors WHERE user_id = b;
 
   -- Seed: an old-style editor with no seat (a co-editor an admin granted later),
   -- a seated open-ended teacher, a seated teacher whose seat has lapsed.
