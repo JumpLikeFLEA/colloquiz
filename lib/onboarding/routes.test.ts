@@ -57,7 +57,9 @@ const BRANCH_TABLE: readonly [BranchKey, "A2" | "B1", number, string][] = [
   ["3F", "B1", 4, "how-to-gossip-in-english"],
 ];
 
-// The spec's "(file)" and "(live)" courses, plus tricky-pairs (authored/courses/tricky-pairs.json).
+// The spec's "(file)" and "(live)" courses, plus tricky-pairs (authored/courses/tricky-pairs.json)
+// and three courses imported after the spec: new-year-new-me, your-suitcase-flew-without-you and
+// one-star (each authored/courses/<slug>.json).
 const FILE_SLUGS = new Set([
   "no-way",
   "fine-thanks-and-you",
@@ -65,6 +67,9 @@ const FILE_SLUGS = new Set([
   "talking-about-nothing",
   "groundhog-day",
   "what-happened-last-night",
+  "new-year-new-me",
+  "your-suitcase-flew-without-you",
+  "one-star",
   "tricky-pairs",
   "songs-enjoy-the-silence",
   "songs-in-the-end",
