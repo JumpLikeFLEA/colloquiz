@@ -140,9 +140,9 @@ export function CatalogueBrowser({
       {shown.length === 0 ? (
         <p className={`${PAPER_EMPTY_BOX_CLASS} p-6 text-center text-sm text-muted-foreground`}>{t.filters.noMatch}</p>
       ) : (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-5">
           {shown.map((course) => (
-            <CourseCard key={course.slug} course={course} lang={lang} topics={topics} selectedTopics={selection.topics} />
+            <CourseCard key={course.slug} course={course} lang={lang} topics={topics} selectedTopics={selection.topics} compact />
           ))}
         </div>
       )}

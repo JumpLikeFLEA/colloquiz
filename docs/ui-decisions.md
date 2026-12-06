@@ -4225,3 +4225,19 @@ Appended to in the same commit as the change it records. Referenced from
   card unchanged; hold control drags on all four; `npm run viewport360` 360/360 and 1280/1280. Not
   measured: WebKit, a real phone, the sort-bucket renderer in a browser. Do not put `touch-action: none`
   or a `PointerSensor` back on a lesson chip.
+- Catalogue: three columns from `lg` (2026-12-06, ad hoc, owner: "cards look too large, 3 in a
+  row, maybe 20% smaller, keep the description uncut"), REVISING the 2026-11-28 "Catalogue cards span
+  the column" entry's two-column `lg` grid (its phone and `sm` card stand). `/courses`' grid is
+  `lg:grid-cols-3 lg:gap-5`, and `CatalogueBrowser` passes `CourseCard` a new `compact` prop, which
+  from `lg` only sets `lg:p-3 lg:gap-3`, the title `lg:text-lg`, the summary `lg:text-sm` with
+  `lg:line-clamp-7`, the lessons line `lg:text-xs` and "Open course" `lg:text-sm`; `sizes` gives
+  310px at `lg`. The landing's dino stage does not pass it and is unchanged. Seven lines is what the
+  200-character subtitle cap takes at this width (measured: the 200-character summary is 7 lines),
+  so no current summary is cut. Existing classes and tokens; no new colours. Measured (`npm run dev`
+  against hosted, read only, Edge, the 10 listed courses): at 1280 and 1440 cards 317 px wide
+  (were ~484), cover 289x163, rows 435 / 445 / 486 / 450 px, 3 per row, 0 summaries clipped (2 at a
+  six-line clamp before raising it to 7); `scrollWidth/innerWidth` 1280/1280, 1440/1440, 360/360
+  (EN and RU), and 360 unchanged (card 328 px, 0 clipped). Not measured: dark mode, a phone,
+  `npm run budget:local`. Pre-existing and left alone: from `sm` to `lg` (the one-column horizontal
+  card) the `sm:line-clamp-4` cuts 8 of 10 summaries at 768. Do not raise the clamp below 7 at `lg`
+  without lowering the subtitle cap.

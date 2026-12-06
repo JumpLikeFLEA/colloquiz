@@ -24,7 +24,9 @@ import { catalogueCopy } from "./courses/catalogueCopy";
  * (lib/courseCover.ts), so it is never cropped, and the summary is shown in
  * full (it is at most 200 characters; the `sm` clamp is only a safety net).
  * This replaced the 80px square cover beside the text on a phone and the
- * three-column grid of ~315px cards (now ~486px at `lg`).
+ * three-column grid of ~315px cards (then ~486px at `lg`). On /courses the grid is three
+ * columns again from `lg` (owner, 2026-12-06: the two-column cards read too large), with
+ * `compact` type so the summary still fits uncut in ~315px (the 200-character cap needs seven lines; the clamp is seven).
  *
  * A course with no cover gets a tile showing its level (0078) instead of the
  * grey "no cover" caption, which read as a broken image in a grid of real
@@ -38,12 +40,16 @@ export function CourseCard({
   lang,
   topics = [],
   selectedTopics = [],
+  compact = false,
 }: {
   course: CatalogueCourse;
   lang: SurfaceLang;
   /** The active topics, for the labels (SHELL-041). */
   topics?: CatalogueTopic[];
   selectedTopics?: string[];
+  /** The /courses grid's three-column card from `lg` (2026-12-06): tighter padding and smaller
+   * type there; below `lg` it is the wide card. The landing's dino stage leaves it off. */
+  compact?: boolean;
 }) {
   const t = catalogueCopy[lang];
   const courseTopics = cardTopics(course.topics, topics, selectedTopics);
@@ -57,7 +63,7 @@ export function CourseCard({
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="group flex flex-col gap-4 rounded-2xl border-2 border-ink bg-card p-3 shadow-offset outline-none transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--offset-shadow)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:flex-row sm:gap-5 sm:p-4 lg:flex-col lg:gap-4"
+      className={`group flex flex-col gap-4 rounded-2xl border-2 border-ink bg-card p-3 shadow-offset outline-none transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_var(--offset-shadow)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:flex-row sm:gap-5 sm:p-4 lg:flex-col ${compact ? "lg:gap-3 lg:p-3" : "lg:gap-4"}`}
     >
       <div className="relative aspect-video w-full flex-none overflow-hidden rounded-xl border-2 border-ink bg-muted sm:w-2/5 sm:self-start lg:w-full">
         {course.coverImageUrl ? (
@@ -66,7 +72,7 @@ export function CourseCard({
             alt=""
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            sizes="(min-width: 1024px) 470px, (min-width: 640px) 40vw, 100vw"
+            sizes={compact ? "(min-width: 1024px) 310px, (min-width: 640px) 40vw, 100vw" : "(min-width: 1024px) 470px, (min-width: 640px) 40vw, 100vw"}
           />
         ) : (
           <div className="grid-paper relative flex h-full items-center justify-center overflow-hidden bg-brand-subtle">
@@ -87,11 +93,15 @@ export function CourseCard({
             </span>
           )}
         </div>
-        <h3 className="break-words font-display text-lg font-extrabold leading-snug tracking-tight text-foreground sm:text-xl">
+        <h3 className={`break-words font-display text-lg font-extrabold leading-snug tracking-tight text-foreground sm:text-xl${compact ? " lg:text-lg" : ""}`}>
           {course.title}
         </h3>
         {course.subtitle && (
-          <p className="break-words text-sm text-muted-foreground sm:line-clamp-4 sm:text-base">{course.subtitle}</p>
+          <p
+            className={`break-words text-sm text-muted-foreground sm:line-clamp-4 sm:text-base${
+              compact ? " lg:line-clamp-7 lg:text-sm" : ""
+            }`}
+          >{course.subtitle}</p>
         )}
         {courseTopics.length > 0 && (
           <ul className="mt-auto flex flex-wrap gap-1.5 pt-2">
@@ -109,12 +119,15 @@ export function CourseCard({
         )}
         <div className={`${courseTopics.length > 0 ? "" : "mt-auto "}flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2`}>
           {meta && (
-            <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+            <p className={`flex items-center gap-1.5 text-sm font-medium text-muted-foreground${compact ? " lg:text-xs" : ""}`}>
               <BookOpen className="size-4 shrink-0" aria-hidden="true" />
               {meta}
             </p>
           )}
-          <span className="ml-auto inline-flex items-center gap-1 font-semibold text-brand-text" aria-hidden="true">
+          <span
+            className={`ml-auto inline-flex items-center gap-1 font-semibold text-brand-text${compact ? " lg:text-sm" : ""}`}
+            aria-hidden="true"
+          >
             {t.openCourse}
             <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
           </span>
