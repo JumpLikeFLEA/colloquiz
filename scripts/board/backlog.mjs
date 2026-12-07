@@ -6765,6 +6765,169 @@ export const CARDS = [
     notes:
       'From docs/decisions/0288 ("Proposed card"); kept out of that change as scope growth. The sensor hook is shared by ordering, matching and drag gaps (docs/decisions/0032, 0040), so a change reaches all three.',
   },
+
+  // ------------------------------------------------------------ lava.top ---
+  // From the "lava.top integration plan — technical (internal)" doc
+  // (https://claude.ai/artifact/SitXA7of8fnreBNzuYfsH8, "Proposed board cards"),
+  // 2026-12-07. Owner put them in M4. PAY-002 (pricing) is the plan's second
+  // card and already exists; it is not edited here. Phase 1 (manual sales) needs
+  // no card: it uses PAY-001's link and the existing grant and invite flows.
+  {
+    key: 'PAY-003',
+    title: 'Decision: adopt lava.top as the payment rail',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'decision',
+    rank: 4320,
+    dependsOn: [],
+    goal:
+      'docs/handoff.md "Payments" leaves the Russia-resident gap deliberately unsolved and parks a merchant of record (Polar or Paddle) for self-serve sales. ' +
+      'The lava.top plan (technical doc, "Scope and working assumptions" and decision D1) proposes lava.top instead: buyers pay in RUB (Russian cards, SBP) or EUR/USD (foreign cards, PayPal, wallets), the app opens the course from a confirmed payment, and proceeds are withdrawn in USDT. ' +
+      'lava.top is a payment agent, not a merchant of record (assumption, to be confirmed in OPS-056), so the seller keeps the tax and consumer-law duties. This reverses a written rule, so it is the owner\'s decision.',
+    acceptance: [
+      'The options are laid out with evidence: lava.top as planned; the parked merchant of record; staying with payment outside the app (handoff "First paid course"). For each: who can pay (Russia-resident buyers included or not), who carries VAT, fees, and payout route to a Serbian seller.',
+      'The owner\'s call (D1) is recorded in docs/decisions/NNNN-lava-payments.md, and docs/handoff.md "Payments" is updated in the same commit.',
+      'Buyer-side crypto stays out of scope, stated as such (the plan found no lava.top page offering it; UNCONFIRMED until OPS-056 Q9).',
+    ],
+    notes: 'A decision card: it returns to chat (CLAUDE.md). Plan doc: https://claude.ai/artifact/SitXA7of8fnreBNzuYfsH8 (D1).',
+  },
+  {
+    key: 'OPS-056',
+    title: 'lava.top account set up and Phase 0 questions answered in writing',
+    milestone: 'M4',
+    epic: 'OPS',
+    type: 'task',
+    rank: 4330,
+    dependsOn: ['PAY-003'],
+    goal:
+      'Phase 0 of the lava.top plan: open the creator account under the legal seller, pass KYC, and get lava support\'s written answers (Telegram @lava_sup_bot, support@lava.top) to the plan\'s nine questions. ' +
+      'Three can stop the plan: Q1 (can a Serbian resident register, pass KYC and withdraw USDT), Q2 (blocked buyer countries) and Q3 (payout timing: "same day, up to 5 working days" on the help page vs "15 business days" in the terms). ' +
+      'Q4-Q9: an order reference echoed in the webhook, a refund API, a test mode, current webhook source IPs, a webhook secret or signature, and whether buyers can pay in crypto. Owner work: a session cannot register an account or pass KYC.',
+    acceptance: [
+      'Q1 to Q9 each have a written answer from lava, kept (quoted, with date and channel) in the PAY-003 decision file; a "no" to Q1 stops the plan and is reported, not worked around.',
+      'Creator account registered under the seller that invoices and pays tax; KYC passed; 2FA on.',
+      'One product per paid course in the lava cabinet, with offers in RUB, EUR and USD at the prices PAY-002 set.',
+      'An API key created and stored only as a Vercel secret (LAVA_API_KEY); never printed, committed or pasted into a comment.',
+      'The full API reference (https://gate.lava.top/docs) read signed in, and the invoice, read-back and webhook fields the plan marks UNCONFIRMED written down in the decision file.',
+    ],
+    notes: 'Plan doc "Phase 0". KYC is asked after at least 3 real sales and takes up to 7 working days (lava help, per the plan).',
+  },
+  {
+    key: 'OPS-057',
+    title: 'Decision: adviser review of VAT, USDT and the withdrawal right before the first lava sale',
+    milestone: 'M4',
+    epic: 'OPS',
+    type: 'decision',
+    rank: 4340,
+    dependsOn: ['PAY-003'],
+    goal:
+      'With a payment agent instead of a merchant of record, the seller carries tax and consumer-law duties (plan doc, "Legal, tax and docs changes", decision D6). ' +
+      'Open questions, assumptions not findings: EU VAT on digital services sold to EU consumers by a non-EU seller (likely non-Union OSS from the first euro); Serbian tax on sales through a Cyprus agent and on USDT received; whether Serbia\'s digital-asset law lets the business hold USDT itself; sanctions checks when selling to Russian residents in RUB; the EU 14-day withdrawal right for digital content and the consent wording at checkout.',
+    acceptance: [
+      'Each question has the adviser\'s answer, recorded (D6) in the lava decision file, with who answered and when; anything unanswered is listed as open.',
+      'The checkout consent wording for EU buyers (access starts now, so the withdrawal right ends once the course is opened) is supplied, in EN and RU.',
+      'How USDT is held and converted (own wallet or a licensed provider) is decided, and the bookkeeping routine in the plan ("Payouts in USDT and bookkeeping") is confirmed or corrected.',
+    ],
+    notes: 'A decision card: the owner and an adviser decide; it blocks the first real sale (OPS-058), not the build.',
+  },
+  {
+    key: 'PAY-004',
+    title: 'Payments schema: course offers, orders, webhook events and their service-role functions',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4350,
+    dependsOn: ['OPS-056'],
+    goal:
+      'Plan doc "Data model and migration": one migration adds course_offers (public read of the active price per course and currency), payment_orders (the buyer reads only their own rows) and payment_events (no grants), and four SECURITY DEFINER functions granted to service_role only: create_payment_order, attach_lava_invoice, record_lava_payment, record_lava_reversal. ' +
+      'course_entitlements stays the only thing access reads: its source CHECK already allows \'purchase\' and source_ref (041) takes the order id, and _lesson_access_at already requires revoked_at IS NULL (058). ' +
+      'Order status: created -> pending -> paid, or failed / cancelled; paid -> refunded, partially_refunded or charged_back; transitions checked in SQL, an out-of-order event stored and applied when it becomes valid. Refund and chargeback effect on access per D5 (recommended: both set revoked_at). Schema change: stop and ask at the plan.',
+    acceptance: [
+      'A migration (next free number, re-derived) adds the three tables and four functions as in the plan; nothing granted to anon or authenticated beyond the two reads; record_lava_payment refuses an amount or currency that does not match the order, and turns an existing teacher grant row into a purchase so "Close access" (087) cannot remove it.',
+      'delete_my_account is re-emitted from its latest body: it nulls payment_orders.user_id and the receipt email and keeps amount, currency and dates; lib/accountExport.ts gains the user\'s orders, with a test.',
+      'supabase/verify/NNN_lava_payments.sql (seeds in a transaction, ends in ROLLBACK, positive control beside every denial) shows: a learner cannot write any of the three tables and reads only their own order; a payment opens a paid lesson in course_lesson_states that was closed before; a duplicate payment leaves one entitlement; a mismatched amount opens nothing; a reversal revokes only the entitlement its order created; a refund before its payment is applied once the payment lands; deletion keeps the order\'s amount and dates. One PASS line.',
+      'Every earlier verify script for a re-emitted function or touched table prints PASS again (incl. 119_profiles_no_reinsert); re-applying the migration is shown safe.',
+      'Applied to hosted only through the hosted-apply gate; the verify script prints PASS there with no seeded row left; CLAUDE.md "Latest applied" updated.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes: 'Full protocol: entitlement and payments. Plan doc "Verification protocol" lists the SQL checks.',
+  },
+  {
+    key: 'PAY-005',
+    title: 'lava client and webhook route: a course opens only after the invoice is read back',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4360,
+    dependsOn: ['PAY-004'],
+    goal:
+      'Plan doc "Webhook handling in detail": lava\'s webhooks carry no signature, so the route app/api/payments/lava/webhook/route.ts (Node runtime, POST, no session) checks a shared secret (X-Api-Key or Basic, per OPS-056 Q8) against LAVA_WEBHOOK_SECRET in constant time, stores the delivery with a dedupe key, and for payment.success reads the invoice back from lava with LAVA_API_KEY before calling record_lava_payment. ' +
+      'Pure modules: lib/payments/lava/webhook.ts parses both published payload shapes (flat camelCase payment events; wrapped snake_case refund.success and chargeback.initiated), lib/payments/lava/client.ts builds invoice requests and reads responses. lava retries up to 20 times and does not keep order, so the route answers 2xx within 10 seconds. Ships behind PAYMENTS_MODE, off unless set to on (the COURSE_IMPORT_MODE pattern).',
+    acceptance: [
+      'A forged delivery (wrong or missing secret) gets 401 and stores nothing; a positive control with the right secret is stored.',
+      'A duplicate delivery returns 200 and changes nothing; an out-of-order refund is stored and applied once its payment lands; a payment.success whose read-back says unpaid, or whose amount or currency differ, opens nothing.',
+      'refund.success and chargeback.initiated call record_lava_reversal; payment.failed marks the order failed; unknown events are stored and ignored.',
+      'Vitest covers both payload shapes, the dedupe key, unknown events and the client against recorded fixtures; field names the plan marks UNCONFIRMED are taken from OPS-056\'s written answers, not guessed.',
+      'Secrets live only in Vercel env and the server; none reaches the browser or a log line.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'PAY-006',
+    title: 'Checkout and return pages on the English surface',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4370,
+    dependsOn: ['PAY-005'],
+    goal:
+      'Plan doc "Checkout UX on the English surface": a signed-in buyer (signed out goes to /login?next=) opens /courses/[courseSlug]/buy (EN/RU with the saved choice, paper look) from the course hero or the paid-lesson card, picks "Russian card or SBP" (RUB) or "Foreign card, PayPal, Apple Pay" (EUR/USD), confirms a receipt email (required for a Telegram account with no email) and, for EU buyers, the consent line from OPS-057. ' +
+      'A form POST to /api/payments/lava/checkout creates the order and the lava invoice, stores the invoice id, and 303s to lava. The return page /courses/[courseSlug]/purchase?order=<id> reads the buyer\'s own order from our database (paid / pending / failed or cancelled), never lava\'s redirect status. Entry points are plain links, so no route\'s client JS grows.',
+    acceptance: [
+      'npm run e2e against a local stub of lava\'s API (invoice, read-back, webhook sender): buy, pay, return, open the lesson; refund, lose access; at 360px in WebKit and Chromium.',
+      'npm run viewport360 on the checkout and return pages in every state, EN and RU, with scrollWidth/innerWidth printed.',
+      'npm run budget:local before and after: the course page and the free lesson stay within their budgets; new routes get budget rows.',
+      'lava\'s checkout origin added to form-action in the report-only CSP (next.config.ts) once the first invoice shows it.',
+      'The checkout page in the Instagram and Telegram in-app browsers is tested on a device, or written down as not measured; where it fails, the existing in-app notice (lib/inAppBrowser.ts) shows.',
+      'docs/ui-decisions.md entries for the checkout and return pages; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'PAY-007',
+    title: 'lava reconcile cron and Studio Sales page',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4380,
+    dependsOn: ['PAY-005'],
+    goal:
+      'Plan doc "Webhook handling" and "Checkout UX": a daily cron, app/api/cron/lava-reconcile (the voice-analysis-sweep pattern), reads back every order still pending after one hour and every order paid in the last 7 days, applies what lava reports and logs any mismatch, so a lost webhook only delays access. ' +
+      'Studio, admin only: a Sales page (orders with status, course, amount, date, buyer) and a per-course price editor writing course_offers; a linked learner\'s Course access shows "Purchased".',
+    acceptance: [
+      'A payment whose webhook was never delivered is applied by the cron run (local stub), and a second run changes nothing; a mismatch is logged and opens nothing.',
+      'The Sales page lists every order for an admin and is Studio\'s 404 for anyone else; the price editor writes course_offers through a server route, refused for a non-admin.',
+      'Measured at 360px (`npm run viewport360`) with orders in each status; docs/ui-decisions.md entry.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'OPS-058',
+    title: 'lava payments: legal revision, live pilot and go-live',
+    milestone: 'M4',
+    epic: 'OPS',
+    type: 'task',
+    rank: 4390,
+    dependsOn: ['PAY-002', 'OPS-056', 'OPS-057', 'PAY-004', 'PAY-005', 'PAY-006', 'PAY-007'],
+    goal:
+      'Plan doc "Legal, tax and docs changes" and "Verification protocol": before PAYMENTS_MODE goes on in production, the legal pages say what a sale is and what goes to lava, and a live pilot proves the path with real money. Same shape as the voice-analysis go-live (OPS-026, OPS-027).',
+    acceptance: [
+      'docs/release/legal/subprocessors.md adds LAVALANE LTD (Cyprus) and the processors it names; privacy-policy.md says what goes to lava, why and how long orders are kept; terms-of-service.md gains sale terms, prices, refunds and the withdrawal right, with the terms version bumped (npm run check guards it).',
+      'Live pilot: one hidden test course bought by the owner in RUB and in EUR with real cards, then refunded from the cabinet; each webhook recorded as it arrived, and the time from payment to access printed.',
+      'PAYMENTS_MODE set to on in production by the owner, and its state recorded.',
+      'docs/handoff.md "Payments" describes what is live.',
+    ],
+    notes: 'Production switch and real payments: the owner does them; a session prepares and records.',
+  },
 ];
 
 export function rankOf(key) {
