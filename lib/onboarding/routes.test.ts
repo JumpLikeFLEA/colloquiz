@@ -59,7 +59,7 @@ const BRANCH_TABLE: readonly [BranchKey, "A2" | "B1", number, string][] = [
 
 // The spec's "(file)" and "(live)" courses, plus tricky-pairs (authored/courses/tricky-pairs.json)
 // and three courses imported after the spec: new-year-new-me, your-suitcase-flew-without-you and
-// one-star (each authored/courses/<slug>.json).
+// one-star (each authored/courses/<slug>.json), and ten more imported on 2026-12-07.
 const FILE_SLUGS = new Set([
   "no-way",
   "fine-thanks-and-you",
@@ -77,6 +77,16 @@ const FILE_SLUGS = new Set([
   "songs-the-kids-arent-alright",
   "songs-boulevard-of-broken-dreams",
   "songs-lonely-day",
+  "conspiracy-theory",
+  "drama-queen",
+  "explain-your-job-to-grandma",
+  "houston-we-have-a-problem",
+  "how-long-have-you-been-seventeen",
+  "how-to-gossip-in-english",
+  "just-smile-and-wave",
+  "never-have-i-ever",
+  "pineapple-on-pizza",
+  "sauce-on-the-side",
 ]);
 
 const allCourses = Object.values(PACKAGES).flatMap((p) => p.courses.map((c) => ({ pkg: p.key, ...c })));

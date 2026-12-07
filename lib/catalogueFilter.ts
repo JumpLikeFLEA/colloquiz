@@ -68,7 +68,8 @@ export function parseSelection(
 export function serializeSelection(s: FilterSelection, topics: readonly CatalogueTopic[]): string {
   const order = new Map([...topics].sort(byPosition).map((t, i) => [t.code, i]));
   const parts: string[] = [];
-  if (s.levels.length) parts.push(`level=${CEFR_LEVELS.filter((l) => s.levels.includes(l)).join(",")}`);
+  // Encoded: "B1+" written raw would read back as "B1 " ("+" is a space in a query string).
+  if (s.levels.length) parts.push(`level=${CEFR_LEVELS.filter((l) => s.levels.includes(l)).map(encodeURIComponent).join(",")}`);
   if (s.topics.length) {
     const sorted = [...new Set(s.topics)].sort((a, b) => (order.get(a) ?? 1e9) - (order.get(b) ?? 1e9));
     parts.push(`topic=${sorted.join(",")}`);

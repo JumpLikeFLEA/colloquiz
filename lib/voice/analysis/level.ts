@@ -5,12 +5,13 @@ import { MAX_ERRORS, type VoiceAnalysisInstruction } from "./schema";
 /**
  * The level an analysis is pitched at (docs/decisions/0261 Decision 7). The instructions are
  * written for A2, B1 and B2, the audience's range (docs/handoff.md, "Audience and language"),
- * so a course outside it is pitched at the nearest end: A1 as A2, C1 and C2 as B2.
+ * so a course outside it is pitched at the nearest end: A1 as A2, C1 and C2 as B2. B1+ is pitched at
+ * B1 (docs/decisions/0294): the lenient side, so B2's stricter bar never meets a B1+ learner.
  */
 export const ANALYSIS_LEVELS = ["A2", "B1", "B2"] as const;
 export type AnalysisLevel = (typeof ANALYSIS_LEVELS)[number];
 
-const MAP: Record<CefrLevel, AnalysisLevel> = { A1: "A2", A2: "A2", B1: "B1", B2: "B2", C1: "B2", C2: "B2" };
+const MAP: Record<CefrLevel, AnalysisLevel> = { A1: "A2", A2: "A2", B1: "B1", "B1+": "B1", B2: "B2", C1: "B2", C2: "B2" };
 
 /** `courses.level` to the analysis level. Anything that is not a CEFR level (a failed read) gives null. */
 export function analysisLevel(courseLevel: unknown): AnalysisLevel | null {

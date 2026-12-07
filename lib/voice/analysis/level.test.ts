@@ -11,8 +11,11 @@ describe("analysisLevel (0261 Decision 7)", () => {
     expect(analysisLevel("C1")).toBe("B2");
     expect(analysisLevel("C2")).toBe("B2");
   });
+  it("pitches B1+ at B1 (0294)", () => {
+    expect(analysisLevel("B1+")).toBe("B1");
+  });
   it("gives null for anything that is not a CEFR level", () => {
-    for (const v of [null, undefined, "", "b1", "B3", 2]) expect(analysisLevel(v)).toBeNull();
+    for (const v of [null, undefined, "", "b1", "b1+", "B1 ", "B3", 2]) expect(analysisLevel(v)).toBeNull();
   });
 });
 

@@ -4309,3 +4309,21 @@ Appended to in the same commit as the change it records. Referenced from
   - Every step 360/360 with `main` 360/360 at 360, and 1280/1280 with `main` 1024/1024 at 1280.
 
   Not measured: dark mode, a phone's keyboard "search" key.
+- B1+ level (2026-12-07, ad hoc, owner, docs/decisions/0294). A course may be B1+, between B1 and B2.
+  - The catalogue's Level group gains a "B1+" chip between B1 and B2, shown only while some course
+    carries it, like every chip.
+  - The course card's yellow level pill and the course hero read "B1+".
+  - Studio's level selects (course editor, New course, import form) list it between B1 and B2.
+  - The filter link is `?level=B1%2B`.
+  - No new classes or tokens.
+
+  Measured (local stack, `npm run dev`, one published course set to B1+ and restored after):
+  - `npm run viewport360` 360/360 on `/courses?level=B1%2B` and on the course page; 1280/1280 on
+    `/courses?level=B1%2B`.
+  - In Edge at 360: the chip read "B1+ 1" and was unpressed. A tap pressed it and set
+    `?level=B1%2B`, leaving 1 card. After a reload it was still pressed.
+
+  Not measured: the Studio selects in a browser (they list `CEFR_LEVELS`; saving B1+ through
+  `update_course` is in `supabase/verify/122`), dark mode, a phone.
+
+  Do not write a level into the filter URL unencoded.

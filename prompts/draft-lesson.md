@@ -112,7 +112,7 @@ The assembled file (the maintainer builds it from your turns):
   "subtitle": "...",           // optional
   "topics": ["songs"],         // optional; codes from Studio's Topics page. Absent leaves the course's topics as they are
   "description": "...",        // optional, may contain \n paragraph breaks
-  "level": "A1"|"A2"|"B1"|"B2"|"C1"|"C2",
+  "level": "A1"|"A2"|"B1"|"B1+"|"B2"|"C1"|"C2",
   "status": "draft",
   "lessons": [
     {
@@ -143,7 +143,7 @@ the file fails validation.
   existing lesson creates a duplicate lesson on import. Otherwise derive a
   stable, descriptive slug from the section's content (not from a section
   letter like "section-a").
-- `level`: exactly one of `A1 A2 B1 B2 C1 C2` (CEFR), from the PDF or the
+- `level`: exactly one of `A1 A2 B1 B1+ B2 C1 C2` (CEFR, plus B1+ between B1 and B2), from the PDF or the
   opening message, never guessed — if neither states it, ask before drafting.
 - `status`: always `"draft"` — this file never publishes a course.
 - `estimatedMinutes`: the PDF's own stated time for the section (sum them

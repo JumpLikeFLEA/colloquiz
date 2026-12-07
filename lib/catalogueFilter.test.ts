@@ -40,7 +40,7 @@ describe("parseSelection", () => {
     });
   });
   it("drops unknown values, duplicates and wrong case", () => {
-    expect(parseSelection({ level: "a2,A2,A2,Z9,B1+", topic: "songs,songs,nope,SONGS", price: "FREE,cheap" }, TOPICS)).toEqual({
+    expect(parseSelection({ level: "a2,A2,A2,Z9,b1+,B1 +", topic: "songs,songs,nope,SONGS", price: "FREE,cheap" }, TOPICS)).toEqual({
       levels: ["A2"],
       topics: ["songs"],
       prices: [],
@@ -60,6 +60,13 @@ describe("serializeSelection", () => {
     const s = parseSelection({ level: "B1,A2", topic: "conversational,songs" }, TOPICS);
     const q = serializeSelection(s, TOPICS);
     expect(q).toBe("level=A2,B1&topic=songs,conversational");
+    expect(parseSelection(Object.fromEntries(new URLSearchParams(q)), TOPICS)).toEqual(s);
+  });
+  it("round-trips B1+ through a real query string (0294)", () => {
+    const s = parseSelection({ level: "B2,B1+,B1" }, TOPICS);
+    expect(s.levels).toEqual(["B1", "B1+", "B2"]);
+    const q = serializeSelection(s, TOPICS);
+    expect(q).toBe("level=B1,B1%2B,B2");
     expect(parseSelection(Object.fromEntries(new URLSearchParams(q)), TOPICS)).toEqual(s);
   });
   it("is empty for nothing picked", () => {
