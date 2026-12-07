@@ -550,29 +550,34 @@ most. Do not build a placeholder landing page.
 
 - **Stripe does not support businesses in Serbia.** This is settled, not worth
   re-researching.
-- The route is a **merchant of record** — the MoR is the seller, so Stripe
-  Payments need not be available here; payouts reach Serbia through Stripe
-  Connect Express. Polar and Paddle are the two candidates; the choice is an
-  M3 `type:decision` card.
-- An MoR also absorbs EU VAT liability, which matters for an audience spread
-  across the EU.
-- **Russia-resident learners cannot pay through this rail at all** — every MoR
-  blocks sanctioned countries. This is a known gap, deliberately unsolved in
-  v1, and must not be papered over with a half-built alternative rail.
+- **The rail is lava.top (owner, 2026-12-07, PAY-003, docs/decisions/0293).**
+  Buyers pay on lava; the app opens a course only from a payment it has
+  confirmed with lava; proceeds are withdrawn in USDT. Paddle, Polar and
+  Patreon are out of scope, not parked: the earlier merchant-of-record route
+  is withdrawn. Whether a Serbian resident can register, pass KYC and withdraw
+  is OPS-056 Q1; a "no" reopens this.
+- **lava is a payment agent, not a merchant of record** (assumption until
+  OPS-056). The seller carries EU VAT and consumer-law duties (the 14-day
+  withdrawal right, checkout consent), decided with an adviser before the
+  first real sale (OPS-057).
+- **EUR and USD only, no roubles for now.** lava can take RUB (Russian cards,
+  SBP); that stays a future option for a later owner decision. Until then a
+  learner who can pay only with a Russian-issued card cannot buy, which is the
+  same Russia-resident gap as before, now closable rather than unsolvable. Do
+  not add another rail to close it.
+- Buyer-side crypto is out of scope (no lava page offers it; UNCONFIRMED until
+  OPS-056 Q9).
 - Ship free before paid. M2 precedes M3 so a launch does not depend on a
   payment provider approving a Serbian entity.
 
-**First paid course: payment outside the app (owner, 2026-10-07).** The
-partner collects payment through Patreon or a similar service. Access is
-recorded by hand: a claim of an invite link she sends writes one
-`run_enrolments` row (run, learner, tier); a refund or chargeback sets that
-row's `revoked_at`. `course_entitlements` (`source = 'grant'`) is kept for
-comps, test accounts and future self-serve sales, and a grant on a cohort
-course opens every lesson regardless of the schedule. No
-checkout, webhook or provider script ships for it. Russian-issued cards don't
-work on Patreon either, so the Russia-resident gap is unchanged. The
-merchant-of-record route above (Polar vs Paddle) is parked until self-serve
-sales of evergreen courses are wanted.
+**Until in-app checkout ships: sales by hand through lava (owner, 2026-10-07,
+provider changed 2026-12-07 in 0293).** A course's "How to join (link)" points
+at its lava product page. Access is recorded by hand: a claim of an invite link
+the partner sends writes one `run_enrolments` row (run, learner, tier); a
+refund or chargeback sets that row's `revoked_at`. `course_entitlements`
+(`source = 'grant'`) is kept for comps, test accounts and teacher grants, and
+in-app checkout (PAY-004..007) will write it with `source = 'purchase'`; a grant
+on a cohort course opens every lesson regardless of the schedule.
 
 ## Milestones
 
@@ -594,8 +599,9 @@ sales of evergreen courses are wanted.
   free-funnel changes from the same spec: Telegram sign-in, lessons that need
   a sign-in (the partner marks which lessons stay open; see "Open
   questions"), and learner stats. It also carries authors building courses
-  in Studio (added 2026-10-11, docs/decisions/0125). Merchant-of-record
-  checkout moves to a later, not-yet-numbered milestone. **Grown
+  in Studio (added 2026-10-11, docs/decisions/0125). In-app checkout moved
+  out of M3; it is now lava.top, in M4 (PAY-003..007, OPS-056..058,
+  docs/decisions/0293). **Grown
   (owner, 2026-10-15, docs/decisions/0141):** before the cohort dry run
   (OPS-020), the partner as the house teacher also gets choosing between
   voice takes, stored answers, the student link, groups, messages with
@@ -629,7 +635,8 @@ sales of evergreen courses are wanted.
   progression, separate from Colloquiz XP.
 - Full interface translation.
 - Partial play of paid lessons.
-- A payment rail reaching Russia-resident learners.
+- Rouble payments. lava.top can take them (Russian cards, SBP); accepting
+  them is a later owner decision, not a second rail (docs/decisions/0293).
 - Account deletion redesign (the six-FK problem — see `docs/adr/0002`).
 
 ## Failure modes identified
@@ -687,9 +694,12 @@ sales of evergreen courses are wanted.
   split is not.
 - ~~Polar vs Paddle (M3 `type:decision`).~~ **Parked (owner, 2026-10-07):**
   the first paid course is paid outside the app; see Payments.
+  **Closed (owner, 2026-12-07, docs/decisions/0293):** neither; the rail is
+  lava.top.
 - Pricing model: per-course purchase, bundle, or subscription. The
   partner's quiz draft (2026-11-28) proposes selling routes (course
-  bundles); decided on PAY-002, together with how a learner pays.
+  bundles); decided on PAY-002. How a learner pays is settled: lava.top,
+  EUR and USD (0293).
 - Supabase plan before the first paid cohort: the Free plan may pause a
   project after 7 days of low activity (docs/decisions/0076). Open.
 - **Partner answers (2026-10-07).** Inputs for the M3 cards, not decisions
