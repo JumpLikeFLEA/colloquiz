@@ -6928,6 +6928,29 @@ export const CARDS = [
     ],
     notes: 'Production switch and real payments: the owner does them; a session prepares and records.',
   },
+  // Proposed in PAY-003's closing comment (#369), 2026-12-07; the owner asked
+  // for one card, done after the main lava work.
+  {
+    key: 'OPS-059',
+    title: 'lava.top: clear the Patreon, Polar, Paddle and rouble remainders, legal documents included',
+    milestone: 'M4',
+    epic: 'OPS',
+    type: 'task',
+    rank: 4400,
+    dependsOn: ['OPS-058'],
+    goal:
+      'docs/decisions/0293 made lava.top the only payment rail, in EUR and USD: Paddle, Polar and Patreon left scope, and roubles are a future option, not offered. ' +
+      'Text written before it still names Patreon as how courses are sold, and the lava cards were written with RUB offers. Once the main lava work is done, everything still current says lava, EUR and USD.',
+    acceptance: [
+      'docs/release/legal/terms-of-service.md says paid courses are sold through lava.top (no "Patreon or a similar platform"), with the terms version bumped if OPS-058 has not already changed that text (npm run check guards it); privacy-policy.md and subprocessors.md name no Patreon, Polar or Paddle.',
+      'docs/release/teacher-terms-draft.md: its Patreon example is replaced or made provider-neutral (a teacher\'s own payments stay the teacher\'s, 0170).',
+      'Studio\'s "How to join (link)" hint (app/(studio)/studio/courses/[id]/CourseFormatSection.tsx) names a lava.top product page, not Patreon; the Studio Guide article is updated in the same commit if it quotes the hint.',
+      'Every RUB mention in live board text is gone or marked a future option: the OPS-056, OPS-057, PAY-006 and OPS-058 entries in scripts/board/backlog.mjs and their issues (closed cards included), synced with bootstrap --diff printing clean.',
+      'A printed `rg -n -i "patreon|paddle|polar\\b|\\bRUB\\b|rouble"` over app, lib, docs, prompts and scripts lists only records of the decision (docs/decisions/**, docs/handoff.md saying they are out of scope or a future option, and the PAY-003 and OPS-059 card text), each hit accounted for in the evidence comment.',
+      '`npm run check` exits 0.',
+    ],
+    notes: 'Decision records (0093, 0095, 0141, 0170) are history and are not rewritten. Until this card runs, 0293 Decision 2 (no RUB) overrides the RUB lines in OPS-056, OPS-057, PAY-006 and OPS-058.',
+  },
 ];
 
 export function rankOf(key) {
