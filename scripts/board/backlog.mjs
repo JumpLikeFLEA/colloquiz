@@ -6806,7 +6806,7 @@ export const CARDS = [
     acceptance: [
       'Q1 to Q9 each have a written answer from lava, kept (quoted, with date and channel) in the PAY-003 decision file; a "no" to Q1 stops the plan and is reported, not worked around.',
       'Creator account registered under the seller that invoices and pays tax; KYC passed; 2FA on.',
-      'One product per paid course in the lava cabinet, with offers in RUB, EUR and USD at the prices PAY-002 set.',
+      'One product per paid course in the lava cabinet, with offers in EUR and USD at the prices PAY-002 set (no rouble offer: docs/decisions/0293).',
       'An API key created and stored only as a Vercel secret (LAVA_API_KEY); never printed, committed or pasted into a comment.',
       'The full API reference (https://gate.lava.top/docs) read signed in, and the invoice, read-back and webhook fields the plan marks UNCONFIRMED written down in the decision file.',
     ],
@@ -6822,7 +6822,7 @@ export const CARDS = [
     dependsOn: ['PAY-003'],
     goal:
       'With a payment agent instead of a merchant of record, the seller carries tax and consumer-law duties (plan doc, "Legal, tax and docs changes", decision D6). ' +
-      'Open questions, assumptions not findings: EU VAT on digital services sold to EU consumers by a non-EU seller (likely non-Union OSS from the first euro); Serbian tax on sales through a Cyprus agent and on USDT received; whether Serbia\'s digital-asset law lets the business hold USDT itself; sanctions checks when selling to Russian residents in RUB; the EU 14-day withdrawal right for digital content and the consent wording at checkout.',
+      'Open questions, assumptions not findings: EU VAT on digital services sold to EU consumers by a non-EU seller (likely non-Union OSS from the first euro); Serbian tax on sales through a Cyprus agent and on USDT received; whether Serbia\'s digital-asset law lets the business hold USDT itself; the EU 14-day withdrawal right for digital content and the consent wording at checkout.',
     acceptance: [
       'Each question has the adviser\'s answer, recorded (D6) in the lava decision file, with who answered and when; anything unanswered is listed as open.',
       'The checkout consent wording for EU buyers (access starts now, so the withdrawal right ends once the course is opened) is supplied, in EN and RU.',
@@ -6881,7 +6881,7 @@ export const CARDS = [
     rank: 4370,
     dependsOn: ['PAY-005'],
     goal:
-      'Plan doc "Checkout UX on the English surface": a signed-in buyer (signed out goes to /login?next=) opens /courses/[courseSlug]/buy (EN/RU with the saved choice, paper look) from the course hero or the paid-lesson card, picks "Russian card or SBP" (RUB) or "Foreign card, PayPal, Apple Pay" (EUR/USD), confirms a receipt email (required for a Telegram account with no email) and, for EU buyers, the consent line from OPS-057. ' +
+      'Plan doc "Checkout UX on the English surface": a signed-in buyer (signed out goes to /login?next=) opens /courses/[courseSlug]/buy (EN/RU with the saved choice, paper look) from the course hero or the paid-lesson card, picks EUR or USD (card, PayPal, Apple Pay; no rouble option, docs/decisions/0293), confirms a receipt email (required for a Telegram account with no email) and, for EU buyers, the consent line from OPS-057. ' +
       'A form POST to /api/payments/lava/checkout creates the order and the lava invoice, stores the invoice id, and 303s to lava. The return page /courses/[courseSlug]/purchase?order=<id> reads the buyer\'s own order from our database (paid / pending / failed or cancelled), never lava\'s redirect status. Entry points are plain links, so no route\'s client JS grows.',
     acceptance: [
       'npm run e2e against a local stub of lava\'s API (invoice, read-back, webhook sender): buy, pay, return, open the lesson; refund, lose access; at 360px in WebKit and Chromium.',
@@ -6922,7 +6922,7 @@ export const CARDS = [
       'Plan doc "Legal, tax and docs changes" and "Verification protocol": before PAYMENTS_MODE goes on in production, the legal pages say what a sale is and what goes to lava, and a live pilot proves the path with real money. Same shape as the voice-analysis go-live (OPS-026, OPS-027).',
     acceptance: [
       'docs/release/legal/subprocessors.md adds LAVALANE LTD (Cyprus) and the processors it names; privacy-policy.md says what goes to lava, why and how long orders are kept; terms-of-service.md gains sale terms, prices, refunds and the withdrawal right, with the terms version bumped (npm run check guards it).',
-      'Live pilot: one hidden test course bought by the owner in RUB and in EUR with real cards, then refunded from the cabinet; each webhook recorded as it arrived, and the time from payment to access printed.',
+      'Live pilot: one hidden test course bought by the owner in EUR and in USD with real cards, then refunded from the cabinet; each webhook recorded as it arrived, and the time from payment to access printed.',
       'PAYMENTS_MODE set to on in production by the owner, and its state recorded.',
       'docs/handoff.md "Payments" describes what is live.',
     ],
@@ -6940,16 +6940,15 @@ export const CARDS = [
     dependsOn: ['OPS-058'],
     goal:
       'docs/decisions/0293 made lava.top the only payment rail, in EUR and USD: Paddle, Polar and Patreon left scope, and roubles are a future option, not offered. ' +
-      'Text written before it still names Patreon as how courses are sold, and the lava cards were written with RUB offers. Once the main lava work is done, everything still current says lava, EUR and USD.',
+      'Text written before it still names Patreon as how courses are sold. Once the main lava work is done, everything still current says lava, EUR and USD.',
     acceptance: [
       'docs/release/legal/terms-of-service.md says paid courses are sold through lava.top (no "Patreon or a similar platform"), with the terms version bumped if OPS-058 has not already changed that text (npm run check guards it); privacy-policy.md and subprocessors.md name no Patreon, Polar or Paddle.',
       'docs/release/teacher-terms-draft.md: its Patreon example is replaced or made provider-neutral (a teacher\'s own payments stay the teacher\'s, 0170).',
       'Studio\'s "How to join (link)" hint (app/(studio)/studio/courses/[id]/CourseFormatSection.tsx) names a lava.top product page, not Patreon; the Studio Guide article is updated in the same commit if it quotes the hint.',
-      'Every RUB mention in live board text is gone or marked a future option: the OPS-056, OPS-057, PAY-006 and OPS-058 entries in scripts/board/backlog.mjs and their issues (closed cards included), synced with bootstrap --diff printing clean.',
-      'A printed `rg -n -i "patreon|paddle|polar\\b|\\bRUB\\b|rouble"` over app, lib, docs, prompts and scripts lists only records of the decision (docs/decisions/**, docs/handoff.md saying they are out of scope or a future option, and the PAY-003 and OPS-059 card text), each hit accounted for in the evidence comment.',
+      'A printed `rg -n -i "patreon|paddle|polar\\b|\\bRUB\\b|rouble"` over app, lib, docs, prompts and scripts lists only records of the decision (docs/decisions/**, docs/handoff.md saying they are out of scope or a future option, the PAY-003 and OPS-059 card text, and the "no rouble" pointers to 0293 in OPS-056 and PAY-006), each hit accounted for in the evidence comment.',
       '`npm run check` exits 0.',
     ],
-    notes: 'Decision records (0093, 0095, 0141, 0170) are history and are not rewritten. Until this card runs, 0293 Decision 2 (no RUB) overrides the RUB lines in OPS-056, OPS-057, PAY-006 and OPS-058.',
+    notes: 'Decision records (0093, 0095, 0141, 0170) are history and are not rewritten. The rouble lines in OPS-056, OPS-057, PAY-006 and OPS-058 were dropped on 2026-12-07 (owner), before this card.',
   },
 ];
 
