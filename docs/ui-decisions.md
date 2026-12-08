@@ -4358,3 +4358,19 @@ Appended to in the same commit as the change it records. Referenced from
   - `scrollWidth/innerWidth` 360/360 and 1280/1280 in every state.
   Not measured: a phone, Safari, a drag (taps only). Do not put `border-border` and `border-brand`
   in one class string again: which one wins is CSS order, not intent.
+- A finished lesson reads as finished (2026-12-08, PLAY-024, docs/decisions/0297), REVISING the 0270
+  "Lesson sidebar: framed cards and chapter states" entry's "Do not draw a theory-only chapter as done
+  without data that it was read" and the 0079 D5 strip's "score % once every exercise is answered".
+  - Sidebar: a chapter with no exercises draws the done circle (screen-reader label "Done") once the
+    lesson is complete, every exercise answered (0143). Mid-lesson it keeps the empty ring. A chapter
+    with exercises, and a lesson with no exercises, are unchanged.
+  - Strip: the figure beside the bar is always "answered/total", also after the last answer. The score
+    stays labelled in the completion card ("Your score", or "This lesson: X%" on the course-complete
+    card).
+  Existing classes and tokens; no new colours. Measured (`scripts/theory-chapter-done-local-run.ts`,
+  local stack, Edge, anonymous, old code then new): `npm run viewport360` 360/360 and 1280/1280 on the
+  fresh lesson; finished, strip "100%" before and "1/1" after, the closing theory chapter `todo` before
+  and `done` after, 360/360 and 1280/1280. `npm run budget:local`: true-or-false 272,210 / 272,204 B,
+  applied-practice 300,914 / 300,908, every other route identical. Not measured: a phone, dark mode, a
+  signed-in learner (same component). Do not put a bare percentage beside the bar, and do not mark a
+  theory-only chapter done mid-lesson without a signal that it was read.

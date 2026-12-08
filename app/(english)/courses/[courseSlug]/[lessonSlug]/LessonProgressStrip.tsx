@@ -8,8 +8,9 @@ import type { LessonProgress } from "@/app/components/lesson-player/LessonPlayer
  * The lesson page's sticky progress strip (docs/decisions/0079 D5). It sits
  * directly under the band and sticks to the top for the rest of
  * the lesson. It holds the back arrow, a bar of answered exercises out of
- * the lesson's total, and "x/y". Once every exercise is answered, the
- * count becomes the lesson score.
+ * the lesson's total, and "x/y". The count stays a count after the last
+ * answer (docs/decisions/0297): a score beside a full bar read as progress.
+ * The score is the completion card's, under "Your score".
  *
  * It replaces the score banner `LessonPlayer` used to render at the top of
  * its column. That banner appeared at the top of the page while the
@@ -47,7 +48,7 @@ export function LessonProgressStrip({
   action?: ReactNode;
   contents?: ReactNode;
 }) {
-  const { answered, total, complete, percent } = progress;
+  const { answered, total } = progress;
   if (!total && !action && !contents) return null;
   const fill = Math.round((answered / total) * 100);
 
@@ -72,7 +73,7 @@ export function LessonProgressStrip({
               />
             </div>
             <span className="min-w-10 text-right font-display text-xs font-extrabold tabular-nums text-foreground">
-              {complete && percent !== null ? `${percent}%` : `${answered}/${total}`}
+              {answered}/{total}
             </span>
           </>
         )}

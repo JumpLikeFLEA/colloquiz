@@ -135,6 +135,50 @@ describe("lesson sidebar — the phone door", () => {
     expect(within(nav).getByRole("link", { name: /Warm up/ }).textContent).toContain("all answered");
   });
 
+  it("docs/decisions/0297: a chapter with no exercises is drawn done once the lesson is complete", async () => {
+    // jsdom puts every top at 0, which makes the last chapter current; keep "Wrap up" below the line
+    // so its circle shows its own state, not the current one.
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        return { top: this.id === "chapter-ch-b" ? 2000 : 0 } as DOMRect;
+      });
+    onTestFinished(() => rect.mockRestore());
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    await screen.findByText("Bye");
+    fireEvent.click(contentsButton()!);
+    let nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    // Before the last answer: the theory-only chapter is not done (control).
+    const wrapUpBefore = within(nav).getByRole("link", { name: /Wrap up/ });
+    expect(wrapUpBefore.getAttribute("aria-current")).toBeNull();
+    expect(wrapUpBefore.textContent).toBe("Wrap up");
+    expect(wrapUpBefore.firstElementChild!.className).toContain("border-border");
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    fireEvent.click(screen.getByRole("radio", { name: "She goes to school every day." }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    fireEvent.click(contentsButton()!);
+    nav = await screen.findByRole("navigation", { name: "Lesson contents" });
+    const wrapUp = within(nav).getByRole("link", { name: /Wrap up/ });
+    expect(wrapUp.getAttribute("aria-current")).toBeNull();
+    expect(wrapUp.textContent).toBe("DoneWrap up");
+    expect(wrapUp.firstElementChild!.className).toContain("bg-highlight");
+  });
+
+  it("docs/decisions/0297: after the last answer the strip keeps the count, never a bare percentage", async () => {
+    render(<LessonPageClient {...common} document={chapters} course={course} isSignedIn={false} />);
+    const bar = await screen.findByRole("progressbar");
+    const count = () => bar.nextElementSibling!.textContent;
+    expect(count()).toBe("0/1");
+    fireEvent.click(screen.getByRole("radio", { name: "She goes to school every day." }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(bar.getAttribute("aria-valuenow")).toBe("1");
+    expect(count()).toBe("1/1");
+    expect(count()).not.toMatch(/%/);
+    // The score is still shown, labelled, in the completion card (positive control).
+    expect(screen.getByText("Your score")).toBeTruthy();
+  });
+
   it("a course with one lesson and no chapters: no button", async () => {
     render(
       <LessonPageClient
