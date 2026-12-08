@@ -27,7 +27,10 @@ say it" (privacy-policy.md:133), so keeping more needed a legal revision.
 2. **The linked teacher sees it** (owner, B). `linked_student_notebook` returns `to_jsonb(e)`
    (112:667), so the column reaches the teacher with no re-emit. It is NOT stripped there. Studio's
    `LinkedNotebook` shows it open, as a muted "Why: …" line under "Better", because a teacher reads
-   every row and a fold would only add taps.
+   every row and a fold would only add taps. The link statement a student reads before linking
+   (`lib/teacherLinks.ts`, both languages) names it too, "corrections (with why each was needed)" /
+   «исправления (с объяснением, в чём ошибка)», because section 5 promises the app says what a
+   teacher will see (owner, 2026-12-08, before the push).
 3. **The .txt download includes it** (owner, C) as a third line, `  Why: …` / `  Почему: …`. Its own
    line breaks are kept and indented under the bullet, like a note's.
 4. **Cap 600, `left(…, 600)` in the copy** (owner, E). 600 is the analysis's own clamp
