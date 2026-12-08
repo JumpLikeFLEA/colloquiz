@@ -6950,6 +6950,176 @@ export const CARDS = [
     ],
     notes: 'Decision records (0093, 0095, 0141, 0170) are history and are not rewritten. The rouble lines in OPS-056, OPS-057, PAY-006 and OPS-058 were dropped on 2026-12-07 (owner), before this card.',
   },
+
+  // ------------------------------------------------ partner notes, Dec 2026 ---
+  // From the notes doc "В 1м уроке появилась кнопка day 1 feedback, а во 2м нет"
+  // (https://docs.google.com/document/d/1hpJ3LBWJd6hnKu1ESn9zN8ZccdDrmIAFmltdQ6h7dtU),
+  // read 2026-12-08: eight numbered notes with screenshots, one card each (owner).
+  // The causes in the goals were read from the code on 2026-12-08, not reproduced
+  // in a browser, so each card reproduces first. Ranked between PLAY-023 and the
+  // lava cards, which wait on OPS-056's answers; the owner may re-rank.
+  {
+    key: 'VOICE-022',
+    title: 'AI feedback: new disclaimer and notebook line wording',
+    milestone: 'M4',
+    epic: 'VOICE',
+    type: 'task',
+    rank: 3640,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 6. The disclaimer under every AI feedback (lib/alliengll/voiceAnalysisCopy.ts:10, "Made automatically from a transcript of your recording. It can be wrong. It is not a grade.") becomes "This feedback is made by AI from your recording. It can make mistakes. It is not a grade." ' +
+      'The line under a finished feedback (lib/alliengll/notebookLinkCopy.ts:8, "The phrases you used and the fix are saved in your notebook." followed by "Open notebook") becomes just "Open notebook ›" or "Saved to your notebook ✓"; the doc offers both.',
+    acceptance: [
+      'The owner picks one of the two notebook lines, recorded in the evidence comment.',
+      'voiceAnalysisCopy.disclaimer and notebookLinkCopy.afterFeedback carry the new text; app/(english)/my/myCopy.ts:171 (aiLead, the same sentence for several recordings) and notebookLinkCopy.afterCourse are aligned with it, or left as they are with the reason written down.',
+      'Every test that asserts the old strings is updated, and a printed `rg "Made automatically from a transcript" app lib` shows nothing left except what the previous line kept on purpose.',
+      'The new disclaimer still agrees with docs/release/legal/terms-of-service.md (line 87) and privacy-policy.md (line 497): made by AI, can be wrong, not a grade. If it does not, stop: that is a legal revision.',
+      'A docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'PLAY-026',
+    title: 'Sort into groups: a placed statement gets a violet frame',
+    milestone: 'M4',
+    epic: 'PLAY',
+    type: 'task',
+    rank: 3650,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 8, with a screenshot of a sort exercise ("Who or what was it: Zoe, the DJ or the dog?"): statements already placed in a group look the same as those still in the pool, so they are hard to see; the doc asks for a violet frame on them, as matching already has. ' +
+      'In app/components/lesson-player/practice/BucketRenderer.tsx (lines 357-361) a statement chip has the same `border` in a group and in the pool, and only the selected one gets `border-brand bg-brand-subtle`. Matching slots already have a filled state before Check (docs/decisions/0258: `border-brand bg-brand-subtle/40`).',
+    acceptance: [
+      'Before Check, a statement inside a group shows the matching slot\'s filled look (border-brand bg-brand-subtle/40); one in the pool keeps today\'s look; the selected statement stays distinct from a placed one (a ring, as 0258 gives a selected slot), and the difference is not carried by colour alone.',
+      'After Check, the right/wrong borders and marks are as today.',
+      'Measured at 360px (`npm run viewport360` on a lesson with a sort exercise) and 1280px, light and dark, with the computed border and fill printed for pool, placed, selected and checked, and scrollWidth/innerWidth printed.',
+      'The BucketRenderer jsdom test covers the placed state; a docs/ui-decisions.md entry.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'PLAY-024',
+    title: 'A finished lesson reads as finished: theory chapters and the strip\'s score',
+    milestone: 'M4',
+    epic: 'PLAY',
+    type: 'task',
+    rank: 3660,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 4, with two screenshots. (1) "I did the whole lesson, but the parts with no exercises are not counted, so the lesson\'s progress is not full": the contents panel reads "In this lesson 14/14" while every chapter with no exercise (Before we start, Shadowing, Say it from memory, What about you?, Back to the start, What can you do now?) keeps an empty circle. ' +
+      'Cause read from the code: a chapter is drawn done only when `ch.total > 0 && ch.answered === ch.total` (app/components/lesson-player/LessonContents.tsx:239), and docs/decisions/0270 says not to draw a theory-only chapter as done without data that it was read. ' +
+      '(2) "10 percent, but the bar is full": once every exercise is answered, the strip swaps "answered/total" for the lesson score beside a full bar (app/(english)/courses/[courseSlug]/[lessonSlug]/LessonProgressStrip.tsx:75), so a score reads as progress. Whether 10% was the real score or a fault in how it is computed (for example the earlier-visit merge, PLAY-019, 0210) is not known.',
+    acceptance: [
+      'The 10% is re-derived from the stored attempts it came from (or a local reproduction with the same answers): the real score, or a fault with its cause cited. A fault is fixed here, with a test.',
+      'A "done" signal for a chapter with no exercises is chosen and recorded in a decision file revising 0270 (options: the learner scrolled past the chapter\'s end, stored per lesson version like alliengll.opens.v1; a voice or writing task in it was sent; the whole lesson is complete). Lesson completion itself (0143) does not change.',
+      'After the last answer the strip keeps the answered count beside the bar, and the score is shown labelled as a score (in the strip or the completion card), never as a bare percentage beside the bar.',
+      'Measured at 360px and 1280px (`npm run viewport360`) on a lesson with theory-only chapters, before and after finishing it; `npm run budget:local` before and after (the free lesson is near its limit).',
+      'docs/ui-decisions.md entries revising the 0270 sidebar entry and the 0079 D5 strip; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'PLAY-025',
+    title: 'Answers stay when a learner comes back to a lesson, and "Retake lesson" starts it again',
+    milestone: 'M4',
+    epic: 'PLAY',
+    type: 'task',
+    rank: 3670,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 5: "I finished the lesson, went back, and the exercises were reset. They should be kept, with a Retake lesson button for anyone who wants to start again." ' +
+      'A returning learner sees empty inputs by decision: 0088 did not choose restoring the answers (option B), and 0210 repeats "do not restore answers into the inputs without redoing 0088". The answers are already stored: each attempt keeps its `response` in the item type\'s own shape, in the browser (lib/lessonPlayer/attemptStore.ts:33-36, PROG-005) and on the server (lesson_attempts).',
+    acceptance: [
+      'A decision file revises 0088 and 0210: which attempt is restored (the latest or the best), signed in and signed out, and what a restored exercise shows (checked, with its marks and "Why?").',
+      'Coming back to a lesson on the same version shows every answered exercise with its answer restored and checked, for every item type (selection, selection_grid, ordering, matching incl. sort, slots typed and drag); an answer from another version is not restored (0210 Decision 3), and an unreadable stored response leaves that exercise empty instead of failing the lesson.',
+      '"Retake lesson" (on the completion card, and wherever else the decision puts it) clears the page for a new attempt; the best score shown on the course page, the strip and /my never goes down (docs/handoff.md, "Display the best score, always"); voice and writing tasks are untouched.',
+      'Tests: a pure restore function per item type under lib/, with a stored response from each renderer as its fixture; an e2e at 360px in WebKit and Chromium for leave-and-return and for Retake.',
+      'Measured at 360px (`npm run viewport360`) and `npm run budget:local` before and after; a docs/ui-decisions.md entry.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes: 'Reverses a recorded decision (0088): the plan stops for the owner. No schema change is expected; if one turns out to be needed, stop and ask.',
+  },
+  {
+    key: 'PROG-025',
+    title: 'Notebook: a fix keeps why it was a mistake',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 3680,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 3: "The notebook does not keep the explanation of the mistake; better if you could tap and open why it is a mistake, as in the feedback." ' +
+      'A fix row stores only what was said and the correction: notebook_entries has no explanation column, and its shape check for a fix is `quote IS NOT NULL AND correction IS NOT NULL` (supabase/migrations/112_notebook.sql:63). The analysis has the explanation (the error\'s `explanation`, which 112 already reads at line 253). ' +
+      'The privacy policy describes the copy as "one correction per recording (what you said and a better way to say it)" (docs/release/legal/privacy-policy.md:133), so keeping more needs a legal revision.',
+    acceptance: [
+      'A migration (next free number, re-derived) adds a nullable, length-capped explanation to fix rows and re-emits the copy functions from their latest bodies (112, 115) so new fixes carry it; the shape check still refuses an explanation on any other kind.',
+      'Existing fix rows: a backfill from the stored analyses is its own file and is applied only on the owner\'s word (an UPDATE of existing rows fails the hosted gate\'s item 4); without it an old row simply has no explanation.',
+      'On /my/notebook a fix with an explanation opens it in place (a native disclosure, no client JS), like "Why?" in the feedback; a fix without one shows as today. Hiding an analysis still removes its copied fix, explanation included (privacy-policy.md line 296).',
+      'Decided and recorded: whether the linked teacher\'s view (PROG-020) and the .txt download (PROG-019) include it; lib/accountExport.ts carries it, with a test.',
+      'privacy-policy.md line 133 and its retention row revised before the migration reaches hosted (the OPS-043 precedent); a verify script with a positive control beside every denial; measured at 360px (`npm run viewport360`) open and closed, EN and RU.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes: 'Schema change and a legal revision: stop and ask at the plan.',
+  },
+  {
+    key: 'VOICE-020',
+    title: 'AI feedback: later lessons\' recordings compared with Day 1',
+    milestone: 'M4',
+    epic: 'VOICE',
+    type: 'task',
+    rank: 3690,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 1, with two screenshots: lesson 1\'s AI feedback has the "Day 1 feedback" disclosure and "Then and now", lesson 2\'s has neither. ' +
+      'Cause read from the code: the disclosure is drawn only when the take has a baseline (app/components/lesson-player/blocks/analysis/AnalysisResult.tsx:246); the status route reads one only for a take linked to an earlier take (lib/voice/analysis/status.ts:71-75); only an interim or after task is compared (lib/voice/analysis/request.ts:43, chooseInstruction); and a course has at most one before, one interim and one after task (lib/lessons/taskBlocks.ts:21-24, enforced in lib/lessons/voiceCompare.ts). ' +
+      'Hypothesis, unverified: lesson 2\'s task on that course has no compare slot, so it gets a first analysis. The mockups in VOICE-023 ("Day 2 · Big step up from Day 1!") show each day compared with Day 1.',
+    acceptance: [
+      'The course in the screenshots is identified and its lesson 2 task\'s slot printed (from a local copy, or a hosted select the owner allows), confirming or refuting the hypothesis.',
+      'Options laid out with the cost per take and what each changes: every voice task after the before task is compared with it; an author toggle "Compare with Day 1" per task; more than one interim allowed. The owner\'s call is recorded in a decision file revising 0156 Decision 10 and 0229.',
+      'The chosen rule is built: the lesson document schema and the publish check (voiceCompare.ts), the instruction choice and the baseline read; the label is not a fixed "Day 1 feedback" where the before take is not on day 1.',
+      'Any new or changed instruction is benched with a real key and signed off by the owner before it goes live (the 0261 precedent); Studio\'s voice task form and its Studio Guide article change in the same commit.',
+      'Measured at 360px (`npm run viewport360`) on a lesson 2 take with its comparison; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Changes the compare-slot rule and the AI instructions: stop and ask at the plan.',
+  },
+  {
+    key: 'VOICE-021',
+    title: 'AI feedback: an EN/RU switch that translates the explanations only',
+    milestone: 'M4',
+    epic: 'VOICE',
+    type: 'task',
+    rank: 3700,
+    dependsOn: [],
+    goal:
+      'Notes doc, point 2: add a Russian translation to the AI feedback, with a switch at the top, translating only the explanations, not the learner\'s own phrases or the improvements. The mockups in VOICE-023 put an EN | RU switch in the feedback header. ' +
+      'Today the analysis is English model output (docs/decisions/0156 Decision 5) and the lesson chrome is English (0080 Decision 5); AnalysisResult\'s `lang` prop only changes the offer box (voiceOfferCopy).',
+    acceptance: [
+      'Options laid out with the cost and delay per take: the instruction writes each explanation field in both languages in one call (a wider stored result, a new prompt version, a bench); a second call translates on the first tap of RU (usage ledger, a cap, a stored translation); the analysis is written in the saved EN/RU choice with no switch. The owner\'s call is recorded in a decision file revising 0156 Decision 5.',
+      'Which fields translate is listed one by one: quotes, corrections, expressions and the transcript stay English; summaries, explanations, "how it sounds", goals and next steps follow the switch. Whether the feedback view\'s own labels follow it too is part of the decision (0080 Decision 5).',
+      'The switch sits at the top of the feedback, starts at the saved EN/RU choice, and changes nothing else on the page.',
+      'What the notebook copies (the summary, and the fix explanation if PROG-025 has landed) and what Studio shows an author are decided and recorded.',
+      'Any instruction change is benched with a real key and signed off by the owner; measured at 360px (`npm run viewport360`) in EN and RU; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Likely a change to the stored result and a new model call: stop and ask at the plan.',
+  },
+  {
+    key: 'VOICE-023',
+    title: 'AI feedback redesign from the partner\'s mockups',
+    milestone: 'M4',
+    epic: 'VOICE',
+    type: 'task',
+    rank: 3710,
+    dependsOn: ['VOICE-020', 'VOICE-021'],
+    goal:
+      'Notes doc, point 7: "make the design a little more visual and student friendly", with four mockups: (1) lesson 1 before the start ("Good start! Your message is clear"), (2) the end of a lesson ("Big step up from Day 1!"), (3) a very short answer that does not really do the task ("Good start! Now finish the story"), (4) the course\'s final feedback ("You can talk about the past now!"). ' +
+      'They add a headline with an icon, coloured stat tiles (strong phrases, things to fix, lesson phrases with a bar), a "One thing to fix" card, the goal as a checklist, "Then and now" with play buttons, lesson phrases as ticked chips, a task checklist ("1 of 3 steps"), "What you can do now", "Try it now" and "Record again" buttons, and "Open notebook ›". The view today is AnalysisResult.tsx (VOICE-014, docs/decisions/0189).',
+    acceptance: [
+      'Each mockup element is mapped, in the decision file, to the stored analysis: drawn from data that exists, or needing new data (likely: playback of corrections, which is text-to-speech and a new provider; the task-step checklist; "What you can do now").',
+      'Elements that need only existing data are built, for the first, interim, final and course-complete views, and in Studio\'s read-only use of the same component.',
+      'Elements that need new data are proposed as their own cards, not built here.',
+      'Conflicts with recorded decisions go to the owner, each named: mockup 3 against 0262 Decision 1 (no praise, counts or marks on an off-task take; say whether it is the off_task card or `partly`), and the coloured count tiles against 0189 ("no colour judges them").',
+      'Tokens only, no new colours; measured at 360px and 1280px, light and dark (`npm run viewport360`); `npm run budget:local` before and after; a docs/ui-decisions.md entry superseding the VOICE-014 one; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'A visual change to an existing surface: the plan stops for the owner. The EN/RU switch (VOICE-021) and the comparison on later lessons (VOICE-020) are their own cards.',
+  },
 ];
 
 export function rankOf(key) {
