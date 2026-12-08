@@ -334,6 +334,9 @@ refactor.
     material, not agreement; that is why it lives here and not in this file.
   - `ui-decisions-index.md` — generated, one line per entry of the log; the
     part CLAUDE.md imports. Never edited by hand.
+  - `ui-decisions-colloquiz.md` — the quiz platform's UI decisions, moved out
+    of the log (docs/decisions/0299). Not loaded; read per
+    `docs/colloquiz-legacy.md`.
   - `colloquiz-legacy.md` — the frozen quiz platform: what it is, the freeze
     rule, the rules that hold until M6 removes it (docs/decisions/0280).
   - `adr/NNNN-<slug>.md` — architecture decisions (0002 is account erasure).

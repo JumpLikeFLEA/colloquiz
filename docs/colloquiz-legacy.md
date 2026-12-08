@@ -65,8 +65,9 @@ These moved here from CLAUDE.md's standing rules (0280 Decision 3).
 
 ## Its UI decisions
 
-docs/ui-decisions.md stays one dated log. These entries are quiz-only; read them
-before touching the matching surface:
+These entries are quiz-only. They were moved verbatim from docs/ui-decisions.md to
+`docs/ui-decisions-colloquiz.md` (docs/decisions/0299), except the body-font entry,
+which stays in the log. Read them before touching the matching surface:
 
 - SubjectGrid (three entries: difficulty control, unavailable subjects, the card as
   the start action)

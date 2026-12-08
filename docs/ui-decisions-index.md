@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-237 entries.
+221 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -16,25 +16,10 @@ behaves, find its entries here, then read each one in full in
 - AuthScreen: emerald notice box (2026-07-08)
 - AuthScreen: left decorative panel width changed (2026-07-08)
 - AuthScreen: `redirectTo` prop added (2026-07-09)
-- SubjectGrid (app/components/SubjectGrid.tsx): the per-card difficulty pills are GONE (2026-07-26)
-- SubjectGrid: subjects below the 10-question quiz size at the selected difficulty render as unavailable (2026-07-26)
-- SubjectGrid: the per-card "Start Quiz" button is GONE (2026-07-26)
-- NotificationBell (app/components/NotificationBell.tsx): the Topbar's decorative Bell button (with its hardcoded unread dot) was replaced (2026-07-17)
 - AuthScreen: inline "forgot" mode added (2026-07-18)
 - AuthScreen: Discord OAuth added (2026-07-21)
 - ResetPasswordScreen (app/(auth)/reset-password/): set-new-password page added (2026-07-18)
-- Groups (app/(main)/groups/**): the whole collaborative-group surface added (2026-07-22)
 - ui/button.tsx + ui/dialog.tsx: `cursor-pointer` added (2026-07-22)
-- Leaderboard (app/(main)/leaderboard/**): the casual XP ranking surface added (2026-07-22)
-- Duels (app/(main)/leaderboard/ Competitive tab, app/api/duels/**): async 1v1 duels between group co-members added (2026-07-22)
-- Public name (2026-07-22)
-- AppSidebar (app/components/AppSidebar.tsx): "Groups" added to navItems and the Author section hidden (2026-07-22)
-- Settings > Account made functional (2026-07-27, migration 022 + lib/avatar.ts + lib/profileFields.ts + settings/AccountSection.tsx + settings/ProvidersSection.tsx)
-- Progress > History tab (2026-07-27, migration 021 + lib/history.ts + lib/historyFilters.ts + progress/HistoryView.tsx + progress/QuizResultsTable.tsx)
-- Subject Mastery split in two (2026-07-27, lib/subjectStats.ts + progress/SubjectScoreBars.tsx)
-- Identity moved out of Progress (2026-07-27)
-- Duel live UX (2026-07-24, migration 018 + app/components/DuelRealtime.tsx + app/(main)
-- Settings > Notifications made functional (2026-07-27, migration 024 + lib/notificationPrefs.ts + settings/NotificationsSection.tsx)
 - Settings > Data and privacy (2026-07-27, lib/accountExport.ts + settings/DataPrivacySection.tsx + app/api/account/export/route.ts)
 - Legal surface (2026-08-29, app/(legal)
 - AuthScreen (app/(auth)/AuthScreen.tsx): sign-up clickwrap RESTORED (2026-08-29)
@@ -42,7 +27,6 @@ behaves, find its entries here, then read each one in full in
 - Settings > Data and privacy — DELETE half added (2026-08-29, migration 037 + lib/accountDelete.ts + lib/supabase/admin.ts + app/api/account/delete/route.ts + settings/DataPrivacySection.tsx)
 - Ops & resilience surface (2026-08-29, Session E)
 - `figma-export/` retired (2026-09-20, docs/decisions/0001-retire-figma-export.md)
-- AppSidebar: a "Course editing" section added (2026-09-24, AUTH-007, docs/decisions/0041)
 - Lesson player: adaptive content width on wide screens (2026-09-26, ad-hoc, docs/decisions/0043)
 - Sentry removed entirely (2026-09-26, OPS-012, docs/decisions/0046 + docs/decisions/0047)
 - English surface (`app/(english)/**`) introduced (2026-09-26, SHELL-007, docs/decisions/0049)
