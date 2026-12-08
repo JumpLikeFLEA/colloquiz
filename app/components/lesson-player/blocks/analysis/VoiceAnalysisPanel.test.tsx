@@ -69,7 +69,7 @@ describe("a finished analysis", () => {
     expect(screen.getByText("Errors").previousElementSibling?.textContent).toBe("2");
     expect(screen.getByText("Your goal for next time")).toBeTruthy();
     expect(screen.getByText("Use the past simple two times.")).toBeTruthy();
-    expect(screen.getByText(/It is not a grade/)).toBeTruthy();
+    expect(screen.getByText("This feedback is made by AI from your recording. It can make mistakes. It is not a grade.")).toBeTruthy();
   });
 
   it("draws markup inside a quote and a note as text, never as elements", async () => {
@@ -131,13 +131,13 @@ describe("a finished analysis", () => {
     expect(screen.queryByRole("button", { name: "I go" })).toBeNull();
     expect(screen.queryByText(/Not used yet:/)).toBeNull();
     // Migration 115 copies nothing from an off-task take, so the notebook line is not drawn.
-    expect(screen.queryByRole("link", { name: /Open notebook/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
     // Control: the same result marked on task draws the full view and the notebook line.
     cleanup();
     await show(done(result({ taskFit: "on_task" })));
     expect(screen.queryByTestId("analysis-off-task")).toBeNull();
     expect(screen.getByText("What worked")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Open notebook/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Saved to your notebook" })).toBeTruthy();
   });
 
   it("names the expressions not used yet when the task's list is given, and not when it is withheld", async () => {
@@ -178,16 +178,20 @@ describe("a finished analysis", () => {
     await show(done({ nonsense: true }));
     expect(screen.getByText("We couldn't make feedback for this recording")).toBeTruthy();
     // PROG-015: nothing was copied, so no way into the notebook either.
-    expect(screen.queryByRole("link", { name: /Open notebook/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
   });
 
   // PROG-015 (docs/decisions/0242): a done analysis is copied into the notebook, so its view links there.
   it("links to the notebook under a finished analysis, and in no other state", async () => {
     await show(done());
-    expect(screen.getByRole("link", { name: /Open notebook/ }).getAttribute("href")).toBe("/my/notebook");
+    const link = screen.getByRole("link", { name: "Saved to your notebook" });
+    expect(link.getAttribute("href")).toBe("/my/notebook");
+    // VOICE-022: the line is the link, with its check mark, and no sentence before it.
+    expect(link.textContent).toBe("Saved to your notebook✓");
+    expect(link.closest("[data-notebook-link]")?.textContent).toBe("Saved to your notebook✓");
     cleanup();
     await show({ ok: true, status: "failed" });
-    expect(screen.queryByRole("link", { name: /Open notebook/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
   });
 });
 

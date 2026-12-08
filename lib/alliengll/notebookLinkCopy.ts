@@ -5,7 +5,8 @@
  * (VoiceAnalysisPanel, CourseAwareCompletion), never in a lesson's first load.
  */
 export const notebookLinkCopy = {
-  afterFeedback: "The phrases you used and the fix are saved in your notebook.",
+  /** VOICE-022: the whole line is the link to the notebook (owner's pick of the two). */
+  afterFeedback: "Saved to your notebook",
   afterCourse: "The phrases you said in this course are saved in your notebook.",
   open: "Open notebook",
 } as const;

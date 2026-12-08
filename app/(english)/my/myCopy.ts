@@ -168,7 +168,7 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     notebookLead: "The phrases you said, your fixes and your own notes.",
     studioTitle: "Studio",
     studioLead: "Edit your courses and answer your students.",
-    aiLead: "Made automatically from a transcript of each recording. It can be wrong. It is not a grade.",
+    aiLead: "This feedback is made by AI from your recordings. It can make mistakes. It is not a grade.",
     aiFirst: "Recording",
     aiFinal: "Final recording",
     aiInterim: "End-of-lesson recording",

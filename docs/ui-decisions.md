@@ -4327,3 +4327,13 @@ Appended to in the same commit as the change it records. Referenced from
   `update_course` is in `supabase/verify/122`), dark mode, a phone.
 
   Do not write a level into the filter URL unencoded.
+- AI feedback: shorter disclaimer and notebook line (2026-12-08, VOICE-022, docs/decisions/0295),
+  REVISING the PROG-015 entry's line under a finished feedback (0242). The disclaimer under every
+  AI feedback reads "This feedback is made by AI from your recording. It can make mistakes. It is
+  not a grade."; the notebook's English lead says the same for several recordings. The line under a
+  finished feedback is now one link, "Saved to your notebook ✓" (owner's pick of the two the notes
+  doc offered), in the old link's classes (`text-brand-text`, `min-h-11`, underline on hover), the
+  ✓ `aria-hidden`; the sentence before it and the arrow are gone. The course-complete card's
+  notebook line and the Russian lead are unchanged. Existing classes and tokens; no new colours.
+  Not measured at 360px: the line is shorter than the one it replaces, inside the same card. Do not
+  drop the link from the line: it is the lesson's way into the notebook.

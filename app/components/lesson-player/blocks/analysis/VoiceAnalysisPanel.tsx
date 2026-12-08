@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import { voiceAnalysisCopy as copy } from "@/lib/alliengll/voiceAnalysisCopy";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
@@ -95,14 +95,14 @@ export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onSt
             Only here: AnalysisResult is also drawn by Studio and /runs. An off-task take is not
             copied (migration 115, docs/decisions/0262 Decision 1), so it gets no such line. */}
         {done.analysis.taskFit !== "off_task" && (
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-3 text-sm text-muted-foreground" data-notebook-link="feedback">
-          {notebookLinkCopy.afterFeedback}
+        <p className="mt-3 border-t border-border pt-3 text-sm" data-notebook-link="feedback">
+          {/* VOICE-022: one line, "Saved to your notebook ✓", and the line is the link. */}
           <Link
             href={NOTEBOOK_PATH}
-            className="inline-flex min-h-11 items-center gap-1 rounded font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
           >
-            {notebookLinkCopy.open}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
+            {notebookLinkCopy.afterFeedback}
+            <span aria-hidden="true">✓</span>
           </Link>
         </p>
         )}

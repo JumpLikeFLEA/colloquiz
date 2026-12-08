@@ -7,7 +7,7 @@
  */
 export const voiceAnalysisCopy = {
   label: "AI feedback",
-  disclaimer: "Made automatically from a transcript of your recording. It can be wrong. It is not a grade.",
+  disclaimer: "This feedback is made by AI from your recording. It can make mistakes. It is not a grade.",
 
   // In progress
   pending: "Getting your recording ready…",
