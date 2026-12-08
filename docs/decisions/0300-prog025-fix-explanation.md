@@ -57,9 +57,8 @@ say it" (privacy-policy.md:133), so keeping more needed a legal revision.
 
 ## Notice
 
-**Open: the owner's answer left it unfilled** ("[no notice / in-app banner — fill in]"). Nothing is
-assumed here. 0237's precedent was "none, production has only test accounts" (0095), and that needs
-the owner's word again for 1.14.
+**None** (owner, 2026-12-08: "No notice: production still has only test accounts"), as in 0237
+(0095). Revisit for any later version once production has real learners.
 
 ## Revisit if
 
