@@ -4337,3 +4337,24 @@ Appended to in the same commit as the change it records. Referenced from
   notebook line and the Russian lead are unchanged. Existing classes and tokens; no new colours.
   Not measured at 360px: the line is shorter than the one it replaces, inside the same card. Do not
   drop the link from the line: it is the lesson's way into the notebook.
+- Sort into groups: a placed statement is framed in violet (2026-12-08, PLAY-026, docs/decisions/0296).
+  Before Check, a statement chip inside a group takes the matching slot's filled look (0258):
+  `border-brand bg-brand-subtle/40`. A chip in the pool keeps `border-border bg-card`. The selected
+  chip, in the pool or in a group, is `border-brand bg-brand-subtle ring-2 ring-brand/30`, so
+  selected and placed differ by the 2px ring as well as the fill. After Check the right/wrong
+  borders, fills and marks are unchanged, wherever the chip sits. Existing tokens; no new colours.
+  Measured (`scripts/sort-placed-local-run.ts`: local stack, `next build` + `start`, a scratch course
+  with the notes doc's exercise, removed after; Edge; values read 400 ms after each tap, past
+  `transition-colors`):
+  - `npm run viewport360` 360/360, and `--width=1280` 1280/1280.
+  - Light, 360 and 1280 identical: pool border 1px `rgba(0, 0, 0, 0.1)`, fill `rgb(255, 255, 255)`,
+    no ring; selected border `rgb(91, 63, 217)`, fill `rgb(242, 240, 252)`, ring 2px brand at 30%;
+    placed border `rgb(91, 63, 217)`, fill brand-subtle at 40%, no ring; placed + selected as
+    selected; checked right `rgb(167, 243, 208)` on `rgb(236, 253, 245)`, wrong `rgb(254, 202, 202)`
+    on `rgb(254, 242, 242)`, no ring.
+  - Dark, 360 and 1280 identical: pool border `lab(15.204 0 0)` on `lab(7.78 0 0)`; selected border
+    `rgb(91, 63, 217)` on `rgb(43, 35, 81)` with the ring; placed border `rgb(91, 63, 217)`,
+    brand-subtle at 40%; checked right and wrong the success and destructive dark sets.
+  - `scrollWidth/innerWidth` 360/360 and 1280/1280 in every state.
+  Not measured: a phone, Safari, a drag (taps only). Do not put `border-border` and `border-brand`
+  in one class string again: which one wins is CSS order, not intent.

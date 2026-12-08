@@ -263,6 +263,7 @@ function Bucket({
               key={id}
               statement={statement}
               submitted={submitted}
+              placed
               active={activeStatement === id}
               feedback={feedback}
               onTap={() => onTapStatement(id)}
@@ -330,12 +331,15 @@ function Pool({
 function StatementChip({
   statement,
   submitted,
+  placed = false,
   active,
   feedback,
   onTap,
 }: {
   statement: MatchingElement;
   submitted: boolean;
+  /** Inside a bucket rather than the pool (PLAY-026). */
+  placed?: boolean;
   active: boolean;
   feedback: { correct: boolean; note?: string; explanation?: string } | undefined;
   onTap: () => void;
@@ -356,9 +360,7 @@ function StatementChip({
         onClick={onTap}
         className={`flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-1.5 text-left text-sm font-normal transition-colors disabled:cursor-not-allowed lg:text-base ${
           isDragging ? "opacity-40" : "cursor-grab"
-        } ${feedbackBorderClassName({ submitted, correct: feedback?.correct })} ${
-          !submitted && active ? "border-brand bg-brand-subtle" : ""
-        }`}
+        } ${statementChipStateClassName({ submitted, correct: feedback?.correct, active, placed })}`}
         {...attributes}
         {...listeners}
       >
@@ -385,14 +387,27 @@ function StatementChip({
   );
 }
 
-function feedbackBorderClassName({
+/** Border/fill for a statement chip. Before Check: selected gets the ring
+ * (0258's selected slot), a statement placed in a bucket gets the matching
+ * slot's filled look (PLAY-026), the pool keeps the plain card. After Check:
+ * right/wrong, wherever the statement sits. One class set per state, so no
+ * two border colours compete in the class string. */
+export function statementChipStateClassName({
   submitted,
   correct,
+  active,
+  placed,
 }: {
   submitted: boolean;
   correct: boolean | undefined;
+  active: boolean;
+  placed: boolean;
 }): string {
-  if (!submitted) return "border-border bg-card";
+  if (!submitted) {
+    if (active) return "border-brand bg-brand-subtle ring-2 ring-brand/30";
+    if (placed) return "border-brand bg-brand-subtle/40";
+    return "border-border bg-card";
+  }
   if (correct === undefined) return "border-border bg-card opacity-70";
   return correct ? "border-success-border bg-success-subtle" : "border-destructive-border bg-destructive-subtle";
 }

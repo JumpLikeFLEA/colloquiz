@@ -92,6 +92,49 @@ describe("MatchingRenderer dispatch for presentation: sort", () => {
     expect(screen.queryByRole("button", { name: "Return to pool" })).toBeNull();
   });
 
+  it("PLAY-026: a placed statement is framed in violet, the selected one adds a ring, the pool stays plain", () => {
+    render(<MatchingRenderer item={parsedSortItem()} attemptId="attempt-1" onScore={() => {}} />);
+    const chip = (t: string) => screen.getByText(t).closest("button")!;
+    const classesOf = (t: string) => chip(t).className.split(/\s+/);
+
+    const pool = classesOf("Satellites have existed for over sixty years.");
+    expect(pool).toContain("border-border");
+    expect(pool).not.toContain("border-brand");
+
+    fireEvent.click(screen.getByText("Clarke described geostationary satellites."));
+    const selected = classesOf("Clarke described geostationary satellites.");
+    expect(selected).toEqual(expect.arrayContaining(["border-brand", "bg-brand-subtle", "ring-2", "ring-brand/30"]));
+    expect(selected).not.toContain("border-border");
+
+    fireEvent.click(screen.getByText("Past simple"));
+    const placed = classesOf("Clarke described geostationary satellites.");
+    expect(placed).toEqual(expect.arrayContaining(["border-brand", "bg-brand-subtle/40"]));
+    expect(placed).not.toContain("ring-2");
+    expect(placed).not.toContain("border-border");
+    // The other statement, still in the pool, is unchanged.
+    expect(classesOf("Satellites have existed for over sixty years.")).toContain("border-border");
+
+    // Re-selecting the placed statement brings the ring back.
+    fireEvent.click(screen.getByText("Clarke described geostationary satellites."));
+    expect(classesOf("Clarke described geostationary satellites.")).toContain("ring-2");
+  });
+
+  it("PLAY-026: after Check a placed statement shows right/wrong, not the placed frame", () => {
+    render(<MatchingRenderer item={parsedSortItem()} attemptId="attempt-1" onScore={() => {}} />);
+    fireEvent.click(screen.getByText("Clarke described geostationary satellites."));
+    fireEvent.click(screen.getByText("Past simple"));
+    fireEvent.click(screen.getByText("Satellites have existed for over sixty years."));
+    fireEvent.click(screen.getByText("Past simple"));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+
+    const right = screen.getByText("Clarke described geostationary satellites.").closest("button")!.className;
+    const wrong = screen.getByText("Satellites have existed for over sixty years.").closest("button")!.className;
+    expect(right).toContain("border-success-border");
+    expect(wrong).toContain("border-destructive-border");
+    expect(right).not.toContain("bg-brand-subtle/40");
+    expect(wrong).not.toContain("ring-2");
+  });
+
   it("submit reaches scoreItem with the expected response and a wrong statement stays put with a note", () => {
     const onScore = vi.fn<(result: ItemScoreResult) => void>();
     render(<MatchingRenderer item={parsedSortItem()} attemptId="attempt-1" onScore={onScore} />);
