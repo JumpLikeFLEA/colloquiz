@@ -7102,23 +7102,22 @@ export const CARDS = [
   },
   {
     key: 'VOICE-023',
-    title: 'AI feedback redesign from the partner\'s mockups',
+    title: "AI feedback: a visual refresh from the partner's mockups",
     milestone: 'M4',
     epic: 'VOICE',
     type: 'task',
     rank: 3710,
-    dependsOn: ['VOICE-020', 'VOICE-021'],
+    dependsOn: [],
     goal:
-      'Notes doc, point 7: "make the design a little more visual and student friendly", with four mockups: (1) lesson 1 before the start ("Good start! Your message is clear"), (2) the end of a lesson ("Big step up from Day 1!"), (3) a very short answer that does not really do the task ("Good start! Now finish the story"), (4) the course\'s final feedback ("You can talk about the past now!"). ' +
-      'They add a headline with an icon, coloured stat tiles (strong phrases, things to fix, lesson phrases with a bar), a "One thing to fix" card, the goal as a checklist, "Then and now" with play buttons, lesson phrases as ticked chips, a task checklist ("1 of 3 steps"), "What you can do now", "Try it now" and "Record again" buttons, and "Open notebook ›". The view today is AnalysisResult.tsx (VOICE-014, docs/decisions/0189).',
+      'Notes doc, point 7: "make the design a little more visual and student friendly", with four mockups: (1) lesson 1 before the start ("Good start! Your message is clear"), (2) the end of the free first lesson ("Big step up from Day 1!"), (3) a very short answer that does not really do the task ("Good start! Now finish the story"), (4) the course\'s final feedback ("You can talk about the past now!"). ' +
+      'The mockups refresh the feedback as it is today (AnalysisResult.tsx, VOICE-014, docs/decisions/0189): the same sections from the same stored analysis, made more visual: a headline with an icon, stat tiles, a "One thing to fix" card, the goal, "Then and now", lesson phrases as ticked chips, "Open notebook ›". No new data, no new model output, no new provider.',
     acceptance: [
-      'Each mockup element is mapped, in the decision file, to the stored analysis: drawn from data that exists, or needing new data (likely: playback of corrections, which is text-to-speech and a new provider; the task-step checklist; "What you can do now").',
-      'Elements that need only existing data are built, for the first, interim, final and course-complete views, and in Studio\'s read-only use of the same component.',
-      'Elements that need new data are proposed as their own cards, not built here.',
+      'Each mockup element is mapped, in the decision file, to the existing section and stored field it restyles. An element with no stored field behind it (likely: playback of corrections, the task-step checklist, "What you can do now", "Try it now") is listed as left out, not built and not carded.',
+      'The refresh is built for the first, interim, final and course-complete views, and in Studio\'s read-only use of the same component; the stored result, the validator and the instructions are unchanged.',
       'Conflicts with recorded decisions go to the owner, each named: mockup 3 against 0262 Decision 1 (no praise, counts or marks on an off-task take; say whether it is the off_task card or `partly`), and the coloured count tiles against 0189 ("no colour judges them").',
       'Tokens only, no new colours; measured at 360px and 1280px, light and dark (`npm run viewport360`); `npm run budget:local` before and after; a docs/ui-decisions.md entry superseding the VOICE-014 one; `npm run check && npm test` exit 0.',
     ],
-    notes: 'A visual change to an existing surface: the plan stops for the owner. The EN/RU switch (VOICE-021) and the comparison on later lessons (VOICE-020) are their own cards.',
+    notes: 'A visual change to an existing surface: the plan stops for the owner. Not in scope: the EN/RU switch in the mockups\' header (VOICE-021) and comparing later lessons with Day 1 (VOICE-020, parked).',
   },
 ];
 
