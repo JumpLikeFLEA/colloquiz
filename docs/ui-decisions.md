@@ -9,8 +9,11 @@ visual source of truth, so many are phrased as departures from it. That folder
 is gone and the running app is now the reference; the DECISIONS below still
 stand, and their reasoning is the reason they are kept. Do not re-derive them.
 
-Appended to in the same commit as the change it records. Referenced from
-`CLAUDE.md` via `@docs/ui-decisions.md`.
+Appended to in the same commit as the change it records, with
+`docs/ui-decisions-index.md` regenerated (`node scripts/ui-decisions-index.mjs`;
+`npm run check` fails while it is stale). `CLAUDE.md` imports that index, not
+this file: an entry's first line, up to its dated parenthetical, is what every
+session sees, so it should name the surface and the change.
 
 ## Entries
 - Body font: Geist via next/font (Figma export had no font loaded; 

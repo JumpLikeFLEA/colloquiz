@@ -2,7 +2,7 @@
 
 @AGENTS.md
 @docs/handoff.md
-@docs/ui-decisions.md
+@docs/ui-decisions-index.md
 
 English mini-courses for a Russian-speaking A2–B1–B2 audience (the "Alina
 Cher" surface), with the author's workspace (Studio) and the learner's area
@@ -18,8 +18,13 @@ security fixes only, and nothing new may depend on it. It is removed under M6
 Read `docs/handoff.md` before any design decision: it holds the product's
 purpose, the audience, the monetisation constraints and the failure modes this
 project has already hit. `docs/ui-decisions.md` is the running record of
-deliberate UI decisions — read the relevant entry before "fixing" anything
-that looks wrong.
+deliberate UI decisions. It is too large to load every session (~357 KB), so
+only its one-line index, `docs/ui-decisions-index.md`, is imported. Before
+changing how a surface looks or behaves, or "fixing" anything that looks
+wrong, find the entries for the component, route or file you're touching in
+the index and read each one in full in the log
+(`rg -n "<words from the index line>" docs/ui-decisions.md`, then read from
+that line).
 
 ## Working agreement
 
@@ -190,9 +195,11 @@ refactor.
   - `app/globals.css` is the single source of truth for tokens, and every new
     token is defined in `:root` AND in `.dark`.
   - A deliberate visual change to an existing surface is still recorded in
-    `docs/ui-decisions.md` in the same commit. An unrecorded one will be
-    "fixed" by a future session. Redesigning a surface is fine; doing it by
-    accident is what the log prevents.
+    `docs/ui-decisions.md` in the same commit, with the index regenerated
+    (`node scripts/ui-decisions-index.mjs`; `npm run check` fails while it is
+    stale). An unrecorded one will be "fixed" by a future session.
+    Redesigning a surface is fine; doing it by accident is what the log
+    prevents.
 - **`app/components/figma/**` is NOT the deleted reference folder.** It is
   vendored runtime code imported by app components, kept unlinted for the same
   reason `ui/**` is. The name is a leftover; the code is live. Do not delete
@@ -325,6 +332,8 @@ refactor.
   - `ui-decisions.md` — the running log of deliberate UI decisions (until
     2026-09-20, of deviations from the deleted `/figma-export`). Reference
     material, not agreement; that is why it lives here and not in this file.
+  - `ui-decisions-index.md` — generated, one line per entry of the log; the
+    part CLAUDE.md imports. Never edited by hand.
   - `colloquiz-legacy.md` — the frozen quiz platform: what it is, the freeze
     rule, the rules that hold until M6 removes it (docs/decisions/0280).
   - `adr/NNNN-<slug>.md` — architecture decisions (0002 is account erasure).

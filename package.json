@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "check": "tsc --noEmit && eslint . && node scripts/check-hex-literals.mjs && node scripts/check-terms-version.mjs",
+    "check": "tsc --noEmit && eslint . && node scripts/check-hex-literals.mjs && node scripts/check-terms-version.mjs && node scripts/ui-decisions-index.mjs --check",
     "test": "node scripts/memGuard.mjs --start-min=2048 vitest run",
     "test:watch": "vitest",
     "bench": "tsx --env-file=.env.local scripts/bench.ts",
