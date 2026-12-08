@@ -11,9 +11,10 @@ stand, and their reasoning is the reason they are kept. Do not re-derive them.
 
 Appended to in the same commit as the change it records, with
 `docs/ui-decisions-index.md` regenerated (`node scripts/ui-decisions-index.mjs`;
-`npm run check` fails while it is stale). `CLAUDE.md` imports that index, not
-this file: an entry's first line, up to its dated parenthetical, is what every
-session sees, so it should name the surface and the change.
+`npm run check` fails while it is stale). Sessions find entries by searching
+that index (CLAUDE.md, "UI decisions"; docs/decisions/0301): an entry's first
+line, up to its dated parenthetical, is what the search matches, so it should
+name the surface, the component or route, and the change.
 
 The quiz platform's entries (SubjectGrid, NotificationBell, Groups, Leaderboard,
 Duels, AppSidebar, its Settings and Progress pages) are in

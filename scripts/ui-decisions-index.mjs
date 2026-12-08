@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Builds docs/ui-decisions-index.md: one line per entry of docs/ui-decisions.md.
 //
-// The full log is ~357 KB and was loaded into every session through CLAUDE.md's
-// @-import. CLAUDE.md now imports this index instead, and a session opens the
-// full entry (rg the index line's text in docs/ui-decisions.md) when its task
-// touches that surface.
+// The full log is ~340 KB, too large to load into a session. A session searches
+// this index for the surface it is touching (CLAUDE.md, "UI decisions"; the index
+// itself is not loaded either since docs/decisions/0301) and opens the full entry
+// (rg the index line's text in docs/ui-decisions.md).
 //
 //   node scripts/ui-decisions-index.mjs          writes the index
 //   node scripts/ui-decisions-index.mjs --check  fails if the index is stale

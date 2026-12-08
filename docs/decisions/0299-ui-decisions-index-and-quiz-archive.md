@@ -1,7 +1,8 @@
 # 0299 — ui-decisions.md: a generated index in every session, quiz entries archived
 
 Status: decided by the owner in an ad hoc session, 2026-12-08 ("yes, do steps 1 and 2";
-"now do step 3, archive the quiz entries"). No issue.
+"now do step 3, archive the quiz entries"). No issue. Decision 1 revised by 0301: the index is
+searched, no longer loaded.
 
 ## Context
 
