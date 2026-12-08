@@ -4189,3 +4189,23 @@ one of them is pointing there.
   1280px. Do not show the explanation open on the learner's page (the partner asked for "tap and
   open", like the feedback), and do not drop the fold for a fix without one: there is nothing to
   open.
+- AI feedback: the visual refresh from the partner's mockups (2026-12-08, VOICE-023,
+  docs/decisions/0302), SUPERSEDING the look in the VOICE-014 entry "AI feedback under a voice take"
+  and VOICE-022's notebook line. `AnalysisResult`, so the lesson panel, Studio and the before/after
+  screen alike. Top to bottom: a headline chosen from stored fields (round icon; a final is a filled
+  `bg-brand` panel) over the summary; count tiles with a FIXED colour each (Strong phrases success, To
+  fix warning, Hesitations muted, Lesson phrases brand with a segmented bar), which never changes with
+  the number, "was N" under it on a compared take; a first take then shows "One thing to fix" (amber
+  card, the quote struck through, the correction with its changed words marked, "See N more to fix"),
+  "What you said", the lesson phrases as chips (ticked, "almost" with what was said, dashed for not
+  used); a compared take shows the goal from the first recording (amber, status pill), "Then and now",
+  the fix, phrases, words; then "How it sounds", the goal or next step in a violet card. Transcript
+  marks: strengths green, errors amber, lesson expressions violet, hesitations grey. The panel ends
+  with "Open notebook ›" over the disclaimer. The off-task card keeps no headline, praise or counts
+  (0262). Tokens only. Measured on the local stack, 360px and 1280px, light and dark, every
+  disclosure open: `scrollWidth/innerWidth` 360/360 and 1280/1280 on the lesson (first, final,
+  interim, partly, off-task), Studio's analysis page and `/runs`; `npm run viewport360` 360/360 on
+  both lesson fixtures. `npm run budget:local`: a voice lesson with feedback 368,551 → 370,576 B,
+  `/runs/…f1a1` 176,557 → 178,692 B, the free lesson unchanged. Not measured: a phone, a real
+  provider's analysis. Do not recolour a tile by its value, add "fewer/more" praise, or give the
+  off-task card a headline.

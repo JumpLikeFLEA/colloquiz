@@ -66,7 +66,7 @@ describe("a finished analysis", () => {
     await show(done());
     expect(screen.getByRole("region", { name: "AI feedback" })).toBeTruthy();
     expect(screen.getByText("You told a clear story.")).toBeTruthy();
-    expect(screen.getByText("Errors").previousElementSibling?.textContent).toBe("2");
+    expect(screen.getByText("To fix", { selector: "li p" }).previousElementSibling?.textContent).toBe("2");
     expect(screen.getByText("Your goal for next time")).toBeTruthy();
     expect(screen.getByText("Use the past simple two times.")).toBeTruthy();
     expect(screen.getByText("This feedback is made by AI from your recording. It can make mistakes. It is not a grade.")).toBeTruthy();
@@ -109,7 +109,10 @@ describe("a finished analysis", () => {
   it("names the main error and lists every error under a disclosure", async () => {
     await show(done());
     expect(screen.getByText("One thing to fix")).toBeTruthy();
-    expect(screen.getByText("All errors (2)")).toBeTruthy();
+    // The other error is behind the disclosure; the main one is not repeated there.
+    const more = screen.getByText("See 1 more to fix").closest("details")!;
+    expect(more.textContent).toContain("Say make up.");
+    expect(more.textContent).not.toContain("It happened yesterday.");
   });
 
   it("an off-task take gets one card: the summary, the words as heard and the goal, nothing marked (0262)", async () => {
@@ -125,27 +128,35 @@ describe("a finished analysis", () => {
     expect(screen.getByText("Tell us where you went on your last holiday.")).toBeTruthy();
     expect(screen.getByText(/Yesterday/).textContent).toBe(TRANSCRIPT);
     // The stored lists are ignored even if a row carries them: no praise, marks, counts or errors.
-    expect(screen.queryByText("What worked")).toBeNull();
-    expect(screen.queryByText("Errors")).toBeNull();
+    expect(screen.queryByTestId("analysis-headline")).toBeNull();
+    expect(screen.queryByText("To fix", { selector: "li p" })).toBeNull();
     expect(screen.queryByText("One thing to fix")).toBeNull();
     expect(screen.queryByRole("button", { name: "I go" })).toBeNull();
-    expect(screen.queryByText(/Not used yet:/)).toBeNull();
+    expect(screen.queryByText("Lesson phrases")).toBeNull();
     // Migration 115 copies nothing from an off-task take, so the notebook line is not drawn.
-    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Open notebook" })).toBeNull();
     // Control: the same result marked on task draws the full view and the notebook line.
     cleanup();
     await show(done(result({ taskFit: "on_task" })));
     expect(screen.queryByTestId("analysis-off-task")).toBeNull();
-    expect(screen.getByText("What worked")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Saved to your notebook" })).toBeTruthy();
+    expect(screen.getByTestId("analysis-headline").textContent).toContain("Good start!");
+    expect(screen.getByRole("link", { name: "Open notebook" })).toBeTruthy();
   });
 
   it("names the expressions not used yet when the task's list is given, and not when it is withheld", async () => {
     await show(done(), { listenFor: ["make up my mind", "give it a go"] });
-    expect(screen.getByText(/Not used yet:/).textContent).toContain("give it a go");
+    expect(screen.getByText("give it a go").closest("li")!.textContent).toBe("give it a go · not used yet");
+    expect(screen.getByText("make up my mind: you said “made my mind”")).toBeTruthy();
     cleanup();
     await show(done());
-    expect(screen.queryByText(/Not used yet:/)).toBeNull();
+    expect(screen.queryByText("give it a go")).toBeNull();
+    expect(screen.queryByText("Try one of the dashed phrases next time.")).toBeNull();
+  });
+
+  it("asks to finish a partly-done task, and keeps its counts (0302, mockup 3)", async () => {
+    await show(done(result({ taskFit: "partly" })));
+    expect(screen.getByTestId("analysis-headline").textContent).toContain("Good start! Now finish the task");
+    expect(screen.getByText("Strong phrases")).toBeTruthy();
   });
 
   it("shows a final's goal verdict, pairs, next step and the first take's feedback collapsed", async () => {
@@ -178,20 +189,20 @@ describe("a finished analysis", () => {
     await show(done({ nonsense: true }));
     expect(screen.getByText("We couldn't make feedback for this recording")).toBeTruthy();
     // PROG-015: nothing was copied, so no way into the notebook either.
-    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Open notebook" })).toBeNull();
   });
 
   // PROG-015 (docs/decisions/0242): a done analysis is copied into the notebook, so its view links there.
   it("links to the notebook under a finished analysis, and in no other state", async () => {
     await show(done());
-    const link = screen.getByRole("link", { name: "Saved to your notebook" });
+    const link = screen.getByRole("link", { name: "Open notebook" });
     expect(link.getAttribute("href")).toBe("/my/notebook");
-    // VOICE-022: the line is the link, with its check mark, and no sentence before it.
-    expect(link.textContent).toBe("Saved to your notebook✓");
-    expect(link.closest("[data-notebook-link]")?.textContent).toBe("Saved to your notebook✓");
+    // VOICE-023: the line is the link, with its chevron, and no sentence before it.
+    expect(link.textContent).toBe("Open notebook›");
+    expect(link.closest("[data-notebook-link]")?.textContent).toBe("Open notebook›");
     cleanup();
     await show({ ok: true, status: "failed" });
-    expect(screen.queryByRole("link", { name: "Saved to your notebook" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Open notebook" })).toBeNull();
   });
 });
 
@@ -199,7 +210,7 @@ describe("every other state", () => {
   it("analysing: a status line, and nothing else", async () => {
     await show({ ok: true, status: "analysing" });
     expect(screen.getByRole("status").textContent).toContain("Reading what you said");
-    expect(screen.queryByText("What worked")).toBeNull();
+    expect(screen.queryByTestId("analysis-headline")).toBeNull();
   });
 
   it("failed: says it does not count towards the limit", async () => {

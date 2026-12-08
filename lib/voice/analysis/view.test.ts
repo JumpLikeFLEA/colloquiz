@@ -228,8 +228,8 @@ describe("markDetail", () => {
 describe("statCards", () => {
   it("counts from the items and omits the expressions card when the author listed none", () => {
     expect(statCards(parsed(), null).map((c) => [c.key, c.value])).toEqual([
-      ["errors", "2"],
       ["highlights", "1"],
+      ["errors", "2"],
       ["hesitations", "1"],
       ["expressions", "1 of 3"],
     ]);

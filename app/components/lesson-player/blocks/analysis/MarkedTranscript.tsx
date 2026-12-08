@@ -25,10 +25,10 @@ import {
 
 const MARK_CLASS: Record<MarkKind, string> = {
   error: "bg-warning-subtle text-warning underline decoration-wavy decoration-1 underline-offset-4",
-  strength: "bg-brand-subtle text-brand-text underline decoration-solid decoration-1 underline-offset-4",
-  self_correction: "bg-brand-subtle text-brand-text underline decoration-dotted decoration-2 underline-offset-4",
-  hesitation: "bg-muted text-foreground underline decoration-dashed decoration-1 underline-offset-4",
-  expression: "bg-highlight text-highlight-foreground underline decoration-double decoration-1 underline-offset-4",
+  strength: "bg-success-subtle text-success underline decoration-solid decoration-2 underline-offset-4",
+  self_correction: "bg-success-subtle text-success underline decoration-dotted decoration-2 underline-offset-4",
+  hesitation: "text-muted-foreground underline decoration-dashed decoration-1 underline-offset-4",
+  expression: "bg-brand-subtle text-brand-text underline decoration-double decoration-1 underline-offset-4",
 };
 
 const MARK_BASE =

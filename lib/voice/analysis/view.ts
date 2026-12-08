@@ -115,6 +115,8 @@ export type StatCard = {
   value: string;
   /** The same figure on the first take, shown as `from → value` on a final. */
   from: string | null;
+  /** The expressions card only: the two figures its bar is drawn from. */
+  bar?: { used: number; listed: number };
 };
 
 function cardFigures(a: ViewAnalysis) {
@@ -136,16 +138,17 @@ export function statCards(a: ViewAnalysis, baseline: ViewAnalysis | null): StatC
   const now = cardFigures(a);
   const then = baseline ? cardFigures(baseline) : null;
   const cards: StatCard[] = [
-    { key: "errors", label: "Errors", value: now.errors, from: then?.errors ?? null },
-    { key: "highlights", label: "Good moments", value: now.highlights, from: then?.highlights ?? null },
+    { key: "highlights", label: "Strong phrases", value: now.highlights, from: then?.highlights ?? null },
+    { key: "errors", label: "To fix", value: now.errors, from: then?.errors ?? null },
     { key: "hesitations", label: "Hesitations", value: now.hesitations, from: then?.hesitations ?? null },
   ];
   if (now.expressions !== null) {
     cards.push({
       key: "expressions",
-      label: "Expressions used",
+      label: "Lesson phrases",
       value: now.expressions,
       from: then?.expressions ?? null,
+      bar: { used: a.counts.expressionsUsed, listed: a.counts.expressionsListed },
     });
   }
   return cards;

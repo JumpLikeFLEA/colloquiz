@@ -1,5 +1,7 @@
 # 0295 — AI feedback: disclaimer and notebook line wording (VOICE-022)
 
+Decision 1 is replaced by 0302 (VOICE-023, owner, 2026-12-08): the line is "Open notebook ›".
+
 ## Context
 
 The partner's notes doc, point 6: the disclaimer under every AI feedback and the line that
