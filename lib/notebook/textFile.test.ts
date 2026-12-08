@@ -61,6 +61,17 @@ describe("notebookTextFile", () => {
     );
   });
 
+  it("PROG-025: a fix with an explanation gets a Why line, its own line breaks kept; one without, none", () => {
+    const entries = [
+      fix({ id: "f1", courseId: "c1", courseTitle: "C", quote: "I have went", correction: "I went", explanation: "Past simple.\nA finished time.", createdAt: "2026-11-01T10:00:00Z" }),
+      fix({ id: "f2", courseId: "c1", courseTitle: "C", quote: "He go", correction: "He goes", createdAt: "2026-11-02T10:00:00Z" }),
+    ];
+    const en = notebookTextFile({ lang: "en", now, summaries: [], entries });
+    expect(en).toContain(['- You said: "I have went"', '  Better: "I went"', "  Why: Past simple.", "  A finished time.", '- You said: "He go"', '  Better: "He goes"', ""].join("\n"));
+    const ru = notebookTextFile({ lang: "ru", now, summaries: [], entries: [entries[0]] });
+    expect(ru).toContain("  Почему: Past simple.\n  A finished time.\n");
+  });
+
   it("keeps Cyrillic intact and uses Russian headings", () => {
     const text = notebookTextFile({
       lang: "ru",

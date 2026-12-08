@@ -711,12 +711,18 @@ describe("buildExportPayload — notebook (PROG-012)", () => {
   const place = { course_id: "c1", course_title: "Course", lesson_id: "l1", lesson_title: "Lesson" };
   const said = {
     id: "e1", kind: "said", submission_id: "s1", ...place, phrase: "be about to", quote: "was about to",
-    exact: false, correction: null, note: null, created_at: "2026-11-25T10:00:00Z", updated_at: "2026-11-25T10:00:00Z",
+    exact: false, correction: null, explanation: null, note: null, created_at: "2026-11-25T10:00:00Z", updated_at: "2026-11-25T10:00:00Z",
   };
   const own = { ...said, id: "e2", kind: "own", submission_id: null, quote: null, exact: null, note: "mine" };
   const summary = {
     submission_id: "s1", kind: "final", ...place, summary: "Clear.", next_step: "Go on.", goal: null, taken_at: "2026-11-25T10:00:00Z",
   };
+
+  it("PROG-025: a fix carries its explanation", () => {
+    const fixRow = { ...said, id: "e3", kind: "fix", phrase: null, exact: null, quote: "I have went", correction: "I went", explanation: "Past simple." };
+    const { notebook } = buildExportPayload({ ...baseSources, notebook: { entries: [fixRow], summaries: [] } }, []);
+    expect(notebook.entries[0]).toMatchObject({ entry_id: "e3", kind: "fix", correction: "I went", explanation: "Past simple." });
+  });
 
   it("is two empty lists for a reader with none", () => {
     expect(buildExportPayload(baseSources, []).notebook).toEqual({ entries: [], summaries: [] });

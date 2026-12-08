@@ -228,6 +228,21 @@ function ListRows({ lang, view }: Props) {
           <p className="break-words text-sm font-semibold text-foreground sm:text-base">
             <span className="font-medium text-brand-text">{m.better}:</span> <span lang="en">{f.correction}</span>
           </p>
+          {f.explanation && (
+            // PROG-025 (0300): why it was a mistake, in a native fold like the lesson's "Why?"
+            // (ExplanationDisclosure's look; no client JS). Model text, so lang="en" on the panel.
+            <details className="group/why" data-notebook="why">
+              <summary
+                className={`-ml-2 inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-xs font-medium text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
+              >
+                <span className="group-open/why:hidden">{m.why}</span>
+                <span className="hidden group-open/why:inline">{m.hideWhy}</span>
+              </summary>
+              <p lang="en" className="mb-1 whitespace-pre-line break-words rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">
+                {f.explanation}
+              </p>
+            </details>
+          )}
           <Source row={f} view={view} />
           <EntryActions
             strings={formStrings(lang)}

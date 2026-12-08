@@ -33,6 +33,9 @@ type NotebookStrings = {
   youSaid: string;
   close: string;
   better: string;
+  /** PROG-025: the fold that opens a fix's explanation, and its label while open. */
+  why: string;
+  hideWhy: string;
   emptyTab: Record<NotebookTab, string>;
   emptyCourse: string;
   emptyTitle: string;
@@ -78,6 +81,8 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     youSaid: "Вы сказали",
     close: "почти так",
     better: "Лучше",
+    why: "Почему?",
+    hideWhy: "Скрыть",
     emptyTab: {
       phrases: "Фраз пока нет. Они появятся здесь после разбора вашей записи.",
       fixes: "Исправлений пока нет. Они появятся здесь после разбора вашей записи.",
@@ -123,6 +128,8 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     youSaid: "You said",
     close: "close",
     better: "Better",
+    why: "Why?",
+    hideWhy: "Hide",
     emptyTab: {
       phrases: "No phrases yet. They appear here after feedback on your recording.",
       fixes: "No fixes yet. They appear here after feedback on your recording.",

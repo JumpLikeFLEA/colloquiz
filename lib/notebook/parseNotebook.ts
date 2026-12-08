@@ -37,7 +37,10 @@ function toEntry(raw: unknown): NotebookEntry | null {
     return { ...base, kind: "said", submissionId, phrase, phraseKey: key, quote, exact: r.exact };
   }
   const correction = str(r.correction);
-  return r.kind === "fix" && correction !== null ? { ...base, kind: "fix", submissionId, quote, correction } : null;
+  if (r.kind !== "fix" || correction === null) return null;
+  // PROG-025: a blank explanation reads as none, so the page never draws an empty "Why?".
+  const explanation = str(r.explanation);
+  return { ...base, kind: "fix", submissionId, quote, correction, explanation: explanation?.trim() ? explanation : null };
 }
 
 const SUMMARY_KINDS: readonly SummaryKind[] = ["first", "final", "interim"];

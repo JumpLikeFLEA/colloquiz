@@ -29,6 +29,7 @@ export const fix = (over: Partial<FixEntry> = {}): FixEntry => ({
   submissionId: "t1",
   quote: "I have went",
   correction: "I went",
+  explanation: null,
   ...over,
 });
 

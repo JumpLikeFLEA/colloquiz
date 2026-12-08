@@ -94,6 +94,12 @@ export function LinkedNotebook({ courses }: { courses: TeacherNotebookCourse[] |
                               <p className="text-sm text-foreground break-words">
                                 Better: <span lang="en">&ldquo;{f.correction}&rdquo;</span>
                               </p>
+                              {f.explanation && (
+                                // PROG-025 (0300 Decision 2): why, shown open; a teacher reads every row.
+                                <p lang="en" className="whitespace-pre-line text-xs text-muted-foreground break-words">
+                                  Why: {f.explanation}
+                                </p>
+                              )}
                             </li>
                           ))}
                         </ul>

@@ -28,6 +28,7 @@ const strings = {
     youSaid: "You said",
     close: "(close)",
     better: "Better",
+    why: "Why",
     myNote: "[my note]",
     goal: "Goal",
     nextStep: "Next step",
@@ -44,6 +45,7 @@ const strings = {
     youSaid: "Вы сказали",
     close: "(почти так)",
     better: "Лучше",
+    why: "Почему",
     myNote: "[моя заметка]",
     goal: "Цель",
     nextStep: "Следующий шаг",
@@ -104,7 +106,13 @@ function phraseLines(row: PhraseRow, s: (typeof strings)[SurfaceLang]): string[]
 }
 
 function fixLines(row: FixEntry, s: (typeof strings)[SurfaceLang]): string[] {
-  return [`- ${s.youSaid}: "${row.quote}"`, `  ${s.better}: "${row.correction}"`];
+  const lines = [`- ${s.youSaid}: "${row.quote}"`, `  ${s.better}: "${row.correction}"`];
+  // PROG-025 (0300 Decision 3): why it was a mistake, as stored; its own line breaks are kept.
+  if (row.explanation !== null) {
+    const [first, ...rest] = indent(row.explanation);
+    lines.push(`  ${s.why}: ${first.trimStart()}`, ...rest);
+  }
+  return lines;
 }
 
 /** A multi-line note keeps its own line breaks, each line indented under its bullet. */

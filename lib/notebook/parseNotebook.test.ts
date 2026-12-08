@@ -15,6 +15,7 @@ const row = {
   quote: null,
   exact: null,
   correction: null,
+  explanation: null,
   note: null,
 };
 const saidRow = { ...row, kind: "said", phrase: "Be about to", phrase_key: "be about to", quote: "was about to", exact: false };
@@ -39,11 +40,27 @@ describe("parseNotebook", () => {
     const at = { courseId: "c1", lessonId: "l1", courseTitle: "C", lessonTitle: "L", createdAt: row.created_at };
     expect(n?.entries).toEqual([
       { ...at, id: "e1", kind: "said", submissionId: "t1", phrase: "Be about to", phraseKey: "be about to", quote: "was about to", exact: false },
-      { ...at, id: "e2", kind: "fix", submissionId: "t1", quote: "I have went", correction: "I went" },
+      { ...at, id: "e2", kind: "fix", submissionId: "t1", quote: "I have went", correction: "I went", explanation: null },
       { ...at, id: "e3", kind: "own", courseId: null, lessonId: null, phrase: "на всякий случай", note: "just in case" },
     ]);
     expect(n?.summaries).toEqual([
       { submissionId: "t1", courseId: "c1", lessonId: "l1", courseTitle: "C", lessonTitle: "L", kind: "interim", summary: "S", nextStep: "N", goal: null, takenAt: "2026-11-01T10:00:00+00:00" },
+    ]);
+  });
+
+  it("PROG-025: a fix keeps its explanation; a blank or missing one reads as none", () => {
+    const n = parseNotebook({
+      entries: [
+        { ...fixRow, id: "a", explanation: "Past simple for a finished time." },
+        { ...fixRow, id: "b", explanation: "  " },
+        { ...fixRow, id: "c", explanation: undefined },
+      ],
+      summaries: [],
+    });
+    expect(n?.entries.map((e) => (e.kind === "fix" ? e.explanation : "not a fix"))).toEqual([
+      "Past simple for a finished time.",
+      null,
+      null,
     ]);
   });
 

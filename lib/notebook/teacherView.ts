@@ -14,7 +14,7 @@ import type { SummaryKind } from "./types";
 
 export type TeacherEntry =
   | { kind: "said"; id: string; phrase: string; phraseKey: string; quote: string; exact: boolean; createdAt: string }
-  | { kind: "fix"; id: string; quote: string; correction: string; createdAt: string };
+  | { kind: "fix"; id: string; quote: string; correction: string; explanation: string | null; createdAt: string };
 
 export type TeacherSummary = {
   kind: SummaryKind;
@@ -66,7 +66,10 @@ function toEntry(r: Raw): (TeacherEntry & Located) | null {
     return { ...at, kind: "said", id, phrase, phraseKey, quote, exact: r.exact, createdAt };
   }
   const correction = str(r.correction);
-  if (r.kind === "fix" && correction !== null) return { ...at, kind: "fix", id, quote, correction, createdAt };
+  if (r.kind === "fix" && correction !== null) {
+    // PROG-025 (0300 Decision 2): the linked teacher sees why it was a mistake too.
+    return { ...at, kind: "fix", id, quote, correction, explanation: filled(str(r.explanation)), createdAt };
+  }
   return null; // `own`, or anything else: never drawn.
 }
 
@@ -114,7 +117,7 @@ export function teacherNotebook(raw: unknown): TeacherNotebookCourse[] | null {
   for (const e of newestFirst(parsedEntries, (x) => x.createdAt)) {
     const l = lessonFor(e, e.createdAt);
     if (e.kind === "fix") {
-      l.fixes.push({ kind: "fix", id: e.id, quote: e.quote, correction: e.correction, createdAt: e.createdAt });
+      l.fixes.push({ kind: "fix", id: e.id, quote: e.quote, correction: e.correction, explanation: e.explanation, createdAt: e.createdAt });
       continue;
     }
     const shown = l.said.find((s) => s.phraseKey === e.phraseKey);

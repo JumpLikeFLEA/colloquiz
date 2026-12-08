@@ -11,6 +11,8 @@
  *   --expect="Your teachers" (repeatable) fails a page that lacks the text, so a
  *   login bounce or an empty state cannot pass as "no overflow".
  *   npx tsx scripts/viewport360.ts --base=... --cookie=<name>=<value> /my   # e.g. the RU choice
+ *   --open='details[data-notebook="why"]' opens every matching <details> before measuring, so a
+ *   fold's open state is measured too; a page where it matches nothing FAILs.
  *
  * `--as` signs in through /login first (needs a confirmed password account,
  * made with the Admin API per the verify skill). Run it against `npm run
@@ -26,6 +28,7 @@ const width = Number(opt("width") ?? 360);
 const as = opt("as");
 const expect = args.filter((a) => a.startsWith("--expect=")).map((a) => a.slice(9)); // text every page must contain
 const cookie = opt("cookie"); // name=value, e.g. the saved EN/RU choice
+const open = opt("open"); // a CSS selector: every matching <details> is opened before measuring (PROG-025)
 const paths = args.filter((a) => a.startsWith("/"));
 
 if (paths.length === 0) {
@@ -53,6 +56,13 @@ async function main() {
     for (const path of paths) {
       const res = await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
       const status = res?.status() ?? 0;
+      const opened = open
+        ? await page.evaluate((sel) => {
+            const all = Array.from(document.querySelectorAll<HTMLDetailsElement>(sel));
+            for (const d of all) d.open = true;
+            return all.length;
+          }, open)
+        : null;
       const m = await page.evaluate((w) => {
         const out: string[] = [];
         for (const el of Array.from(document.body.querySelectorAll("*"))) {
@@ -66,7 +76,8 @@ async function main() {
       const missing = expect.filter((t) => !m.body.includes(t));
       const bad = missing.length > 0 || status < 200 || status >= 300 || m.text === 0 || m.scroll > m.inner;
       if (bad) failed = true;
-      console.log(`${path} | ${status} | scrollWidth/innerWidth ${m.scroll}/${m.inner}${missing.length ? ` | MISSING ${JSON.stringify(missing)}` : ""}${bad ? " | FAIL" : ""}`);
+      if (opened === 0) failed = true;
+      console.log(`${path} | ${status}${opened === null ? "" : ` | opened ${opened}`} | scrollWidth/innerWidth ${m.scroll}/${m.inner}${opened === 0 ? " | NOTHING TO OPEN | FAIL" : ""}${missing.length ? ` | MISSING ${JSON.stringify(missing)}` : ""}${bad ? " | FAIL" : ""}`);
       if (m.scroll > m.inner) for (const o of m.out) console.log(`    sticks out: ${o}`);
     }
   } finally {

@@ -36,6 +36,18 @@ describe("teacherNotebook", () => {
     expect(l2.summaries[0].follow).toEqual({ label: "next_step", text: "Try more." });
   });
 
+  it("PROG-025: a fix carries its explanation, a blank one reads as none", () => {
+    const out = teacherNotebook({
+      entries: [
+        { id: "f1", kind: "fix", quote: "I have went", correction: "I went", explanation: "Past simple.", created_at: "2026-11-02T10:00:00Z", ...loc("l1") },
+        { id: "f2", kind: "fix", quote: "He go", correction: "He goes", explanation: " ", created_at: "2026-11-01T10:00:00Z", ...loc("l1") },
+        { id: "f3", kind: "fix", quote: "She don't", correction: "She doesn't", created_at: "2026-10-31T10:00:00Z", ...loc("l1") },
+      ],
+      summaries: [],
+    });
+    expect(out![0].lessons[0].fixes.map((f) => f.explanation)).toEqual(["Past simple.", null, null]);
+  });
+
   it("never draws an own note, even if one were returned", () => {
     const out = teacherNotebook({
       entries: [

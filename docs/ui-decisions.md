@@ -4172,3 +4172,19 @@ one of them is pointing there.
   274,432, applied-practice 300,908 → 302,502 of 303,104, every other route identical. Not measured: a
   phone, dark mode. Do not restore the best attempt instead of the latest (the owner's choice), do not
   delete attempts on Retake, and do not fire `lesson_complete` from restored answers.
+- A notebook fix opens why it was a mistake (2026-12-08, PROG-025, docs/decisions/0300, migration 123
+  applied to the local stack only, not to the hosted project). On `/my/notebook`, Fixes tab, a fix
+  that has an explanation gets a native `<details>` under "Better", closed on every load. Its
+  `<summary>` has ExplanationDisclosure's look (`text-xs font-medium text-muted-foreground`, dotted
+  underline, `min-h-11`, the brand focus ring) and reads "Why?" / «Почему?», then "Hide" / «Скрыть»
+  while open (CSS `group-open/why`, no client JS). The panel is `bg-muted text-muted-foreground
+  text-xs`, `lang="en"`, and keeps line breaks. A fix without one renders exactly as before. Studio's
+  linked-student notebook (`/studio/learners/[userId]`) shows the same text open, as a muted "Why: …"
+  line under "Better". Existing classes and tokens, no new colours. Measured with `npm run
+  viewport360` on the local stack, a 300-character explanation with a 70-character unbroken word,
+  signed in as the seeded learner, `/my/notebook?tab=fixes`: EN closed 360/360, EN open
+  (`--open`, "opened 1") 360/360, RU closed 360/360, RU open 360/360. Studio as a temporary linked
+  teacher (removed afterwards), folds opened ("opened 2"): 360/360. Not measured: a phone, dark mode,
+  1280px. Do not show the explanation open on the learner's page (the partner asked for "tap and
+  open", like the feedback), and do not drop the fold for a fix without one: there is nothing to
+  open.

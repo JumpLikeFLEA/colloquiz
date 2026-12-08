@@ -24,7 +24,14 @@ export type SaidEntry = EntryBase & {
   /** False is shown as "close". */
   exact: boolean;
 };
-export type FixEntry = EntryBase & { kind: "fix"; submissionId: string; quote: string; correction: string };
+export type FixEntry = EntryBase & {
+  kind: "fix";
+  submissionId: string;
+  quote: string;
+  correction: string;
+  /** Why it was a mistake (PROG-025, migration 123); null for a fix copied before 123 unless 124 filled it. */
+  explanation: string | null;
+};
 export type OwnEntry = EntryBase & { kind: "own"; phrase: string; note: string | null };
 export type NotebookEntry = SaidEntry | FixEntry | OwnEntry;
 

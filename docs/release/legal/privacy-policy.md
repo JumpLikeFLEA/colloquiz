@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.13 · Last updated 2026-11-25
+Version 1.14 · Last updated 2026-12-08
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -43,7 +43,7 @@ Version 1.13 · Last updated 2026-11-25
 > It must be published before migration 109 is applied to hosted: a written answer sent to a
 > teacher is a new data category, which docs/decisions/0095 counts as material. The Telegram
 > drafts of docs/decisions/0201 (OPS-029) were numbered 1.11 and subprocessors 1.8; they now
-> apply as 1.14 and 1.10, merged by hand into this text (subprocessors stays 1.7 in this card). Section 8 lists written answers in the
+> apply as 1.15 and 1.10, merged by hand into this text (subprocessors stays 1.7 in this card). Section 8 lists written answers in the
 > export, which WRITE-005 builds: push that card in the same sitting that applies 109 to hosted,
 > so no answer exists while the export omits it. If `writing_submissions`, `writing_feedback` or
 > `_writing_can_review` change who can read an answer, or an AI check is added (0225 Decision 13),
@@ -58,6 +58,12 @@ Version 1.13 · Last updated 2026-11-25
 > sitting as the hosted apply. The linked teacher's view (PROG-020) and the delete control
 > (PROG-016) come later, so the text says a teacher "may" see entries, and that we delete an entry
 > on request. If PROG-018 keeps a phrase in the browser before sign-in, re-check section 3.4.
+>
+> **1.14 keeps why a correction was a mistake (docs/decisions/0300, PROG-025).** It must be
+> published before migration 123 is applied to hosted, because 123 starts copying the
+> explanation. Migration 124 copies it into corrections the notebook already holds; it is applied
+> to hosted only on the owner's word. The retention row for copied entries is unchanged: the
+> explanation is part of the entry and goes with it.
 
 ---
 
@@ -130,7 +136,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | The author's written feedback on a voice task, and a final comment — if you join a cohort course | So you can read it under your recording |
 | Feedback on a written answer — what the author or teacher writes about it, who wrote it, and when; you see it only once they publish it | So you can read it under your answer |
 | Voice transcripts and AI feedback — for a voice recording you send: a text transcript of what you said (including filler words and false starts), the automatic feedback made from it, which instruction version and AI model made it, and a count of how many recordings of each task you have sent | To show you the feedback, to compare your first and last recording, and to keep the limits on how many recordings get feedback |
-| Notebook, copied from AI feedback — the phrases from the lesson that you said in a recording, with your own words around them; one correction per recording (what you said and a better way to say it); and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
+| Notebook, copied from AI feedback — the phrases from the lesson that you said in a recording, with your own words around them; one correction per recording (what you said, a better way to say it, and why); and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
 | Course imports — for each import: its status, the plan and the lessons the AI wrote, a report of what it changed or flagged, how many tokens each AI call used and which model and instruction version made them, and the reason if it failed | To show you its progress and the report, to apply the limits on how many imports you can start, and so we can fix problems |
 
 **Your numeric skill rating is never shown to anyone, including you.** It is stored with
@@ -261,7 +267,7 @@ your chat id, and can see that you use the bot. Telegram is listed in the
 
 **Teachers you link to.** A "teacher" is a course author you choose to link to, by opening their student link or by claiming an invite they created. Before you confirm, the app tells you what they will see. If you link:
 
-- the teacher sees, for lessons in courses they edit and for lessons and courses they assigned you as homework (for a single assigned lesson, that lesson only), each of your attempts with the answer you gave to each exercise, its score, and your best score for the lesson, and the written answers you sent for those lessons (see "Written answers" below). They may also see, from your notebook, the phrases and corrections copied from your recordings in those lessons, and the AI summaries of those recordings (for a recording that is compared with an earlier one, only if the earlier one's lesson is also among those lessons). They never see the notes you write yourself. They do not see your answers in other lessons or courses, your quiz results or any other Colloquiz data;
+- the teacher sees, for lessons in courses they edit and for lessons and courses they assigned you as homework (for a single assigned lesson, that lesson only), each of your attempts with the answer you gave to each exercise, its score, and your best score for the lesson, and the written answers you sent for those lessons (see "Written answers" below). They may also see, from your notebook, the phrases and corrections (with why each correction was needed) copied from your recordings in those lessons, and the AI summaries of those recordings (for a recording that is compared with an earlier one, only if the earlier one's lesson is also among those lessons). They never see the notes you write yourself. They do not see your answers in other lessons or courses, your quiz results or any other Colloquiz data;
 - you and the teacher can write to each other in one conversation. Nobody else reads it. You can attach a frozen copy of an exercise, and your answer to it if you tick that box;
 - the teacher can put you in private groups, which are their own labels, not shown to you in the app (they are included in your data export), other learners or other teachers, and can assign you homework;
 - you can leave at any time in My courses › Your teachers, and the teacher can remove you. When a link ends, the teacher can no longer see your answers, written answers, scores or notebook entries, you are taken out of their groups, and they can no longer assign you homework. The conversation stays readable to both of you and takes no new messages. Copies of an exercise or answer you attached stay in it until you delete your account.
@@ -539,7 +545,8 @@ they write on them (sections 3 to 5, 7 to 9 and 12). Version 1.12 added feedback
 end-of-lesson recording, which is compared with your first recording and can point to later
 lessons of the course (sections 5 and 12). Version 1.13 added the notebook: copies of parts of
 the AI feedback that are kept after the recording is deleted, notes you write yourself, and the
-part of it a teacher you have linked to may see (sections 3 to 5 and 7 to 9).
+part of it a teacher you have linked to may see (sections 3 to 5 and 7 to 9). Version 1.14
+keeps, with each correction copied to the notebook, why it was a mistake (sections 3 and 5).
 
 ---
 

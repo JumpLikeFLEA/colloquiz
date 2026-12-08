@@ -235,6 +235,8 @@ export type NotebookExport = {
     quote: string | null;
     exact: boolean | null;
     correction: string | null;
+    /** PROG-025 (123): a fix's explanation; null on every other kind. */
+    explanation: string | null;
     note: string | null;
     created_at: string;
     updated_at: string;
@@ -468,6 +470,7 @@ export function buildExportPayload(
         quote: e.quote,
         exact: e.exact,
         correction: e.correction,
+        explanation: e.explanation,
         note: e.note,
         created_at: e.created_at,
         updated_at: e.updated_at,

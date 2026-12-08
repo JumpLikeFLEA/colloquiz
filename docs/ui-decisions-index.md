@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-221 entries.
+222 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -230,3 +230,4 @@ behaves, find its entries here, then read each one in full in
 - Sort into groups: a placed statement is framed in violet (2026-12-08, PLAY-026, docs/decisions/0296)
 - A finished lesson reads as finished (2026-12-08, PLAY-024, docs/decisions/0297)
 - A returning learner's answers come back; "Retake lesson" (2026-12-08, PLAY-025, docs/decisions/0298)
+- A notebook fix opens why it was a mistake (2026-12-08, PROG-025, docs/decisions/0300, migration 123 applied to the local stack only, not to the hosted project)
