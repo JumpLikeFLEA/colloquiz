@@ -280,7 +280,10 @@ immediately. There is no per-lesson purchase and no drip release.
   learner may get an item wrong, see why, and move on. Nothing blocks progress
   on a wrong answer.
 - **Display the best score, always.** Every attempt is stored; the best is
-  what is shown. A retake can never lower a visible number.
+  what is shown. A retake can never lower a visible number. A learner who
+  comes back sees their latest answers, checked, and "Retake lesson" starts
+  the lesson again without deleting anything (owner, 2026-12-08,
+  docs/decisions/0298).
 - **Course progress is TWO numbers, never blended into one:** lessons
   completed out of total, and the average score across COMPLETED lessons only
   (a lesson is complete per docs/decisions/0143: every exercise answered, or

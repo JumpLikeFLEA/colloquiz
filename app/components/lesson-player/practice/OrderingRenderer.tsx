@@ -23,6 +23,7 @@ import {
 import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { useLessonPlayerSensors } from "./useLessonPlayerSensors";
 import { LineBreaks } from "../LineBreaks";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 
 /**
  * PLAY-003/0032/0054 — `ordering` renderer (permutation of N elements;
@@ -44,10 +45,13 @@ export function OrderingRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: OrderingItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked, in this order. */
+  restored?: Restored<"ordering">;
 }) {
   const elementIds = useMemo(() => item.payload.elements.map((element) => element.id), [item]);
   const elementsById = useMemo(
@@ -61,8 +65,8 @@ export function OrderingRenderer({
     return initialOrder(elementIds, displayIndices);
   }, [elementIds, attemptId, item.id]);
 
-  const [order, setOrder] = useState<string[]>(startOrder);
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [order, setOrder] = useState<string[]>(() => restored?.state ?? startOrder);
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const submitted = result !== null;
   const explanationByElementId = new Map(

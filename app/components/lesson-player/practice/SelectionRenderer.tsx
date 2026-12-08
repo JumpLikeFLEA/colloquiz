@@ -15,6 +15,7 @@ import {
 import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { optionClassName } from "./optionClassName";
 import { LineBreaks } from "../LineBreaks";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 
 /**
  * PLAY-002 — `selection` renderer (MCQ single, MCQ multi, True/False; one
@@ -32,14 +33,17 @@ export function SelectionRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: SelectionItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked, with this answer. */
+  restored?: Restored<"selection">;
 }) {
   const options = useMemo(() => shuffleForItem(item.payload.options, attemptId, item.id), [item, attemptId]);
-  const [selected, setSelected] = useState<string[]>([]);
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [selected, setSelected] = useState<string[]>(() => restored?.state ?? []);
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
 
   const feedback = submitted ? selectionOptionFeedback(item, selected) : null;

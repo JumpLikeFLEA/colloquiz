@@ -2,14 +2,16 @@
 
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { Check } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import type { LessonBlock, LessonDocument, LessonPracticeBlock } from "@/lib/lessons";
 import { parseLessonDocument } from "@/lib/lessons";
 import type { ItemScoreResult } from "@/lib/items";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { recordAnonOpen } from "@/lib/lessonPlayer/anonOpens";
 import { createAttemptStore, uploadPendingAttempts, type AttemptStore, type StoredAttempt } from "@/lib/lessonPlayer/attemptStore";
-import { earlierAnswers, withEarlierAnswers, type EarlierAnswers, type EarlierAttempt } from "@/lib/lessonPlayer/answeredBefore";
+import { earlierAnswers, withEarlierAnswers, type EarlierAnswers } from "@/lib/lessonPlayer/answeredBefore";
+import { attemptsSince, latestAnswers, type RecordedAttempt, type RestoredAnswer } from "@/lib/lessonPlayer/restore";
+import { markRetake, retakeSince } from "@/lib/lessonPlayer/retakeMarker";
 import {
   scoreSession,
   sessionProgress,
@@ -82,6 +84,10 @@ export interface PracticeRendererProps {
    * `LessonPlayer`'s own doc comment) — nothing here awaits or surfaces that
    * network call. */
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298) — the learner's latest answer on this
+   * version, restored: the renderer starts checked, with this state and
+   * result. Absent for an exercise with nothing to restore. */
+  restored?: RestoredAnswer;
 }
 
 /** What `LessonPlayerProps.renderProgress` is handed (docs/decisions/0079
@@ -170,7 +176,7 @@ export interface LessonPlayerProps {
    * this version from the server. Joined with the local attempt store, they
    * are the exercises answered on an earlier visit, which the strip and the
    * completion card count. Defaults to none. */
-  earlierAttempts?: readonly EarlierAttempt[];
+  earlierAttempts?: readonly RecordedAttempt[];
   /** VOICE-005 — what the voice blocks may do (docs/decisions/0111). The
    * lesson page passes it when the lesson has a voice task; the admin
    * preview, the demo and tests pass nothing and get the placeholder. */
@@ -184,6 +190,7 @@ export interface LessonPlayerProps {
 
 const NEVER_CHANGES = () => () => {};
 const NO_ATTEMPTS: readonly StoredAttempt[] = [];
+const NO_RECORDED: readonly RecordedAttempt[] = [];
 let localAttemptsCache: { attemptId: string; value: readonly StoredAttempt[] } | null = null;
 
 /**
@@ -201,6 +208,15 @@ function localAttemptsAtLoad(attemptId: string): readonly StoredAttempt[] {
   }
   return localAttemptsCache.value;
 }
+
+/** PLAY-025 (docs/decisions/0298) — the last "Retake lesson" of this version
+ * in this browser, read once per page load like the attempts above. */
+let retakeCache: { attemptId: string; value: string | null } | null = null;
+function retakeAtLoad(attemptId: string, lessonVersionId: string): string | null {
+  if (retakeCache?.attemptId !== attemptId) retakeCache = { attemptId, value: retakeSince(lessonVersionId) };
+  return retakeCache.value;
+}
+const NO_RETAKE = () => null;
 
 /**
  * PLAY-001 — the lesson player shell. Renders a parsed `LessonDocument`
@@ -262,7 +278,7 @@ export function LessonPlayer({
   renderProgress,
   renderAside,
   previousBestPercent = null,
-  earlierAttempts = NO_ATTEMPTS,
+  earlierAttempts = NO_RECORDED,
   voiceTasks,
   writingTasks,
   lessonTitle,
@@ -280,13 +296,42 @@ export function LessonPlayer({
     () => (lessonVersionId ? localAttemptsAtLoad(attemptId) : NO_ATTEMPTS),
     () => NO_ATTEMPTS,
   );
-  const showsPreviousBest = isSignedIn && lessonVersionId !== "";
-  const previousBest = showsPreviousBest
-    ? higherPercent(previousBestPercent, bestPercentForVersion(localAttempts, lessonVersionId))
-    : null;
+  // PLAY-025 (docs/decisions/0298) widens 0088 Decision 2: the note is for
+  // anonymous learners too, since it is where a returning learner retakes.
+  const previousBest =
+    lessonVersionId !== ""
+      ? higherPercent(isSignedIn ? previousBestPercent : null, bestPercentForVersion(localAttempts, lessonVersionId))
+      : null;
+
+  // PLAY-025: a retake pressed on this page, else the one this browser
+  // remembers. Only attempts since then are counted (0210) and restored.
+  const [retakeAt, setRetakeAt] = useState<string | null>(null);
+  const storedRetake = useSyncExternalStore(
+    NEVER_CHANGES,
+    () => (lessonVersionId ? retakeAtLoad(attemptId, lessonVersionId) : null),
+    NO_RETAKE,
+  );
+  const since = retakeAt ?? storedRetake;
+  const [generation, setGeneration] = useState(0);
+
+  const attempts = useMemo<RecordedAttempt[]>(
+    () =>
+      attemptsSince(
+        [
+          ...earlierAttempts,
+          ...localAttempts.map((a) => ({ ...a, id: a.attemptId, at: a.recordedAt })),
+        ],
+        since,
+      ),
+    [earlierAttempts, localAttempts, since],
+  );
   const earlier = useMemo(
-    () => (parsed.ok ? earlierAnswers(parsed.document, lessonVersionId, [...earlierAttempts, ...localAttempts]) : {}),
-    [parsed, lessonVersionId, earlierAttempts, localAttempts],
+    () => (parsed.ok ? earlierAnswers(parsed.document, lessonVersionId, attempts) : {}),
+    [parsed, lessonVersionId, attempts],
+  );
+  const restored = useMemo(
+    () => (parsed.ok ? latestAnswers(parsed.document, lessonVersionId, attempts) : {}),
+    [parsed, lessonVersionId, attempts],
   );
   const [results, setResults] = useState<LessonSessionResults>({});
   const [attemptStore] = useState<AttemptStore>(() => createAttemptStore());
@@ -340,10 +385,26 @@ export function LessonPlayer({
     void recordSignedInAttempt(attemptStore);
   }
 
+  // PLAY-025 (docs/decisions/0298): clears the page for a new attempt.
+  // Nothing stored is deleted, so every best score stays where it is; voice
+  // and writing tasks keep their state (only exercise cards are re-keyed).
+  function handleRetake() {
+    const at = new Date().toISOString();
+    markRetake(lessonVersionId, at);
+    setRetakeAt(at);
+    setResults({});
+    setGeneration((g) => g + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    globalThis.document?.getElementById("lesson-title")?.focus({ preventScroll: true });
+  }
+
   return (
     <LessonPlayerBody
       document={dropTitleHeading(parsed.document, lessonTitle)}
       results={results}
+      restored={restored}
+      generation={generation}
+      onRetake={handleRetake}
       earlier={earlier}
       attemptId={attemptId}
       onScore={handleScore}
@@ -394,6 +455,9 @@ async function recordSignedInOpen(lessonVersionId: string): Promise<void> {
 function LessonPlayerBody({
   document,
   results,
+  restored,
+  generation,
+  onRetake,
   earlier,
   attemptId,
   onScore,
@@ -412,6 +476,9 @@ function LessonPlayerBody({
 }: {
   document: LessonDocument;
   results: LessonSessionResults;
+  restored: Readonly<Record<string, RestoredAnswer>>;
+  generation: number;
+  onRetake: () => void;
   earlier: EarlierAnswers;
   attemptId: string;
   onScore: (itemId: string, result: ItemScoreResult, response: unknown) => void;
@@ -437,8 +504,13 @@ function LessonPlayerBody({
   // the exercises answered on an earlier visit (`withEarlierAnswers`), so the
   // strip agrees with the course page. The funnel event below and the answer
   // review stay on this visit's own results.
+  //
+  // PLAY-025 (docs/decisions/0298): `visible` is what the page shows as
+  // answered, the restored answers under this visit's. The funnel event
+  // stays on this visit's own results, so a return is not a completion.
   const lessonScore = scoreSession(document, results);
-  const counted = withEarlierAnswers(results, earlier);
+  const visible: LessonSessionResults = { ...restoredResults(restored), ...results };
+  const counted = withEarlierAnswers(visible, earlier);
   const lessonBest = scoreSession(document, counted);
   const { answered, total } = sessionProgress(document, counted);
   // Never below the learner's best (docs/handoff.md): the server's figure
@@ -470,6 +542,7 @@ function LessonPlayerBody({
   // only, in document order, so it agrees with the "N заданий" the course
   // page shows (`published_item_count` = `countPracticeBlocks`).
   const practiceIds = document.filter((block) => block.kind === "practice").map((block) => block.id);
+  const anyVisible = practiceIds.some((id) => visible[id] !== undefined);
   const practiceNumber = new Map(practiceIds.map((id, index) => [id, index + 1]));
 
   // Renders one run of blocks. A chapter's blocks and the intro go through
@@ -489,24 +562,34 @@ function LessonPlayerBody({
         // Exhaustive over `kind` (VOICE-003): a fourth kind is a `tsc`
         // error here, never a block silently rendered as theory.
         switch (block.kind) {
-          case "practice":
+          case "practice": {
+            const restoredHere = results[block.id] === undefined ? restored[block.id] : undefined;
+            // Re-keyed on a retake and when a different attempt is restored
+            // (the local store is read after hydration), so the renderer starts
+            // again from its new initial state.
             return (
-              <div key={block.id} className={widthClass}>
+              <div key={`${block.id}:${generation}:${restoredHere?.key ?? ""}`} className={widthClass}>
                 <div id={exerciseAnchorId(block.id)} className={`${PRACTICE_CARD_CLASS} scroll-mt-20`}>
                   <ExercisePill
                     number={practiceNumber.get(block.id) ?? 0}
                     total={practiceIds.length}
-                    answered={results[block.id] !== undefined}
+                    answered={visible[block.id] !== undefined}
                     answeredBefore={earlier[block.id] !== undefined}
                   />
                   {practiceRenderer ? (
-                    practiceRenderer({ block, attemptId, onScore: (result, response) => onScore(block.id, result, response) })
+                    practiceRenderer({
+                      block,
+                      attemptId: generation === 0 ? attemptId : `${attemptId}:${generation}`,
+                      onScore: (result, response) => onScore(block.id, result, response),
+                      restored: restoredHere,
+                    })
                   ) : (
                     <PracticeBlockPlaceholder block={block} />
                   )}
                 </div>
               </div>
             );
+          }
           case "task":
             return (
               <div key={block.id} className={widthClass}>
@@ -554,13 +637,17 @@ function LessonPlayerBody({
         )}
         {previousBest !== null && (
           // docs/decisions/0088: a page that opens blank after a sign-in
-          // read as lost progress. This says the score was kept.
-          <p className={`${READING_WIDTH_CLASS} rounded-xl bg-brand-subtle px-4 py-3 text-sm text-brand-text`}>
-            <span className="font-semibold">
-              {alliengllCopy.player.previousBestLabel}: {previousBest}%
-            </span>{" "}
-            {alliengllCopy.player.previousBestNote}
-          </p>
+          // read as lost progress. This says the score was kept. PLAY-025
+          // (0298): with answers on the page, it also offers the retake.
+          <div className={`${READING_WIDTH_CLASS} rounded-xl bg-brand-subtle px-4 py-3 text-sm text-brand-text`}>
+            <p>
+              <span className="font-semibold">
+                {alliengllCopy.player.previousBestLabel}: {previousBest}%
+              </span>{" "}
+              {anyVisible ? alliengllCopy.player.previousBestRestoredNote : alliengllCopy.player.previousBestNote}
+            </p>
+            {anyVisible && <RetakeButton onRetake={onRetake} className="-mb-1 mt-1" />}
+          </div>
         )}
         {/* `contents` keeps every block a direct flex child of LESSON_COLUMN_CLASS
             (so `gap-4` still applies between blocks, not just around this
@@ -583,7 +670,8 @@ function LessonPlayerBody({
           score={lessonBest}
           bestPercent={previousBest}
           progress={{ answered, total }}
-          review={reviewEntriesForSession(document, results)}
+          review={reviewEntriesForSession(document, visible)}
+          onRetake={onRetake}
           courseSlug={courseSlug}
           nextLesson={nextLesson}
           course={course}
@@ -596,6 +684,29 @@ function LessonPlayerBody({
   );
 }
 
+/** PLAY-025 (docs/decisions/0298): this visit's answers keyed by block,
+ * from the restored set. */
+function restoredResults(restored: Readonly<Record<string, RestoredAnswer>>): LessonSessionResults {
+  const out: Record<string, ItemScoreResult> = {};
+  for (const [id, r] of Object.entries(restored)) out[id] = r.result;
+  return out;
+}
+
+/** "Retake lesson" in the note at the top: a text button in the note's
+ * colour, 44px tall. The completion card draws its own, outlined. */
+function RetakeButton({ onRetake, className = "" }: { onRetake: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onRetake}
+      className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg font-semibold underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand ${className}`}
+    >
+      <RotateCcw className="size-4" aria-hidden="true" />
+      {alliengllCopy.player.retakeLesson}
+    </button>
+  );
+}
+
 /** The "Exercise N of M" pill at the top of every exercise card
  * (docs/decisions/0079 D6) — the landing demo card's label pill. Turns to
  * the success tokens with a ✓ once the exercise has a result, so a learner
@@ -605,7 +716,8 @@ function LessonPlayerBody({
 // PLAY-019 (docs/decisions/0210): an exercise answered on an earlier visit,
 // and not yet in this one, gets a muted "Answered before" beside the pill, on
 // the pill's own line, so it adds no height when it appears after hydration.
-// Its inputs stay empty: answers are not restored (0088 option B).
+// PLAY-025 (0298): an exercise whose latest answer is restored shows it
+// checked instead; the mark stays only where it could not be restored.
 function ExercisePill({
   number,
   total,

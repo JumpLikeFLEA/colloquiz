@@ -4374,3 +4374,24 @@ Appended to in the same commit as the change it records. Referenced from
   applied-practice 300,914 / 300,908, every other route identical. Not measured: a phone, dark mode, a
   signed-in learner (same component). Do not put a bare percentage beside the bar, and do not mark a
   theory-only chapter done mid-lesson without a signal that it was read.
+- A returning learner's answers come back; "Retake lesson" (2026-12-08, PLAY-025, docs/decisions/0298),
+  REVISING the 0088 "Your best" entry (signed-in only, exercises empty) and PLAY-019's "inputs stay
+  empty" (0210). Coming back to a lesson on the same version shows each exercise's LATEST answer in the
+  checked state, exactly as after Check (marks, "Correct: …" notes, "Why?", controls disabled), for
+  every item type; the pill turns answered and the strip counts it. "Answered before" stays only on an
+  exercise whose latest answer cannot be restored. The "Your best" note now shows to signed-out
+  learners too, and while the page has answers it reads "Your last answers are below. Retake the
+  lesson to try to beat it: your best score is kept." with a "Retake lesson" text button under it
+  (`RotateCcw`, `min-h-11`, the note's `text-brand-text`, underline on hover, the brand focus ring).
+  The completed card gains an outlined "Retake lesson" (`OUTLINE_CTA_CLASS` + `cursor-pointer`,
+  `RotateCcw`), centred under the yellow card or the course-complete card. Retake empties every
+  exercise (fresh shuffle), scrolls to the top and focuses the lesson title; the strip reads 0/N, the
+  note keeps the best, voice and writing cards are untouched, and a reload in that browser stays empty
+  (`alliengll.retake.v1`). The answer review includes restored answers. English lesson chrome;
+  existing classes and tokens, no new colours. Measured at 360px in WebKit and Chromium
+  (`e2e/lessonRestore.spec.ts`, signed out and signed in, the seeded all-types `restore-lesson`):
+  `scrollWidth/innerWidth` 360/360 returned, after Retake and reloaded; `npm run viewport360` 360/360
+  fresh and restored, 1280/1280 restored. `npm run budget:local`: true-or-false 272,204 → 273,745 B of
+  274,432, applied-practice 300,908 → 302,502 of 303,104, every other route identical. Not measured: a
+  phone, dark mode. Do not restore the best attempt instead of the latest (the owner's choice), do not
+  delete attempts on Retake, and do not fire `lesson_complete` from restored answers.

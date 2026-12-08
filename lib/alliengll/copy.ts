@@ -93,6 +93,8 @@ export const alliengllCopy = {
     // already attempted, so a fresh page doesn't read as lost progress.
     previousBestLabel: "Your best",
     previousBestNote: "Answer again to try to beat it. Your best score is kept.",
+    previousBestRestoredNote: "Your last answers are below. Retake the lesson to try to beat it: your best score is kept.",
+    retakeLesson: "Retake lesson",
     // PLAY-019 (docs/decisions/0210): beside the pill of an exercise answered
     // on an earlier visit. Its inputs stay empty; answering again is optional.
     answeredBefore: "Answered before",

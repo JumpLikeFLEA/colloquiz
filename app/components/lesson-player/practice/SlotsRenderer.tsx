@@ -32,6 +32,7 @@ import { splitSlotsLead } from "@/lib/lessonPlayer/slotsLead";
 import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { useLessonPlayerSensors } from "./useLessonPlayerSensors";
 import { LineBreaks } from "../LineBreaks";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 
 type SubResultById = Map<string, ItemScoreResult["subResults"][number]>;
 
@@ -65,10 +66,14 @@ export function SlotsRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: SlotsItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked. Typed: gap id → text;
+   * drag: gap id → chip id (lib/lessonPlayer/restore/slots.ts). */
+  restored?: Restored<"slots">;
 }) {
   const segments = useMemo(
     () => splitPromptOnGaps(item.payload.prompt, item.payload.gaps.length),
@@ -76,9 +81,9 @@ export function SlotsRenderer({
   );
 
   return item.payload.input === "drag" ? (
-    <DragSlots item={item} attemptId={attemptId} onScore={onScore} segments={segments} />
+    <DragSlots item={item} attemptId={attemptId} onScore={onScore} segments={segments} restored={restored} />
   ) : (
-    <TypedSlots item={item} onScore={onScore} segments={segments} />
+    <TypedSlots item={item} onScore={onScore} segments={segments} restored={restored} />
   );
 }
 
@@ -276,14 +281,16 @@ function TypedSlots({
   item,
   onScore,
   segments,
+  restored,
 }: {
   item: SlotsItem;
   onScore: (result: ItemScoreResult, response: unknown) => void;
   segments: string[] | null;
+  restored?: Restored<"slots">;
 }) {
   const { gaps, prompt } = item.payload;
-  const [answers, setAnswers] = useState<Map<string, string>>(new Map());
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [answers, setAnswers] = useState<Map<string, string>>(() => restored?.state ?? new Map());
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
   const subResultById: SubResultById = new Map(result?.subResults.map((r) => [r.id, r]));
   const explanationByGapId = new Map(
@@ -376,11 +383,13 @@ function DragSlots({
   attemptId,
   onScore,
   segments,
+  restored,
 }: {
   item: SlotsItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
   segments: string[] | null;
+  restored?: Restored<"slots">;
 }) {
   const { gaps, prompt } = item.payload;
   const gapIds = useMemo(() => gaps.map((gap) => gap.id), [gaps]);
@@ -388,10 +397,10 @@ function DragSlots({
   const chipTextById = useMemo(() => new Map(chips.map((chip) => [chip.id, chip.text])), [chips]);
   const shuffledChips = useMemo(() => shuffleForItem(chips, attemptId, item.id), [chips, attemptId, item.id]);
 
-  const [placedChip, setPlacedChip] = useState<Map<string, string>>(new Map());
+  const [placedChip, setPlacedChip] = useState<Map<string, string>>(() => restored?.state ?? new Map());
   const [activeGap, setActiveGap] = useState<string | null>(null);
   const [draggingChipId, setDraggingChipId] = useState<string | null>(null);
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
   const subResultById: SubResultById = new Map(result?.subResults.map((r) => [r.id, r]));
   const explanationByGapId = new Map(

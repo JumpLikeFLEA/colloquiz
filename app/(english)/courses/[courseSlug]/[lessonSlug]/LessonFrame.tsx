@@ -7,7 +7,7 @@ import type { NextLessonLink } from "@/lib/publicLesson";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
-import type { EarlierAttempt } from "@/lib/lessonPlayer/answeredBefore";
+import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { ContentsRail, ContentsSheetButton } from "@/app/components/lesson-player/ContentsLoader";
 import { LessonProgressStrip } from "./LessonProgressStrip";
 
@@ -35,7 +35,7 @@ export type LessonPageProps = {
   /** docs/decisions/0088 — the server's best score for this learner, or null. */
   previousBestPercent: number | null;
   /** PLAY-019 (docs/decisions/0210) — this version's earlier attempts (signed in). */
-  earlierAttempts?: EarlierAttempt[];
+  earlierAttempts?: RecordedAttempt[];
   /** VOICE-005 — set when the lesson has a voice task (docs/decisions/0111). */
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 — the ticked writing tasks' state for a signed-in learner. */

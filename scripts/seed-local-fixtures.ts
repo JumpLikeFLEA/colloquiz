@@ -41,6 +41,7 @@ import { readFileSync } from "fs";
 import { deflateSync } from "zlib";
 import { join } from "path";
 import { countPracticeBlocks, parseLessonDocument } from "../lib/lessons";
+import { PLAYGROUND_EXAMPLES } from "../lib/items/__fixtures__/playgroundExamples";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -452,6 +453,17 @@ async function main() {
           ],
         },
       ],
+      archived: false,
+    },
+    {
+      // PLAY-025 (docs/decisions/0298): one exercise of every item type and input, so
+      // e2e/lessonRestore.spec.ts can answer them all, leave, come back and retake.
+      slug: "restore-lesson",
+      title: "Restore lesson",
+      description: "One exercise of every type.",
+      accessLevel: "anyone",
+      ordinal: 11,
+      document: [VALID_DOCUMENT[0], ...restoreLessonExercises()],
       archived: false,
     },
   ];
@@ -1078,3 +1090,39 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+/** PLAY-025: the playground's five examples plus the two variants they lack (a sort and a drag
+ * slots item), as practice blocks with fixed ids. */
+function restoreLessonExercises(): unknown[] {
+  const raw = (type: string) => {
+    const example = PLAYGROUND_EXAMPLES.find((e) => (e.raw as { type: string }).type === type);
+    if (!example) throw new Error(`no playground example of type ${type}`);
+    return example.raw as { payload: Record<string, unknown> };
+  };
+  const block = (id: string, type: string, payload: Record<string, unknown>) => ({ id, kind: "practice", type, payload });
+  return [
+    block("r-selection", "selection", raw("selection").payload),
+    block("r-grid", "selection_grid", raw("selection_grid").payload),
+    block("r-ordering", "ordering", raw("ordering").payload),
+    block("r-matching", "matching", raw("matching").payload),
+    block("r-sort", "matching", {
+      prompt: "Sort the words.",
+      presentation: "sort",
+      left: [
+        { id: "s1", content: { kind: "text", text: "cat" } },
+        { id: "s2", content: { kind: "text", text: "oak" } },
+      ],
+      right: [
+        { id: "animal", content: { kind: "text", text: "Animals" } },
+        { id: "tree", content: { kind: "text", text: "Trees" } },
+      ],
+      pairs: [
+        { id: "p1", left: "s1", right: "animal", explanationRef: "e" },
+        { id: "p2", left: "s2", right: "tree", explanationRef: "e" },
+      ],
+      explanations: { e: "A cat is an animal; an oak is a tree." },
+    }),
+    block("r-typed", "slots", raw("slots").payload),
+    block("r-drag", "slots", { ...raw("slots").payload, input: "drag" }),
+  ];
+}

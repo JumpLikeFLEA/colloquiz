@@ -103,10 +103,12 @@ describe("LessonPlayer — previous best note (0088)", () => {
     expect(screen.queryByText(/Your best/)).toBeNull();
   });
 
-  it("shows nothing to a signed-out learner", () => {
+  // PLAY-025 (docs/decisions/0298) widened 0088 Decision 2: the note is where
+  // a returning learner retakes, so a signed-out learner gets it too.
+  it("shows a signed-out learner their local best", () => {
     seedLocalAttempt(3, 4);
     render(<LessonPlayer document={document} attemptId="signed-out" practiceRenderer={practiceRenderer} lessonVersionId="v1" />);
-    expect(screen.queryByText(/Your best/)).toBeNull();
+    expect(screen.getByText("Your best: 75%")).toBeDefined();
   });
 
   it("shows nothing in the preview or demo, which pass no lesson version", () => {

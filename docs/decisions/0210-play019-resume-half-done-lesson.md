@@ -79,6 +79,12 @@ Local stack, `next start` build, system Edge, 2026-11-02.
 - Not measured: a phone, an in-app browser, dark mode, the card in its
   completed state in a browser (covered by the component test).
 
+## Revised
+
+PLAY-025 (docs/decisions/0298): Decision 4's empty inputs are gone. An exercise whose latest
+answer can be restored shows it checked; "Answered before" stays only where it cannot. Decision
+5's answer review now includes the restored answers; the funnel event does not.
+
 ## What would make us revisit
 
 - The partner republishing often enough that learners lose progress in the

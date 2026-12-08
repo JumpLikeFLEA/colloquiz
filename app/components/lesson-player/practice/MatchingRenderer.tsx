@@ -29,6 +29,7 @@ import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { MatchingContentView } from "./MatchingContentView";
 import { useLessonPlayerSensors } from "./useLessonPlayerSensors";
 import { LineBreaks } from "../LineBreaks";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 
 /**
  * PLAY-003/0039 — `matching` renderer (pairs between a left and right side;
@@ -81,35 +82,40 @@ export function MatchingRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: MatchingItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked, with these pairs. */
+  restored?: Restored<"matching">;
 }) {
   if (item.payload.presentation === "sort") {
-    return <BucketRenderer item={item} attemptId={attemptId} onScore={onScore} />;
+    return <BucketRenderer item={item} attemptId={attemptId} onScore={onScore} restored={restored} />;
   }
-  return <PairsMatchingRenderer item={item} attemptId={attemptId} onScore={onScore} />;
+  return <PairsMatchingRenderer item={item} attemptId={attemptId} onScore={onScore} restored={restored} />;
 }
 
 function PairsMatchingRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: MatchingItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  restored?: Restored<"matching">;
 }) {
   const leftIds = useMemo(() => item.payload.left.map((element) => element.id), [item]);
   const rightOptions = useMemo(() => shuffleForItem(item.payload.right, attemptId, item.id), [item, attemptId]);
   const rightById = useMemo(() => new Map(item.payload.right.map((element) => [element.id, element])), [item]);
   const pairByLeftId = useMemo(() => new Map(item.payload.pairs.map((pair) => [pair.left, pair])), [item]);
 
-  const [pairs, setPairs] = useState<Map<string, string>>(new Map());
+  const [pairs, setPairs] = useState<Map<string, string>>(() => restored?.state ?? new Map());
   const [activeLeft, setActiveLeft] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
 
   const subResultByPairId = new Map(result?.subResults.map((r) => [r.id, r]));

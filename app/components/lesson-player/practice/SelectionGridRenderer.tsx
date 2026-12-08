@@ -12,6 +12,7 @@ import {
 } from "@/lib/lessonPlayer/selectionResponse";
 import { ExplanationDisclosure } from "./ExplanationDisclosure";
 import { LineBreaks } from "../LineBreaks";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 
 /**
  * PLAY-002 — `selection_grid` renderer (inline True/False over N
@@ -37,12 +38,15 @@ import { LineBreaks } from "../LineBreaks";
 export function SelectionGridRenderer({
   item,
   onScore,
+  restored,
 }: {
   item: SelectionGridItem;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked, with these answers. */
+  restored?: Restored<"selection_grid">;
 }) {
-  const [answers, setAnswers] = useState<Map<string, boolean>>(new Map());
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [answers, setAnswers] = useState<Map<string, boolean>>(() => restored?.state ?? new Map());
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
   const idBase = useId();
 

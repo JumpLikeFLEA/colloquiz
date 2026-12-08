@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import type { LessonScoreResult } from "@/lib/items";
 import { exerciseAnchorId, openChaptersAround } from "@/lib/lessonPlayer/anchors";
@@ -82,6 +82,7 @@ export function LessonCompletion({
   isSignedIn = true,
   course,
   preview = false,
+  onRetake,
 }: {
   score: LessonScoreResult;
   /** PLAY-019 (docs/decisions/0210) — the learner's best on this lesson as
@@ -108,6 +109,9 @@ export function LessonCompletion({
   /** docs/decisions/0276 — the author's preview: the offer is drawn as a visitor sees it, but inert,
    * so a signed-in author cannot start a sign-up or an OAuth link from it. */
   preview?: boolean;
+  /** PLAY-025 (docs/decisions/0298) — clears the lesson for a new attempt.
+   * Absent: no "Retake lesson" (tests, callers without a player). */
+  onRetake?: () => void;
 }) {
   const c = alliengllCopy.completion;
   const shownPercent = higherPercent(lessonScore.percent, bestPercent);
@@ -200,6 +204,17 @@ export function LessonCompletion({
   return (
     <div className={`${READING_WIDTH_CLASS} flex flex-col gap-4`}>
       {top}
+
+      {complete && score.status === "scored" && onRetake && (
+        <button
+          type="button"
+          onClick={onRetake}
+          className={`${OUTLINE_CTA_CLASS} cursor-pointer self-center`}
+        >
+          <RotateCcw className="size-4" aria-hidden="true" />
+          {alliengllCopy.player.retakeLesson}
+        </button>
+      )}
 
       {complete && score.status === "scored" && !isSignedIn &&
         (preview ? (

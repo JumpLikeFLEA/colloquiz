@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { Restored } from "@/lib/lessonPlayer/restore";
 import {
   DndContext,
   DragOverlay,
@@ -69,10 +70,13 @@ export function BucketRenderer({
   item,
   attemptId,
   onScore,
+  restored,
 }: {
   item: MatchingItem;
   attemptId: string;
   onScore: (result: ItemScoreResult, response: unknown) => void;
+  /** PLAY-025 (docs/decisions/0298): start checked, with these placements. */
+  restored?: Restored<"matching">;
 }) {
   const statements = useMemo(
     () => shuffleForItem(item.payload.left, attemptId, item.id),
@@ -83,10 +87,10 @@ export function BucketRenderer({
   const bucketById = useMemo(() => new Map(item.payload.right.map((e) => [e.id, e])), [item]);
   const pairByLeftId = useMemo(() => new Map(item.payload.pairs.map((pair) => [pair.left, pair])), [item]);
 
-  const [pairs, setPairs] = useState<Map<string, string>>(new Map());
+  const [pairs, setPairs] = useState<Map<string, string>>(() => restored?.state ?? new Map());
   const [activeStatement, setActiveStatement] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [result, setResult] = useState<ItemScoreResult | null>(null);
+  const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
 
   const subResultByPairId = new Map(result?.subResults.map((r) => [r.id, r]));

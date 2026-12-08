@@ -95,6 +95,12 @@ measured on its own: it adds a `lib/authRedirect` import to
 is the two changes together, split between them unknown. Both lesson routes
 were already above their 260/290 targets (0079).
 
+## Revised
+
+PLAY-025 (docs/decisions/0298, owner, 2026-12-08) takes option B: a returning learner's latest
+answers come back checked, with "Retake lesson". The note now shows to signed-out learners too
+(Decision 2 revised).
+
 ## What would make us revisit it
 
 - The owner wanting the answers themselves back (option B).

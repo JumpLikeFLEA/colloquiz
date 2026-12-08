@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { attemptsFromSummaryRows, type AttemptsByLessonSlug } from "@/lib/coursePageProgress";
-import { carriedAttempts, type EarlierAttempt } from "@/lib/lessonPlayer/answeredBefore";
+import { carriedAttempts } from "@/lib/lessonPlayer/answeredBefore";
+import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 
 /**
  * ANON-005 — the course page's real replacement for the `{}` placeholder
@@ -60,7 +61,7 @@ export async function getLastOpenedLessonSlug(supabase: SupabaseClient, courseId
  * belt-and-braces for the index. Empty when signed out. Throws on a failed
  * read; the page treats that as "nothing answered before".
  */
-export async function getLessonVersionAttempts(lessonVersionId: string): Promise<EarlierAttempt[]> {
+export async function getLessonVersionAttempts(lessonVersionId: string): Promise<RecordedAttempt[]> {
   const supabase = await createClient();
   const user = await authUserFrom(supabase);
   if (!user) return [];
@@ -72,7 +73,7 @@ export async function getLessonVersionAttempts(lessonVersionId: string): Promise
   const [own, carried] = await Promise.all([
     supabase
       .from("lesson_attempts")
-      .select("block_id, earned, possible")
+      .select("id, block_id, earned, possible, response, created_at")
       .eq("user_id", user.id)
       .eq("lesson_version_id", lessonVersionId),
     supabase.rpc("carried_lesson_answers", { p_lesson_version_id: lessonVersionId }),
@@ -80,11 +81,17 @@ export async function getLessonVersionAttempts(lessonVersionId: string): Promise
   if (own.error) throw new Error(own.error.message);
   if (carried.error) console.error("failed to read carried lesson answers:", carried.error.message);
 
-  const current: EarlierAttempt[] = (own.data ?? []).map((r) => ({
+  // PLAY-025 (docs/decisions/0298): with its id, time and response, so the
+  // player can restore the latest answer per exercise. Carried rows (110)
+  // have none of the three and are counted, never restored.
+  const current: RecordedAttempt[] = (own.data ?? []).map((r) => ({
     lessonVersionId,
     blockId: r.block_id as string,
     earned: Number(r.earned),
     possible: Number(r.possible),
+    id: r.id as string,
+    at: r.created_at as string,
+    response: r.response as unknown,
   }));
   return carried.error ? current : [...current, ...carriedAttempts(carried.data ?? [], lessonVersionId)];
 }

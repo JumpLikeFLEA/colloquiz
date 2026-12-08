@@ -7,7 +7,7 @@ import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { failSoft } from "@/lib/failSoft";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { getCourseAttemptSummary, getLessonVersionAttempts } from "@/lib/courseAttempts";
-import type { EarlierAttempt } from "@/lib/lessonPlayer/answeredBefore";
+import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { bestScoreForLesson, lessonNav, type AttemptsByLessonSlug } from "@/lib/coursePageProgress";
 import { getVoiceTasksContext } from "@/lib/voiceTaskContext";
 import { getWritingTasksContext } from "@/lib/writingTaskContext";
@@ -138,8 +138,8 @@ export default async function LessonPage({
     signedIn ? getHomeworkPill(lesson.courseId, lessonSlug) : null,
     signedIn ? getAskTeacherOptions(lesson.lessonId) : null,
     signedIn
-      ? failSoft("failed to read the lesson's earlier attempts", () => getLessonVersionAttempts(lesson.lessonVersionId), [] as EarlierAttempt[])
-      : ([] as EarlierAttempt[]),
+      ? failSoft("failed to read the lesson's earlier attempts", () => getLessonVersionAttempts(lesson.lessonVersionId), [] as RecordedAttempt[])
+      : ([] as RecordedAttempt[]),
     signedIn
       ? failSoft("failed to read the lesson's best score", () => getCourseAttemptSummary(lesson.courseId), null as AttemptsByLessonSlug | null)
       : null,
