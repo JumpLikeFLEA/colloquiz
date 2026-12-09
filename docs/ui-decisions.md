@@ -4223,3 +4223,15 @@ one of them is pointing there.
   clears the Pause button. `npm run budget:local`: `/` 197,800 B of 202 KB, phone 190,723 of 194 KB,
   `/dino` 180,240 of 189 KB. Not measured: a real phone, Safari. Do not inline the SVGs (3,900 strokes
   each), and do not recolour the fur per theme.
+- Hero comic: a big dinosaur over a tiny one, no bubbles; site icon 1.6x smaller (2026-12-09, ad hoc,
+  owner, docs/decisions/0303 "Changed the same day"), CHANGING the hero comic and the icon of the
+  entry above. Comic: the sizes are the joke (people overrate their English), so the upper dinosaur
+  fills its cell and stands taller than "English in my head", and the lower one is tiny, its top
+  below the last line of "English I speak". The "blah" and "uhh... um" bubbles are removed; the
+  crossed-out pill beside the talking dino stays. Icon (tab and iOS): head and shoulders with yellow
+  around them, not the head filling the tile. Measured on the dev server (hosted Supabase, Edge),
+  `/`: `scrollWidth/innerWidth` 320/320, 360/360 (EN light, RU dark), 640/640, 768/768, 1024/1024 and
+  1280/1280 (RU light, EN dark); at each, the upper dinosaur's top is above its caption's first line
+  and its feet below the last, and the lower one's top is 5 to 22 px below its caption. Icon looked
+  at at 16, 32 and 120 px. Not measured: a real phone, Safari. Do not even out the two sizes or put
+  words back in the drawings.

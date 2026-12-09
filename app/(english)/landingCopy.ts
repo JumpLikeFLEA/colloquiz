@@ -47,9 +47,6 @@ type LandingStrings = {
   comic: {
     head: string;
     speak: string;
-    um: string;
-    /** What the chattering dinosaur says, three times. */
-    blah: string;
     /** The sticker: `figure` large, `unit` small under it. */
     sticker: { figure: string; unit: string };
     /** The line under the panel. */
@@ -60,6 +57,7 @@ type LandingStrings = {
     /** Names the list of phrase chips. */
     chipsLabel: string;
     /** The crossed-out note beside the dino, and the word under it. */
+    um: string;
     before: string;
     /** The hand-written line between the bubble and the card. */
     teaches: string;
@@ -100,12 +98,10 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     comic: {
       head: "английский в моей голове",
       speak: "английский, когда говорю",
-      um: "ээ...мм",
-      blah: "бла",
       sticker: { figure: "10–15", unit: "минут в день" },
       note: "это нормально: понимать и говорить — разные навыки",
     },
-    stage: { chipsLabel: "Фразы из курсов", before: "было", teaches: "этому научит курс", next: "Следующая фраза", hint: "← нажми, скажу ещё", pause: "Остановить смену фраз", play: "Запустить смену фраз", secret: "псс… секретная игра →" },
+    stage: { chipsLabel: "Фразы из курсов", um: "ээ...мм", before: "было", teaches: "этому научит курс", next: "Следующая фраза", hint: "← нажми, скажу ещё", pause: "Остановить смену фраз", play: "Запустить смену фраз", secret: "псс… секретная игра →" },
     stepsEyebrow: "Как это устроено",
     stepsHeading: "Скажи, услышь, сравни",
     stepsSubtitle: "Голосовые задания есть в курсах с потоком.",
@@ -136,12 +132,10 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     comic: {
       head: "English in my head",
       speak: "English I speak",
-      um: "uhh... um",
-      blah: "blah",
       sticker: { figure: "10–15", unit: "minutes a day" },
       note: "it’s normal: understanding and speaking are different skills",
     },
-    stage: { chipsLabel: "Phrases from the courses", before: "before", teaches: "a course teaches this", next: "Next phrase", hint: "← tap, I’ll say more", pause: "Pause the phrases", play: "Play the phrases", secret: "psst… secret game →" },
+    stage: { chipsLabel: "Phrases from the courses", um: "uhh... um", before: "before", teaches: "a course teaches this", next: "Next phrase", hint: "← tap, I’ll say more", pause: "Pause the phrases", play: "Play the phrases", secret: "psst… secret game →" },
     stepsEyebrow: "How it works",
     stepsHeading: "Speak, hear back, compare",
     stepsSubtitle: "Voice tasks are part of cohort courses.",

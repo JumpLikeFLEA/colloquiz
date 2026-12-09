@@ -35,6 +35,18 @@ outlined dinosaurs of 0165, 0277 and 0278.
    larger eye and teeth. Its colours are literals in `lib/site.ts`, the existing exemption.
 8. `--comic-dino-big`, `--comic-dino-small` and `--comic-drop` had no use left and are removed.
 
+## Changed the same day (owner)
+
+- **The icon is 1.6 times smaller.** The owner asked for 1.5 to 2 times. The crop is 340 units wide
+  instead of 212, so the head has yellow around it and the shoulders and two more spikes show. The
+  eye is drawn larger still, so it holds at 16 px.
+- **The hero comic's sizes carry the joke, and its drawings have no words.** People overestimate how
+  well they speak. The upper dinosaur is taller than its caption "English in my head" (96% of the
+  cell's width, was 64%); the lower one stays below its caption "English I speak" (32%, was 78%).
+  The "blah" and "uhh... um" bubbles are gone, which reverses the owner's call 1 above. The
+  crossed-out "uhh... um" beside the talking dino in the courses block stays; its string moved from
+  `comic` to `stage` in `landingCopy.ts`.
+
 ## Revisit when
 
 The owner changes the art (rerun the script; it stops if a layer is missing), or the hit box feels

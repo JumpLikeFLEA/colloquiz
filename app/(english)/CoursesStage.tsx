@@ -55,7 +55,7 @@ export function CoursesStage({
         hint: t.hint,
         pause: t.pause,
         play: t.play,
-        um: landingCopy[lang].comic.um,
+        um: t.um,
         before: t.before,
         teaches: t.teaches,
         secret: t.secret,
