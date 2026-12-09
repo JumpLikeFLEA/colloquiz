@@ -19,7 +19,7 @@ import { landingCopy } from "./landingCopy";
  * A Server Component, rendered once per language by page.tsx and picked by the client
  * `LandingContent` (the `account` pattern, 0086). It hands the client `DinoStage` the phrases in
  * today's order (computed once in page.tsx, so the first phrase is in the HTML and the browser
- * never re-derives the order), the dinosaur's SVG and one server-rendered `CourseCard` per course
+ * never re-derives the order), the dinosaur and one server-rendered `CourseCard` per course
  * in the rotation, so none of that markup is client code. The rotation, the chips and the "Next
  * phrase" button are `DinoStage` (step 6).
  */

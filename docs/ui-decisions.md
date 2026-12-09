@@ -4209,3 +4209,17 @@ one of them is pointing there.
   `/runs/…f1a1` 176,557 → 178,692 B, the free lesson unchanged. Not measured: a phone, a real
   provider's analysis. Do not recolour a tile by its value, add "fewer/more" praise, or give the
   off-task card a headline.
+- The dinosaur is the owner's furry one (2026-12-09, ad hoc, owner, docs/decisions/0303), SUPERSEDING
+  the outlined drawings in the hero comic (0165, 0168), the talking dino (0277), the game (0278) and
+  the 2026-12-02 "Site icon is the dinosaur's head" entry. Hero comic: the open-mouth dinosaur with
+  three live-text "blah" / "бла" bubbles, and the closed-mouth one with its own ground shadow (the
+  dashed line under it is gone). Talking dino: the same 150 px, now 124 px tall, so the stage is `h-80` (was
+  `h-72`), the bubble sits above the head (`bottom-[134px]`) and the crossed-out pill lower. Bob,
+  blink, tail wag, drop and bubble pop are kept; five spikes flash, not three; the eye's glints turn
+  toward the pointer. Game: 110 x 91 on the unchanged hit box. In dark mode a 1 px light edge keeps
+  the black shoes visible; the fur does not change colour. Icon: the new head on the same yellow.
+  Measured on the local stack (dev server, Edge), `/` and `/dino`: `scrollWidth/innerWidth` 360/360
+  (EN light, RU dark) and 1280/1280 (RU light, EN dark); an 80-character phrase of ordinary words
+  clears the Pause button. `npm run budget:local`: `/` 197,800 B of 202 KB, phone 190,723 of 194 KB,
+  `/dino` 180,240 of 189 KB. Not measured: a real phone, Safari. Do not inline the SVGs (3,900 strokes
+  each), and do not recolour the fur per theme.

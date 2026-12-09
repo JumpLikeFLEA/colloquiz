@@ -8,7 +8,7 @@ import { Pause, Play } from "lucide-react";
  * The interactive half of the landing's courses block (docs/decisions/0277, step 6): the phrase
  * chips, the dino as a "Next phrase" button, the bubble and the course card, with the rotation.
  * `CoursesStage` (a Server Component) renders it with the drawing, the cards and the strings as
- * props, so the only client code is this file: the dinosaur's SVG and every `CourseCard` arrive
+ * props, so the only client code is this file: the dinosaur and every `CourseCard` arrive
  * as server-rendered markup.
  *
  * Rotation (WCAG 2.2.2): a new phrase every 7 s (owner, 2026-12-02: 4.2 s left ~3 s to read once the
@@ -17,7 +17,8 @@ import { Pause, Play } from "lucide-react";
  * rotates until the visitor presses Play. The bubble's live region is "off" while the block turns
  * by itself and "polite" otherwise, so a screen reader hears only the phrases the visitor asked
  * for. The pupil follows the pointer on a computer only (a fine pointer that hovers) with motion
- * allowed, one update per animation frame, written to the element without a React render.
+ * allowed, one update per animation frame, written to the element without a React render: the eye
+ * is all black, so its glints turn toward the pointer (docs/decisions/0303).
  *
  * The secret (step 7, docs/decisions/0278): three presses of the dino within 2.5 s show a yellow
  * link to the game at /dino under the stage, as in the prototype. Keyboard presses count (they
@@ -27,6 +28,8 @@ import { Pause, Play } from "lucide-react";
 export type StagePhrase = { id: string; text: string; chip: string; courseSlug: string };
 
 const TURN_MS = 7000;
+/** At rest the big glint sits this many degrees above the horizontal, up and to the right. */
+const GLINT_DEG = 48;
 const SECRET_PRESSES = 3;
 const SECRET_WINDOW_MS = 2500;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
@@ -111,14 +114,10 @@ export function DinoStage({
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         const pupil = dinoRef.current?.querySelector<SVGElement>(".dino-pupil");
-        const eye = pupil?.parentElement?.querySelector("circle");
-        if (!pupil || !eye || !last) return;
-        const r = eye.getBoundingClientRect();
-        const dx = last.clientX - (r.left + r.width / 2);
-        const dy = last.clientY - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, d / 80) * 3.5;
-        pupil.style.transform = `translate(${((dx / d) * k).toFixed(2)}px, ${((dy / d) * k).toFixed(2)}px)`;
+        const r = pupil?.parentElement?.getBoundingClientRect();
+        if (!pupil || !r || !last) return;
+        const angle = Math.atan2(last.clientY - (r.top + r.height / 2), last.clientX - (r.left + r.width / 2));
+        pupil.style.transform = `rotate(${((angle * 180) / Math.PI + GLINT_DEG).toFixed(1)}deg)`;
       });
     };
     const attach = () => {
@@ -175,8 +174,8 @@ export function DinoStage({
         data-flash={animate ? (turn % 2 ? "a" : "b") : undefined}
         className="dino-stage flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-7 lg:border-b-[3px] lg:border-dashed lg:border-ink"
       >
-        <div className="relative h-72 w-[22.5rem] max-w-full flex-none border-b-[3px] border-dashed border-ink lg:border-b-0">
-          <div aria-hidden="true" className="absolute bottom-[150px] left-1 flex -rotate-6 flex-col items-start gap-0.5">
+        <div className="relative h-80 w-[22.5rem] max-w-full flex-none border-b-[3px] border-dashed border-ink lg:border-b-0">
+          <div aria-hidden="true" className="absolute bottom-[112px] left-0 flex -rotate-6 flex-col items-start gap-0.5">
             <span className="rounded-full border-2 border-muted-foreground px-3 py-0.5 font-accent text-lg text-muted-foreground line-through">
               {labels.um}
             </span>
@@ -194,7 +193,7 @@ export function DinoStage({
             </button>
           )}
 
-          <div aria-live={turning ? "off" : "polite"} className="absolute bottom-24 left-28 max-w-[min(15rem,calc(100%-7rem))]">
+          <div aria-live={turning ? "off" : "polite"} className="absolute bottom-[134px] left-28 max-w-[min(15rem,calc(100%-7rem))]">
             <p
               key={current.id}
               lang="en"

@@ -146,9 +146,6 @@
      light values from the owner's SVGs in docs/design/alina-cher/). */
   --comic-cell: #ffffff;
   --comic-frame: #1e1a3a;
-  --comic-dino-big: #e4def9;
-  --comic-dino-small: #f3f0fc;
-  --comic-drop: #dcd5f7;
 }
 
 .dark {
@@ -283,9 +280,6 @@
   --offset-shadow: #0a0817;
   --comic-cell: #211c3b;
   --comic-frame: #4a4370;
-  --comic-dino-big: #3a3170;
-  --comic-dino-small: #2e2759;
-  --comic-drop: #4b3f99;
 }
 
 /* The English surface's violet (SHELL-026, docs/decisions/0162, 0156 Decision
@@ -382,9 +376,6 @@
   --shadow-offset: 4px 4px 0 0 var(--offset-shadow);
   --color-comic-cell: var(--comic-cell);
   --color-comic-frame: var(--comic-frame);
-  --color-comic-dino-big: var(--comic-dino-big);
-  --color-comic-dino-small: var(--comic-dino-small);
-  --color-comic-drop: var(--comic-drop);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
@@ -607,6 +598,16 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
     3px 3px 0 0 var(--brand-text);
 }
 
+/* The furry dinosaur (docs/decisions/0303): its shoes are black, so in dark mode it gets a thin
+   light edge. */
+.dark .dino-art {
+  filter: drop-shadow(0 0 1px var(--ink));
+}
+.dino-pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 /* The landing's talking dino (docs/decisions/0277, step 6), from the owner's prototype
    `docs/design/alina-cher/Main.dc.html`: idle bob and blink, a wagging tail on hover or focus,
    and on each new phrase the spikes flash in turn, the sweat drop falls, the bubble pops and the
@@ -624,8 +625,7 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
     animation: dino-blink 4.2s infinite;
   }
   .dino-body .dino-tail {
-    transform-box: view-box;
-    transform-origin: 46px 105px;
+    transform-origin: 33% 70%;
   }
   .dino-button:hover .dino-tail,
   .dino-button:focus-visible .dino-tail {
@@ -639,12 +639,6 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
   }
   .dino-stage[data-flash="b"] .dino-spike {
     animation: dino-flash-b 0.9s ease both;
-  }
-  .dino-stage[data-flash] .dino-spike-2 {
-    animation-delay: 0.12s;
-  }
-  .dino-stage[data-flash] .dino-spike-3 {
-    animation-delay: 0.24s;
   }
   .dino-stage[data-flash="a"] .dino-drop {
     animation: dino-drop-a 1.1s ease both;

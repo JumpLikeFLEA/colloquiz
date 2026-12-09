@@ -33,7 +33,7 @@ const MEASURE = `(() => {
     bubbleText: bubble ? bubble.textContent : null,
     stage: box(stage ? stage.firstElementChild : null),
     bubble: box(bubble),
-    dino: box(stage ? stage.querySelector("svg") : null),
+    dino: box(stage ? stage.querySelector(".dino-button > .dino-body") : null),
     card: box(stage ? stage.querySelector("a[href^='/courses/']") : null),
   };
 })()`;
@@ -58,16 +58,16 @@ async function interactions(browser: Browser, origin: string): Promise<void> {
     await page.goto(`${origin}/`, { waitUntil: "networkidle" });
     await page.mouse.move(5, 5);
     const first = await bubbleText(page);
-    await page.waitForTimeout(4800);
+    await page.waitForTimeout(7600);
     const afterWait = await bubbleText(page);
     const pauseName = await page.locator("#catalogue [data-paper-quiet] button[aria-label]").first().getAttribute("aria-label");
-    const live = await page.locator("#catalogue [aria-live]").getAttribute("aria-live");
-    console.log(`motion=${reducedMotion}: first "${first}" -> after 4.8 s "${afterWait}" (${first === afterWait ? "unchanged" : "turned"}); button "${pauseName}"; aria-live ${live}`);
+    const live = await page.locator(".dino-stage [aria-live]").getAttribute("aria-live");
+    console.log(`motion=${reducedMotion}: first "${first}" -> after 7.6 s "${afterWait}" (${first === afterWait ? "unchanged" : "turned"}); button "${pauseName}"; aria-live ${live}`);
     if (reducedMotion === "reduce") {
       const flash = await page.locator(".dino-stage").getAttribute("data-flash");
-      const spikeAnim = await page.locator(".dino-spike-1").evaluate((el) => getComputedStyle(el).animationName);
+      const spikeAnim = await page.locator(".dino-spike").first().evaluate((el) => getComputedStyle(el).animationName);
       await page.getByRole("button", { name: "Next phrase" }).click();
-      const spikeAfter = await page.locator(".dino-spike-1").evaluate((el) => getComputedStyle(el).animationName);
+      const spikeAfter = await page.locator(".dino-spike").first().evaluate((el) => getComputedStyle(el).animationName);
       console.log(`  reduce: data-flash before ${flash}; spike animation before "${spikeAnim}", after a press "${spikeAfter}"`);
       await context.close();
       continue;
@@ -77,14 +77,14 @@ async function interactions(browser: Browser, origin: string): Promise<void> {
     await page.mouse.move(5, 5);
     await page.evaluate("document.activeElement && document.activeElement.blur()");
     const paused = await bubbleText(page);
-    await page.waitForTimeout(4800);
+    await page.waitForTimeout(7600);
     console.log(`  paused: "${paused}" -> "${await bubbleText(page)}"; button now "${await page.locator("#catalogue [data-paper-quiet] button[aria-label]").first().getAttribute("aria-label")}"`);
     // The dino button and a chip.
     const beforeNext = await bubbleText(page);
     await page.getByRole("button", { name: "Next phrase" }).click();
     const afterNext = await bubbleText(page);
     const flash = await page.locator(".dino-stage").getAttribute("data-flash");
-    console.log(`  Next phrase: "${beforeNext}" -> "${afterNext}"; data-flash ${flash}; aria-live ${await page.locator("#catalogue [aria-live]").getAttribute("aria-live")}`);
+    console.log(`  Next phrase: "${beforeNext}" -> "${afterNext}"; data-flash ${flash}; aria-live ${await page.locator(".dino-stage [aria-live]").getAttribute("aria-live")}`);
     const chip = page.locator("#catalogue ul[aria-label] button").nth(4);
     await chip.click();
     console.log(`  chip 5 "${await chip.innerText()}": aria-pressed ${await chip.getAttribute("aria-pressed")}; bubble "${await bubbleText(page)}"; card ${await page.locator(".dino-card a").getAttribute("href")}`);
@@ -92,7 +92,7 @@ async function interactions(browser: Browser, origin: string): Promise<void> {
     await page.getByRole("button", { name: "Play the phrases" }).click();
     await page.locator(".dino-button").hover();
     const hovered = await bubbleText(page);
-    await page.waitForTimeout(4800);
+    await page.waitForTimeout(7600);
     console.log(`  hovering while playing: "${hovered}" -> "${await bubbleText(page)}"`);
     // The pupil follows a fine pointer.
     const eye = await page.locator(".dino-eye circle").first().boundingBox();

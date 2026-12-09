@@ -48,6 +48,8 @@ type LandingStrings = {
     head: string;
     speak: string;
     um: string;
+    /** What the chattering dinosaur says, three times. */
+    blah: string;
     /** The sticker: `figure` large, `unit` small under it. */
     sticker: { figure: string; unit: string };
     /** The line under the panel. */
@@ -99,6 +101,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       head: "английский в моей голове",
       speak: "английский, когда говорю",
       um: "ээ...мм",
+      blah: "бла",
       sticker: { figure: "10–15", unit: "минут в день" },
       note: "это нормально: понимать и говорить — разные навыки",
     },
@@ -134,6 +137,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
       head: "English in my head",
       speak: "English I speak",
       um: "uhh... um",
+      blah: "blah",
       sticker: { figure: "10–15", unit: "minutes a day" },
       note: "it’s normal: understanding and speaking are different skills",
     },
