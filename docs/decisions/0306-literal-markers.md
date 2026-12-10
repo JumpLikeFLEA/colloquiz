@@ -42,6 +42,12 @@ Owner, 2026-12-10: find every place where formatting shows as text, and fix it.
   `source = 'editor'`; a second run writes nothing; an unclosed tag is refused; the live version is
   untouched.
 
+## Applied to hosted (2026-12-10, on the owner's word)
+
+`--course=being-human-is-hard --apply`: 5 new draft versions, nothing published. The dry run over every
+course afterwards: 34 courses, 292 lessons, 0 texts with tags in a live or latest version. The earlier
+versions keep theirs (`lesson_versions` is append-only).
+
 ## Revisit if
 
 A course imported in Studio (`lib/courseImport/`) shows the tags. That path has no such check: its
