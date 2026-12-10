@@ -451,6 +451,27 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     audience: "admin",
   },
   {
+    slug: "free-access",
+    title: "Free access",
+    purpose: "Let someone take every course in the catalogue without paying.",
+    steps: [
+      "Open **Free access** in the menu.",
+      "If the person has an account, type its email under **By email** and press **Give access**. It works at once. Tell them yourself: the app sends no email.",
+      "For anyone else, press **Create link** under **By link**, copy the link and send it. It can't be shown again.",
+      "They open the link, sign in or create an account, and press the button on the page. The list then shows their email.",
+      "To stop it, press **Revoke** on their row, or **Cancel link** on a link nobody has used.",
+    ],
+    tips: [
+      "A link works for one person and expires after 30 days.",
+      "Courses you add to the catalogue later are included. A course you take out of the catalogue closes for them.",
+      "A teacher's unlisted course stays closed.",
+      "A cohort course opens in full, without waiting for its weeks. They get no calls and no teacher's feedback.",
+      "Revoking keeps their progress and anything they bought.",
+    ],
+    goTo: { label: "Open Free access", path: "/studio/access" },
+    audience: "admin",
+  },
+  {
     slug: "import-grants",
     title: "Import grants",
     purpose: "Let a teacher import a course from a file.",

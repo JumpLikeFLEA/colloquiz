@@ -215,6 +215,11 @@ const ROUTES: RouteBudget[] = [
   // throws (a FAIL, not a silent pass). budgetKB starts at the invite
   // page's and is re-derived from a real `npm run budget` run (0148).
   { path: "/join/00000000000000000000000000000000", budgetKB: 183, guardForbiddenSignatures: true },
+  // docs/decisions/0307: a free-access link. The invite and join pages' shape
+  // (Server Components, the button a plain form POST), so the same limit. An
+  // unknown token (this path) renders the same chunks as a live one. Needs
+  // migration 125 on the target: without it the preview RPC errors (a FAIL).
+  { path: "/pass/00000000000000000000000000000000", budgetKB: 183, guardForbiddenSignatures: true },
   // PROG-008 (docs/decisions/0209): where a course-complete share link lands.
   // A Server Component with no client JS of its own (the layout's and
   // next/link's only), so budgetKB starts at the invite page's, the same

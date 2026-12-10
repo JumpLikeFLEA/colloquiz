@@ -358,6 +358,13 @@ Three different things with three different right times:
 in-app checkout (PAY-004..007) will write it with `source = 'purchase'`. A grant on a cohort
 course opens every lesson regardless of the schedule.
 
+**Free-access passes (owner, 2026-12-10, docs/decisions/0307).** For testing and marketing, an
+admin lets one person open every course in the catalogue, by their account's email or by a link
+that works once (`/studio/access`, `/pass/[token]`). It is one `access_passes` row, read by
+`_lesson_access_at`, not a row per course: later catalogue courses are covered, unlisted ones are
+not, and a cohort course opens regardless of its schedule. A pass is not a purchase: revoking it,
+or taking a course out of the catalogue, closes the course for the holder.
+
 ## Milestones
 
 - **M0 — foundations & item engine.** Complete.

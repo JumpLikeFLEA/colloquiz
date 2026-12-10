@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readAllPages } from "@/lib/pagedRead";
-import type { ClaimedInviteRow, ConversationExportRow, GroupMembershipRow, HomeworkExportRow, TeacherLinkRow, VoiceAnalysisExportRow } from "@/lib/accountExport";
+import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, GroupMembershipRow, HomeworkExportRow, TeacherLinkRow, VoiceAnalysisExportRow } from "@/lib/accountExport";
 
 /**
  * The account export's reads (moved from app/api/account/export/route.ts, OPS-044,
@@ -20,7 +20,7 @@ import type { ClaimedInviteRow, ConversationExportRow, GroupMembershipRow, Homew
  * my_notebook() (one JSONB value) cannot be cut and are not paged.
  */
 export async function readAccountExportSections(supabase: SupabaseClient, userId: string) {
-  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes] =
+  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -204,16 +204,25 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
       // PROG-012: the caller's notebook, one JSON value (112). Strict like every other section,
       // so this ships only once 112 is on hosted.
       supabase.rpc("my_notebook"),
+      // 0307: the caller's own free-access passes (125). Strict like every other section, so this
+      // ships only once 125 is on hosted.
+      readAllPages<AccessPassExportRow>((from, to) =>
+        supabase
+          .rpc("my_access_passes_export")
+          .order("claimed_at", { ascending: false })
+          .order("pass_id", { ascending: true })
+          .range(from, to),
+      ),
     ]);
 
   // A partial export is worse than none: the user would have no way to tell a
   // genuinely empty section from a section that failed to load.
-  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes]
+  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes]
     .find(r => r.error);
   if (failed?.error) return { ok: false as const, message: failed.error.message };
 
   return {
     ok: true as const,
-    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes,
+    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes,
   };
 }

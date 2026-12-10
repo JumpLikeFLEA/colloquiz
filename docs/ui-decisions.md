@@ -4253,3 +4253,16 @@ one of them is pointing there.
   budget:local`: every route within budget, true-or-false 273,746 → 273,783 B of 274,432. Do not raise
   the tint past 30%, and do not write `[data-mark=mark_a]` in a Tailwind class: it matches nothing
   (0305).
+- Free access: an admin page in Studio and the page a pass link opens (2026-12-10, ad hoc, owner,
+  docs/decisions/0307, migration 125). `/studio/access`, admin only, under Admin in the sidebar with
+  lucide's Gift icon: two cards side by side from `lg`, By email and By link, then the list, live
+  passes first. State pills: Has access (brand), Link not used yet (warning), Link expired and
+  Revoked (muted). Revoke asks first, in the author seats page's dialog. The link is shown once, in
+  the card that made it. `/pass/[token]` is the join page's layout (0148): the grid paper, one panel,
+  one action, EN/RU from the saved choice with no toggle. It claims on a button, never on load, so a
+  link preview cannot spend the link. Every state but the offer puts its message in the heading.
+  Existing tokens and classes only. Measured at 360px on the local stack (dev server, Edge):
+  `scrollWidth/innerWidth` 360/360 for Studio empty, link created, active and the Revoke dialog, and
+  for the pass page signed out, signed in, claimed and revoked (RU) and used, not valid and already
+  has a pass (EN). Not measured: the expired state (the revoked one's layout), dark theme, a real
+  phone. The learner copy is pending owner/partner review.

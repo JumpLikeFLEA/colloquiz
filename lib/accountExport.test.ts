@@ -25,6 +25,7 @@ const baseSources = {
   conversations: [],
   homework: [],
   authorSeat: null,
+  accessPasses: [],
   calendarFeed: null,
   telegramLink: null,
   voiceAnalyses: [],
@@ -614,6 +615,29 @@ describe("buildExportPayload — author_seat (TCH-007)", () => {
       [],
     );
     expect(payload.author_seat).toMatchObject({ kind: "house", expires_at: null, notes: null });
+  });
+});
+
+describe("buildExportPayload — access_passes (0307)", () => {
+  it("is empty for a reader who never had one", () => {
+    expect(buildExportPayload(baseSources, []).access_passes).toEqual([]);
+  });
+
+  it("carries live and ended passes, the note included, without the row id", () => {
+    const payload = buildExportPayload(
+      {
+        ...baseSources,
+        accessPasses: [
+          { pass_id: "p2", via: "email", note: null, claimed_at: "2026-12-12T10:00:00Z", revoked_at: null },
+          { pass_id: "p1", via: "link", note: "Reel", claimed_at: "2026-12-10T10:00:00Z", revoked_at: "2026-12-11T10:00:00Z" },
+        ],
+      },
+      [],
+    );
+    expect(payload.access_passes).toEqual([
+      { given_by: "email", note: null, since: "2026-12-12T10:00:00Z", ended_at: null },
+      { given_by: "link", note: "Reel", since: "2026-12-10T10:00:00Z", ended_at: "2026-12-11T10:00:00Z" },
+    ]);
   });
 });
 

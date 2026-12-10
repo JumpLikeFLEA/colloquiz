@@ -23,6 +23,7 @@ const SECTIONS: Record<string, string> = {
   calendar: "Calendar",
   authors: "Authors",
   catalogue: "Catalogue",
+  access: "Free access",
   topics: "Topics",
   costs: "Costs",
   guide: "Guide",

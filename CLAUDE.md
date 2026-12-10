@@ -165,7 +165,7 @@ Each was learned the hard way. Breaking one is a regression, not a refactor.
 
 - `app/(english)/` — the product. `/` (landing), `/courses`, course and lesson pages, `/my/**`
   (learner home, notebook, messages, settings), `/start` (onboarding quiz), `/dino`, `/invite`,
-  `/join`, `/runs`, `/completed`, and the editor-only lesson preview
+  `/join`, `/pass`, `/runs`, `/completed`, and the editor-only lesson preview
   `/preview/lessons/[lessonId]?version=` (0276). Its layout carries nothing from the Colloquiz
   shell.
 - `app/(studio)/` — the author's workspace at `/studio` (0109): its own root layout, author-only
@@ -186,16 +186,16 @@ Each was learned the hard way. Breaking one is a regression, not a refactor.
   the browser.
   - `lib/items/` — the item-type registry: one module per type, each exporting `parse`, `score`
     and its renderer contract.
-  - Entitlement has no TypeScript mirror. The decision is SQL (`_lesson_access_at`,
-    `course_lesson_states`, latest in migration 058); `lib/publicLesson.ts` and
-    `lib/coursePage.ts` read the state and never recompute it.
+  - Entitlement has no TypeScript mirror. The decision is SQL (`_lesson_access_at`, latest in
+    migration 125; `course_lesson_states`, 058); `lib/publicLesson.ts` and `lib/coursePage.ts`
+    read the state and never recompute it.
   - `lib/courseImport/` — the Studio course import (0203): `pipeline.ts` is the step machine
     over injected deps, `server.ts` wires the real ones; the `course_imports` row is the state;
     prompts in `prompts/course-import/`; `COURSE_IMPORT_MODE` is `off` unless set to `on`.
   - `lib/coursePhrases/` — a course's 4–5 signature phrases (0277, 0279), written only by the
     course import (`replace_course_phrases`, service role).
 - `supabase/migrations/NNN_*.sql` — schema, numbered, applied in order through the gate. Last
-  recorded applied: 124 (2026-12-08, PROG-025, docs/decisions/0300). Re-derive it (`npx
+  recorded applied: 125 (2026-12-10, docs/decisions/0307). Re-derive it (`npx
   supabase@2.120.0 migration list --linked`, or gate item 3) before relying on it.
   `supabase/verify/NNN_*.sql` are the verify scripts.
 - `scripts/board/` — `backlog.mjs` (board data, `rankOf()`), `bootstrap-board.mjs`,

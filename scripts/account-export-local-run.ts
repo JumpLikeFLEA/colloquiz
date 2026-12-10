@@ -47,7 +47,7 @@ async function signIn(url: string, anon: string, email: string): Promise<{ clien
 }
 
 type Sections = Extract<Awaited<ReturnType<typeof readAccountExportSections>>, { ok: true }>;
-const SET_SECTIONS = ["resultsRes", "achievementsRes", "membershipsRes", "duelsRes", "lessonAttemptsRes", "lessonOpensRes", "entitlementsRes", "enrolmentsRes", "invitesRes", "voiceRes", "finalCommentsRes", "teacherLinksRes", "teacherGroupsRes", "conversationsRes", "homeworkRes", "authorSeatRes", "calendarFeedRes", "telegramLinkRes", "voiceAnalysesRes", "writingRes"] as const;
+const SET_SECTIONS = ["resultsRes", "achievementsRes", "membershipsRes", "duelsRes", "lessonAttemptsRes", "lessonOpensRes", "entitlementsRes", "enrolmentsRes", "invitesRes", "voiceRes", "finalCommentsRes", "teacherLinksRes", "teacherGroupsRes", "conversationsRes", "homeworkRes", "authorSeatRes", "calendarFeedRes", "telegramLinkRes", "voiceAnalysesRes", "writingRes", "accessPassesRes"] as const;
 const ONE_SECTIONS = ["profileRes", "acquisitionRes", "notebookRes"] as const;
 
 async function read(client: SupabaseClient, id: string): Promise<Sections> {

@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.14 · Last updated 2026-12-08
+Version 1.15 · Last updated 2026-12-10
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -64,6 +64,10 @@ Version 1.14 · Last updated 2026-12-08
 > explanation. Migration 124 copies it into corrections the notebook already holds; it is applied
 > to hosted only on the owner's word. The retention row for copied entries is unchanged: the
 > explanation is part of the entry and goes with it.
+>
+> **1.15 adds free access given by us (docs/decisions/0307).** Migration 125 stores nothing by
+> itself: the first row is written when an admin gives access in Studio, which ships in the same
+> push as this text. New wording, pending owner review.
 
 ---
 
@@ -133,6 +137,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Telegram reminders — if you turn them on: the number of the Telegram chat where you pressed Start in our bot (your chat id), the language of the site and the time zone of your browser when you did, and when you turned reminders on and off | So the bot can message you about a course you joined. A one-hour link you press is stored only as a hashed token |
 | English lesson opens — which lessons you opened while signed in, and when | To show you your progress, and to show the author of the course how learners move through it |
 | Cohort enrolments — if you join a cohort course: the run, your tier, when you joined and, if it happened, when your access was ended (for example after a refund) | To give you access to the course and to open its lessons week by week |
+| Free access — if we give you free access to the courses: that you have it, whether it was by email or by a link, when it started and ended, and a short private note we may keep about why | To open the courses for you, and to know who has free access |
 | The author's written feedback on a voice task, and a final comment — if you join a cohort course | So you can read it under your recording |
 | Feedback on a written answer — what the author or teacher writes about it, who wrote it, and when; you see it only once they publish it | So you can read it under your answer |
 | Voice transcripts and AI feedback — for a voice recording you send: a text transcript of what you said (including filler words and false starts), the automatic feedback made from it, which instruction version and AI model made it, and a count of how many recordings of each task you have sent | To show you the feedback, to compare your first and last recording, and to keep the limits on how many recordings get feedback |
@@ -224,6 +229,7 @@ name, feedback or notebook notes, or into a file you import.
 | Keeping the Service secure, preventing abuse, moderating reported content | **Legitimate interests** (Art. 6(1)(f)) — running a safe service |
 | Aggregate, non-identifying analytics to keep the Service working | **Legitimate interests** — we use privacy-preserving, cookieless tools, which we consider a minimal intrusion |
 | Signing you in with Telegram, if you choose it | **Contract** (Art. 6(1)(b)) — the sign-in method you asked for |
+| Opening the courses for you if we give you free access, and keeping a record of it | **Contract** (Art. 6(1)(b)) — providing the access you accepted or asked for |
 | Running a cohort course you joined: your enrolments (run and tier), opening its lessons week by week, recording which lessons you opened, and your voice recordings with the author's written feedback and final comment | **Contract** (Art. 6(1)(b)) — providing the course you joined |
 | Sending your voice recording to a speech-to-text provider and an AI provider, and showing you the feedback, when you press Send on a voice task | **Contract** (Art. 6(1)(b)) — voice feedback is a feature of the Service that you start yourself by pressing Send; nothing is sent to either provider before that |
 | A course author hearing the recordings you send, and reading their transcripts and the AI feedback, in any course you take while signed in | **Contract** (Art. 6(1)(b)) in a cohort course you joined. In a free course or a course you were given access to, **legitimate interests** (Art. 6(1)(f)) — letting the author see whether the feedback is wrong, hide it, and improve the course; you can object (section 8) |
@@ -391,6 +397,7 @@ Contractual Clauses in its data processing addendum.
 | Written answers you sent, and the feedback on them | Until you close your account; then **deleted outright**. Ending a teacher link stops that teacher reading them (section 5) but does not delete them. The end of a run changes nothing: the course authors keep access. A text you did not send is only on your device, until you clear it |
 | Invite contact labels | Once you claim the invite, kept with your enrolment and deleted when you delete your account. A label never claimed is deleted 30 days after the invite expires or is revoked |
 | Cohort enrolments | Until you close your account; then **deleted outright** |
+| Free access and the note about it | Until you close your account; then **deleted outright**. A link nobody used is deleted, with its note, 30 days after it expires or is cancelled |
 | English lesson opens | Until you close your account; then **deleted outright** |
 | Your answers | Until you close your account; then **deleted outright** |
 | Teacher links | Until you close your account; then **deleted outright**. Ending a link does not delete your answers |
@@ -409,7 +416,7 @@ Under the GDPR / UK GDPR you have the right to:
   immediately: **Settings › Data and privacy › Export my data** produces a complete JSON
   file of your profile, results, achievements, group memberships, duel history,
   English lesson practice attempts with the answers you gave, the course and channel you signed up from, your teacher links, your conversations with teachers, the names of any private groups a teacher has put you in, the homework assigned to you, whether you have a calendar feed (never its token), your Telegram reminders link (chat id, language, time zone and dates), the
-  lessons you opened, your cohort enrolments, your Telegram identity, and the author's
+  lessons you opened, your cohort enrolments, any free access we gave you with our note about it, your Telegram identity, and the author's
   written feedback and final comment, and the written answers you sent with the feedback published on them, and your notebook (the
   entries copied from AI feedback, the summaries and your own notes). The export includes a copy of your voice
   recordings with their transcripts and AI feedback, and an invite contact label is included once you have claimed it.
@@ -437,7 +444,7 @@ When you delete your account we, immediately and irreversibly:
 - end your teacher links, delete your conversations with teachers in full (both sides, with anything attached), take you out of their groups and homework, and delete your calendar feed token and your Telegram reminders link;
 - erase the record of which course and channel you signed up from;
 - erase your voice recordings with their transcripts and AI feedback, your whole notebook (copied entries, summaries and your own notes), the written answers you sent and the feedback on them, the author's written feedback and final comment, your
-  cohort enrolments, your lesson opens, the invite contact label kept with your
+  cohort enrolments, any free access and the note about it, your lesson opens, the invite contact label kept with your
   enrolment, and your Telegram identity;
 - delete your course imports with the plan, lessons and report they stored, and any copy
   of an imported file still held, here or at Anthropic;
@@ -547,6 +554,8 @@ lessons of the course (sections 5 and 12). Version 1.13 added the notebook: copi
 the AI feedback that are kept after the recording is deleted, notes you write yourself, and the
 part of it a teacher you have linked to may see (sections 3 to 5 and 7 to 9). Version 1.14
 keeps, with each correction copied to the notebook, why it was a mistake (sections 3 and 5).
+Version 1.15 added free access that we may give you, and the note we may keep about it
+(sections 3, 4 and 7 to 9).
 
 ---
 

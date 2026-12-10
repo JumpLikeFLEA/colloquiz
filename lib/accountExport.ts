@@ -275,6 +275,16 @@ export type AuthorSeatExportRow = {
   created_at: string;
 };
 
+/** The reader's own rows of `my_access_passes_export` (125). */
+export type AccessPassExportRow = {
+  pass_id: string;
+  via: string;
+  /** The admin's private note about the pass. */
+  note: string | null;
+  claimed_at: string;
+  revoked_at: string | null;
+};
+
 export type ExportSources = {
   accountId: string;
   email: string | null;
@@ -301,6 +311,8 @@ export type ExportSources = {
   homework: HomeworkExportRow[];
   /** TCH-007 (082): the reader's own author seat, or null. */
   authorSeat: AuthorSeatExportRow | null;
+  /** 0307 (125): the reader's free-access passes, ended ones too. */
+  accessPasses: AccessPassExportRow[];
   /** COH-016 (086): the reader's calendar feed status, or null when there is no token. */
   calendarFeed: CalendarFeedExportRow | null;
   telegramLink: TelegramLinkExportRow | null;
@@ -556,6 +568,16 @@ export function buildExportPayload(
           granted_at: src.authorSeat.created_at,
         }
       : null,
+
+    // docs/decisions/0307: the reader's own free-access passes, from
+    // my_access_passes_export (125), with the admin's note, which is data
+    // about this account.
+    access_passes: src.accessPasses.map((row) => ({
+      given_by: row.via,
+      note: row.note,
+      since: row.claimed_at,
+      ended_at: row.revoked_at,
+    })),
 
     // COH-016 (docs/decisions/0160; privacy-policy.md section 8): whether the
     // reader has a calendar feed address and when it was made. NEVER the address:
