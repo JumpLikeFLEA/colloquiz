@@ -98,6 +98,7 @@ import {
 } from "../lib/lessons/courseFile";
 import { replacePhrasesErrorMessage, type CoursePhraseFile } from "../lib/coursePhrases/phrases";
 import { parseLessonDocument } from "../lib/lessons";
+import { findLiteralMarkers } from "../lib/lessons/literalMarkers";
 import { matchingPresentationWarning } from "../lib/items/matching";
 import {
   applyImportTopics,
@@ -174,7 +175,8 @@ function canonicalJson(value: unknown): string {
 // (serializeLessonDocument's docstring explains why), which is not the
 // shape `parseLessonDocument` reads back on a future preview/publish.
 function validateDocuments(course: CourseFile): void {
-  const errors: string[] = [];
+  // Formatting written as text ({A}…{/A}) would be shown to the learner (docs/decisions/0306).
+  const errors: string[] = findLiteralMarkers(course).map((m) => `[${m.path}]: formatting written as text: ${m.text.slice(0, 120)}`);
 
   for (const lesson of course.lessons) {
     const result = parseLessonDocument(lesson.document);

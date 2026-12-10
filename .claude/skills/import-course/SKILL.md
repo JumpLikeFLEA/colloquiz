@@ -23,7 +23,7 @@ write them here, in the course file, from the course's own material. No API call
 - **A platform script** (`authored/*_Course_platform.docx`): convert it with the generic converter.
 
   ```
-  node authored/courses/platform-docx.gen/main.mjs "<in.docx>" authored/courses/<slug>.json authored/courses/<slug>.media.md <slug> [authored/courses/<slug>.json | -] [authored/courses/<slug>.gen/alternatives.mjs]
+  npx tsx authored/courses/platform-docx.gen/main.mjs "<in.docx>" authored/courses/<slug>.json authored/courses/<slug>.media.md <slug> [authored/courses/<slug>.json | -] [authored/courses/<slug>.gen/alternatives.mjs]
   ```
 
   The 5th argument (`base.json`) is the previous course file on a re-import. It keeps the subtitle
@@ -72,7 +72,8 @@ npx tsx scripts/validate-course-file.ts authored/courses/<slug>.json
 ```
 
 It must exit 0 and print the phrases. A "no `phrases`" warning means step 2 was skipped: go back.
-Fix every reported issue in the file, never by loosening a schema.
+Fix every reported issue in the file, never by loosening a schema. It refuses formatting written
+as text (`{A}…{/A}`, `{B}`, `{Em}`, `{EN}`): those are marks (docs/decisions/0306).
 
 ## 4. Import locally first
 

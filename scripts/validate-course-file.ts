@@ -28,6 +28,7 @@
 import { readFileSync } from "fs";
 import { CourseFileSchema } from "../lib/lessons/courseFile";
 import { parseLessonDocument } from "../lib/lessons";
+import { findLiteralMarkers } from "../lib/lessons/literalMarkers";
 import { matchingPresentationWarning } from "../lib/items/matching";
 
 function die(msg: string): never {
@@ -125,6 +126,12 @@ function run(): void {
       }
     }
   });
+
+  // Formatting written as text ({A}…{/A}) would be shown to the learner (docs/decisions/0306).
+  for (const marker of findLiteralMarkers(parsed)) {
+    issueCount++;
+    console.error(`[${marker.path}]: formatting written as text: ${marker.text.slice(0, 120)}`);
+  }
 
   // docs/decisions/0279: advisory, like the matching warning. A course file with no
   // `phrases` imports fine and leaves the course's phrases as they are, but a new course
