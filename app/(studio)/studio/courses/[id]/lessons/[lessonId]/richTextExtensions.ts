@@ -10,7 +10,7 @@ import type { InlineMark } from "@/lib/lessons";
 
 /**
  * The Studio rich-text field's schema (AUTH-025, docs/decisions/0233): a
- * paragraph of text and hard breaks, undo, and the four stored marks, named
+ * paragraph of text and hard breaks, undo, and the stored marks, named
  * exactly as stored so lib/lessons/richTextDoc.ts converts without a lookup.
  * Nothing else is registered, so a paste keeps plain text and only these
  * marks: ProseMirror drops any HTML the schema has no rule for. Studio only:
@@ -21,22 +21,50 @@ import type { InlineMark } from "@/lib/lessons";
  * (app/components/lesson-player/InlineContent.tsx), so the author sees what
  * the learner will. */
 export const MARK_EDITOR_CLASS: Record<InlineMark, string> = {
+  strong: "font-bold",
   emphasis: "",
   english: "underline decoration-dotted decoration-muted-foreground underline-offset-2",
   mark_a: "bg-brand-subtle border-b-2 border-brand rounded-[2px] px-0.5",
   mark_b: "bg-accent border-b-2 border-dashed border-foreground/50 rounded-[2px] px-0.5",
 };
 
-/** The keyboard shortcuts for the four marks (AUTH-026, docs/decisions/0234
+/** The keyboard shortcuts for the marks (AUTH-026, docs/decisions/0234
  * Decision 1). prosemirror-keymap falls back to the physical key when a
  * modifier is held and the typed character is not ASCII, so Ctrl+I also works
  * on a Russian layout (the test is the evidence). */
 export const MARK_SHORTCUT: Record<InlineMark, string> = {
+  strong: "Mod-b",
   emphasis: "Mod-i",
   english: "Mod-Alt-1",
   mark_a: "Mod-Alt-2",
   mark_b: "Mod-Alt-3",
 };
+
+/** Bold by effective weight, lib/feedback/paste.ts's rule: an inline
+ * `font-weight` decides when there is one, else the tag does. So Google Docs'
+ * `<b style="font-weight:normal">` wrapper around a whole paste is not bold. */
+const isBoldWeight = (value: string) => /^(bold|bolder|[6-9]\d\d|1000)$/.test(value.trim().toLowerCase());
+const boldTag = (element: HTMLElement) => {
+  const weight = element.style.fontWeight;
+  return weight === "" || isBoldWeight(weight) ? null : false;
+};
+
+const Strong = Mark.create({
+  name: "strong",
+  addKeyboardShortcuts() {
+    return { [MARK_SHORTCUT.strong]: () => this.editor.commands.toggleMark(this.name) };
+  },
+  parseHTML() {
+    return [
+      { tag: "strong", getAttrs: boldTag },
+      { tag: "b", getAttrs: boldTag },
+      { style: "font-weight", getAttrs: (value) => (isBoldWeight(value) ? null : false) },
+    ];
+  },
+  renderHTML() {
+    return ["strong", { class: MARK_EDITOR_CLASS.strong }, 0];
+  },
+});
 
 const Emphasis = Mark.create({
   name: "emphasis",
@@ -174,6 +202,7 @@ export function richTextExtensions({ singleLine = false }: { singleLine?: boolea
     Text,
     HardBreak.configure({ keepMarks: true }),
     UndoRedo,
+    Strong,
     Emphasis,
     English,
     MarkA,

@@ -31,6 +31,16 @@ describe("runsToDoc", () => {
     ]);
   });
 
+  it("keeps strong through the round trip, beside the other marks and over a line feed (0305)", () => {
+    const stored: InlineContent = [
+      { text: "a " },
+      { text: "b\nc", marks: ["strong"] },
+      { text: "d", marks: ["strong", "emphasis", "mark_a"] },
+    ];
+    expect(roundTrip(stored)).toEqual(stored);
+    expect(normalizeRuns([{ text: "x", marks: ["mark_b", "strong"] }])).toEqual([{ text: "x", marks: ["strong", "mark_b"] }]);
+  });
+
   it("gives an empty field an empty paragraph", () => {
     expect(runsToDoc([{ text: "" }])).toEqual({ type: "doc", content: [{ type: "paragraph" }] });
   });

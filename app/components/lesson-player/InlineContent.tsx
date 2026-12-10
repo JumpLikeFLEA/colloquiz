@@ -15,34 +15,30 @@ import { LineBreaks } from "./LineBreaks";
  * different tint, so the two remain distinguishable in grayscale. A run may
  * carry marks in combination (an emphasized, highlighted English term), so
  * this wraps a single `<span>` in nested class toggles rather than a
- * `kind`-driven element choice.
+ * `kind`-driven element choice. `data-mark` on that span is what a callout
+ * recolours the highlight by (app/globals.css, docs/decisions/0305).
  */
 
-function runClassName(marks: readonly InlineMark[] | undefined): string {
-  if (!marks || marks.length === 0) return "";
-  const classes: string[] = [];
-  if (marks.includes("mark_a")) {
-    classes.push("bg-brand-subtle border-b-2 border-brand rounded-[2px] px-0.5");
-  }
-  if (marks.includes("mark_b")) {
-    classes.push("bg-accent border-b-2 border-dashed border-foreground/50 rounded-[2px] px-0.5");
-  }
-  return classes.join(" ");
-}
+/** What sets the two highlights apart; the shape they share is on the span. */
+const HIGHLIGHT_CLASS = {
+  mark_a: "bg-brand-subtle border-brand",
+  mark_b: "bg-accent border-dashed border-foreground/50",
+};
 
 function InlineRunView({ run }: { run: InlineRun }) {
-  const marks = run.marks ?? [];
-  const className = runClassName(marks);
+  const has = (mark: InlineMark) => run.marks?.includes(mark);
+  const highlight = has("mark_a") ? "mark_a" : has("mark_b") ? "mark_b" : null;
   let node: ReactNode = <LineBreaks text={run.text} />;
 
-  if (marks.includes("english")) {
-    node = <span lang="en">{node}</span>;
-  }
-  if (marks.includes("emphasis")) {
-    node = <em>{node}</em>;
-  }
-  if (className) {
-    node = <span className={className}>{node}</span>;
+  if (has("english")) node = <span lang="en">{node}</span>;
+  if (has("emphasis")) node = <em>{node}</em>;
+  if (has("strong")) node = <strong className="font-bold">{node}</strong>;
+  if (highlight) {
+    node = (
+      <span data-mark={highlight} className={`border-b-2 rounded-[2px] px-0.5 ${HIGHLIGHT_CLASS[highlight]}`}>
+        {node}
+      </span>
+    );
   }
   return <>{node}</>;
 }

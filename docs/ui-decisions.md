@@ -4235,3 +4235,21 @@ one of them is pointing there.
   and its feet below the last, and the lower one's top is 5 to 22 px below its caption. Icon looked
   at at 16, 32 and 120 px. Not measured: a real phone, Safari. Do not even out the two sizes or put
   words back in the drawings.
+- Bold in lesson text; a gap exercise's instruction is semibold; callout highlights take the callout's
+  colour (2026-12-10, ad hoc, owner, docs/decisions/0305), CHANGING the mark buttons of the 2026-11-21
+  rich-text entries (0233, 0234) and the instruction style of "Drag gaps: word bank above the text"
+  (2026-12-04, 0287). Bold: a fifth mark, `<strong>` at 700, with a button before Em (lucide's Bold
+  icon) and Ctrl/Cmd+B in every rich-text field; the A and B buttons carry their highlight's solid and
+  dashed underline, because Bold draws as a "B" too. Gap exercises: the instruction (the prompt's
+  first paragraph or line before the first gap) is its own line in `PROMPT_TEXT_CLASS` for typed and
+  drag gaps alike, like the other five layouts. Callouts: inside a Tip, Note or Warning, highlights A
+  and B are green, violet or amber (`app/globals.css`, "Callout highlights") with the box's `-border` token at 30% as the
+  tint; elsewhere they stay violet and grey. A is still solid and B dashed. The boxes are unchanged.
+  Existing tokens only. Measured on the local stack (dev server, Edge), a scratch lesson, removed
+  after: `scrollWidth/innerWidth` 360/360 and 1280/1280, light and dark, and 360/360 in Studio with a
+  field open; instruction 14px/600 at 360 and 16px/600 at 1280 over 400 text. Text on its tint and
+  underline on the box: tip 4.86 and 5.21, note 5.67 and 5.90, warning 4.55 and 4.84 in light; 6.31 and
+  7.04, 5.25 and 5.53, 6.93 and 7.70 in dark. Not measured: a real phone, Safari. `npm run
+  budget:local`: every route within budget, true-or-false 273,746 → 273,783 B of 274,432. Do not raise
+  the tint past 30%, and do not write `[data-mark=mark_a]` in a Tailwind class: it matches nothing
+  (0305).

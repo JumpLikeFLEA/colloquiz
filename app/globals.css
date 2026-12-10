@@ -738,6 +738,29 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
   }
 }
 
+/* Callout highlights (docs/decisions/0305): inside a Tip, Note or Warning, highlights A and B take
+   the callout's own colour instead of the violet and grey of InlineContent.tsx. `data-callout` is
+   set by the player's box and by the Studio field the author types in, so both show the same.
+   Only colours: A stays solid and B dashed (0024 Decision 2). Unlayered, so it outranks the spans'
+   utility classes. The tint stops at 30%: at 40% the warning text on it drops under 4.5:1 in light. */
+[data-callout="tip"] {
+  --callout-mark: var(--success);
+  --callout-tint: var(--success-border);
+}
+[data-callout="note"] {
+  --callout-mark: var(--brand-text);
+  --callout-tint: var(--brand-border);
+}
+[data-callout="warning"] {
+  --callout-mark: var(--warning);
+  --callout-tint: var(--warning-border);
+}
+[data-callout] [data-mark="mark_a"],
+[data-callout] [data-mark="mark_b"] {
+  border-color: var(--callout-mark);
+  background-color: color-mix(in oklab, var(--callout-tint) 30%, transparent);
+}
+
 /* The secret game (docs/decisions/0278), from the owner's prototype `Game.dc.html`: the dino
    trots while it runs on the floor, a collected phrase floats up as "+1", and the landing's
    secret link pops in (0277 step 7). Off under prefers-reduced-motion: the run still plays,

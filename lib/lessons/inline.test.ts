@@ -13,7 +13,13 @@ describe("InlineRunSchema", () => {
     expect(InlineRunSchema.safeParse({ text: "hello", marks: ["emphasis", "english"] }).success).toBe(true);
   });
 
-  it("rejects a mark outside emphasis/english/mark_a/mark_b", () => {
+  it("accepts strong alone and with every other mark (0305)", () => {
+    expect(InlineRunSchema.safeParse({ text: "hello", marks: ["strong"] }).success).toBe(true);
+    expect(InlineRunSchema.safeParse({ text: "hello", marks: ["strong", "emphasis", "english", "mark_a"] }).success).toBe(true);
+    expect(InlineRunSchema.safeParse({ text: "hello", marks: ["mark_b", "strong"] }).success).toBe(true);
+  });
+
+  it("rejects a mark outside the closed set", () => {
     const result = InlineRunSchema.safeParse({ text: "hello", marks: ["strikethrough"] });
     expect(result.success).toBe(false);
   });

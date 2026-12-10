@@ -2,8 +2,8 @@ import { z } from "zod";
 import { authoredString } from "../authoredString";
 
 /**
- * The inline markup a lesson theory block may carry: emphasis and an
- * English-span (rendered `lang="en"`, 0018 Decision 2), plus two
+ * The inline markup a lesson theory block may carry: strong (bold, 0305),
+ * emphasis and an English-span (rendered `lang="en"`, 0018 Decision 2), plus two
  * course-agnostic highlight marks, `mark_a`/`mark_b` (0022 Decision 4).
  * Represented structurally — an array of runs, each plain text plus an
  * optional set of marks — so a prose field can never carry a Markdown/HTML
@@ -16,15 +16,15 @@ import { authoredString } from "../authoredString";
  * simple vs. present perfect in the first real course; countable vs.
  * uncountable in a hypothetical other one) — a run cannot be both at once,
  * so they are mutually exclusive on a single run. Each combines freely with
- * emphasis and/or english independently (see docs/decisions/0022, "Field
- * shapes").
+ * strong, emphasis and/or english independently (see docs/decisions/0022,
+ * "Field shapes").
  *
- * No third mark beyond this closed set, no nesting, no nested nodes.
+ * No further mark beyond this closed set, no nesting, no nested nodes.
  * Widening this is a decision, not a drive-by addition; see
- * docs/decisions/0020-cnt003-lesson-blocks.md and 0022.
+ * docs/decisions/0020-cnt003-lesson-blocks.md, 0022 and 0305.
  */
 
-export const INLINE_MARKS = ["emphasis", "english", "mark_a", "mark_b"] as const;
+export const INLINE_MARKS = ["strong", "emphasis", "english", "mark_a", "mark_b"] as const;
 export type InlineMark = (typeof INLINE_MARKS)[number];
 
 function inlineRunSchema(opts?: { allowNewlines?: boolean }) {

@@ -87,52 +87,44 @@ export function SlotsRenderer({
   );
 }
 
-/** Renders `prompt` with each gap's control interleaved at its `"___"`
- * position (`segments` from `splitPromptOnGaps`), or falls back to the full
- * prompt text followed by a labeled list of gaps when the split failed.
- * `lineClassName` lets a caller widen the line-height around taller/shorter
- * gap controls (docs/decisions/0032 — `TypedSlots` needs more room than
- * `DragSlots`' default so wrapped lines don't collide) without every caller
- * re-declaring the shared text styling. */
-/** The prompt's own line style. The drag variant's instruction (its lead) keeps
- * it whatever `lineClassName` the text with the gaps gets: a two-line
- * instruction at the gaps' 44px line height reads as spaced out. */
-const LEAD_LINE_CLASS = "mb-3 text-sm leading-8 text-foreground lg:text-base";
-
 /** A 44px line, so a 32px drag gap box, or a typed gap's tap padding, fits its
  * line with room to spare: about 12px between boxes on neighbouring lines. */
 const GAP_LINE_CLASS = "mb-3 text-sm leading-[44px] text-foreground lg:text-base";
 
+/** Renders `prompt` with each gap's control interleaved at its `"___"`
+ * position (`segments` from `splitPromptOnGaps`), or falls back to the full
+ * prompt text followed by a labeled list of gaps when the split failed.
+ *
+ * In both variants the instruction (the prompt's first paragraph, else its
+ * first line, before the first gap; `splitSlotsLead`) is its own line in
+ * `PROMPT_TEXT_CLASS`, as in every other exercise, so it doesn't read as part
+ * of the text to fill in (docs/decisions/0305). */
 function GapLayout({
   prompt,
   segments,
   gapCount,
   renderGap,
-  lineClassName = LEAD_LINE_CLASS,
   bank,
 }: {
   prompt: string;
   segments: string[] | null;
   gapCount: number;
   renderGap: (index: number) => ReactNode;
-  lineClassName?: string;
   /** The drag variant's word bank, drawn above the text with the gaps: after
-   * the instruction (the prompt's first paragraph, else its first line, before
-   * the first gap; `splitSlotsLead`) when there is one, else above the whole
-   * prompt. */
+   * the instruction when there is one, else above the whole prompt. */
   bank?: ReactNode;
 }) {
   if (segments) {
-    const { lead, segments: body } = bank ? splitSlotsLead(segments) : { lead: null, segments };
+    const { lead, segments: body } = splitSlotsLead(segments);
     return (
       <>
         {lead !== null && (
-          <p className={LEAD_LINE_CLASS}>
+          <p className={`mb-3 ${PROMPT_TEXT_CLASS}`}>
             <LineBreaks text={lead} />
           </p>
         )}
         {bank}
-        <p className={lineClassName}>
+        <p className={GAP_LINE_CLASS}>
           {body.map((segment, index) => (
             <span key={index}>
               <LineBreaks text={segment} />
@@ -310,7 +302,6 @@ function TypedSlots({
         prompt={prompt}
         segments={segments}
         gapCount={gaps.length}
-        lineClassName={GAP_LINE_CLASS}
         renderGap={(index) => {
           const gap = gaps[index];
           const subResult = subResultById.get(gap.id);
@@ -484,7 +475,6 @@ function DragSlots({
           prompt={prompt}
           segments={segments}
           gapCount={gaps.length}
-          lineClassName={GAP_LINE_CLASS}
           renderGap={(index) => {
             const gap = gaps[index];
             const chipId = placedChip.get(gap.id);

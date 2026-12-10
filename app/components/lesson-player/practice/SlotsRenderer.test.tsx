@@ -208,3 +208,47 @@ describe("drag gaps: a drag does not also remove", () => {
     expect(placedChip("red", 1)).toBeDefined();
   });
 });
+
+describe("the instruction is its own line, in the prompt style (docs/decisions/0305)", () => {
+  function typedItem(prompt: string): SlotsItem {
+    const r = slotsModule.parse({
+      id: "slots-typed",
+      type: "slots",
+      payload: {
+        prompt,
+        input: "typed",
+        gaps: [{ id: "g1", acceptedAnswers: ["call"], explanationRef: "e" }],
+        explanations: { e: "Why." },
+        fallbackExplanation: "see above",
+      },
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.errors));
+    return r.item;
+  }
+
+  it("typed gaps: semibold instruction, then the text without it", () => {
+    render(<SlotsRenderer item={typedItem("Write the word.\nIf you feel sick, ___ the doctor.")} attemptId="a1" onScore={() => {}} />);
+    const lead = screen.getByText("Write the word.");
+    expect(lead.tagName).toBe("P");
+    expect(lead.className).toContain("font-semibold");
+    const text = screen.getByLabelText("Gap 1").closest("p");
+    expect(text).not.toBe(lead);
+    expect(text?.textContent).toBe("If you feel sick,  the doctor.");
+    expect(text?.className).not.toContain("font-semibold");
+  });
+
+  it("drag gaps: semibold instruction above the bank", () => {
+    renderDrag();
+    const lead = screen.getByText("Fill the gaps.");
+    expect(lead.className).toContain("font-semibold");
+    expect(lead.compareDocumentPosition(bankChip("red")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("a prompt with no line break before its first gap has no instruction line", () => {
+    const { container } = render(
+      <SlotsRenderer item={typedItem("If you feel sick, ___ the doctor.")} attemptId="a1" onScore={() => {}} />,
+    );
+    expect(screen.getByLabelText("Gap 1").closest("p")?.textContent).toBe("If you feel sick,  the doctor.");
+    expect(container.querySelector("p.font-semibold")).toBeNull();
+  });
+});

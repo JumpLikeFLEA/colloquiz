@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { Bold } from "lucide-react";
 import { INLINE_MARKS, type InlineContent, type InlineMark } from "@/lib/lessons";
 import { docToRuns, normalizeRuns, runsToDoc, type RichTextDoc } from "@/lib/lessons/richTextDoc";
 import { MARK_SHORTCUT, richTextExtensions } from "./richTextExtensions";
@@ -23,8 +24,8 @@ function shortcutHint(mark: InlineMark, mac: boolean): { label: string; aria: st
 /**
  * One rich-text field for one stored `InlineContent` value (AUTH-025,
  * docs/decisions/0233), replacing the run-by-run InlineEditor (0033
- * Decision 3). The author types prose, Enter starts a new line, and Em / EN /
- * A / B apply to the selection (or to what is typed next) and show whether the
+ * Decision 3). The author types prose, Enter starts a new line, and Bold / Em /
+ * EN / A / B apply to the selection (or to what is typed next) and show whether the
  * cursor sits in them. What is stored does not change: runs of text and marks,
  * a line break a `\n` inside a run (0224 Option A), an empty field
  * `[{ text: "" }]` so validation behaves as before.
@@ -34,14 +35,18 @@ function shortcutHint(mark: InlineMark, mac: boolean): { label: string; aria: st
  * this file.
  */
 
-const MARK_LABEL: Record<InlineMark, string> = {
+/** Bold draws as a "B" too, so A and B carry their highlight's own underline
+ * (solid, dashed) to tell Highlight B from Bold (0305). */
+const MARK_LABEL: Record<InlineMark, ReactNode> = {
+  strong: <Bold aria-hidden className="my-0.5 size-3" strokeWidth={3} />,
   emphasis: "Em",
   english: "EN",
-  mark_a: "A",
-  mark_b: "B",
+  mark_a: <span className="underline decoration-2 underline-offset-2">A</span>,
+  mark_b: <span className="underline decoration-dashed decoration-2 underline-offset-2">B</span>,
 };
 
 const MARK_TITLE: Record<InlineMark, string> = {
+  strong: "Bold",
   emphasis: "Emphasis",
   english: "English span",
   mark_a: "Highlight A",

@@ -1,7 +1,8 @@
 /**
- * The drag variant of `slots` draws its word bank between the exercise's
- * instruction and the text with the gaps. The instruction is not a field of
- * its own: it is the start of the authored prompt, before the first gap.
+ * A `slots` exercise draws its instruction in the prompt style, apart from the
+ * text with the gaps (docs/decisions/0305); the drag variant puts its word
+ * bank between the two. The instruction is not a field of its own: it is the
+ * start of the authored prompt, before the first gap.
  *
  * Given the prompt's segments (`splitPromptOnGaps`), the lead is taken from
  * the first segment (the text before the first gap), in this order:
@@ -15,7 +16,7 @@
  *
  * Trade-off of rule 2 (docs/decisions/0287): a prompt with no instruction that
  * opens with dialogue ("Max: Hi.\nKate: I ___ ...") gets its first line taken
- * as the lead, so the bank sits after that line.
+ * as the lead, so it is drawn as an instruction and the bank sits after it.
  */
 export function splitSlotsLead(segments: readonly string[]): { lead: string | null; segments: string[] } {
   const first = segments[0] ?? "";

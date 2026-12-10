@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-225 entries.
+226 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -234,3 +234,4 @@ behaves, find its entries here, then read each one in full in
 - AI feedback: the visual refresh from the partner's mockups (2026-12-08, VOICE-023, docs/decisions/0302)
 - The dinosaur is the owner's furry one (2026-12-09, ad hoc, owner, docs/decisions/0303)
 - Hero comic: a big dinosaur over a tiny one, no bubbles; site icon 1.6x smaller (2026-12-09, ad hoc, owner, docs/decisions/0303 "Changed the same day")
+- Bold in lesson text; a gap exercise's instruction is semibold; callout highlights take the callout's colour (2026-12-10, ad hoc, owner, docs/decisions/0305)

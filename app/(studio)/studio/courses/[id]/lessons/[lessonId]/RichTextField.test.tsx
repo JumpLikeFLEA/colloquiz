@@ -58,6 +58,16 @@ describe("RichTextField — shortcut hints (AUTH-026)", () => {
     expect(button.getAttribute("title")).toContain("Ctrl+I");
     expect(button.getAttribute("aria-keyshortcuts")).toBe("Control+I");
   });
+
+  it("Bold is a button of its own, beside Highlight B (0305)", async () => {
+    render(<RichTextField label="Text" value={[{ text: "x", marks: ["strong"] }]} onChange={() => {}} />);
+    const field = await screen.findByRole("textbox", { name: "Text" });
+    const button = screen.getByRole("button", { name: "Bold" });
+    expect(button.getAttribute("title")).toBe("Bold (Ctrl+B)");
+    expect(button.textContent).toBe("");
+    expect(screen.getByRole("button", { name: "Highlight B" }).textContent).toBe("B");
+    expect(field.querySelector("strong")?.textContent).toBe("x");
+  });
 });
 
 describe("RichTextField — rendering (AUTH-026)", () => {

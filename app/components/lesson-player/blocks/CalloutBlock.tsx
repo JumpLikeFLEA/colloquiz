@@ -13,7 +13,8 @@ const VARIANT_STYLE: Record<CalloutVariant, { box: string; icon: typeof Lightbul
 export function CalloutBlockView({ block }: { block: z.infer<typeof CalloutBlockSchema> }) {
   const { box, icon: Icon } = VARIANT_STYLE[block.variant];
   return (
-    <div className={`flex gap-2 rounded-lg border px-3 py-2 ${box}`}>
+    // data-callout recolours the highlights inside (app/globals.css, "Callout highlights").
+    <div data-callout={block.variant} className={`flex gap-2 rounded-lg border px-3 py-2 ${box}`}>
       <Icon className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
       <p className={THEORY_BODY_TEXT_CLASS}>
         <InlineContentView content={block.text} />

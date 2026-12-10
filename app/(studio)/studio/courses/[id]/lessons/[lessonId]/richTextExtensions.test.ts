@@ -72,7 +72,7 @@ describe("richTextExtensions", () => {
     expect(runs(e)).toEqual([{ text: "word", marks: ["mark_a"] }]);
   });
 
-  it("a pasted HTML keeps text and the four marks, nothing else", () => {
+  it("a pasted HTML keeps text and the stored marks, nothing else", () => {
     const e = make([{ text: "" }]);
     e.commands.focus();
     e.view.pasteHTML(
@@ -81,9 +81,19 @@ describe("richTextExtensions", () => {
     const out = runs(e);
     expect(out.map((r) => r.text).join("")).toBe("Big\nPlain bold em en link");
     expect(out.filter((r) => r.marks).map((r) => [r.text, r.marks])).toEqual([
+      ["bold", ["strong"]],
       ["em", ["emphasis"]],
       ["en", ["english"]],
     ]);
+  });
+
+  it("Google Docs' normal-weight <b> wrapper is not bold; a 700 span inside it is (0305)", () => {
+    const e = make([{ text: "" }]);
+    e.commands.focus();
+    e.view.pasteHTML(
+      '<b style="font-weight:normal;"><span style="font-weight:400">plain </span><span style="font-weight:700">bold</span></b>',
+    );
+    expect(runs(e)).toEqual([{ text: "plain " }, { text: "bold", marks: ["strong"] }]);
   });
 
   it("undo restores the previous text", () => {
@@ -162,6 +172,15 @@ describe("richTextExtensions — mark shortcuts (AUTH-026)", () => {
     expect(runs(e)).toEqual([{ text: "Hello world" }]);
   });
 
+  it("Ctrl+B works on a Russian keyboard layout (key и, physical B)", () => {
+    const e = make([{ text: "word" }]);
+    e.commands.selectAll();
+    const event = new KeyboardEvent("keydown", { key: "и", keyCode: 66, ctrlKey: true, bubbles: true });
+    const handled = e.view.someProp("handleKeyDown", (f) => f(e.view, event));
+    expect(handled).toBe(true);
+    expect(runs(e)).toEqual([{ text: "word", marks: ["strong"] }]);
+  });
+
   it("Ctrl+I works on a Russian keyboard layout (key ш, physical I)", () => {
     const e = make([{ text: "word" }]);
     e.commands.selectAll();
@@ -172,6 +191,7 @@ describe("richTextExtensions — mark shortcuts (AUTH-026)", () => {
   });
 
   it.each([
+    ["Mod-b", "strong"],
     ["Mod-Alt-1", "english"],
     ["Mod-Alt-2", "mark_a"],
     ["Mod-Alt-3", "mark_b"],

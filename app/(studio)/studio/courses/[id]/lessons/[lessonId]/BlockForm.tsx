@@ -225,13 +225,17 @@ export function BlockForm({
               </SelectContent>
             </Select>
           </div>
-          <InlineField
-            label="Text"
-            value={block.text}
-            onChange={(text) => onChange({ ...block, text })}
-            errors={errors}
-            path="text"
-          />
+          {/* The highlights take the callout's colour, as the learner sees them
+              (app/globals.css, "Callout highlights"). */}
+          <div data-callout={block.variant}>
+            <InlineField
+              label="Text"
+              value={block.text}
+              onChange={(text) => onChange({ ...block, text })}
+              errors={errors}
+              path="text"
+            />
+          </div>
         </div>
       );
 
