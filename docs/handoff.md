@@ -125,8 +125,9 @@ carries its week as an attribute, so the structure is still course → lesson.
 - Subject matter **varies by course** (grammar, vocabulary, phrases, listening, in any mix).
   Nothing may assume a fixed lesson composition.
 - **Video is decorative**: a YouTube block inside theory, never required to score an item; a
-  lesson is completable without watching it. **Audio** (0217) likewise: a clip in a theory
-  block, the browser's own controls, never required to answer; nothing locks.
+  lesson is completable without watching it. **Audio** (0217) is a clip in a theory block,
+  the browser's own controls, never required to answer and nothing locks; but every clip is
+  required for the lesson to be complete (0310).
 - Course → lesson. **Two levels, nothing between them.**
 
 **Launch bar: one finished course.** The catalogue need not look full before the first learners
@@ -179,7 +180,8 @@ purchase, no drip release.
   "Retake lesson" starts the lesson again without deleting anything (0298).
 - **Course progress is TWO numbers, never blended into one:** lessons completed out of total,
   and the average score across COMPLETED lessons only. A lesson is complete when every exercise
-  is answered, or when it is opened if it has none (0143). A blended percentage punishes a
+  is answered and every audio clip listened (80% of it actually played), or when it is opened if
+  it has neither (0143, 0310). A blended percentage punishes a
   learner for lessons they haven't reached yet.
   - Candidate presentation, recorded, not decided: a ring for completion with the average
     inside.
