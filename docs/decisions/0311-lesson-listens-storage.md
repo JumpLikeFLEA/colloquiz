@@ -79,10 +79,27 @@ complete, and a way for clips heard before sign-up to reach the account the way 
   - The verify script exited 0. The CLI prints no NOTICE lines, and a raised FAIL exits 1 (as
     for 125, 0307). Nothing seeded remains: 0 `@verify.test` users, 0 `v126` courses, 0 listen
     rows, 0 pending claims.
-- **127 and 128 are held, found at the gate.** The production player does not record listens
+- **127 and 128 were held, found at the gate.** The production player did not record listens
   yet (PLAY-027). With 128 live, a learner starting any of those 107 lessons could never
-  complete it. They go to hosted back to back, in the same sitting as PLAY-027's push. That
+  complete it. They went to hosted back to back, in the same sitting as PLAY-027's push. That
   was the owner's back-to-back condition, moved later.
+- **127 and 128 applied 2026-12-11**, back to back, after PLAY-027 (205689e) was pushed and its
+  Vercel deployment reported success.
+  - Local first: 075's `lesson_completion` was restored on the local stack to rehearse the
+    hosted order. 127 was applied twice, and PASS-127 (11 cells) printed after each run. 128 was
+    applied twice, then PASS-128 (23 cells), PASS-126 (56 cells), and the 073, 078 and 083
+    verify scripts all printed PASS. `npm run check` exit 0. `npm test`: 287 files, 3329 tests
+    passed (the first run was stopped by memGuard's 40-process cap with no stray node
+    processes, and the one retry passed).
+  - Before 127: the latest applied migration was 126, with neither 127 nor 128 recorded. There
+    was no `_backfill_lesson_listens`, `lesson_completion` did not read `lesson_listens`, there
+    were 0 listen rows, and 4 (learner, lesson) pairs were complete.
+  - 127: applied, recorded, and its verify script exited 0. It wrote 7 'backfill' rows, 0
+    'played'. Each of the 4 complete pairs had as many rows as its lesson has clips (5, 1, 1, 0).
+  - 128: applied and recorded. `lesson_completion` now reads `lesson_listens`, and the backfill
+    function is gone. The 4 pairs are still complete with the same best percent and first
+    completion time: the snapshots before and after are identical. The verify scripts for 128
+    and 126 exited 0. Afterwards: 7 listen rows, 0 played, 4 complete, so nothing seeded remains.
 - The privacy policy 1.16 wording was approved by the owner on 2026-12-11.
 
 ## Observation (unexplained, not relied on)
