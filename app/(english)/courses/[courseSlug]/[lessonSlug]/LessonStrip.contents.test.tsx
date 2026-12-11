@@ -47,9 +47,9 @@ const course: LessonCourseContext = {
   title: "Course A",
   lessonSlug: "lesson-1",
   lessons: [
-    { slug: "lesson-1", title: "First lesson", state: "open", versionId: "v1", itemCount: 1 },
-    { slug: "lesson-2", title: "Second lesson", state: "needs_sign_in", versionId: "v2", itemCount: 2 },
-    { slug: "lesson-3", title: "Third lesson", state: "needs_entitlement", versionId: null, itemCount: 0 },
+    { slug: "lesson-1", title: "First lesson", state: "open", versionId: "v1", itemCount: 1, audioCount: 0 },
+    { slug: "lesson-2", title: "Second lesson", state: "needs_sign_in", versionId: "v2", itemCount: 2, audioCount: 0 },
+    { slug: "lesson-3", title: "Third lesson", state: "needs_entitlement", versionId: null, itemCount: 0, audioCount: 0 },
   ],
   attempts: null,
   nextCourse: null,
@@ -84,7 +84,7 @@ describe("lesson sidebar — the phone door", () => {
     fireEvent.click(contentsButton()!);
     const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
     const chapterLinks = within(nav).getAllByRole("link").filter((a) => a.getAttribute("href")?.startsWith("#chapter-"));
-    expect(chapterLinks.map((a) => a.textContent)).toEqual(["Warm up0/1 answered", "Wrap up"]);
+    expect(chapterLinks.map((a) => a.textContent)).toEqual(["Warm up0/1 done", "Wrap up"]);
     expect(chapterLinks[0].getAttribute("href")).toBe("#chapter-ch-a");
 
     // docs/decisions/0268: with chapters the course is folded; opened, its list is today's.
@@ -132,7 +132,7 @@ describe("lesson sidebar — the phone door", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     fireEvent.click(contentsButton()!);
     const nav = await screen.findByRole("navigation", { name: "Lesson contents" });
-    expect(within(nav).getByRole("link", { name: /Warm up/ }).textContent).toContain("all answered");
+    expect(within(nav).getByRole("link", { name: /Warm up/ }).textContent).toContain("Done");
   });
 
   it("docs/decisions/0297: a chapter with no exercises is drawn done once the lesson is complete", async () => {
@@ -388,7 +388,7 @@ describe("lesson sidebar — framed cards and chapter states (owner's mock, 2026
     ]);
     const total = nav.querySelector("[data-contents-total]")!;
     const sum = counts.reduce(([a, t], [x, y]) => [a + x, t + y], [0, 0]);
-    expect(total.textContent).toBe(`${sum[0]}/${sum[1]} answered`);
+    expect(total.textContent).toBe(`${sum[0]}/${sum[1]} done`);
 
     expect(nav.querySelector("details[data-contents-course] summary")!.textContent).toContain("Lesson 1 of 3");
     expect(within(nav).getByRole("link", { name: "Open your notebook" }).textContent).toBe("Open");

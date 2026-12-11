@@ -76,8 +76,8 @@ export function AnonymousProgressProvider({
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const value = useMemo<Value>(() => {
     if (snapshot === "") return EMPTY;
-    const { attempts, opens } = parseAnonSnapshot(snapshot);
-    const summary = anonAttemptSummary(lessons, attempts, opens);
+    const { attempts, opens, listens } = parseAnonSnapshot(snapshot);
+    const summary = anonAttemptSummary(lessons, attempts, opens, listens);
     const open = lessons.map((l) => ({ ...l, state: "open" as const }));
     const pick = pickContinueLesson(open, summary, anonLastOpenedSlug(lessons, opens));
     return { summary, pick, complete: coversCourse && isCourseComplete(open, summary) };

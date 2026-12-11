@@ -7,8 +7,9 @@ import type { LessonProgress } from "@/app/components/lesson-player/LessonPlayer
 /**
  * The lesson page's sticky progress strip (docs/decisions/0079 D5). It sits
  * directly under the band and sticks to the top for the rest of
- * the lesson. It holds the back arrow, a bar of answered exercises out of
- * the lesson's total, and "x/y". The count stays a count after the last
+ * the lesson. It holds the back arrow, a bar of done steps out of the
+ * lesson's total, and "x/y". A step is an exercise answered or, since
+ * PLAY-027 (docs/decisions/0310 Decision 6), an audio clip listened. The count stays a count after the last
  * answer (docs/decisions/0297): a score beside a full bar read as progress.
  * The score is the completion card's, under "Your score".
  *

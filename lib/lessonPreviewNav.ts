@@ -13,17 +13,17 @@ import type { NextLessonLink } from "./publicLesson";
  * all (a draft course). The previewed lesson may be missing from it (a draft
  * lesson, or an archived one): it is then placed where its ordinal puts it,
  * so "Lesson N of M" and the rail read as they will once it is published.
- * Its title and exercise count are always the previewed ones, never the
+ * Its title, exercise and clip counts are always the previewed ones, never the
  * published version's.
  */
 export type PreviewCourse = {
   title: string;
-  lessons: readonly { slug: string; title: string; ordinal: number; itemCount: number; state: LessonState }[];
+  lessons: readonly { slug: string; title: string; ordinal: number; itemCount: number; audioCount: number; state: LessonState }[];
   /** Published version id by lesson slug, as `PublicCourse.versionIds`. */
   versionIds: Readonly<Record<string, string>>;
 };
 
-export type PreviewLesson = { slug: string; title: string; ordinal: number; itemCount: number };
+export type PreviewLesson = { slug: string; title: string; ordinal: number; itemCount: number; audioCount: number };
 
 export type PreviewNav = {
   position: { index: number; total: number } | null;
@@ -39,7 +39,7 @@ export function previewNav(
   if (!course) return { position: null, nextLesson: null, course: undefined };
 
   const lessons = course.lessons.some((l) => l.slug === lesson.slug)
-    ? course.lessons.map((l) => (l.slug === lesson.slug ? { ...l, title: lesson.title, itemCount: lesson.itemCount } : l))
+    ? course.lessons.map((l) => (l.slug === lesson.slug ? { ...l, title: lesson.title, itemCount: lesson.itemCount, audioCount: lesson.audioCount } : l))
     : spliceByOrder(course.lessons, { ...lesson, state: "open" as const });
 
   const nav = lessonNav(lessons, lesson.slug);
@@ -55,6 +55,7 @@ export function previewNav(
         state: l.state,
         versionId: course.versionIds[l.slug] ?? null,
         itemCount: l.itemCount,
+        audioCount: l.audioCount,
       })),
       attempts: null,
       nextCourse,

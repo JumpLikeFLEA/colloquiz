@@ -8,6 +8,7 @@ import { parseLessonDocument } from "@/lib/lessons";
 import type { ItemScoreResult } from "@/lib/items";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { recordAnonOpen } from "@/lib/lessonPlayer/anonOpens";
+import { readListenedBlockIds } from "@/lib/lessonPlayer/listenedAtLoad";
 import { createAttemptStore, uploadPendingAttempts, type AttemptStore, type StoredAttempt } from "@/lib/lessonPlayer/attemptStore";
 import { earlierAnswers, withEarlierAnswers, type EarlierAnswers } from "@/lib/lessonPlayer/answeredBefore";
 import { attemptsSince, latestAnswers, type RecordedAttempt, type RestoredAnswer } from "@/lib/lessonPlayer/restore";
@@ -39,8 +40,10 @@ import { TheoryBlockRenderer } from "./TheoryBlockRenderer";
 import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
 import { groupChapters } from "@/lib/lessons/chapterGroups";
 import { chapterOutline, type ChapterOutline } from "@/lib/lessonPlayer/contents";
+import { clipProgress, withChapterClips } from "@/lib/lessonPlayer/steps";
 import { ChapterSection } from "./ChapterSection";
 import { ImageCarouselView } from "./blocks/ImageCarousel";
+import { AudioBlockView } from "./blocks/AudioBlock";
 import { CarouselStepButton } from "./blocks/CarouselStepButton";
 
 // VOICE-005 (docs/decisions/0111) — the voice block, its recorder and its
@@ -91,7 +94,10 @@ export interface PracticeRendererProps {
 }
 
 /** What `LessonPlayerProps.renderProgress` is handed (docs/decisions/0079
- * D5). `complete` means every practice block has a result.
+ * D5). PLAY-027 (docs/decisions/0310 Decision 6): `answered`/`total` count
+ * steps, the exercises answered plus the clips listened, out of both.
+ * `complete` means every step is done (0310 Decision 4); a lesson with
+ * neither is never `complete` here, as before.
  * `lessonScore.status === "scored"` can't say that: it turns true on the
  * FIRST answer (0058 Decision 1). `percent` is the running lesson score, or
  * null before any answer. */
@@ -177,6 +183,10 @@ export interface LessonPlayerProps {
    * are the exercises answered on an earlier visit, which the strip and the
    * completion card count. Defaults to none. */
   earlierAttempts?: readonly RecordedAttempt[];
+  /** PLAY-027 (docs/decisions/0310) — the block ids of this version's clips the
+   * signed-in learner has listened to, from the server (`lesson_listens`).
+   * Joined with this browser's `alliengll.listens.v1`. Defaults to none. */
+  earlierListens?: readonly string[];
   /** VOICE-005 — what the voice blocks may do (docs/decisions/0111). The
    * lesson page passes it when the lesson has a voice task; the admin
    * preview, the demo and tests pass nothing and get the placeholder. */
@@ -191,6 +201,7 @@ export interface LessonPlayerProps {
 const NEVER_CHANGES = () => () => {};
 const NO_ATTEMPTS: readonly StoredAttempt[] = [];
 const NO_RECORDED: readonly RecordedAttempt[] = [];
+const NO_IDS: readonly string[] = [];
 let localAttemptsCache: { attemptId: string; value: readonly StoredAttempt[] } | null = null;
 
 /**
@@ -217,6 +228,18 @@ function retakeAtLoad(attemptId: string, lessonVersionId: string): string | null
   return retakeCache.value;
 }
 const NO_RETAKE = () => null;
+
+/** PLAY-027 (docs/decisions/0310) — this version's clips listened in this
+ * browser, read once per page load like the attempts above: the signed-in
+ * mount-time upload empties the store a moment later. Through the small
+ * reader, not anonListens.ts, which stays out of the first load (0312). */
+let listensCache: { attemptId: string; value: readonly string[] } | null = null;
+function listensAtLoad(attemptId: string, lessonVersionId: string): readonly string[] {
+  if (listensCache?.attemptId !== attemptId) {
+    listensCache = { attemptId, value: readListenedBlockIds(lessonVersionId) };
+  }
+  return listensCache.value;
+}
 
 /**
  * PLAY-001 — the lesson player shell. Renders a parsed `LessonDocument`
@@ -279,6 +302,7 @@ export function LessonPlayer({
   renderAside,
   previousBestPercent = null,
   earlierAttempts = NO_RECORDED,
+  earlierListens = NO_IDS,
   voiceTasks,
   writingTasks,
   lessonTitle,
@@ -336,6 +360,17 @@ export function LessonPlayer({
   const [results, setResults] = useState<LessonSessionResults>({});
   const [attemptStore] = useState<AttemptStore>(() => createAttemptStore());
 
+  // PLAY-027 (docs/decisions/0310): the clips listened, from the server, this
+  // browser's store (after hydration, as for the attempts) and this visit. A
+  // retake keeps them: a listen is not an answer.
+  const storedListens = useSyncExternalStore(
+    NEVER_CHANGES,
+    () => (lessonVersionId ? listensAtLoad(attemptId, lessonVersionId) : NO_IDS),
+    () => NO_IDS,
+  );
+  const [heardNow, setHeardNow] = useState<readonly string[]>(NO_IDS);
+  const heard = new Set([...earlierListens, ...storedListens, ...heardNow]);
+
   useEffect(() => {
     if (!isSignedIn || !lessonVersionId) return;
     // PROG-026 (0310): clips heard before sign-in, the same mount-time flush,
@@ -387,6 +422,17 @@ export function LessonPlayer({
     void recordSignedInAttempt(attemptStore);
   }
 
+  // PLAY-027 (docs/decisions/0310, 0312): a clip counted as listened. The
+  // audio block stores it (`saveListen`, in the chunk its first play loaded)
+  // when given `saveListen`: the local store for everyone, then the pending
+  // upload for a signed-in learner. The author's preview gets none, so a
+  // heard clip ticks here and nothing is recorded (owner, PLAY-027; the
+  // lesson_complete event's guard).
+  function handleListened(blockId: string) {
+    setHeardNow((prev) => (prev.includes(blockId) ? prev : [...prev, blockId]));
+  }
+  const saveListen = preview || !lessonVersionId ? undefined : { versionId: lessonVersionId, signedIn: isSignedIn };
+
   // PLAY-025 (docs/decisions/0298): clears the page for a new attempt.
   // Nothing stored is deleted, so every best score stays where it is; voice
   // and writing tasks keep their state (only exercise cards are re-keyed).
@@ -408,6 +454,9 @@ export function LessonPlayer({
       generation={generation}
       onRetake={handleRetake}
       earlier={earlier}
+      heard={heard}
+      onListened={handleListened}
+      saveListen={saveListen}
       attemptId={attemptId}
       onScore={handleScore}
       practiceRenderer={practiceRenderer}
@@ -478,6 +527,9 @@ function LessonPlayerBody({
   generation,
   onRetake,
   earlier,
+  heard,
+  onListened,
+  saveListen,
   attemptId,
   onScore,
   practiceRenderer,
@@ -499,6 +551,9 @@ function LessonPlayerBody({
   generation: number;
   onRetake: () => void;
   earlier: EarlierAnswers;
+  heard: ReadonlySet<string>;
+  onListened: (blockId: string) => void;
+  saveListen?: { versionId: string; signedIn: boolean };
   attemptId: string;
   onScore: (itemId: string, result: ItemScoreResult, response: unknown) => void;
   practiceRenderer?: (props: PracticeRendererProps) => ReactNode;
@@ -531,7 +586,12 @@ function LessonPlayerBody({
   const visible: LessonSessionResults = { ...restoredResults(restored), ...results };
   const counted = withEarlierAnswers(visible, earlier);
   const lessonBest = scoreSession(document, counted);
-  const { answered, total } = sessionProgress(document, counted);
+  const exercises = sessionProgress(document, counted);
+  // PLAY-027 (docs/decisions/0310 Decision 6): the strip and the sidebar count
+  // steps, exercises and clips together.
+  const clips = clipProgress(document, heard);
+  const answered = exercises.answered + clips.answered;
+  const total = exercises.total + clips.total;
   // Never below the learner's best (docs/handoff.md): the server's figure
   // may come from an older version the player no longer counts.
   const shownPercent = higherPercent(lessonBest.percent, previousBest);
@@ -542,7 +602,7 @@ function LessonPlayerBody({
     total,
     complete: total > 0 && answered === total,
     percent: lessonBest.status === "scored" ? shownPercent : null,
-    chapters: chapterOutline(groups, (id) => counted[id] !== undefined),
+    chapters: withChapterClips(chapterOutline(groups, (id) => counted[id] !== undefined), groups, heard),
   };
   const aside = renderAside?.(progress);
 
@@ -622,7 +682,16 @@ function LessonPlayerBody({
           case "theory":
             return (
               <div key={block.id} className={widthClass}>
-                <TheoryBlockRenderer block={block} />
+                {block.type === "audio" ? (
+                  <AudioBlockView
+                    block={block}
+                    listened={heard.has(block.id)}
+                    onListened={() => onListened(block.id)}
+                    save={saveListen}
+                  />
+                ) : (
+                  <TheoryBlockRenderer block={block} />
+                )}
               </div>
             );
           default: {
@@ -688,7 +757,8 @@ function LessonPlayerBody({
         <LessonCompletion
           score={lessonBest}
           bestPercent={previousBest}
-          progress={{ answered, total }}
+          progress={exercises}
+          clipsLeft={clips.total - clips.answered}
           review={reviewEntriesForSession(document, visible)}
           onRetake={onRetake}
           courseSlug={courseSlug}

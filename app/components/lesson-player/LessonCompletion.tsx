@@ -75,6 +75,7 @@ export function LessonCompletion({
   score: lessonScore,
   bestPercent = null,
   progress,
+  clipsLeft = 0,
   review,
   courseSlug,
   nextLesson,
@@ -90,7 +91,13 @@ export function LessonCompletion({
    * the higher one it may come from an older version, so the points line,
    * which describes `score`, is left out. */
   bestPercent?: number | null;
+  /** The exercises answered, out of the lesson's exercises. */
   progress: SessionProgress;
+  /** PLAY-027 (docs/decisions/0310 Decision 4) — the lesson's clips not yet
+   * listened. The lesson is complete only at 0; until then the card is the
+   * neutral one, which counts them ("2 exercises and 1 audio clip left"):
+   * never a score card that isn't a completion (owner, PLAY-027). */
+  clipsLeft?: number;
   /** PLAY-016 — wrong sub-parts with their exercise number and statement. */
   review: ReadonlyArray<ReviewEntry>;
   courseSlug: string;
@@ -118,15 +125,21 @@ export function LessonCompletion({
   const showPoints = lessonScore.percent !== null && lessonScore.percent === shownPercent;
   const score: LessonScoreResult =
     lessonScore.status === "scored" ? { ...lessonScore, percent: shownPercent } : lessonScore;
-  const complete = progress.total > 0 && progress.answered === progress.total;
+  // Every exercise answered AND every clip listened (0310 Decision 4).
+  const complete = progress.total > 0 && progress.answered === progress.total && clipsLeft === 0;
   const remaining = progress.total - progress.answered;
 
-  // 0143: a lesson with no exercises is complete once opened, and it is open.
-  const lessonDone = progress.total === 0 || (complete && score.status === "scored");
+  // 0143: a lesson with no exercises is complete once opened, and it is
+  // open; with clips, once they are all listened (0310 Decision 4).
+  const lessonDone = clipsLeft === 0 && (progress.total === 0 || (complete && score.status === "scored"));
   const nextHref = nextLesson ? `/courses/${courseSlug}/${nextLesson.slug}` : null;
   // A theory-only lesson that is also the course's last has nothing to say
   // here; render no empty card.
-  const showNeutral = progress.total > 0 || nextHref !== null;
+  const showNeutral = progress.total > 0 || clipsLeft > 0 || nextHref !== null;
+  const left = [
+    ...(remaining > 0 ? [`${remaining} ${pluralize(remaining, "en", alliengllCopy.player.exercises)}`] : []),
+    ...(clipsLeft > 0 ? [`${clipsLeft} ${pluralize(clipsLeft, "en", alliengllCopy.player.clips)}`] : []),
+  ];
 
   // The completed lesson's card. `next` undefined draws it without a CTA (the
   // fallback while the course-aware chunk loads, so the target never flips).
@@ -163,12 +176,14 @@ export function LessonCompletion({
 
   const neutralCard = showNeutral && (
       <section className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-ink/40 bg-card px-6 py-8 text-center">
-        {progress.total > 0 && (
+        {left.length > 0 && (
           <>
             <h2 className="text-lg font-semibold text-foreground">
-              {remaining} {pluralize(remaining, "en", alliengllCopy.player.exercises)} {c.remainingSuffix}
+              {left.join(` ${c.remainingAnd} `)} {c.remainingSuffix}
             </h2>
-            <p className="max-w-sm text-sm text-muted-foreground">{c.remainingBody}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              {clipsLeft === 0 ? c.remainingBody : c.remainingClipsBody}
+            </p>
           </>
         )}
         {nextHref && nextLesson && (

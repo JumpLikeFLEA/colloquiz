@@ -117,7 +117,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
     ? []
     : course.lessons.flatMap((l) =>
         l.state === "open" && course.versionIds[l.slug]
-          ? [{ slug: l.slug, title: l.title, versionId: course.versionIds[l.slug], itemCount: l.itemCount }]
+          ? [{ slug: l.slug, title: l.title, versionId: course.versionIds[l.slug], itemCount: l.itemCount, audioCount: l.audioCount }]
           : [],
       );
   const anonymous = anonLessons.length > 0;

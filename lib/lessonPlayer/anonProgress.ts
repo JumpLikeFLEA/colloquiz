@@ -1,5 +1,6 @@
 import type { AttemptsByLessonSlug, LessonAttemptSummary } from "../coursePageProgress";
 import { ATTEMPT_STORAGE_KEY, type StoredAttempt } from "./attemptStore";
+import type { AnonListen } from "./anonListens";
 import { OPENS_STORAGE_KEY, parseOpens } from "./anonOpens";
 import { bestPercentForVersion } from "./previousBest";
 
@@ -15,19 +16,31 @@ import { bestPercentForVersion } from "./previousBest";
  * is complete when its version was opened here. A republish therefore resets
  * an anonymous visitor's lesson, which the server path does not: accepted,
  * the local store keeps no document to count against.
+ *
+ * PLAY-027 (docs/decisions/0310 Decision 4, migration 128): every clip is a
+ * required step too. A lesson is complete when every exercise has an attempt
+ * AND as many of its clips as `audioCount` (the page's
+ * `published_audio_count`) were listened here; a lesson with neither is
+ * complete on open. As on the server (`get_course_attempt_summary`, 0311
+ * "Observations"), a lesson appears only once it is complete or has an
+ * exercise answered: an audio-only lesson part-heard is absent.
  */
 
-export type AnonLesson = { slug: string; versionId: string; itemCount: number };
+export type AnonLesson = { slug: string; versionId: string; itemCount: number; audioCount: number };
 
 export function anonAttemptSummary(
   lessons: readonly AnonLesson[],
   attempts: readonly StoredAttempt[],
   opens: readonly string[],
+  listens: readonly AnonListen[],
 ): AttemptsByLessonSlug {
   const out: Record<string, LessonAttemptSummary> = {};
   for (const l of lessons) {
+    const heard = new Set<string>();
+    for (const x of listens) if (x.lessonVersionId === l.versionId) heard.add(x.blockId);
+    const clipsDone = heard.size >= l.audioCount;
     if (l.itemCount === 0) {
-      if (opens.includes(l.versionId)) {
+      if (l.audioCount === 0 ? opens.includes(l.versionId) : clipsDone) {
         out[l.slug] = { bestPercent: null, complete: true, exercisesAnswered: 0, exercisesTotal: 0 };
       }
       continue;
@@ -35,7 +48,7 @@ export function anonAttemptSummary(
     const blocks = new Set<string>();
     for (const a of attempts) if (a.lessonVersionId === l.versionId) blocks.add(a.blockId);
     if (blocks.size === 0) continue;
-    const complete = blocks.size >= l.itemCount;
+    const complete = blocks.size >= l.itemCount && clipsDone;
     out[l.slug] = {
       bestPercent: complete ? bestPercentForVersion(attempts, l.versionId) : null,
       complete,
@@ -57,15 +70,37 @@ export function anonLastOpenedSlug(lessons: readonly AnonLesson[], opens: readon
 
 const SEP = "\u0000";
 
-/** The two stores' raw strings joined into one primitive, which is what
- * `useSyncExternalStore` needs for a snapshot that is stable between reads. */
-export function anonStoreSnapshot(read: (key: string) => string | null): string {
-  return `${read(ATTEMPT_STORAGE_KEY) ?? ""}${SEP}${read(OPENS_STORAGE_KEY) ?? ""}`;
+/** `alliengll.listens.v1` (anonListens.ts), read here with a copy of its
+ * parse rather than an import: anonListens.ts then stays out of the lesson
+ * sidebar's chunk, which loads with the lesson (PLAY-027, 0312).
+ * `anonProgress.test.ts` checks the copy agrees with `parseListens`. */
+export const LISTENS_KEY = "alliengll.listens.v1";
+export function parseListenPairs(raw: string | null): AnonListen[] {
+  try {
+    const p = JSON.parse(raw ?? "null") as { version?: unknown; listens?: unknown } | null;
+    if (p?.version !== 1 || !Array.isArray(p.listens)) return [];
+    return (p.listens as Partial<AnonListen>[]).filter(
+      (l): l is AnonListen => typeof l?.lessonVersionId === "string" && typeof l.blockId === "string" && !!l.lessonVersionId && !!l.blockId,
+    );
+  } catch {
+    return [];
+  }
 }
 
-export function parseAnonSnapshot(snapshot: string): { attempts: StoredAttempt[]; opens: string[] } {
-  const [attemptsRaw, opensRaw] = snapshot.split(SEP);
-  return { attempts: parseAttempts(attemptsRaw || null), opens: parseOpens(opensRaw || null) };
+/** The three stores' raw strings (attempts, opens, listens) joined into one
+ * primitive, which is what `useSyncExternalStore` needs for a snapshot that
+ * is stable between reads. */
+export function anonStoreSnapshot(read: (key: string) => string | null): string {
+  return [ATTEMPT_STORAGE_KEY, OPENS_STORAGE_KEY, LISTENS_KEY].map((k) => read(k) ?? "").join(SEP);
+}
+
+export function parseAnonSnapshot(snapshot: string): { attempts: StoredAttempt[]; opens: string[]; listens: AnonListen[] } {
+  const [attemptsRaw, opensRaw, listensRaw] = snapshot.split(SEP);
+  return {
+    attempts: parseAttempts(attemptsRaw || null),
+    opens: parseOpens(opensRaw || null),
+    listens: parseListenPairs(listensRaw || null),
+  };
 }
 
 function parseAttempts(raw: string | null): StoredAttempt[] {

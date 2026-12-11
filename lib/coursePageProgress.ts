@@ -36,6 +36,9 @@ export type PublicCourseLesson = {
   title: string;
   description: string | null;
   itemCount: number;
+  /** `published_audio_count` (migration 126): the published version's clips,
+   * each a required step (PLAY-027, docs/decisions/0310). */
+  audioCount: number;
   estimatedMinutes: number | null;
   accessLevel: LessonAccessLevel;
   state: LessonState;

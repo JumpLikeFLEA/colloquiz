@@ -8,8 +8,8 @@ export const contentsCopy = {
   inLesson: "In this lesson",
   course: "Course",
   notebook: "Notebook",
-  answered: "answered",
-  allAnswered: "all answered",
+  /** PLAY-027 (docs/decisions/0310 Decision 6): a count of steps, exercises and clips. */
+  answered: "done",
   done: "Done",
   signIn: "Sign in to open",
   paid: "Paid",

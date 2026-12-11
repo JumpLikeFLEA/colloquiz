@@ -96,7 +96,7 @@ export async function readPublicCourse(
   ] = await Promise.all([
     supabase
       .from("lessons")
-      .select("id, slug, title, description, published_item_count, estimated_minutes, ordinal, week, published_version_id, archived_at")
+      .select("id, slug, title, description, published_item_count, published_audio_count, estimated_minutes, ordinal, week, published_version_id, archived_at")
       .eq("course_id", course.id)
       .order("ordinal", { ascending: true })
       // Ordinals aren't unique (041); the slug tiebreak keeps the list order
@@ -130,6 +130,7 @@ export async function readPublicCourse(
       title: l.title,
       description: l.description,
       itemCount: l.published_item_count,
+      audioCount: l.published_audio_count ?? 0,
       estimatedMinutes: l.estimated_minutes,
       accessLevel: l.accessLevel,
       state: l.state,

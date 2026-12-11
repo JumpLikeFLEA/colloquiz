@@ -6,7 +6,7 @@ import { getNextCatalogueCourse } from "@/lib/publicCatalogue";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { failSoft } from "@/lib/failSoft";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-import { getCourseAttemptSummary, getLessonVersionAttempts } from "@/lib/courseAttempts";
+import { getCourseAttemptSummary, getLessonVersionAttempts, getLessonVersionListens } from "@/lib/courseAttempts";
 import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { bestScoreForLesson, lessonNav, type AttemptsByLessonSlug } from "@/lib/coursePageProgress";
 import { getVoiceTasksContext } from "@/lib/voiceTaskContext";
@@ -134,7 +134,9 @@ export default async function LessonPage({
   // - docs/decisions/0088: the same "Best" the course page shows for this
   //   lesson; a failed read shows no note rather than failing the lesson.
   // - PROG-008: the next catalogue course, for the completion card.
-  const [homework, ask, earlierAttempts, summary, nextCourse, voiceTasks, writingTasks] = await Promise.all([
+  // - PLAY-027 (docs/decisions/0310): this version's clips already listened,
+  //   so a reload keeps them; a failed read counts none as listened.
+  const [homework, ask, earlierAttempts, summary, nextCourse, voiceTasks, writingTasks, earlierListens] = await Promise.all([
     signedIn ? getHomeworkPill(lesson.courseId, lessonSlug) : null,
     signedIn ? getAskTeacherOptions(lesson.lessonId) : null,
     signedIn
@@ -147,6 +149,9 @@ export default async function LessonPage({
     hasVoiceTask ? getVoiceTasksContext(lesson.lessonId, lesson.courseId, lesson.state === "ok", lessonPath) : undefined,
     // WRITE-002 (docs/decisions/0225): only a signed-in visitor on a lesson with a ticked writing task.
     signedIn ? getWritingTasksContext(lesson.lessonId, lesson.document) : undefined,
+    signedIn
+      ? failSoft("failed to read the lesson's listens", () => getLessonVersionListens(lesson.lessonVersionId), [] as string[])
+      : ([] as string[]),
   ]);
   const band = bandFor(homework);
   const previousBestPercent = summary ? bestScoreForLesson(lessonSlug, summary) : null;
@@ -166,6 +171,7 @@ export default async function LessonPage({
             state: l.state,
             versionId: course.versionIds[l.slug] ?? null,
             itemCount: l.itemCount,
+            audioCount: l.audioCount,
           })),
           attempts: lesson.isSignedIn ? summary : null,
           nextCourse,
@@ -185,6 +191,7 @@ export default async function LessonPage({
     lessonPath,
     previousBestPercent,
     earlierAttempts,
+    earlierListens,
     voiceTasks,
     writingTasks,
     course: courseContext,

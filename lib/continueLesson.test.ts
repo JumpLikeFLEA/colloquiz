@@ -7,7 +7,7 @@ function lesson(slug: string, ordinal: number, state: PublicCourseLesson["state"
     slug,
     title: `Title ${slug}`,
     description: null,
-    itemCount: 4,
+    itemCount: 4, audioCount: 0,
     estimatedMinutes: 10,
     accessLevel: "anyone",
     state,

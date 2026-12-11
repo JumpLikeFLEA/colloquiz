@@ -95,3 +95,24 @@ export async function getLessonVersionAttempts(lessonVersionId: string): Promise
   }));
   return carried.error ? current : [...current, ...carriedAttempts(carried.data ?? [], lessonVersionId)];
 }
+
+/**
+ * PLAY-027 (docs/decisions/0310) — the audio clips the signed-in learner has
+ * listened to on one lesson version (`lesson_listens`, migration 126), as
+ * block ids, so a reload keeps the "Listened" line and the step counts.
+ * Owner-read RLS like `lesson_opens`; the `user_id` filter is belt-and-braces.
+ * Empty when signed out. Throws on a failed read; the page treats that as
+ * "nothing listened" (a clip heard again is recorded again, idempotently).
+ */
+export async function getLessonVersionListens(lessonVersionId: string): Promise<string[]> {
+  const supabase = await createClient();
+  const user = await authUserFrom(supabase);
+  if (!user) return [];
+  const { data, error } = await supabase
+    .from("lesson_listens")
+    .select("block_id")
+    .eq("user_id", user.id)
+    .eq("lesson_version_id", lessonVersionId);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r) => r.block_id as string);
+}

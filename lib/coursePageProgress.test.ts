@@ -18,7 +18,7 @@ function lesson(overrides: Partial<PublicCourseLesson> & { slug: string; ordinal
   return {
     title: overrides.slug,
     description: null,
-    itemCount: 5,
+    itemCount: 5, audioCount: 0,
     estimatedMinutes: 10,
     accessLevel: "entitled",
     state: "needs_entitlement",

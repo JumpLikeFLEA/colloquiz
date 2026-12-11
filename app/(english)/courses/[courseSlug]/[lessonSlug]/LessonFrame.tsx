@@ -36,6 +36,8 @@ export type LessonPageProps = {
   previousBestPercent: number | null;
   /** PLAY-019 (docs/decisions/0210) — this version's earlier attempts (signed in). */
   earlierAttempts?: RecordedAttempt[];
+  /** PLAY-027 (docs/decisions/0310) — this version's clips already listened (signed in). */
+  earlierListens?: string[];
   /** VOICE-005 — set when the lesson has a voice task (docs/decisions/0111). */
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 — the ticked writing tasks' state for a signed-in learner. */

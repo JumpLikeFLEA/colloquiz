@@ -67,6 +67,8 @@ export const alliengllCopy = {
     // The lesson band's size line ("12 min · 8 exercises") and the
     // completion card's countdown ("3 exercises left").
     exercises: { one: "exercise", other: "exercises" },
+    // PLAY-027: the completion card's "N audio clips left" (0310).
+    clips: { one: "audio clip", other: "audio clips" },
     minutesLabel: "min",
     // docs/decisions/0079 D5: the lesson band's "Lesson 2 of 8" and the
     // sticky progress strip's accessible name.
@@ -100,8 +102,12 @@ export const alliengllCopy = {
     answeredBefore: "Answered before",
     // docs/decisions/0264: a collapsible chapter's summary row. "answered",
     // not "correct", as in the exercise pill (0079 D6).
-    chapterAnswered: "answered",
-    chapterAllAnswered: "all answered",
+    // PLAY-027 (docs/decisions/0310 Decision 6): a chapter's count is its
+    // steps, exercises and clips, so "done" rather than "answered".
+    chapterAnswered: "done",
+    chapterAllAnswered: "all done",
+    // PLAY-027 (0310 Decision 8): under a clip once it counts as listened.
+    listened: "Listened",
     chapterToggle: "Show or hide this chapter",
     // The voice task's strings live in lib/alliengll/voiceCopy.ts, loaded
     // only with a voice block (VOICE-005, docs/decisions/0111).
@@ -135,6 +141,10 @@ export const alliengllCopy = {
     scoreOf: "of",
     remainingSuffix: "left",
     remainingBody: "Answer every exercise and your score will appear here.",
+    // PLAY-027 (docs/decisions/0310): "2 exercises and 1 audio clip left",
+    // and the body while a clip is still to be heard.
+    remainingAnd: "and",
+    remainingClipsBody: "Answer every exercise and listen to every clip to finish the lesson.",
     // PROG-008 (docs/decisions/0209): the course-complete card. Two numbers,
     // never blended; the share text carries no score (0209 Decision 5).
     courseComplete: "Course complete",

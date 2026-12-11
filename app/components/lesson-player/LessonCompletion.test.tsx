@@ -130,7 +130,7 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
     title: `Lesson ${slug}`,
     state: "open" as const,
     versionId: `v-${slug}`,
-    itemCount: 2,
+    itemCount: 2, audioCount: 0,
   }));
   const course = (attempts: Record<string, typeof done>, nextCourse: { slug: string; title: string } | null = null) => ({
     title: "Future Imperfect",

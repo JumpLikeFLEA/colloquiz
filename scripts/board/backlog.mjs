@@ -7153,14 +7153,50 @@ export const CARDS = [
       'Owner, 2026-12-11: learners who listened to a chapter\'s audio see no progress when the chapter has no exercises. ' +
       'The sidebar draws such a chapter done only when the lesson is complete, and a lesson with no exercises is never complete in the player (LessonPlayer.tsx progress, 0297 Decision 1). Decision 0310 sets the rule.',
     acceptance: [
-      'AudioBlockView reports when a clip counts as listened (0310 Decision 1: played ranges summed from audio.played, the threshold in one named constant with a unit test; a clip under 10 s on ended); no new client chunk, `preload="none"` kept.',
+      'AudioBlockView reports when a clip counts as listened (0310 Decision 1: played ranges summed from audio.played, the threshold in one named constant with a unit test; a clip under 10 s on ended); no new chunk in the first load of a lesson (a chunk fetched on first play is fine, owner 2026-12-11), `preload="none"` kept.',
       'A listen is stored once per (version, block): signed in through recordLessonListen (lib/lessonPlayer/lessonListen.ts, fail-soft, as record_lesson_open), anonymous through recordAnonListen (lib/lessonPlayer/anonListens.ts, alliengll.listens.v1). PROG-026 owns the store, its upload on sign-in and the claim path; this card only writes to it. A reload keeps the circle.',
       'LessonProgress counts clips: complete = every exercise answered and every clip listened; a lesson with neither is unchanged. The strip and the sidebar counts include clips as steps (0310 Decision 6); a chapter row is done when its exercises are answered and its clips listened.',
       'anonAttemptSummary and withSessionResult follow the same rule (published_audio_count, PROG-026; anonymous listens read with readAnonListens); the course row and the completion card agree with the sidebar.',
-      'A "Listened" line under a clip once it counts (0310 Decision 8), copy in EN and RU.',
+      'A "Listened" line under a clip once it counts (0310 Decision 8), in English only, from alliengllCopy.player (lesson chrome is English, 0080 Decision 5; owner 2026-12-11).',
       'Measured on a local scratch course with an audio-only chapter, a mixed lesson and an audio-only lesson: before listening, after a scrub to the end (still not done), after a real listen (done), after a reload; signed in and anonymous; `npm run viewport360` at 360 and 1280; `npm run budget:local` before and after (the free lesson is near its limit).',
       'docs/ui-decisions.md entry revising the 0297 sidebar entry; tests that fail on the old code; `npm run check && npm test` exit 0.',
     ],
+  },
+  {
+    key: 'ANON-021',
+    title: 'The sign-up offer after a finished audio-only lesson',
+    milestone: 'M4',
+    epic: 'ANON',
+    type: 'task',
+    rank: 4410,
+    dependsOn: ['PLAY-027'],
+    goal:
+      'RegistrationOffer is mounted only after a scored, completed lesson (LessonCompletion.tsx, `score.status === "scored"`; docs/decisions/0311 "Observations for PLAY-027"). ' +
+      'An anonymous learner who finishes a lesson with clips and no exercises (complete under 0310 Decision 4) is never offered sign-up, so their listens reach an account only if they later finish a scored lesson.',
+    acceptance: [
+      'An anonymous learner who completes an audio-only lesson (every clip listened, 0310 Decision 1) sees the registration offer, as after a scored lesson; a lesson not yet complete shows none (positive control beside it).',
+      'Signing up from that offer carries the listens through the claim path (0048, migration 126), shown on the local stack.',
+      'Measured at 360px; `npm run budget:local` before and after; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Cause cited from docs/decisions/0311, "Observations for PLAY-027".',
+  },
+  {
+    key: 'PROG-027',
+    title: 'A part-heard audio-only lesson shows as started on the course page',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 4420,
+    dependsOn: ['PLAY-027'],
+    goal:
+      'get_course_attempt_summary (075) returns a lesson only when it is complete or has an exercise answered (docs/decisions/0311 "Observations for PLAY-027"). ' +
+      'An audio-only lesson with 1 of 2 clips heard is absent from it, so the course row cannot show it as started; anonAttemptSummary mirrors the server and omits it too (PLAY-027).',
+    acceptance: [
+      'A lesson with a clip listened and not complete appears in the signed-in summary as started (the function re-emitted from its latest body), and anonAttemptSummary agrees; verify script with a positive control beside every denial.',
+      'The course row and pickContinueLesson treat it as started; exercises_answered and exercises_total keep counting exercises only.',
+      'Measured at 360px; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Schema change (a re-emitted function): stop and ask at the plan. Cause cited from docs/decisions/0311, "Observations for PLAY-027".',
   },
 ];
 

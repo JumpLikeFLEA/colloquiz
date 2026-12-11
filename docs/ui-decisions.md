@@ -4295,3 +4295,22 @@ one of them is pointing there.
   open; the edit form 360/360 and 1280/1280, light only. `npm run budget:local` `/my/notebook`
   173,624 B of 180 KB. Not measured: a real phone, Safari, a screen reader. Do not put the explanation
   back behind a tap from `lg`, and do not open it by default below `lg`.
+- Audio clips count toward done in the lesson (2026-12-11, PLAY-027, docs/decisions/0310, 0312),
+  REVISING the 0297 "A finished lesson reads as finished" entry's sidebar rule and the 0079 D7
+  completion card.
+  - A clip counts once 80% of it has actually played (under 10 s: on `ended`); a "Listened" line then
+    shows under it: `text-xs font-medium text-success` with a 14px `Check`, English only.
+  - Strip and sidebar count steps, exercises plus clips; the counts' screen-reader label reads "done"
+    ("all done" on a finished chapter, "Done" on a done row). A chapter with exercises or clips is
+    done when all of them are; one with neither keeps the 0297 rule. A lesson with clips and no
+    exercises now has a strip.
+  - Completion card: until every step is done it is the neutral card, headed with what is left ("1
+    exercise and 2 audio clips left", "1 audio clip left"), body "Answer every exercise and listen
+    to every clip to finish the lesson." "Lesson complete", the score, "Retake lesson" and the
+    sign-up offer appear only once every step is done; never a score card before completion.
+  Existing classes and tokens; no new colours. Measured (`scripts/audio-done-local-run.ts`, local
+  stack, Edge, anonymous and signed in): `npm run viewport360` 360/360 and 1280/1280; every state
+  (fresh, after a scrub, after a listen, after the exercise, after the last clip, after a reload)
+  360/360 and 1280/1280. `npm run budget:local`: true-or-false 273,900 -> 274,683 B (budget raised to
+  269 KB by the owner, 0312). Not measured: a real phone, Safari's played ranges, dark mode. Do not
+  count a scrub as a listen, and do not show the score before every clip is heard.

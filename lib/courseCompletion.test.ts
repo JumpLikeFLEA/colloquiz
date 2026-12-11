@@ -79,16 +79,16 @@ describe("courseCompletionView", () => {
 
   it("works from the anonymous visitor's local stores", () => {
     const anonLessons = [
-      { slug: "a", versionId: "va", itemCount: 1 },
-      { slug: "t", versionId: "vt", itemCount: 0 },
-      { slug: "b", versionId: "vb", itemCount: 1 },
+      { slug: "a", versionId: "va", itemCount: 1, audioCount: 0 },
+      { slug: "t", versionId: "vt", itemCount: 0, audioCount: 0 },
+      { slug: "b", versionId: "vb", itemCount: 1, audioCount: 0 },
     ];
     const attempts = [{ attemptId: "x", lessonVersionId: "va", blockId: "q", earned: 1, possible: 1, response: null, recordedAt: "2026-11-02T00:00:00Z" }];
-    const summary = anonAttemptSummary(anonLessons, attempts, ["vt"]);
+    const summary = anonAttemptSummary(anonLessons, attempts, ["vt"], []);
     const lessons = anonLessons.map((l) => lesson(l.slug));
     expect(courseCompletionView(lessons, summary, finished("b", 50)).complete).toBe(true);
     // Without the theory lesson's open, it is the next lesson instead.
-    const unread = anonAttemptSummary(anonLessons, attempts, []);
+    const unread = anonAttemptSummary(anonLessons, attempts, [], []);
     const view = courseCompletionView(lessons, unread, finished("b", 50));
     expect(view.complete).toBe(false);
     expect(view.next?.slug).toBe("t");
@@ -142,5 +142,34 @@ describe("nextCatalogueCourse", () => {
   it("is null when this is the only course, or there are none", () => {
     expect(nextCatalogueCourse([{ slug: "x" }], "x")).toBeNull();
     expect(nextCatalogueCourse([], "x")).toBeNull();
+  });
+});
+
+describe("clips count toward the course (PLAY-027, 0310 Decision 4)", () => {
+  const anonLessons = [
+    { slug: "mixed", versionId: "vm", itemCount: 1, audioCount: 1 },
+    { slug: "audio", versionId: "vo", itemCount: 0, audioCount: 2 },
+  ];
+  const lessons = anonLessons.map((l) => lesson(l.slug));
+  const answered = [{ attemptId: "x", lessonVersionId: "vm", blockId: "q", earned: 1, possible: 1, response: null, recordedAt: "2026-12-11T00:00:00Z" }];
+  const heard = (version: string, ...blocks: string[]) => blocks.map((blockId) => ({ lessonVersionId: version, blockId }));
+
+  it("an audio-only lesson opened but not heard keeps the course incomplete and is the next lesson", () => {
+    const summary = anonAttemptSummary(anonLessons, answered, ["vo"], heard("vm", "c1"));
+    const view = courseCompletionView(lessons, summary, finished("mixed", 100));
+    expect(view.complete).toBe(false);
+    expect(view.next?.slug).toBe("audio");
+  });
+
+  it("with every clip heard the course is complete (positive control)", () => {
+    const summary = anonAttemptSummary(anonLessons, answered, [], heard("vo", "c1", "c2"));
+    expect(courseCompletionView(lessons, summary, finished("mixed", 100)).complete).toBe(true);
+  });
+
+  it("a session not complete (a clip of this lesson unheard) adds nothing to the summary", () => {
+    const summary = anonAttemptSummary(anonLessons, answered, [], heard("vo", "c1", "c2"));
+    expect(summary.mixed?.complete).toBe(false);
+    expect(withSessionResult(summary, { slug: "mixed", complete: false, percent: 100 })).toBe(summary);
+    expect(isCourseComplete(lessons, withSessionResult(summary, { slug: "mixed", complete: false, percent: 100 }))).toBe(false);
   });
 });

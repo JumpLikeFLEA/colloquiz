@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OPENS_STORAGE_KEY, parseOpens, recordAnonOpen, withOpen } from "./anonOpens";
-import { anonAttemptSummary, anonLastOpenedSlug, anonStoreSnapshot, parseAnonSnapshot } from "./anonProgress";
+import { anonAttemptSummary, anonLastOpenedSlug, anonStoreSnapshot, LISTENS_KEY, parseAnonSnapshot, parseListenPairs } from "./anonProgress";
+import { LISTENS_STORAGE_KEY, parseListens } from "./anonListens";
 import { ATTEMPT_STORAGE_KEY, type StoredAttempt } from "./attemptStore";
 
 function attempt(version: string, block: string, earned: number, possible = 1): StoredAttempt {
@@ -15,19 +16,19 @@ function attempt(version: string, block: string, earned: number, possible = 1): 
 }
 
 const lessons = [
-  { slug: "a", versionId: "va", itemCount: 2 },
-  { slug: "b", versionId: "vb", itemCount: 0 },
-  { slug: "c", versionId: "vc", itemCount: 3 },
+  { slug: "a", versionId: "va", itemCount: 2, audioCount: 0 },
+  { slug: "b", versionId: "vb", itemCount: 0, audioCount: 0 },
+  { slug: "c", versionId: "vc", itemCount: 3, audioCount: 0 },
 ];
 
 describe("anonAttemptSummary", () => {
   it("is empty for a fresh browser", () => {
-    expect(anonAttemptSummary(lessons, [], [])).toEqual({});
+    expect(anonAttemptSummary(lessons, [], [], [])).toEqual({});
   });
 
   it("completes a lesson when every exercise has an attempt, scoring the best per block", () => {
     const attempts = [attempt("va", "x", 0), attempt("va", "x", 1), attempt("va", "y", 0)];
-    expect(anonAttemptSummary(lessons, attempts, []).a).toEqual({
+    expect(anonAttemptSummary(lessons, attempts, [], []).a).toEqual({
       bestPercent: 50,
       complete: true,
       exercisesAnswered: 2,
@@ -36,7 +37,7 @@ describe("anonAttemptSummary", () => {
   });
 
   it("reports a partly answered lesson with no score", () => {
-    expect(anonAttemptSummary(lessons, [attempt("vc", "x", 1)], []).c).toEqual({
+    expect(anonAttemptSummary(lessons, [attempt("vc", "x", 1)], [], []).c).toEqual({
       bestPercent: null,
       complete: false,
       exercisesAnswered: 1,
@@ -45,8 +46,8 @@ describe("anonAttemptSummary", () => {
   });
 
   it("counts a theory-only lesson only once it was opened here", () => {
-    expect(anonAttemptSummary(lessons, [], []).b).toBeUndefined();
-    expect(anonAttemptSummary(lessons, [], ["vb"]).b).toEqual({
+    expect(anonAttemptSummary(lessons, [], [], []).b).toBeUndefined();
+    expect(anonAttemptSummary(lessons, [], ["vb"], []).b).toEqual({
       bestPercent: null,
       complete: true,
       exercisesAnswered: 0,
@@ -55,7 +56,49 @@ describe("anonAttemptSummary", () => {
   });
 
   it("ignores attempts on another version of the lesson", () => {
-    expect(anonAttemptSummary(lessons, [attempt("old", "x", 1), attempt("old", "y", 1)], []).a).toBeUndefined();
+    expect(anonAttemptSummary(lessons, [attempt("old", "x", 1), attempt("old", "y", 1)], [], []).a).toBeUndefined();
+  });
+});
+
+describe("anonAttemptSummary with clips (PLAY-027, 0310 Decision 4)", () => {
+  const clips = [
+    { slug: "mixed", versionId: "vm", itemCount: 1, audioCount: 2 },
+    { slug: "audio", versionId: "vo", itemCount: 0, audioCount: 2 },
+  ];
+  const heard = (version: string, ...blocks: string[]) => blocks.map((blockId) => ({ lessonVersionId: version, blockId }));
+
+  it("a mixed lesson with every exercise answered but a clip unheard is not complete and has no score", () => {
+    expect(anonAttemptSummary(clips, [attempt("vm", "x", 1)], ["vm"], heard("vm", "a1")).mixed).toEqual({
+      bestPercent: null,
+      complete: false,
+      exercisesAnswered: 1,
+      exercisesTotal: 1,
+    });
+  });
+
+  it("completes once every clip is heard too (positive control)", () => {
+    expect(anonAttemptSummary(clips, [attempt("vm", "x", 1)], [], heard("vm", "a1", "a2")).mixed).toEqual({
+      bestPercent: 100,
+      complete: true,
+      exercisesAnswered: 1,
+      exercisesTotal: 1,
+    });
+  });
+
+  it("an audio-only lesson: opening it is not enough; every clip heard is", () => {
+    expect(anonAttemptSummary(clips, [], ["vo"], []).audio).toBeUndefined();
+    expect(anonAttemptSummary(clips, [], ["vo"], heard("vo", "a1")).audio).toBeUndefined();
+    expect(anonAttemptSummary(clips, [], [], heard("vo", "a1", "a2")).audio).toEqual({
+      bestPercent: null,
+      complete: true,
+      exercisesAnswered: 0,
+      exercisesTotal: 0,
+    });
+  });
+
+  it("listens on another version, or a repeat of one clip, do not count", () => {
+    expect(anonAttemptSummary(clips, [], [], heard("old", "a1", "a2")).audio).toBeUndefined();
+    expect(anonAttemptSummary(clips, [], [], heard("vo", "a1", "a1")).audio).toBeUndefined();
   });
 });
 
@@ -104,18 +147,33 @@ describe("opens store", () => {
 });
 
 describe("snapshot", () => {
-  it("joins and splits both stores", () => {
+  it("joins and splits the three stores", () => {
     const stored = {
       [ATTEMPT_STORAGE_KEY]: JSON.stringify({ version: 1, attempts: [attempt("va", "x", 1)] }),
       [OPENS_STORAGE_KEY]: JSON.stringify({ version: 1, opens: ["vb"] }),
+      [LISTENS_STORAGE_KEY]: JSON.stringify({ version: 1, listens: [{ lessonVersionId: "vb", blockId: "a1" }] }),
     } as Record<string, string>;
     const snap = anonStoreSnapshot((k) => stored[k] ?? null);
     const parsed = parseAnonSnapshot(snap);
     expect(parsed.attempts).toHaveLength(1);
     expect(parsed.opens).toEqual(["vb"]);
+    expect(parsed.listens).toEqual([{ lessonVersionId: "vb", blockId: "a1" }]);
   });
 
   it("is empty for empty stores", () => {
-    expect(parseAnonSnapshot(anonStoreSnapshot(() => null))).toEqual({ attempts: [], opens: [] });
+    expect(parseAnonSnapshot(anonStoreSnapshot(() => null))).toEqual({ attempts: [], opens: [], listens: [] });
+  });
+});
+
+describe("the copied listens parse (PLAY-027, 0312)", () => {
+  it("reads anonListens' key, and agrees with parseListens on valid and broken entries", () => {
+    expect(LISTENS_KEY).toBe(LISTENS_STORAGE_KEY);
+    const raw = JSON.stringify({
+      version: 1,
+      listens: [{ lessonVersionId: "v1", blockId: "a1" }, { lessonVersionId: "v1" }, null, { lessonVersionId: "", blockId: "x" }, { lessonVersionId: "v2", blockId: "a2" }],
+    });
+    expect(parseListenPairs(raw)).toEqual(parseListens(raw));
+    expect(parseListenPairs("nope")).toEqual([]);
+    expect(parseListenPairs(JSON.stringify({ version: 2, listens: [] }))).toEqual([]);
   });
 });

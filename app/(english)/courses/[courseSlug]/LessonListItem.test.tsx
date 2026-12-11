@@ -12,7 +12,7 @@ const base: PublicCourseLesson = {
   slug: "l",
   title: "Lesson",
   description: null,
-  itemCount: 0,
+  itemCount: 0, audioCount: 0,
   estimatedMinutes: null,
   accessLevel: "anyone",
   state: "open",

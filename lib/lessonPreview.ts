@@ -4,6 +4,7 @@ import { readPublicCourse } from "@/lib/coursePage";
 import { getNextCatalogueCourse } from "@/lib/publicCatalogue";
 import { getLessonVersionDocument } from "@/lib/lessonContentAuthoring";
 import { countPracticeBlocks, parseLessonDocument } from "@/lib/lessons";
+import { isAudioBlock } from "@/lib/lessonPlayer/steps";
 import { previewNav, type PreviewNav } from "@/lib/lessonPreviewNav";
 
 /**
@@ -82,6 +83,7 @@ export async function getLessonPreviewBody(head: LessonPreviewHead, versionId: s
 
   const parsed = parseLessonDocument(document);
   const itemCount = parsed.ok ? countPracticeBlocks(parsed.document) : 0;
+  const audioCount = parsed.ok ? parsed.document.filter(isAudioBlock).length : 0;
   const nav = previewNav(
     course.state === "ok"
       ? {
@@ -90,7 +92,7 @@ export async function getLessonPreviewBody(head: LessonPreviewHead, versionId: s
           versionIds: course.versionIds,
         }
       : null,
-    { slug: head.lessonSlug, title: head.title, ordinal: head.ordinal, itemCount },
+    { slug: head.lessonSlug, title: head.title, ordinal: head.ordinal, itemCount, audioCount },
     nextCourse,
   );
   return { ...nav, document, itemCount };

@@ -65,19 +65,19 @@ describe("LessonPlayer — collapsible chapters (0264)", () => {
     const [a, b] = chapters();
     expect(within(a).getByText("0/1")).toBeTruthy();
     expect(within(b).queryByText(/\d\/\d/)).toBeNull();
-    expect(within(b).queryByText("all answered")).toBeNull();
+    expect(within(b).queryByText("all done")).toBeNull();
 
     fireEvent.click(await screen.findByRole("radio", { name: "She goes to school every day." }));
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(within(a).queryByText("0/1")).toBeNull();
-    expect(within(a).getByText("all answered")).toBeTruthy();
+    expect(within(a).getByText("all done")).toBeTruthy();
   });
 
   it("a wrong answer counts as answered too (progress, not a failure)", async () => {
     renderPlayer(withChapters);
     fireEvent.click(await screen.findByRole("radio", { name: "She go to school every day." }));
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect(within(chapters()[0]).getByText("all answered")).toBeTruthy();
+    expect(within(chapters()[0]).getByText("all done")).toBeTruthy();
   });
 
   it("the answer review's link opens the closed chapter it points into", async () => {

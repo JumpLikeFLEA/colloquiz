@@ -175,7 +175,9 @@ const ROUTES: RouteBudget[] = [
   // 267,111 B. A decision, not a match to the guard.
   // Raised 262 -> 268 by the owner (2026-11-29, docs/decisions/0265): the lesson sidebar's rail loads
   // its chunk at desktop width, measured 267,853 -> 273,186 B.
-  { path: "/courses/future-imperfect/true-or-false", budgetKB: 268, guardForbiddenSignatures: true, seeded: true },
+  // Raised 268 -> 269 by the owner (2026-12-11, docs/decisions/0312): audio clips count toward done
+  // (PLAY-027), measured 273,900 -> 274,683 B.
+  { path: "/courses/future-imperfect/true-or-false", budgetKB: 269, guardForbiddenSignatures: true, seeded: true },
   // PLAY-012 (docs/decisions/0057): a SEPARATE regression budget for a
   // drag-heavy lesson — `future-imperfect`'s `applied-practice` (matching +
   // ordering + selection, 25 blocks; also seeded by
@@ -187,7 +189,8 @@ const ROUTES: RouteBudget[] = [
   // re-derive both from a real `npm run budget` run before changing it,
   // never guess.
   // Raised 290 -> 296 by the owner with it (0265): 296,466 -> 301,799 B.
-  { path: "/courses/future-imperfect/applied-practice", budgetKB: 296, guardForbiddenSignatures: true, seeded: true },
+  // Raised 296 -> 297 by the owner with it (0312): 302,657 -> 303,440 B.
+  { path: "/courses/future-imperfect/applied-practice", budgetKB: 297, guardForbiddenSignatures: true, seeded: true },
   // SHELL-008: the course page itself — `future-imperfect`'s catalogue-card
   // target. Same local-seed dependency as the two routes above (requires
   // `npm run seed:local`). Measured 173.3 KB after fixing a barrel-import

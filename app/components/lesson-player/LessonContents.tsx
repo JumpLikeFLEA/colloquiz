@@ -236,9 +236,10 @@ function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNav
       <ol className="flex flex-col gap-0.5">
         {progress.chapters.map((ch) => {
           const isCurrent = current === ch.id;
-          // docs/decisions/0297: a chapter with exercises is done when they are all answered; one
-          // with none is done once the whole lesson is complete (0143), the only signal we hold that
-          // the learner went through it. A lesson with no exercises is never `complete` here.
+          // docs/decisions/0297, extended by 0310 Decision 3: a chapter with steps (exercises, clips)
+          // is done when every one is done; one with neither is done once the whole lesson is
+          // complete, the only signal we hold that the learner went through it. A lesson with no
+          // exercise and no clip is never `complete` here.
           const all = ch.total > 0 ? ch.answered === ch.total : progress.complete;
           return (
             <li key={ch.id}>
@@ -253,7 +254,7 @@ function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNav
                 }}
                 className={rowClass(isCurrent)}
               >
-                <Status state={isCurrent ? "current" : all ? "done" : "todo"} label={all ? (ch.total > 0 ? c.allAnswered : c.done) : undefined} />
+                <Status state={isCurrent ? "current" : all ? "done" : "todo"} label={all ? c.done : undefined} />
                 <span className="min-w-0 flex-1 break-words">{ch.title || "…"}</span>
                 {ch.total > 0 && (
                   <span className={isCurrent ? "text-xs tabular-nums" : COUNT_CLASS}>

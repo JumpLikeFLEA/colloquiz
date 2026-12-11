@@ -28,7 +28,9 @@ import {
  */
 
 /** What this session knows about the lesson on screen. `complete` follows
- * 0143: every exercise answered, or a lesson with no exercises opened. */
+ * 0143 as revised by 0310 Decision 4: every exercise answered and every clip
+ * listened, or a lesson with neither opened. The player decides it
+ * (`LessonProgress.complete`); this module never recounts it. */
 export type SessionLessonResult = { slug: string; complete: boolean; percent: number | null };
 
 type CompletionLesson = ContinueCandidate & Pick<PublicCourseLesson, "slug" | "state">;
@@ -119,7 +121,15 @@ export type LessonCourseContext = {
   title: string;
   /** The lesson on screen. */
   lessonSlug: string;
-  lessons: { slug: string; title: string; state: LessonState; versionId: string | null; itemCount: number }[];
+  lessons: {
+    slug: string;
+    title: string;
+    state: LessonState;
+    versionId: string | null;
+    itemCount: number;
+    /** PLAY-027 (docs/decisions/0310): the clips `anonAttemptSummary` counts. */
+    audioCount: number;
+  }[];
   attempts: AttemptsByLessonSlug | null;
   nextCourse: { slug: string; title: string } | null;
 };
