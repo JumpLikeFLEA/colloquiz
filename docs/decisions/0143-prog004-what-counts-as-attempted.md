@@ -1,5 +1,7 @@
 # 0143 — PROG-004: when a lesson is complete
 
+Revised by 0310: Decision 1 (the completion rule) now counts audio.
+
 Status: decided by the owner, 2026-10-16. Implementation is not part of this
 card; it is split out below.
 

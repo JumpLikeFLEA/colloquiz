@@ -1,5 +1,7 @@
 # 0217 — An audio block in lessons
 
+Revised by 0310: Decision 5 no longer holds for completion; audio gates completion, never answering.
+
 Status: decided by the owner (bucket, 2026-11-05) and in the session that built it (the
 rest), ad hoc, not a board card. Migration 108, applied to hosted through the gate on
 2026-11-05.

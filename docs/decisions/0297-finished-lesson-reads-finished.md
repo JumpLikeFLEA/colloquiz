@@ -1,5 +1,7 @@
 # 0297 — A finished lesson reads as finished: theory chapters and the strip's count
 
+Revised by 0310: Decision 1 is extended; a chapter's clips count toward done.
+
 PLAY-024 (#380), from the partner's notes doc, point 4. Revises docs/decisions/0270 (a theory-only
 chapter's state) and 0079 D5 (the strip's count after the last answer). Lesson completion itself
 (0143) does not change.

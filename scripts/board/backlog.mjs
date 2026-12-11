@@ -7119,6 +7119,49 @@ export const CARDS = [
     ],
     notes: 'A visual change to an existing surface: the plan stops for the owner. Not in scope: the EN/RU switch in the mockups\' header (VOICE-021) and comparing later lessons with Day 1 (VOICE-020, parked).',
   },
+  {
+    key: 'PROG-026',
+    title: 'Listening counts: a lesson with audio is complete once its clips are heard',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 3720,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-12-11: audio is the most important part of a lesson, so a lesson is not done without it, and a lesson with no quizzes is done once its audio is heard (Stepik, Coursera). ' +
+      'Today lesson_completion() (075) ignores audio: a lesson with exercises completes on the answers alone, one with none on a lesson_opens row (0143). Decision 0310 sets the new rule.',
+    acceptance: [
+      'A migration (next free number, re-derived) adds lesson_listens (user_id, lesson_version_id, block_id, first_listened_at; primary key on the three) with RLS like lesson_opens, and record_lesson_listen(p_lesson_version_id, p_block_id), idempotent, refusing a block that is not an audio block of that version\'s document.',
+      'lesson_completion() is re-emitted from its latest body: a version\'s required blocks are its practice blocks plus its audio theory blocks (from that version\'s own document); a lesson is complete when some version has every required block answered or listened; a lesson with neither is complete on open, as today. exercises_answered and exercises_total keep counting exercises only.',
+      'lessons gains published_audio_count, set at publish beside published_item_count and backfilled from the published documents, so the anonymous course page can apply the same rule.',
+      'The backfill of listens for learners already complete (0310 Decision 5) is its own file, applied only on the owner\'s word.',
+      'Anonymous listens move to the account with the attempts on sign-in (the 0048 claim path); a verify script shows it with a positive control.',
+      'privacy-policy.md checked for lesson activity wording; revised before hosted if listening is not covered.',
+      'A verify script with a positive control beside every denial; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Schema change: stop and ask at the plan. Hosted apply through the gate by the owner.',
+  },
+  {
+    key: 'PLAY-027',
+    title: 'A chapter turns done when its audio is heard',
+    milestone: 'M4',
+    epic: 'PLAY',
+    type: 'task',
+    rank: 3730,
+    dependsOn: ['PROG-026'],
+    goal:
+      'Owner, 2026-12-11: learners who listened to a chapter\'s audio see no progress when the chapter has no exercises. ' +
+      'The sidebar draws such a chapter done only when the lesson is complete, and a lesson with no exercises is never complete in the player (LessonPlayer.tsx progress, 0297 Decision 1). Decision 0310 sets the rule.',
+    acceptance: [
+      'AudioBlockView reports when a clip counts as listened (0310 Decision 1: played ranges summed from audio.played, the threshold in one named constant with a unit test; a clip under 10 s on ended); no new client chunk, `preload="none"` kept.',
+      'A listen is stored once per (version, block): signed in through record_lesson_listen (fail-soft, as record_lesson_open), anonymous in alliengll.listens.v1 beside alliengll.opens.v1; a reload keeps the circle.',
+      'LessonProgress counts clips: complete = every exercise answered and every clip listened; a lesson with neither is unchanged. The strip and the sidebar counts include clips as steps (0310 Decision 6); a chapter row is done when its exercises are answered and its clips listened.',
+      'anonAttemptSummary and withSessionResult follow the same rule (published_audio_count); the course row and the completion card agree with the sidebar.',
+      'A "Listened" line under a clip once it counts (0310 Decision 8), copy in EN and RU.',
+      'Measured on a local scratch course with an audio-only chapter, a mixed lesson and an audio-only lesson: before listening, after a scrub to the end (still not done), after a real listen (done), after a reload; signed in and anonymous; `npm run viewport360` at 360 and 1280; `npm run budget:local` before and after (the free lesson is near its limit).',
+      'docs/ui-decisions.md entry revising the 0297 sidebar entry; tests that fail on the old code; `npm run check && npm test` exit 0.',
+    ],
+  },
 ];
 
 export function rankOf(key) {
