@@ -66,6 +66,25 @@ complete, and a way for clips heard before sign-up to reach the account the way 
   an audio-only lesson never sees it, so the claim path carries their listens only if they sign
   up after a scored lesson.
 
+## Hosted
+
+- **126 applied 2026-12-11** through the gate, on the owner's word (it fills
+  `published_audio_count` on existing rows).
+  - Before: the latest applied migration was 125; nothing 126 creates existed; every object it
+    requires existed; `delete_my_account` was the 125 body.
+  - Applied with `db query --linked -f` and recorded with `migration repair --status applied 126`.
+  - After: the table, `_audio_block_ids` and `record_lesson_listen` exist, and the re-emitted
+    bodies are the new ones. 107 of 161 published lessons have clips, 292 in all, and 0 lessons
+    disagree with their documents.
+  - The verify script exited 0. The CLI prints no NOTICE lines, and a raised FAIL exits 1 (as
+    for 125, 0307). Nothing seeded remains: 0 `@verify.test` users, 0 `v126` courses, 0 listen
+    rows, 0 pending claims.
+- **127 and 128 are held, found at the gate.** The production player does not record listens
+  yet (PLAY-027). With 128 live, a learner starting any of those 107 lessons could never
+  complete it. They go to hosted back to back, in the same sitting as PLAY-027's push. That
+  was the owner's back-to-back condition, moved later.
+- The privacy policy 1.16 wording was approved by the owner on 2026-12-11.
+
 ## Observation (unexplained, not relied on)
 
 In `LessonPlayer.recording.test.tsx`, starting the listens upload alongside

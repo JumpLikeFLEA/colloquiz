@@ -74,7 +74,8 @@ Version 1.16 · Last updated 2026-12-11
 > 127 writes listens for lessons learners had already finished (`source = 'backfill'`, shown as
 > such in the export). Section 8 lists listens in the export, which PROG-026 builds. A listen
 > is not shown to a course author or a teacher; whether a lesson is finished, which listens now
-> decide, already was ("your activity in it", section 4). New wording, pending owner review.
+> decide, already was ("your activity in it", section 4). Approved by the owner 2026-12-11. 126 was
+> applied to hosted the same day; 127 and 128 wait for PLAY-027 (docs/decisions/0311 "Hosted").
 
 ---
 
