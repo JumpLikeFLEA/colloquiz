@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { alliengllErrorCopy } from "@/lib/alliengll/errorCopy";
 import { BOUNDARY_LANG } from "@/lib/alliengll/surfaceLang";
+import { LANDING_VIEW_HREF } from "@/lib/landingView";
 import { PageLang } from "./HtmlLang";
 
 /**
@@ -16,7 +17,9 @@ import { PageLang } from "./HtmlLang";
  * lib/alliengll/errorCopy.ts, not copy.ts: this boundary ships with every
  * page, and copy.ts would ship with it (docs/decisions/0079, "Budget").
  * Still Russian, like the rest of this surface's chrome (docs/handoff.md,
- * "Audience and language").
+ * "Audience and language"). "Home" asks for the landing by name: a plain `/`
+ * takes a signed-in learner to /my, which may be the page that just failed
+ * (docs/decisions/0308).
  */
 export default function EnglishError({
   error,
@@ -55,7 +58,7 @@ export default function EnglishError({
             {alliengllErrorCopy.retry}
           </button>
           <Link
-            href="/"
+            href={LANDING_VIEW_HREF}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-foreground hover:bg-accent transition-colors text-sm font-medium"
           >
             {alliengllErrorCopy.backHome}

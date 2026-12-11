@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Lock, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { PAPER_PANEL_CLASS } from "@/app/(english)/surfaceClasses";
 import { Field } from "../AuthScreen";
@@ -22,7 +21,6 @@ interface ResetPasswordScreenProps {
 }
 
 export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -57,8 +55,9 @@ export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
         return;
       }
 
-      router.push("/");
-      router.refresh();
+      // Signed in now, so the same rule as a password sign-in decides: /my or
+      // /studio (docs/decisions/0308). A route handler, hence a full navigation.
+      window.location.assign("/auth/after-sign-in?next=/");
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);

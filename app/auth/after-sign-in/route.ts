@@ -11,7 +11,9 @@ import { isStudioEditor } from '@/lib/studioEditor'
 // postSignInDest could change (the root) it navigates here instead, and this
 // applies the same rule /auth/callback applies to an OAuth sign-in: one
 // server-side check (lib/studioEditor.ts), one pure rule (lib/
-// postSignInDest.ts). A deeper `next` never comes through here.
+// postSignInDest.ts): an editor to /studio, a learner to /my (0308). A deeper
+// `next` never comes through here. The finished password reset comes through
+// here too (ResetPasswordScreen).
 //
 // Not in proxy.ts's authRoutes: those bounce a signed-in user away, and a
 // signed-in user is exactly who this is for. A signed-out request is
@@ -20,12 +22,12 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const next = safeNext(searchParams.get('next') ?? '/', origin)
 
-  let isEditor = false
+  let dest = next
   if (signInDestDependsOnRole(next)) {
     const supabase = await createClient()
     const user = await authUserFrom(supabase)
-    if (user) isEditor = await isStudioEditor(supabase, user.id)
+    if (user) dest = postSignInDest(next, await isStudioEditor(supabase, user.id))
   }
 
-  return NextResponse.redirect(`${origin}${postSignInDest(next, isEditor)}`, 303)
+  return NextResponse.redirect(`${origin}${dest}`, 303)
 }

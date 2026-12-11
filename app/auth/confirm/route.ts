@@ -6,6 +6,7 @@ import { safeNext } from '@/lib/safeNext'
 import { recordServerFunnelEvent } from '@/lib/funnelEventServer'
 import { isFunnelSource } from '@/lib/funnelSource'
 import { recordSignupAcquisition } from '@/lib/signupAcquisitionServer'
+import { postSignInDest } from '@/lib/postSignInDest'
 
 /**
  * ANON-004 — after a successful verification establishes a session, claim
@@ -83,6 +84,10 @@ export async function GET(request: NextRequest) {
   // next="@evil.com" makes `${origin}${next}` parse as host "evil.com" (the
   // WHATWG URL parser reads it as userinfo before the @) — see lib/safeNext.ts.
   const next = safeNext(unwrapped.next, origin)
+  // Where a confirmed learner lands: /my when `next` is the root (0308). No
+  // editor check: this confirms a new signup, who holds no grant yet (0117
+  // Decision 4). Everything recorded below keeps the original `next`.
+  const dest = postSignInDest(next, false)
   const claim = unwrapped.claim
   const source = unwrapped.source && isFunnelSource(unwrapped.source) ? unwrapped.source : null
 
@@ -95,7 +100,7 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
       await claimPendingAttempts(supabase, claim)
-      return NextResponse.redirect(`${origin}${next}`)
+      return NextResponse.redirect(`${origin}${dest}`)
     }
     // For a recovery link (signalled by its destination) "sign in with your
     // password" would be wrong advice — the user forgot it.
@@ -123,7 +128,7 @@ export async function GET(request: NextRequest) {
       // ANON-009 (docs/decisions/0081) — same genuine-signup moment, tied to
       // the account this time. Awaited (0081 Decision 4), never throws.
       await recordSignupAcquisition(supabase, { source, next })
-      return NextResponse.redirect(`${origin}${next}`)
+      return NextResponse.redirect(`${origin}${dest}`)
     }
   }
 

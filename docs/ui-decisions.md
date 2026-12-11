@@ -4266,3 +4266,13 @@ one of them is pointing there.
   for the pass page signed out, signed in, claimed and revoked (RU) and used, not valid and already
   has a pass (EN). Not measured: the expired state (the revoked one's layout), dark theme, a real
   phone. The learner copy is pending owner/partner review.
+- Someone signed in skips the landing (2026-12-11, ad hoc, owner, docs/decisions/0308), CHANGING where
+  `/` leads in "Studio entry points" (0117) and the wordmark of the English top bar. `/` sends a
+  signed-in learner to `/my` and an editor to `/studio`, after a sign-in and on every later visit.
+  `/?view=landing` still shows them the landing: Studio's "View site" and the English error page's
+  "Home" use it, because a plain `/` would lead an editor back to Studio and a learner back to a `/my`
+  that had just failed. The "Alina Cher" wordmark goes to `/my` when signed in, for an editor too. The
+  empty courses box on `/my` gains "Start for free" / «Начать бесплатно» to the onboarding quiz, as the
+  landing's primary button, with "Browse courses" as the outline one beside it. Existing classes only.
+  Measured on the local stack, WebKit and Chromium phones: `scrollWidth/innerWidth` 360/360 for the
+  empty box, EN and RU. Not measured: dark theme, a real phone. Do not point "View site" at a plain `/`.

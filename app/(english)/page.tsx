@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { daySeed, phraseRotation } from "@/lib/coursePhrases/pool";
+import { landingRedirect } from "@/lib/postSignInDest";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
@@ -52,6 +53,14 @@ export default async function EnglishLandingPage({
   }
   if (carried.size > 0) redirect(`/courses?${carried.toString().replace(/%2C/gi, ",")}`);
 
+  // docs/decisions/0308: the landing is for visitors. Someone already signed in goes to their own
+  // place (/my, or /studio for an editor), before any catalogue read. Asked here and not in
+  // proxy.ts because it needs the editor check (0117 Decision 2). Anonymous: no network call.
+  // SHELL-019 (docs/decisions/0086): server-side, so `/` ships no session-reading JS.
+  const signedIn = await getSignedInAccount();
+  const home = landingRedirect(params.view, signedIn);
+  if (home) redirect(home);
+
   // The courses block's "All N courses" link counts the listed courses (0277).
   const courses = await getPublishedCourses();
   // The dino's phrases in today's order (0277): computed once here, so the first phrase is in
@@ -68,11 +77,9 @@ export default async function EnglishLandingPage({
   // defaults to "en" (2026-09-28 owner call) for a first-time visitor.
   const initialLang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
 
-  // SHELL-019 (docs/decisions/0086): resolved here, server-side, so `/`
-  // ships no session-reading JS. Both languages are rendered so the
-  // landing's client-side toggle can switch the menu with the rest of the
+  // Only under `?view=landing` (0308). Both languages are rendered so the
+  // landing's client-side toggle can switch the pill with the rest of the
   // page.
-  const signedIn = await getSignedInAccount();
   const account = signedIn
     ? {
         en: <AccountPill account={signedIn} lang="en" />,

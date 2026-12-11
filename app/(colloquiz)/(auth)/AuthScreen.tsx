@@ -12,7 +12,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleIcon, TelegramIcon } from "@/app/components/ProviderIcons";
 import { authDest, isEnglishSurfaceEntry, oauthCallbackUrl, oauthQueryParams, signupEmailRedirectTo, type OAuthProvider } from "@/lib/authRedirect";
-import { signInDestDependsOnRole } from "@/lib/postSignInDest";
+import { postSignInDest, signInDestDependsOnRole } from "@/lib/postSignInDest";
 import { getCurrentFunnelSource } from "@/lib/funnelSource";
 import { PAPER_LINK_CLASS, PAPER_LINK_INLINE_CLASS, PAPER_PANEL_CLASS } from "@/app/(english)/surfaceClasses";
 import {
@@ -310,15 +310,16 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
       }
 
       // SHELL-021 (docs/decisions/0109 Decision 4): an editor signing in
-      // with no deeper `next` lands on /studio. Only the server can tell an
-      // editor apart, so that one case takes a full navigation through
-      // /auth/after-sign-in (app/auth/after-sign-in/route.ts); a deeper
-      // `next`, and a new signup (who holds no grant yet), go straight there.
+      // with no deeper `next` lands on /studio, a learner on /my (0308). Only
+      // the server can tell them apart, so that one case takes a full
+      // navigation through /auth/after-sign-in (app/auth/after-sign-in/
+      // route.ts); a deeper `next`, and a new signup (who holds no grant yet,
+      // so is a learner), go straight there.
       if (mode === "login" && signInDestDependsOnRole(dest)) {
         window.location.assign(`/auth/after-sign-in?${new URLSearchParams({ next: dest }).toString()}`);
         return;
       }
-      router.push(dest);
+      router.push(postSignInDest(dest, false));
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");

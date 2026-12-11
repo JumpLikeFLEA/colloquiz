@@ -84,8 +84,9 @@ fixes only; nothing new may depend on its code or tables; its rules are in
 
 **One domain: colloquiz.app.** No second hostname, no rewrite. One Next.js app, one Supabase
 project, one account per person. `/` is the English landing; Colloquiz lives under `/app`
-(SHELL-001, 0005). After sign-in a learner lands on `/`; a user who edits at least one course and
-signs in with `next` absent or `/` lands on `/studio`; an explicit deeper `next` wins (0117).
+(SHELL-001, 0005). The landing is for visitors: someone signed in who opens `/`, or signs in with
+`next` absent or `/`, lands on `/my`, or on `/studio` if they edit at least one course; an explicit
+deeper `next` wins, and `/?view=landing` still shows them the landing (0117, 0308).
 **Planned (owner, 2026-11-12, docs/decisions/0226):** remove the quiz product, then move the
 English product to its own domain and organisation (M6); every step waits on MIG-004.
 

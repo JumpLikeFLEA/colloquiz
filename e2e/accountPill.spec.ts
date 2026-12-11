@@ -10,6 +10,7 @@
  */
 
 import { expect, test, type Page } from "@playwright/test";
+import { LANDING_VIEW_HREF } from "../lib/landingView";
 import { PHONE_WIDTH } from "../playwright.config";
 import { signInThroughForm } from "../scripts/fixtureSignIn";
 import { SEED_HINT } from "../scripts/localServer";
@@ -45,7 +46,8 @@ test("pill → /my → Notebook → Settings → Sign out → / signed out", asy
 
   for (const lang of ["en", "ru"]) {
     await page.context().addCookies([{ name: "colloquiz_landing_lang", value: lang, url: baseURL ?? "" }]);
-    await page.goto("/");
+    // `/` itself sends a signed-in learner to /my (docs/decisions/0308).
+    await page.goto(LANDING_VIEW_HREF);
     await barFits(page, `landing signed in ${lang}`);
     await page.goto(COURSE);
     await barFits(page, `course page ${lang}`);

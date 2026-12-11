@@ -19,6 +19,8 @@ type MyStrings = {
   coursesTitle: string;
   coursesEmpty: string;
   browseCourses: string;
+  /** The landing's own words for the onboarding quiz (0308). */
+  startQuiz: string;
   /** PROG-003: followed by the lesson title (0179). */
   continuePrefix: string;
   attempted: string;
@@ -90,6 +92,7 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     coursesTitle: "Курсы",
     coursesEmpty: "Вы ещё не начали ни одного курса.",
     browseCourses: "Выбрать курс",
+    startQuiz: "Начать бесплатно",
     continuePrefix: "Продолжить: ",
     attempted: "пройдено уроков",
     of: "из",
@@ -151,6 +154,7 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     coursesTitle: "Courses",
     coursesEmpty: "You haven't started a course yet.",
     browseCourses: "Browse courses",
+    startQuiz: "Start for free",
     continuePrefix: "Continue: ",
     attempted: "lessons completed",
     of: "of",

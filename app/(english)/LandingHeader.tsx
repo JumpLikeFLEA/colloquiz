@@ -22,9 +22,9 @@ import { LanguageToggle } from "./LanguageToggle";
  * entry point, so a signup there threads the funnel source (ANON-014,
  * docs/decisions/0085).
  *
- * A signed-in learner gets `account` (the server-rendered `AccountPill`,
- * SHELL-040, docs/decisions/0252) in the login
- * link's place: /login would only bounce them back to / (proxy.ts).
+ * Someone signed in sees this page only at `/?view=landing`
+ * (docs/decisions/0308), and gets `account` (the server-rendered
+ * `AccountPill`, SHELL-040, docs/decisions/0252) in the login link's place.
  *
  * Layout (SHELL-040, docs/decisions/0252): a two-column grid on a phone, the
  * same signed in and signed out. Row 1: the wordmark and the account slot (the

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, CalendarDays, ClipboardList, ExternalLink, Gift, Inbox, LayoutGrid, Library, LogOut, MessageSquare, MessageSquareText, PenTool, Shield, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import { LANDING_VIEW_HREF } from "@/lib/landingView";
 import { cn } from "@/lib/utils";
 import { reviewsNav } from "@/lib/writing/review";
 import {
@@ -56,10 +57,11 @@ const adminItems: NavItem[] = [
   { label: "Colloquiz admin", href: "/app/admin/review", icon: Shield, external: true },
 ];
 
-// The Guide (TCH-015, docs/decisions/0206 Decision 10) and the way back to the site.
+// The Guide (TCH-015, docs/decisions/0206 Decision 10) and the way back to the site: the landing
+// by name, because a plain `/` sends an editor back here (docs/decisions/0308).
 const closingItems: NavItem[] = [
   { label: "Guide", href: "/studio/guide", icon: BookOpen },
-  { label: "View site", href: "/", icon: ExternalLink, external: true },
+  { label: "View site", href: LANDING_VIEW_HREF, icon: ExternalLink, external: true },
 ];
 
 function isActive(item: NavItem, pathname: string): boolean {

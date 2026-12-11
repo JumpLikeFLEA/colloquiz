@@ -13,12 +13,13 @@ import { AuthScreen } from "./AuthScreen";
 
 const signUp = vi.fn().mockResolvedValue({ data: { session: null }, error: null });
 const signInWithOAuth = vi.fn().mockResolvedValue({ error: null });
+const push = vi.fn();
 
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({ auth: { signUp, signInWithOAuth } }),
 }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: (href: string) => push(href), refresh: vi.fn() }),
 }));
 // next/font's loaders only run under Next's compiler; vitest has none.
 vi.mock("@/app/displayFonts", () => ({
@@ -165,5 +166,22 @@ describe("AuthScreen — panel by entry (ANON-017)", () => {
       expect(screen.getByLabelText("Confirm Password").getAttribute("placeholder")).toBe("");
       unmount();
     }
+  });
+});
+
+describe("AuthScreen — a signup that gets a session at once (0308)", () => {
+  afterEach(cleanup);
+
+  it.each([
+    ["/", "/my"],
+    ["/courses/c/l", "/courses/c/l"],
+  ])("next=%s lands on %s", async (next, landsOn) => {
+    push.mockClear();
+    signUp.mockClear();
+    signUp.mockResolvedValueOnce({ data: { session: {} }, error: null });
+    render(<AuthScreen initialMode="register" redirectTo={next} />);
+    await submitEmailSignup();
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    expect(push).toHaveBeenCalledWith(landsOn);
   });
 });

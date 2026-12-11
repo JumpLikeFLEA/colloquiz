@@ -27,12 +27,13 @@ import { TelegramRemindersPanel } from "@/app/components/telegram/TelegramRemind
 import { telegramPanelCopy } from "@/app/components/telegram/telegramCopy";
 import { getMyTelegramLinked } from "@/lib/telegram/status";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
+import { START_PATH } from "@/lib/onboarding/nav";
 import { AccountPill } from "../AccountPill";
 import { BandTopBar } from "../BandTopBar";
 import { MyTabs } from "./MyTabs";
 import { LocalDateTime } from "../LocalDateTime";
 import { SectionHeading } from "../SectionHeading";
-import { HERO_ENTER_CLASS, PAPER_CARD_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../surfaceClasses";
+import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_CARD_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../surfaceClasses";
 import { myCopy } from "./myCopy";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -173,10 +174,16 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           {home.courses.length === 0 ? (
             <div className={`${EMPTY_BOX_CLASS} flex flex-col items-center gap-4`}>
               <p className="text-sm text-muted-foreground">{m.coursesEmpty}</p>
-              <Link href="/courses" className={LINK_BUTTON_CLASS}>
-                {m.browseCourses}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
+              {/* 0308: a new account lands here, not on the landing, so the onboarding quiz
+                  (0257) is offered here too. The landing's primary and outline pair. */}
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link href={START_PATH} prefetch={false} className={OFFSET_CTA_CLASS}>
+                  {m.startQuiz}
+                </Link>
+                <Link href="/courses" className={OUTLINE_CTA_CLASS}>
+                  {m.browseCourses}
+                </Link>
+              </div>
             </div>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
