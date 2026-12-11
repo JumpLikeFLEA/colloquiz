@@ -14,6 +14,7 @@ const baseSources = {
   lessonAttempts: [],
   signupAcquisition: null,
   lessonOpens: [],
+  lessonListens: [],
   courseEntitlements: [],
   runEnrolments: [],
   claimedInvites: [],
@@ -187,6 +188,61 @@ describe("buildExportPayload — lesson_opens (PROG-001)", () => {
         course_title: null,
         first_opened_at: "2026-10-08T09:00:00.000Z",
         last_opened_at: "2026-10-08T09:00:00.000Z",
+      },
+    ]);
+  });
+});
+
+describe("buildExportPayload — lesson_listens (PROG-026)", () => {
+  it("is empty when the reader has heard no clip", () => {
+    expect(buildExportPayload(baseSources, []).lesson_listens).toEqual([]);
+  });
+
+  it("maps each row with its source, so a backfilled listen never reads as a measured one", () => {
+    const payload = buildExportPayload(
+      {
+        ...baseSources,
+        lessonListens: [
+          {
+            lesson_version_id: "version-1",
+            block_id: "a1",
+            first_listened_at: "2026-12-12T09:00:00.000Z",
+            source: "played",
+            lesson_versions: [{ lesson_id: "lesson-1", lessons: [{ slug: "listen", title: "Listen", courses: [{ slug: "ears", title: "Ears" }] }] }],
+          },
+          {
+            lesson_version_id: "version-1",
+            block_id: "a2",
+            first_listened_at: "2026-12-01T10:00:00.000Z",
+            source: "backfill",
+            lesson_versions: null,
+          },
+        ],
+      },
+      [],
+    );
+    expect(payload.lesson_listens).toEqual([
+      {
+        lesson_version_id: "version-1",
+        block_id: "a1",
+        lesson_id: "lesson-1",
+        lesson_slug: "listen",
+        lesson_title: "Listen",
+        course_slug: "ears",
+        course_title: "Ears",
+        first_listened_at: "2026-12-12T09:00:00.000Z",
+        source: "played",
+      },
+      {
+        lesson_version_id: "version-1",
+        block_id: "a2",
+        lesson_id: null,
+        lesson_slug: null,
+        lesson_title: null,
+        course_slug: null,
+        course_title: null,
+        first_listened_at: "2026-12-01T10:00:00.000Z",
+        source: "backfill",
       },
     ]);
   });

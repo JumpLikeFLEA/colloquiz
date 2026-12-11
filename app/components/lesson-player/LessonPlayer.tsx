@@ -338,7 +338,9 @@ export function LessonPlayer({
 
   useEffect(() => {
     if (!isSignedIn || !lessonVersionId) return;
-    void recordSignedInAttempt(attemptStore);
+    // PROG-026 (0310): clips heard before sign-in, the same mount-time flush,
+    // after the attempts (see uploadSignedInListens for why not alongside).
+    void recordSignedInAttempt(attemptStore).then(uploadSignedInListens);
   }, [isSignedIn, lessonVersionId, attemptStore]);
 
   // OPS-008 — lesson_start fires the moment the player opens (the attempt
@@ -435,6 +437,23 @@ async function recordSignedInAttempt(store: AttemptStore): Promise<void> {
     await uploadPendingAttempts(store, createClient());
   } catch (err) {
     console.error("failed to record lesson attempt", err);
+  }
+}
+
+/** PROG-026 (docs/decisions/0310) — listens stored in this browser before
+ * sign-in (lib/lessonPlayer/anonListens.ts) go to `record_lesson_listen`. Same
+ * dynamic-import posture as `recordSignedInAttempt`: the module loads only
+ * for a signed-in learner. Failures are logged; the store keeps what was not
+ * sent, for the next mount. Run after `recordSignedInAttempt`, not alongside:
+ * started together, vitest's mock of the client module did not apply to one
+ * of the calls (docs/decisions/0311, "Observation"; the 0101 one again). */
+async function uploadSignedInListens(): Promise<void> {
+  try {
+    const { uploadPendingListens } = await import("@/lib/lessonPlayer/lessonListen");
+    const { createClient } = await import("@/lib/supabase/client");
+    await uploadPendingListens(createClient());
+  } catch (err) {
+    console.error("failed to upload lesson listens", err);
   }
 }
 

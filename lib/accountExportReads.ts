@@ -20,7 +20,7 @@ import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, Grou
  * my_notebook() (one JSONB value) cannot be cut and are not paged.
  */
 export async function readAccountExportSections(supabase: SupabaseClient, userId: string) {
-  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes] =
+  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -86,6 +86,16 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
           .eq("user_id", userId)
           .order("last_opened_at", { ascending: false })
           .order("lesson_id", { ascending: true })
+          .range(from, to),
+      ),
+      readAllPages((from, to) =>
+        supabase
+          .from("lesson_listens")
+          .select("lesson_version_id, block_id, first_listened_at, source, lesson_versions(lesson_id, lessons(slug, title, courses(slug, title)))")
+          .eq("user_id", userId)
+          .order("first_listened_at", { ascending: false })
+          .order("lesson_version_id", { ascending: true })
+          .order("block_id", { ascending: true })
           .range(from, to),
       ),
       readAllPages((from, to) =>
@@ -217,12 +227,12 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
 
   // A partial export is worse than none: the user would have no way to tell a
   // genuinely empty section from a section that failed to load.
-  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes]
+  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes]
     .find(r => r.error);
   if (failed?.error) return { ok: false as const, message: failed.error.message };
 
   return {
     ok: true as const,
-    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes,
+    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes,
   };
 }

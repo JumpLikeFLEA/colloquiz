@@ -72,7 +72,7 @@ export async function GET() {
     if (!sections.ok) {
       return NextResponse.json({ error: sections.message }, { status: 500 });
     }
-    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes } = sections;
+    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes } = sections;
 
     // my_notebook() always returns both lists; anything else is a failed section, not an empty one.
     const notebook = notebookRes.data as NotebookExport | null;
@@ -110,6 +110,7 @@ export async function GET() {
         lessonAttempts: lessonAttemptsRes.data ?? [],
         signupAcquisition: acquisitionRes.data ?? null,
         lessonOpens: lessonOpensRes.data ?? [],
+        lessonListens: lessonListensRes.data ?? [],
         courseEntitlements: entitlementsRes.data ?? [],
         runEnrolments: enrolmentsRes.data ?? [],
         claimedInvites: invitesRes.data ?? [],

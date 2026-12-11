@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PLAYGROUND_EXAMPLES } from "@/lib/items/__fixtures__/playgroundExamples";
 import { OPENS_STORAGE_KEY } from "@/lib/lessonPlayer/anonOpens";
+import { LISTENS_STORAGE_KEY, recordAnonListen } from "@/lib/lessonPlayer/anonListens";
 import { ATTEMPT_STORAGE_KEY } from "@/lib/lessonPlayer/attemptStore";
 import { LessonPlayer, practiceRenderer } from "@/app/components/lesson-player";
 
@@ -38,6 +39,7 @@ afterEach(() => {
   rpc.mockClear();
   window.localStorage.removeItem(ATTEMPT_STORAGE_KEY);
   window.localStorage.removeItem(OPENS_STORAGE_KEY);
+  window.localStorage.removeItem(LISTENS_STORAGE_KEY);
 });
 
 function callsTo(name: string) {
@@ -258,5 +260,47 @@ describe("LessonPlayer — PROG-001 lesson opens", () => {
     expect(await screen.findByText("Which sentence is correct?")).toBeDefined();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("LessonPlayer — PROG-026 listens heard before sign-in", () => {
+  it("uploads them on a signed-in mount and empties the store", async () => {
+    recordAnonListen("v0", "a1");
+    recordAnonListen("v0", "a2");
+    render(
+      <LessonPlayer
+        document={documentFor(exampleRaw("selection — MCQ single"))}
+        attemptId="attempt-1"
+        practiceRenderer={practiceRenderer}
+        lessonVersionId="v1"
+        isSignedIn
+      />,
+    );
+
+    expect(await screen.findByText("Which sentence is correct?")).toBeDefined();
+    await vi.waitFor(() => expect(callsTo("record_lesson_listen")).toHaveLength(2));
+    expect(rpc).toHaveBeenCalledWith("record_lesson_listen", { p_lesson_version_id: "v0", p_block_id: "a1" });
+    expect(rpc).toHaveBeenCalledWith("record_lesson_listen", { p_lesson_version_id: "v0", p_block_id: "a2" });
+    await vi.waitFor(() =>
+      expect(JSON.parse(window.localStorage.getItem(LISTENS_STORAGE_KEY) ?? "null")).toEqual({ version: 1, listens: [] }),
+    );
+  });
+
+  it("keeps them, with no request, for a signed-out learner", async () => {
+    recordAnonListen("v0", "a1");
+    render(
+      <LessonPlayer
+        document={documentFor(exampleRaw("selection — MCQ single"))}
+        attemptId="attempt-1"
+        practiceRenderer={practiceRenderer}
+        lessonVersionId="v1"
+        isSignedIn={false}
+      />,
+    );
+
+    expect(await screen.findByText("Which sentence is correct?")).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(callsTo("record_lesson_listen")).toHaveLength(0);
+    expect(JSON.parse(window.localStorage.getItem(LISTENS_STORAGE_KEY) ?? "null").listens).toHaveLength(1);
   });
 });

@@ -73,6 +73,18 @@ export type LessonOpenRow = {
   lessons: unknown;
 };
 
+export type LessonListenRow = {
+  lesson_version_id: string;
+  block_id: string;
+  first_listened_at: string;
+  /** 'played' (measured by the player) or 'backfill' (written by migration
+   * 127 for a lesson already complete, never a measured listen; 0310). */
+  source: string;
+  /** Embedded `lesson_versions(lesson_id, lessons(slug, title, courses(slug, title)))`;
+   * null once the version is no longer readable to the reader. */
+  lesson_versions: unknown;
+};
+
 export type CourseEntitlementRow = {
   course_id: string;
   granted_at: string;
@@ -297,6 +309,7 @@ export type ExportSources = {
   lessonAttempts: LessonAttemptRow[];
   signupAcquisition: SignupAcquisitionRow | null;
   lessonOpens: LessonOpenRow[];
+  lessonListens: LessonListenRow[];
   courseEntitlements: CourseEntitlementRow[];
   runEnrolments: RunEnrolmentRow[];
   claimedInvites: ClaimedInviteRow[];
@@ -417,6 +430,11 @@ export function buildExportPayload(
 
     // PROG-001 (docs/decisions/0101): one row per lesson opened while signed in.
     lesson_opens: src.lessonOpens.map(exportLessonOpen),
+
+    // PROG-026 (docs/decisions/0310): one row per audio clip heard while
+    // signed in (or carried over at sign-up). `source` tells a measured
+    // listen ('played') from one written by the 127 backfill ('backfill').
+    lesson_listens: src.lessonListens.map(exportLessonListen),
 
     // COH-002 (docs/decisions/0093, 0105): course-level grants (comps, test
     // accounts, future purchases) and cohort run enrolments. Revoked rows are
@@ -725,6 +743,23 @@ function exportLessonOpen(row: LessonOpenRow) {
     course_title: course?.title ?? null,
     first_opened_at: row.first_opened_at,
     last_opened_at: row.last_opened_at,
+  };
+}
+
+function exportLessonListen(row: LessonListenRow) {
+  const version = firstEmbedded<{ lesson_id?: string; lessons?: unknown }>(row.lesson_versions);
+  const lesson = firstEmbedded<{ slug?: string; title?: string; courses?: unknown }>(version?.lessons);
+  const course = firstEmbedded<{ slug?: string; title?: string }>(lesson?.courses);
+  return {
+    lesson_version_id: row.lesson_version_id,
+    block_id: row.block_id,
+    lesson_id: version?.lesson_id ?? null,
+    lesson_slug: lesson?.slug ?? null,
+    lesson_title: lesson?.title ?? null,
+    course_slug: course?.slug ?? null,
+    course_title: course?.title ?? null,
+    first_listened_at: row.first_listened_at,
+    source: row.source,
   };
 }
 
