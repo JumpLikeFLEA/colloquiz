@@ -9,6 +9,7 @@ import { openLessonHref, rowSource, type SourceRow } from "@/lib/notebook/source
 import type { SummaryCard as Card } from "@/lib/notebook/summaryCard";
 import { NOTEBOOK_TABS } from "@/lib/notebook/tabs";
 import type { SummaryKind } from "@/lib/notebook/types";
+import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { recordingFormat } from "@/lib/voice/download";
 import { LocalDateTime } from "../../LocalDateTime";
 import { OFFSET_CTA_CLASS, PAPER_EMPTY_BOX_CLASS, PAPER_LINK_INLINE_CLASS, PAPER_PANEL_CLASS } from "../../surfaceClasses";
@@ -177,9 +178,26 @@ function Tabs({ lang, view }: Props) {
 
 function Row({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <li className="flex gap-3 p-4" data-row={id}>
+    <li className="flex min-w-0 gap-3 p-4" data-row={id}>
       {children}
     </li>
+  );
+}
+
+/** The correction with the words that differ from the quote marked, as the AI feedback card marks them (0302). */
+function Correction({ quote, correction }: { quote: string; correction: string }) {
+  return (
+    <span lang="en">
+      {changedWords(quote, correction).map((run, i) =>
+        run.changed ? (
+          <span key={i} className="rounded bg-brand-subtle px-1 py-0.5 text-brand-text">
+            {run.text}
+          </span>
+        ) : (
+          <span key={i}>{run.text}</span>
+        ),
+      )}
+    </span>
   );
 }
 
@@ -205,8 +223,8 @@ function ListRows({ lang, view }: Props) {
           ) : (
             p.note && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{p.note}</p>
           )}
-          <Source row={p} view={view} />
           <EntryActions
+            lead={<Source row={p} view={view} />}
             strings={formStrings(lang)}
             kind="entry"
             id={p.id}
@@ -222,29 +240,46 @@ function ListRows({ lang, view }: Props) {
     return view.fixes.map((f) => (
       <Row key={f.id} id={f.id}>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="break-words text-sm text-muted-foreground">
-            {m.youSaid}: <q lang="en">{f.quote}</q>
-          </p>
-          <p className="break-words text-sm font-semibold text-foreground sm:text-base">
-            <span className="font-medium text-brand-text">{m.better}:</span> <span lang="en">{f.correction}</span>
-          </p>
-          {f.explanation && (
-            // PROG-025 (0300): why it was a mistake, in a native fold like the lesson's "Why?"
-            // (ExplanationDisclosure's look; no client JS). Model text, so lang="en" on the panel.
-            <details className="group/why" data-notebook="why">
-              <summary
-                className={`-ml-2 inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-xs font-medium text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
-              >
-                <span className="group-open/why:hidden">{m.why}</span>
-                <span className="hidden group-open/why:inline">{m.hideWhy}</span>
-              </summary>
-              <p lang="en" className="mb-1 whitespace-pre-line break-words rounded-md bg-muted px-2 py-1.5 text-xs text-muted-foreground">
-                {f.explanation}
+          <div className={f.explanation ? "grid gap-x-6 gap-y-1 lg:grid-cols-2 lg:items-start" : undefined}>
+            <div className="flex min-w-0 flex-col gap-1">
+              <p className="break-words text-sm text-muted-foreground">
+                {m.youSaid}:{" "}
+                <del>
+                  <q lang="en">{f.quote}</q>
+                </del>
               </p>
-            </details>
-          )}
-          <Source row={f} view={view} />
+              <p className="break-words text-base font-semibold leading-7 text-foreground">
+                <span className="font-medium text-brand-text">{m.better}:</span> <Correction quote={f.quote} correction={f.correction} />
+              </p>
+            </div>
+            {f.explanation && (
+              <>
+                {/* PROG-025 (0300): why it was a mistake, in a native fold like the lesson's "Why?"
+                    (no client JS). Model text, so lang="en" on the panel. From `lg` the row has an
+                    empty right half, so the same text stands open there instead (0309); display:none
+                    keeps the other copy from a screen reader. */}
+                <details className="group/why min-w-0 lg:hidden" data-notebook="why">
+                  <summary
+                    className={`-ml-2 inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
+                  >
+                    <span className="group-open/why:hidden">{m.why}</span>
+                    <span className="hidden group-open/why:inline">{m.hideWhy}</span>
+                  </summary>
+                  <p lang="en" className="mb-1 whitespace-pre-line break-words rounded-xl bg-muted px-3 py-2 text-sm text-foreground">
+                    {f.explanation}
+                  </p>
+                </details>
+                <div className="hidden min-w-0 rounded-xl bg-muted px-3 py-2 text-sm text-foreground lg:block" data-notebook="why-open">
+                  <span className="font-semibold">{m.why}</span>{" "}
+                  <span lang="en" className="whitespace-pre-line break-words">
+                    {f.explanation}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
           <EntryActions
+            lead={<Source row={f} view={view} />}
             strings={formStrings(lang)}
             kind="entry"
             id={f.id}
@@ -267,6 +302,12 @@ function ListRows({ lang, view }: Props) {
   ));
 }
 
+/**
+ * To try's rows are one short phrase each, so from `lg` they stand two to a line (0309). `divide-y`
+ * rules every row but the last one; with an even count the last line's left cell loses its rule too.
+ */
+const TO_TRY_GRID_CLASS = "lg:grid lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-r lg:[&>li:nth-child(odd):nth-last-child(2)]:border-b-0";
+
 export function ListSection({ lang, view }: Props) {
   const m = notebookCopy[lang];
   return (
@@ -274,7 +315,7 @@ export function ListSection({ lang, view }: Props) {
       <CourseChips lang={lang} view={view} />
       <Tabs lang={lang} view={view} />
       {view.empty === null ? (
-        <ul className={`${PAPER_PANEL_CLASS} divide-y divide-border`} data-notebook="list">
+        <ul className={`${PAPER_PANEL_CLASS} divide-y divide-border ${view.tab === "to-try" ? TO_TRY_GRID_CLASS : ""}`} data-notebook="list">
           <ListRows lang={lang} view={view} />
         </ul>
       ) : (

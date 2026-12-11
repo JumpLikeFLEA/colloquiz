@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback, useEffect, useRef, useState } from "react";
+import { useActionState, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { deleteNotebookItem, type NoteActionState } from "./actions";
 import { NoteForm } from "./NoteForm";
@@ -28,6 +28,7 @@ export function EntryActions({
   confirm,
   edit,
   label,
+  lead,
 }: {
   strings: NoteFormStrings;
   kind: "entry" | "summary";
@@ -37,6 +38,8 @@ export function EntryActions({
   edit?: { phrase: string; note: string | null };
   /** What the buttons act on, for their accessible names. */
   label: string;
+  /** What shares the buttons' line, on its left (0309). It takes its own line when under 10rem is left. */
+  lead?: ReactNode;
 }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [state, action, pending] = useActionState(deleteNotebookItem, INITIAL);
@@ -52,30 +55,34 @@ export function EntryActions({
 
   return (
     <div className="flex flex-col gap-2" data-notebook-actions={kind}>
-      <div className="flex flex-wrap justify-end gap-1">
-        {edit && (
+      {/* The last row's 44px target already leaves air under its text, so a closed row gives 8px back. */}
+      <div className={`flex flex-wrap items-center justify-end gap-x-2 ${lead && mode === "idle" ? "-mb-2" : ""}`}>
+        {lead && <div className="min-w-0 flex-[1_1_10rem]">{lead}</div>}
+        <div className="flex flex-none gap-1">
+          {edit && (
+            <button
+              ref={editButton}
+              type="button"
+              aria-expanded={mode === "edit"}
+              aria-label={`${strings.edit}: ${label}`}
+              onClick={() => setMode(mode === "edit" ? "idle" : "edit")}
+              className={ACTION_CLASS}
+            >
+              <Pencil className="size-4" aria-hidden="true" />
+              {strings.edit}
+            </button>
+          )}
           <button
-            ref={editButton}
             type="button"
-            aria-expanded={mode === "edit"}
-            aria-label={`${strings.edit}: ${label}`}
-            onClick={() => setMode(mode === "edit" ? "idle" : "edit")}
+            aria-expanded={mode === "confirm"}
+            aria-label={`${strings.delete}: ${label}`}
+            onClick={() => setMode(mode === "confirm" ? "idle" : "confirm")}
             className={ACTION_CLASS}
           >
-            <Pencil className="size-4" aria-hidden="true" />
-            {strings.edit}
+            <Trash2 className="size-4" aria-hidden="true" />
+            {strings.delete}
           </button>
-        )}
-        <button
-          type="button"
-          aria-expanded={mode === "confirm"}
-          aria-label={`${strings.delete}: ${label}`}
-          onClick={() => setMode(mode === "confirm" ? "idle" : "confirm")}
-          className={ACTION_CLASS}
-        >
-          <Trash2 className="size-4" aria-hidden="true" />
-          {strings.delete}
-        </button>
+        </div>
       </div>
       {mode === "edit" && edit && (
         <div className="rounded-xl border-2 border-ink/30 bg-card p-3 sm:p-4">

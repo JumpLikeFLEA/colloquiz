@@ -40,5 +40,31 @@ describe("Fixes rows (PROG-025)", () => {
       expect(panel.textContent).toBe("Past simple for a finished time.\nNot present perfect.");
       expect(container.textContent).toContain("He goes");
     });
+
+    it(`${lang}: the same explanation stands open for wide screens, and the fold is the narrow one's (0309)`, () => {
+      const { container } = render(<ListSection lang={lang} view={view} />);
+      const open = container.querySelectorAll('[data-notebook="why-open"]');
+      expect(open).toHaveLength(1);
+      expect(open[0].querySelector('[lang="en"]')!.textContent).toBe("Past simple for a finished time.\nNot present perfect.");
+      // Exactly one of the two copies is displayed at any width.
+      expect(open[0].className).toMatch(/(^| )hidden( |$)/);
+      expect(open[0].className).toContain("lg:block");
+      expect(container.querySelector('details[data-notebook="why"]')!.className).toContain("lg:hidden");
+    });
+
+    it(`${lang}: the quote is struck through and only the changed words of the correction are marked`, () => {
+      const { container } = render(<ListSection lang={lang} view={view} />);
+      const row = container.querySelector('[data-row="f2"]')!;
+      expect(row.querySelector("del")!.textContent).toBe("He go");
+      const marked = [...row.querySelectorAll(".bg-brand-subtle")].map((e) => e.textContent);
+      expect(marked).toEqual(["goes"]);
+    });
+
+    it(`${lang}: Delete shares the source's line`, () => {
+      const { container } = render(<ListSection lang={lang} view={view} />);
+      const line = container.querySelector('[data-row="f2"] [data-notebook-actions] > div')!;
+      expect(line.textContent).toContain("Course one");
+      expect(line.querySelectorAll("button")).toHaveLength(1);
+    });
   }
 });

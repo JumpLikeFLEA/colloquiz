@@ -2,6 +2,7 @@
 
 Status: decided by the owner on the plan comment (#382, 2026-12-08); the rest decided in the work.
 Issue #382.
+Decision 7 is changed by 0309 (2026-12-11): from `lg` up the explanation stands open beside the fix.
 
 ## Context
 

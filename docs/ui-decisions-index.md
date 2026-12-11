@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-228 entries.
+229 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -237,3 +237,4 @@ behaves, find its entries here, then read each one in full in
 - Bold in lesson text; a gap exercise's instruction is semibold; callout highlights take the callout's colour (2026-12-10, ad hoc, owner, docs/decisions/0305)
 - Free access: an admin page in Studio and the page a pass link opens (2026-12-10, ad hoc, owner, docs/decisions/0307, migration 125)
 - Someone signed in skips the landing (2026-12-11, ad hoc, owner, docs/decisions/0308)
+- Notebook rows use their width: `/my/notebook` Fixes, Phrases and To try (2026-12-11, ad hoc, owner, docs/decisions/0309)

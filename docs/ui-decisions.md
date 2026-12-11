@@ -4276,3 +4276,22 @@ one of them is pointing there.
   landing's primary button, with "Browse courses" as the outline one beside it. Existing classes only.
   Measured on the local stack, WebKit and Chromium phones: `scrollWidth/innerWidth` 360/360 for the
   empty box, EN and RU. Not measured: dark theme, a real phone. Do not point "View site" at a plain `/`.
+- Notebook rows use their width: `/my/notebook` Fixes, Phrases and To try (2026-12-11, ad hoc, owner,
+  docs/decisions/0309), CHANGING the row layout of PROG-014 and PROG-016 and, from `lg` up, PROG-025's
+  fold (0300). From `lg` a fix has two columns: "You said" over "Better" on the left, and on the right
+  the explanation, open, in a `bg-muted` panel that starts with a semibold "Why?" / «Почему?». Below
+  `lg` the explanation stays behind the "Why?" fold, closed on load. The explanation and the "Why?"
+  label are `text-sm`, the explanation in `text-foreground` (both were `text-xs` muted). The quote is
+  struck through, and the correction's changed words are marked `bg-brand-subtle text-brand-text`, as
+  the AI feedback card marks them (0302). On Phrases and Fixes the course · lesson line shares its line
+  with Edit and Delete, which stay together; it takes its own line when under 10rem is left. The
+  confirmation and the edit form still open under it at the row's full width. To try is two phrases to
+  a line from `lg`. The summary card is unchanged. Existing classes and tokens, no new colours, no
+  client JS for the fold. Row heights on the same fixture rows, before → after: a fix with a two-line
+  explanation 197 → 129 px at 1280 (with the explanation now showing) and 193 → 173 at 360; a fix
+  without one 149 → 125 and 185 → 173; a 500-character explanation 197 → 289 at 1280. Measured on the
+  local stack (dev server, Edge), EN and RU, light and dark: `scrollWidth/innerWidth` 360/360, 768/768,
+  1024/1024 and 1280/1280 on all three tabs, and on Phrases and Fixes with every fold and confirmation
+  open; the edit form 360/360 and 1280/1280, light only. `npm run budget:local` `/my/notebook`
+  173,624 B of 180 KB. Not measured: a real phone, Safari, a screen reader. Do not put the explanation
+  back behind a tap from `lg`, and do not open it by default below `lg`.
