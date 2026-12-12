@@ -7198,6 +7198,52 @@ export const CARDS = [
     ],
     notes: 'Schema change (a re-emitted function): stop and ask at the plan. Cause cited from docs/decisions/0311, "Observations for PLAY-027".',
   },
+
+  // ------------------------------------------- production fix, 2026-12-12 ---
+  // Reported by the owner with a HAR: the Studio lesson editor failed for an
+  // author and an admin. Fixed in 74ce7c6 before the card existed; filed so the
+  // fix goes through Verify. Cause and evidence: docs/decisions/0311 "Consequence".
+  {
+    key: 'AUTH-030',
+    title: 'Studio lesson editor and account export fail: PostgREST refuses two embeds (PGRST201)',
+    milestone: 'M4',
+    epic: 'AUTH',
+    type: 'task',
+    rank: 3725,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-12-12: an author and an admin could not open a lesson in the Studio editor; the HAR showed the page segment throwing (digest 2726349548). ' +
+      'Migration 126\'s lesson_listens holds FKs to profiles and lesson_versions inside its primary key, so PostgREST reads it as a junction table and refuses the editor\'s bare `profiles(...)` embed from lesson_versions with PGRST201. ' +
+      'The same sweep found the account export\'s listens read (PROG-026) embedding `lessons(...)` from lesson_versions, a pair joined both ways since 041, so every export answered 500.',
+    acceptance: [
+      'listLessonVersions (lib/lessonContentAuthoring.ts) names its FK; on the local stack the bare embed returns PGRST201 and the hinted one 200.',
+      'The export\'s listens read (lib/accountExportReads.ts) names its FK; /api/account/export answers 200 with the response shape unchanged, probed with a seeded listen row that is deleted afterwards.',
+      'Every table pair with more than one relationship is listed from pg_constraint on the local stack, and no other unhinted embed over one of them remains in lib/ or app/ outside quiz code.',
+      'e2e/studioLessonEditor.spec.ts fails before the fix and passes after it, in both phone engines, on a production build against the local stack.',
+      'docs/decisions/0311 records the cause and the fix; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Code only, no migration: a hint is PostgREST\'s own remedy, and changing lesson_listens\' primary key would be a hosted schema change. Confirmed in production only after the owner pushes.',
+  },
+  {
+    key: 'OPS-060',
+    title: 'Embed guard: every PostgREST embed in the code is probed against the local stack',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3630,
+    dependsOn: ['AUTH-030'],
+    goal:
+      'Two embeds broke in production on 2026-12-12 (AUTH-030, docs/decisions/0311 "Consequence"). A migration that adds a table holding two FKs in its primary key, or code that embeds over a pair of tables joined twice, passes tsc, the unit tests (mocked clients) and the verify scripts (SQL only), and fails only when PostgREST reads it. ' +
+      'Catch it on the local stack before a migration reaches hosted or code reaches a push.',
+    acceptance: [
+      'A script run through an npm script lists every `.from("<table>")` … `.select("<columns>")` in lib/ and app/ (quiz code excluded, 0280) whose select embeds another table, and requests each from the local stack\'s PostgREST with `limit=0`; any PGRST2xx fails the run with the file:line, the table and PostgREST\'s hint.',
+      'A select the script cannot read statically (a constant, a template, a variable table) is printed as skipped with its file:line, never counted as a pass; the run prints how many embeds it probed, and a run that probes none fails.',
+      'It refuses any Supabase URL that is not the local stack, as `npm run seed:local` does, and adds no npm dependency.',
+      'Run on 8365699 it fails on lib/lessonContentAuthoring.ts and lib/accountExportReads.ts; run on the commit that closes this card it passes. Both printed outputs are in the evidence comment.',
+      'The hosted-apply gate in CLAUDE.md names it for any migration that adds a foreign key (the owner approves the wording at the plan); `npm run check && npm test` exit 0.',
+    ],
+    notes: 'The pg_constraint query in the AUTH-030 sweep (both directions of every FK, plus junctions whose FKs sit in their primary key) lists the pairs at risk; the script itself asks PostgREST, which is the only judge that matters.',
+  },
 ];
 
 export function rankOf(key) {
