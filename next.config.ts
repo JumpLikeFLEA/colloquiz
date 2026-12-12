@@ -94,6 +94,8 @@ const nextConfig: NextConfig = {
   // time (lib/voice/analysis/server.ts), so the routes that run the pipeline ship the folder.
   outputFileTracingIncludes: {
     "/api/voice/**": ["./prompts/voice-analysis/**/*"],
+    "/api/writing/checks/**": ["./prompts/writing-analysis/**/*"],
+    "/api/writing/checks": ["./prompts/writing-analysis/**/*"],
     "/api/studio/imports": ["./prompts/course-import/**/*"],
     "/api/studio/imports/**": ["./prompts/course-import/**/*"],
     // OPS-033: the sponsor report embeds PT Sans (Cyrillic) read from disk at request time.

@@ -7,7 +7,7 @@
  */
 
 export type UsageProvider = "anthropic" | "assemblyai";
-export type UsageFeature = "voice_analysis" | "course_import";
+export type UsageFeature = "voice_analysis" | "course_import" | "writing_analysis";
 
 /** What the provider's `usage` reported, in the shape both Claude callers already store. */
 export type TokenUsage = {

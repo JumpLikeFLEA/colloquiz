@@ -74,4 +74,8 @@ export type ResourceUsage = {
 };
 
 export const PROVIDER_LABELS: Record<UsageProvider, string> = { anthropic: "Anthropic (Claude)", assemblyai: "AssemblyAI" };
-export const FEATURE_LABELS: Record<UsageFeature, string> = { voice_analysis: "Voice feedback", course_import: "Course import" };
+export const FEATURE_LABELS: Record<UsageFeature, string> = {
+  voice_analysis: "Voice feedback",
+  course_import: "Course import",
+  writing_analysis: "Writing feedback",
+};
