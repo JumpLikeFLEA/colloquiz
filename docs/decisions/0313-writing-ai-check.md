@@ -138,6 +138,9 @@ error ("said me to"), "becuase" unlisted but fixed, and one upgrade in a sentenc
 Observed, not fixed: the A2 `improved` left the last sentence without its full stop (the
 second run added it). Second A2 run, after the gender line: no gendered verbs, «был(а)» once,
 three of four explanations cut off before an English word ("…нужно прошедшее время:").
+Third A2 run, after «» and «был(а)»: every explanation whole, every English word in «», no
+gendered form ("В тексте понятно, как прошли выходные…"), `improved` with its full stop, 360/360.
+Observed, not fixed: its goal asked for two things ("…и добавь «It was fun»").
 
 ## Revisit when
 
