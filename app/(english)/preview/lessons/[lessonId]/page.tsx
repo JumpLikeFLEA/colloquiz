@@ -7,6 +7,7 @@ import { getStudioWriteState } from "@/lib/studioWriteState";
 import { writeLockFor } from "@/lib/studioWriteLock";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { parseVoiceAnalysisMode, type VoiceTasksContext } from "@/lib/voice/taskContext";
+import { getWritingCheckContext } from "@/lib/writingCheckContext";
 import { LessonBand } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonBand";
 import { LessonPageClient } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonPageClient";
 import { StripBackLink } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/StripBackLink";
@@ -24,6 +25,9 @@ import { PreviewBar } from "./PreviewBar";
  * Nothing is saved: no `lessonVersionId` (no attempt or open is recorded),
  * `preview` (no funnel event, an inert registration offer), voice tasks in
  * on-device practice, and no `lessonPath` (a writing task keeps no draft).
+ * While WRITING_ANALYSIS_MODE is on, a writing task shows a visitor's sign-in
+ * line for the AI check and the example after it is hidden (WRITE-010,
+ * docs/decisions/0313 Decision 4), as on the lesson page.
  *
  * Gate: the lesson must be readable under the caller's session, then
  * `canEditCourse` on ITS course; anything else is the surface's 404, so the
@@ -66,6 +70,8 @@ export default async function LessonPreviewPage({ params, searchParams }: Params
         ...(analysis ? { signInNext: publicPath } : {}),
       }
     : undefined;
+  // WRITE-010: what a visitor who isn't signed in gets; no read is made for one.
+  const writingCheck = await getWritingCheckContext(head.lessonId, body.document, false, publicPath);
 
   return (
     <>
@@ -101,6 +107,7 @@ export default async function LessonPreviewPage({ params, searchParams }: Params
         lessonPath=""
         previousBestPercent={null}
         voiceTasks={voiceTasks}
+        writingCheck={writingCheck}
         preview
       />
     </>

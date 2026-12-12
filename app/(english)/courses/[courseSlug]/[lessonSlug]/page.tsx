@@ -11,6 +11,7 @@ import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { bestScoreForLesson, lessonNav, type AttemptsByLessonSlug } from "@/lib/coursePageProgress";
 import { getVoiceTasksContext } from "@/lib/voiceTaskContext";
 import { getWritingTasksContext } from "@/lib/writingTaskContext";
+import { getWritingCheckContext } from "@/lib/writingCheckContext";
 import { getAskTeacherOptions } from "@/lib/askTeacher/askTeacherServer";
 import { homeworkForLesson, homeworkPillText } from "@/lib/homework/homework";
 import { getMyHomework } from "@/lib/homework/homeworkServer";
@@ -136,7 +137,7 @@ export default async function LessonPage({
   // - PROG-008: the next catalogue course, for the completion card.
   // - PLAY-027 (docs/decisions/0310): this version's clips already listened,
   //   so a reload keeps them; a failed read counts none as listened.
-  const [homework, ask, earlierAttempts, summary, nextCourse, voiceTasks, writingTasks, earlierListens] = await Promise.all([
+  const [homework, ask, earlierAttempts, summary, nextCourse, voiceTasks, writingTasks, earlierListens, writingCheck] = await Promise.all([
     signedIn ? getHomeworkPill(lesson.courseId, lessonSlug) : null,
     signedIn ? getAskTeacherOptions(lesson.lessonId) : null,
     signedIn
@@ -152,6 +153,9 @@ export default async function LessonPage({
     signedIn
       ? failSoft("failed to read the lesson's listens", () => getLessonVersionListens(lesson.lessonVersionId), [] as string[])
       : ([] as string[]),
+    // WRITE-010 (docs/decisions/0313): undefined while WRITING_ANALYSIS_MODE is off or the lesson
+    // has no writing task; a visitor gets the sign-in line and no read.
+    getWritingCheckContext(lesson.lessonId, lesson.document, Boolean(signedIn), lessonPath),
   ]);
   const band = bandFor(homework);
   const previousBestPercent = summary ? bestScoreForLesson(lessonSlug, summary) : null;
@@ -194,6 +198,7 @@ export default async function LessonPage({
     earlierListens,
     voiceTasks,
     writingTasks,
+    writingCheck,
     course: courseContext,
   };
 

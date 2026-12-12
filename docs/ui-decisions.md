@@ -4314,3 +4314,44 @@ one of them is pointing there.
   360/360 and 1280/1280. `npm run budget:local`: true-or-false 273,900 -> 274,683 B (budget raised to
   269 KB by the owner, 0312). Not measured: a real phone, Safari's played ranges, dark mode. Do not
   count a scrub as a listen, and do not show the score before every clip is heard.
+- Writing task: the AI check on the card, and the example after it hidden (2026-12-12, WRITE-010,
+  docs/decisions/0313, migration 129 on the local stack only), EXTENDING the WRITE-001 and WRITE-002
+  "Writing task" entries. Everything below shows only while `WRITING_ANALYSIS_MODE` is `on`; with it
+  off the card and the lesson are as those entries describe.
+  - Lesson and the author's preview: a `self_check` that directly follows a writing task is not drawn
+    (`lib/writing/hiddenExample.ts`); a self-check with anything between it and the task stays.
+  - At the foot of the card, below the practice note or the send area, and under the teacher's
+    feedback once an answer is locked: a `SUBMIT_BUTTON_CLASS` "Check with AI" with a `Sparkles`
+    icon, disabled while the text is empty, over a muted `text-xs` "One AI check per task. It reads
+    your text as it is now." On a ticked task it sits under Send, a separate button.
+  - A visitor (and the preview) gets the voice task's sign-in box instead (`bg-brand-subtle`,
+    `text-brand-text`): "Sign in to check your text and get AI feedback on it.", a "Sign in to check"
+    button to `/login?next=<lesson>#writing-card-<block>`, and "You'll come back to this task…".
+  - Once pressed, the button is replaced by a bordered `bg-card` box with the "AI feedback" pill
+    (the voice panel's): "Reading your text…" with the pulsing dot; after five minutes of polling,
+    the stalled line; a failed check "We couldn't check your text. It doesn't count towards your
+    limit." with "Try again"; the daily cap a `bg-muted` line naming the local time ("…after
+    18:30"); the switch gone off a `bg-muted` line; a failed request the card's `destructive-subtle`
+    line and the button again. A stored check is shown on reload with no button.
+  - The result, in the voice feedback's look (VOICE-023, 0302) with no tiles or counts: a round-icon
+    headline ("Nice work!" success / "Good start! Now finish the task" brand) over the summary; "One
+    thing to fix" (amber card, the quote struck, the correction's changed words marked, "See N more to
+    fix"); "Your text" in a bordered box with errors (amber, wavy underline) and strengths (green,
+    solid underline) as `<mark>` runs and a key, not tappable, since every error is listed in full
+    above; "What worked" (`bg-success-subtle` cards: quote and note); "Your text, corrected" in a
+    `bg-muted` box; "Lesson phrases you used" as ticked green chips; the goal in the violet card; then
+    the disclaimer "This feedback is made by AI from your text. It can make mistakes. It is not a
+    grade." An off-task text gets one muted card, the text and the goal (0262's rule).
+  Existing classes and tokens; no new colours. Strings in `lib/alliengll/writingCopy.ts` (English
+  lesson chrome). Measured (`scripts/writing-check-local-run.ts`: local stack, `next build` +
+  `start`, Edge, a 208-character text with a 150-character word, checks written with the service
+  role, the pressed one failing on a refused key; nothing analysed or billed): visitor, empty,
+  typed, checking, done, done with every disclosure open, off task, failed and daily cap all
+  `scrollWidth/innerWidth` 360/360 and 1280/1280, the example not drawn in any; `npm run
+  viewport360` 360/360 on the visitor and done states. `npm run budget:local`: true-or-false
+  274,683 -> 274,963 B of 269 KB, applied-practice 303,440 -> 303,720 B of 297 KB, every other route
+  unchanged within 50 B. With the check loaded by `next/dynamic` as its own chunk the same two routes
+  were 276,911 and 305,668 B, over budget: one first-load chunk split in two. Not measured: the check
+  beside Send at 360px (needs a cohort or linked route; a component test covers it), the stalled
+  state, dark mode, a phone, a real provider's result. Do not load the check with `next/dynamic`
+  without measuring a lesson route, and do not show the example while the check is on.

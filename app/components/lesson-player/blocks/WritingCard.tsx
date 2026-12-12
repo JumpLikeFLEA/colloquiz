@@ -7,16 +7,23 @@ import { writingCopy } from "@/lib/alliengll/writingCopy";
 import { createDraftStore } from "@/lib/writing/draftStore";
 import { normaliseWritingBody, WRITING_FALLBACK_ERRORS } from "@/lib/writing/answer";
 import type { WritingTaskState } from "@/lib/writing/state";
+import type { WritingCheckView } from "@/lib/writing/analysis/view";
+import { writingAnchorId } from "@/lib/writing/cardAnchor";
 import { PRACTICE_CARD_CLASS } from "../columnLayout";
 import { InlineContentView } from "../InlineContent";
 import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "../practice/practiceClasses";
 import { FeedbackContentView } from "./FeedbackContentView";
+import { WritingCheck } from "./writingCheck/WritingCheck";
 
 const SAVE_DELAY_MS = 500;
 const NOTICE_CLASS = "rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground";
 const ERROR_NOTICE_CLASS = "rounded-xl bg-destructive-subtle px-3 py-2 text-sm text-destructive-text";
 
 type SendStatus = "idle" | "sending" | "error";
+
+
+/** What the card needs for the AI check; absent while the check is off. */
+export type WritingCardCheck = { lessonId: string | null; signInNext: string | null; view: WritingCheckView | null };
 
 /**
  * The learner's side of a writing task: a prompt, a textarea that grows with
@@ -34,17 +41,22 @@ type SendStatus = "idle" | "sending" | "error";
  * whatever is stored (the sent answer, in send mode). It is written debounced
  * and on `pagehide`, and cleared by a successful send. With no `draftKey`
  * (the Studio preview) it lives in memory only.
+ *
+ * WRITE-010 (docs/decisions/0313): with `check`, the AI check sits at the foot of the card, in
+ * either mode and under the teacher's feedback once the answer is locked.
  */
 export function WritingCard({
   block,
   draftKey,
   state,
   lessonId,
+  check,
 }: {
   block: WritingTaskBlock;
   draftKey: string | null;
   state?: WritingTaskState;
   lessonId?: string;
+  check?: WritingCardCheck;
 }) {
   const canSend = Boolean(state && state.route !== "practice" && block.sendToTeacher && lessonId);
   const store = useMemo(() => createDraftStore(draftKey), [draftKey]);
@@ -138,7 +150,7 @@ export function WritingCard({
   const hasText = normaliseWritingBody(text).length > 0;
 
   return (
-    <div className={PRACTICE_CARD_CLASS}>
+    <div id={writingAnchorId(block.id)} className={`${PRACTICE_CARD_CLASS} scroll-mt-20`}>
       <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand-text">
         <PenLine className="size-3.5" aria-hidden="true" />
         {writingCopy.label}
@@ -213,6 +225,16 @@ export function WritingCard({
             </div>
           )}
         </>
+      )}
+
+      {check && (
+        <WritingCheck
+          blockId={block.id}
+          lessonId={check.lessonId}
+          signInNext={check.signInNext}
+          initial={check.view}
+          text={locked && state?.submission ? state.submission.body : text}
+        />
       )}
     </div>
   );

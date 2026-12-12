@@ -24,6 +24,8 @@ import type { NextLessonLink } from "@/lib/publicLesson";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
+import type { WritingCheckContext } from "@/lib/writing/analysis/view";
+import { withoutHiddenExamples } from "@/lib/writing/hiddenExample";
 import {
   HEADING_WIDTH_CLASS,
   LESSON_COLUMN_CLASS,
@@ -193,6 +195,10 @@ export interface LessonPlayerProps {
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 (docs/decisions/0225) — what the page read for the ticked writing tasks (signed in). */
   writingTasks?: WritingTasksContext;
+  /** WRITE-010 (docs/decisions/0313) — the AI check on writing tasks. Present only while
+   * WRITING_ANALYSIS_MODE is on and the lesson has a writing task; then the writing cards offer the
+   * check and the `self_check` example directly after a writing task is not drawn (Decision 4). */
+  writingCheck?: WritingCheckContext;
   /** docs/decisions/0276 — the author's preview on the learner's surface: no funnel events, and the
    * completion card's registration offer is drawn but inert. Absent everywhere else. */
   preview?: boolean;
@@ -305,6 +311,7 @@ export function LessonPlayer({
   earlierListens = NO_IDS,
   voiceTasks,
   writingTasks,
+  writingCheck,
   lessonTitle,
   preview = false,
 }: LessonPlayerProps) {
@@ -448,7 +455,8 @@ export function LessonPlayer({
 
   return (
     <LessonPlayerBody
-      document={dropTitleHeading(parsed.document, lessonTitle)}
+      // WRITE-010 (docs/decisions/0313 Decision 4): the example goes only while the check is on.
+      document={writingCheck ? withoutHiddenExamples(dropTitleHeading(parsed.document, lessonTitle)) : dropTitleHeading(parsed.document, lessonTitle)}
       results={results}
       restored={restored}
       generation={generation}
@@ -470,6 +478,7 @@ export function LessonPlayer({
       previousBest={previousBest}
       voiceTasks={voiceTasks}
       writingTasks={writingTasks}
+      writingCheck={writingCheck}
       preview={preview}
     />
   );
@@ -543,6 +552,7 @@ function LessonPlayerBody({
   previousBest,
   voiceTasks,
   writingTasks,
+  writingCheck,
   preview,
 }: {
   document: LessonDocument;
@@ -568,6 +578,7 @@ function LessonPlayerBody({
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 (docs/decisions/0225) — what the page read for the ticked writing tasks (signed in). */
   writingTasks?: WritingTasksContext;
+  writingCheck?: WritingCheckContext;
   preview: boolean;
 }) {
   // Recomputed from `results` on every score, never accumulated by hand —
@@ -673,7 +684,7 @@ function LessonPlayerBody({
             return (
               <div key={block.id} className={widthClass}>
                 {block.type === "writing" ? (
-                  <WritingTaskBlockView block={block} lessonPath={lessonPath} context={writingTasks} />
+                  <WritingTaskBlockView block={block} lessonPath={lessonPath} context={writingTasks} checkContext={writingCheck} />
                 ) : (
                   <VoiceTaskBlockView block={block} context={voiceTasks} />
                 )}

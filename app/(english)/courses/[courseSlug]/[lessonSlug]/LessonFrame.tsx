@@ -7,6 +7,7 @@ import type { NextLessonLink } from "@/lib/publicLesson";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
+import type { WritingCheckContext } from "@/lib/writing/analysis/view";
 import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { ContentsRail, ContentsSheetButton } from "@/app/components/lesson-player/ContentsLoader";
 import { LessonProgressStrip } from "./LessonProgressStrip";
@@ -42,6 +43,8 @@ export type LessonPageProps = {
   voiceTasks?: VoiceTasksContext;
   /** WRITE-002 — the ticked writing tasks' state for a signed-in learner. */
   writingTasks?: WritingTasksContext;
+  /** WRITE-010 (docs/decisions/0313) — the AI check on writing tasks, while WRITING_ANALYSIS_MODE is on. */
+  writingCheck?: WritingCheckContext;
   /** docs/decisions/0276 — the author's preview route only. */
   preview?: boolean;
 };

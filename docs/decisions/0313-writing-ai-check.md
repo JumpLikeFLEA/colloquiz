@@ -79,6 +79,28 @@ text needs a privacy revision, and the owner must frame the check as feedback, n
 3. The code pushed (WRITE-008..010), with the export (WRITE-009) in the same sitting as step 2.
 4. `WRITING_ANALYSIS_MODE=on` in Vercel (owner).
 
+## Decided while building the card (WRITE-010, 2026-12-12)
+
+11. **The hide rule is "the next block".** `lib/writing/hiddenExample.ts` drops a `self_check`
+    only when it is the block directly after a writing task; one with anything between is the
+    author's own and stays. All 66 authored pairs are adjacent (Context). Applied in the player
+    when the page hands it a check context, which happens only while the switch is on and the
+    lesson has a writing task, on the lesson page and the author's preview alike.
+12. **The preview shows what a visitor sees**: the sign-in line, no button. An author testing the
+    check does it on the published lesson, signed in.
+13. **The result is not interactive.** Errors and strengths are marked in the text but not
+    tappable (the voice transcript's buttons); every error is listed in full under "One thing to
+    fix", so nothing depends on tapping a phrase. Strengths are listed with their notes under
+    "What worked", the one field voice shows only through marks.
+14. **Retry is a new POST.** A failed row frees the task's slot (migration 129), so "Try again"
+    asks for a new check; a done row whose result does not read says so and offers nothing, since
+    its slot is taken.
+15. **The check is bundled with the writing card, not a chunk of its own.** Loaded with
+    `next/dynamic`, it split one of every lesson page's first-load chunks in two, +2,228 B on a
+    lesson with no writing task, over the 269 KB budget; imported statically it costs those routes
+    +280 B (measured, docs/ui-decisions.md WRITE-010 entry). The cost moves to lessons that have a
+    writing task, which already load the card's chunk.
+
 ## Revisit when
 
 - A plans or subscription decision exists: `writing_ai_allowance` reads it.

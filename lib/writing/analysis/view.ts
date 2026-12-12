@@ -21,6 +21,20 @@ export type WritingCheckView = {
   result: StoredWritingCheck | null;
 };
 
+/**
+ * What the lesson page hands the writing cards while WRITING_ANALYSIS_MODE is on (WRITE-010). Its
+ * presence is the switch: the card offers the check and the player hides the example (0313
+ * Decisions 4 and 7).
+ */
+export type WritingCheckContext = {
+  /** Set for a signed-in learner; null for a visitor and in the author's preview, who get the sign-in line. */
+  lessonId: string | null;
+  /** The lesson's public path, for the sign-in link's `next`; null when there is nowhere to return. */
+  signInNext: string | null;
+  /** The learner's check per writing block (checkForBlock), when they have one. */
+  checks: Record<string, WritingCheckView>;
+};
+
 /** The columns the views need, for a `.select(...)` on writing_checks. */
 export const CHECK_VIEW_COLUMNS = "id, block_id, status, body, result, created_at, updated_at";
 
