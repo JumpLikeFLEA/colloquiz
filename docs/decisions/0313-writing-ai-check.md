@@ -101,6 +101,34 @@ text needs a privacy revision, and the owner must frame the check as feedback, n
     +280 B (measured, docs/ui-decisions.md WRITE-010 entry). The cost moves to lessons that have a
     writing task, which already load the card's chunk.
 
+## Migration 129 on hosted (2026-12-12, owner: privacy policy approved, "apply the migration")
+
+Through the hosted-apply gate, every item:
+1. Local: 129 applied twice, exit 0 both times (only the `IF NOT EXISTS` notices). Verify scripts,
+   each exit 0 with its PASS line and no FAIL or ERROR: 129 ("full protocol, 65 cells"), 104 (the
+   ledger whose constraint 129 widens), and the 25 earlier ones that cover `delete_my_account`
+   (076, 077, 079, 080, 082, 084, 086, 087, 090-094, 096, 098-103, 109, 112, 119, 125, 126).
+   `npm run check` exit 0; `npm test` 297 files, 3,408 tests passed.
+2. Print rule: latest migration 129_writing_checks.sql; latest `delete_my_account` body before it
+   126_lesson_listens.sql (127 and 128 do not re-emit it); 129's body is 126's plus one line.
+3. Hosted, read-only before: latest applied 128 (125-128 present); lessons, lesson_versions,
+   courses, lesson_listens, provider_usage_events, profiles.deleted_at and `_lesson_access_at`
+   present; `delete_my_account` one function, with 126's lesson_listens line and no
+   writing_checks; writing_checks and the six new functions absent; the feature constraint
+   voice_analysis | course_import, rows voice_analysis 31, course_import 2.
+4. Not destructive: no DROP TABLE / COLUMN or TRUNCATE; every DELETE and UPDATE is inside a
+   function body; the constraint only widens, and every existing row is in the wider set.
+5. `db query --linked -f supabase/migrations/129_writing_checks.sql` exit 0, then `migration
+   repair --status applied 129 --linked` ("[129] => applied"); history 126, 127, 128, 129.
+6. After: writing_checks present with RLS on and one policy, 0 rows; the six functions present;
+   `delete_my_account` holds the writing_checks line; the constraint includes writing_analysis.
+   A one-line DO block raising "PASS-129 FAIL: probe" exits 1 with that message (the CLI prints
+   no NOTICE, 0279's precedent), then `db query --linked -f supabase/verify/129_writing_checks.sql`
+   exit 0. Afterwards: v129 courses 0, `@verify.test` users 0, writing_checks 0, p129
+   entitlements 0, provider_usage_events still voice_analysis 31, course_import 2.
+7. No surprise beyond one: a multi-line probe query returned an empty row; the same probe as
+   single-line queries returned every column, and those are the figures above.
+
 ## Changed after the first real checks (owner, 2026-12-12): check-v2
 
 16. **Spelling, punctuation and capital letters are not listed as errors** (owner): the courses
