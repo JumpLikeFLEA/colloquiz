@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.16 · Last updated 2026-12-11
+Version 1.17 · Last updated 2026-12-12
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -76,6 +76,14 @@ Version 1.16 · Last updated 2026-12-11
 > is not shown to a course author or a teacher; whether a lesson is finished, which listens now
 > decide, already was ("your activity in it", section 4). Approved by the owner 2026-12-11. 126 was
 > applied to hosted the same day; 127 and 128 wait for PLAY-027 (docs/decisions/0311 "Hosted").
+>
+> **1.17 adds the AI check on writing (docs/decisions/0313, WRITE-006).** It must be published
+> before migration 129 is applied to hosted, because 129 starts storing checked texts, and
+> before `WRITING_ANALYSIS_MODE` is `on` in production. Section 8 lists checks in the export,
+> which WRITE-009 builds: push that in the same sitting as the hosted apply. Confirm what
+> Anthropic receives against `lib/writing/analysis/request.ts` before publishing. Nobody but the
+> learner reads a check yet; a Studio view (a follow-up card) re-checks sections 5 and 12. New
+> wording, pending owner review.
 
 ---
 
@@ -120,6 +128,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Voice recordings — if you are signed in and send one for a voice task, in any course: the audio | You, in the voice task | So you get automatic feedback on it (section 12), so the course author can listen and, in a cohort course, answer in writing, and so you can compare your first and last recording |
 | Files you import — if you are an author with the import permission and you upload a file to draft a course (PDF, Word, Markdown or plain text): the file, and the title, address and level you enter | You, in Studio | So the Service can draft a course from your file for you to review and edit (section 12) |
 | Written answers — if you are signed in and press Send on a writing task that the author set to send answers: the text you wrote (up to 4,000 characters) | You, in the writing task | So the course author, or your teacher, can read it and write feedback. Only the people described in section 5 see it |
+| Texts you check with AI — if you are signed in and press "Check with AI" on a writing task: the text you wrote (up to 4,000 characters), as it was when you pressed it | You, in the writing task | So you get automatic feedback on it (section 12). Only you see it |
 | Messages — if you write to a teacher you have linked to: what you write and, if you choose, a frozen copy of an exercise and your answer to it | You, in the messages page or the "Ask the teacher" link on an exercise | So you can ask your teacher a question about the content or a task. Only you and that teacher see it |
 | Notebook notes — if you save any: a phrase and, if you add one, a note, with the date and, if you saved it from a lesson, the course and lesson | You, in the notebook or a lesson | To keep what you want to remember. Only you see them, and they are never shown to a teacher or a course author |
 | Invite contact label — an author's note of a name and a contact (email or @telegram) for someone they invite to a course | The course author, not you | To send you the invite. Only the course author sees it |
@@ -150,6 +159,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | The author's written feedback on a voice task, and a final comment — if you join a cohort course | So you can read it under your recording |
 | Feedback on a written answer — what the author or teacher writes about it, who wrote it, and when; you see it only once they publish it | So you can read it under your answer |
 | Voice transcripts and AI feedback — for a voice recording you send: a text transcript of what you said (including filler words and false starts), the automatic feedback made from it, which instruction version and AI model made it, and a count of how many recordings of each task you have sent | To show you the feedback, to compare your first and last recording, and to keep the limits on how many recordings get feedback |
+| AI feedback on a written text — for a text you check: the automatic feedback made from it, which instruction version and AI model made it, and when | To show you the feedback, and to keep the limit of one check per writing task and the daily limit |
 | Notebook, copied from AI feedback — the phrases from the lesson that you said in a recording, with your own words around them; one correction per recording (what you said, a better way to say it, and why); and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
 | Course imports — for each import: its status, the plan and the lessons the AI wrote, a report of what it changed or flagged, how many tokens each AI call used and which model and instruction version made them, and the reason if it failed | To show you its progress and the report, to apply the limits on how many imports you can start, and so we can fix problems |
 
@@ -209,7 +219,8 @@ uploaded to your account and then cleared from the browser. A writing task also 
 a reload does not lose it. If the task sends answers to a teacher, that draft is removed
 when you press Send and it succeeds. If the task is for practice only, or you are not signed
 in, or no teacher or course author is set to receive your answer, the text stays on your device,
-is never uploaded and is not read by anyone; you can clear it by clearing your browser's site data.
+is never uploaded and is not read by anyone, unless you are signed in and press "Check with AI"
+(section 5); you can clear it by clearing your browser's site data.
 
 When you sign up by email, those scores and listens are also held briefly on our server, so they
 reach your account even if you open the confirmation link on a different device or
@@ -247,6 +258,7 @@ name, feedback or notebook notes, or into a file you import.
 | Storing the answers you give while signed in, so they can be shown back to you and a lesson can resume | **Contract** (Art. 6(1)(b)) — saving your answers and scores as part of your progress is part of the Service, as Terms section 4 describes. Where a reader holds that this goes beyond what the contract needs, **legitimate interests** (Art. 6(1)(f)) — giving you your answers back. You can object (section 8) |
 | Keeping your notebook: copying phrases, corrections and summaries from your AI feedback, and storing the notes you write | **Contract** (Art. 6(1)(b)) — the notebook is part of the Service you get when you are signed in |
 | Sending a written answer when you press Send on a writing task, so the course author (in a cohort course you joined) or your teacher (if you are linked to one who edits the course or assigned the lesson) can read it and write feedback | **Contract** (Art. 6(1)(b)) — in a cohort course, the written feedback the course promises; for a linked teacher, the teacher relationship you asked for by linking (the next row). It is a feature you start yourself by pressing Send; nothing is sent while you type, and a practice answer is never sent |
+| Sending a text you wrote in a writing task to an AI provider, and showing you the feedback, when you press "Check with AI" | **Contract** (Art. 6(1)(b)) — feedback on writing is a feature of the Service that you start yourself by pressing the button; nothing is sent while you type |
 | A teacher you have linked to seeing your answers, your scores and part of your notebook (section 5), writing to you, grouping you and assigning you homework | **Contract** (Art. 6(1)(b)) — the teacher relationship you asked for by linking, after the app has told you what the teacher will see. We considered consent and did not choose it: a link made by claiming a run invite is a step to join a course you have chosen, so consent to it would not be freely given. You can leave a link at any time whatever the basis (section 5) |
 | The calendar feed, if you turn it on | **Contract** (Art. 6(1)(b)) — a feature of the Service that you switch on yourself; turning it off, or replacing the address, stops it |
 | Messaging you in Telegram about a course you joined, if you turn reminders on | **Contract** (Art. 6(1)(b)) — a feature of the Service that you switch on yourself by pressing Start in our bot; you turn it off with the button in the app, with /stop in the bot, or by blocking the bot |
@@ -294,7 +306,9 @@ Storing your answers does not depend on a link: we store them for every signed-i
 - in a cohort course you joined, to the authors of the course: anyone who can edit it;
 - otherwise, if you are linked to a teacher who edits the course or assigned you the lesson, to the teachers for whom that is true. Nobody else is sent it. You are told on the task where your answer will go.
 
-A reader sees the text, who sent it and when. You can edit it and send it again until feedback on it is published; we keep only the latest text, and after feedback is published the answer can no longer be changed. A feedback draft is not visible to you until it is published. Access is decided each time someone opens the answer: when a link ends, or the homework that made the lesson readable is deleted, that teacher stops seeing it at once. In a cohort course the authors keep access after the run ends, and after your access to the course is ended (for example after a refund), for as long as the answer exists. An answer you did not send, a practice task, and any task you open without being signed in, never reach us: the text stays on your device. No provider in the [subprocessors](./subprocessors.md) receives a written answer other than the ones that host the Service. We access written answers only to run the Service.
+A reader sees the text, who sent it and when. You can edit it and send it again until feedback on it is published; we keep only the latest text, and after feedback is published the answer can no longer be changed. A feedback draft is not visible to you until it is published. Access is decided each time someone opens the answer: when a link ends, or the homework that made the lesson readable is deleted, that teacher stops seeing it at once. In a cohort course the authors keep access after the run ends, and after your access to the course is ended (for example after a refund), for as long as the answer exists. An answer you did not send, a practice task, and any task you open without being signed in, never reach us, unless you press "Check with AI" (below): the text stays on your device. No provider in the [subprocessors](./subprocessors.md) receives a written answer you send other than the ones that host the Service. We access written answers only to run the Service.
+
+**AI check on writing.** If you are signed in and press "Check with AI" on a writing task, practice or not, we store the text as it is at that moment, and **Anthropic**, listed in the [subprocessors](./subprocessors.md), receives it with the task, the course's level, the lesson's title and description, the expressions the lesson practises, and our instruction, and returns the feedback. It does not receive your name, email or account details. Only you see the text you checked and its feedback: not the course author and not a teacher, even when you also send the answer to them. Anthropic acts as our processor, does not train on what we send (section 12), and section 7 says how long it keeps it. Please do not write anything you would not want read by a machine, such as health details or other people's personal data. If you are not signed in, the button is not offered and nothing is sent.
 
 **Your notebook.** You see all of it. A teacher you have linked to may see part of it, as described above; nobody else does. A course author who is not a teacher you linked to does not see your notebook, although the author of a course does see the AI feedback that entries from that course are copied from, for as long as that feedback is kept (see "Voice recordings" below). No provider in the [subprocessors](./subprocessors.md) receives your notebook other than the ones that host the Service. We access it only to run the Service.
 
@@ -403,6 +417,7 @@ Contractual Clauses in its data processing addendum.
 | Import records (status, plan, drafted lessons, report, token counts) | Until you delete your account; then **deleted outright**. Deleting the course does not delete them. The draft course itself is course content and is kept for as long as the course is |
 | What Anthropic keeps of an import | A PDF stays in Anthropic's file storage until we delete it, which we do when the import ends (above). Anthropic's retention policy treats that storage as under our control rather than under its 30-day deletion; its documentation says a deleted file may still be used by a request running at that moment, and is then deleted under its data retention policy. Everything else an import sends, including the text of a Word, Markdown or text file, and Claude's answers: Anthropic's published policy is to delete inputs and outputs within 30 days of receipt or generation, and to keep them for up to 2 years if a request is flagged as a violation of its usage policy |
 | The author's written feedback and final comment | Until you close your account; then **deleted outright** |
+| Texts you checked with AI, and the AI feedback on them | Until you close your account; then **deleted outright**. Anthropic: its published policy is to delete inputs and outputs within 30 days of receipt, and to keep them for up to 2 years if a request is flagged as a violation of its usage policy |
 | Written answers you sent, and the feedback on them | Until you close your account; then **deleted outright**. Ending a teacher link stops that teacher reading them (section 5) but does not delete them. The end of a run changes nothing: the course authors keep access. A text you did not send is only on your device, until you clear it |
 | Invite contact labels | Once you claim the invite, kept with your enrolment and deleted when you delete your account. A label never claimed is deleted 30 days after the invite expires or is revoked |
 | Cohort enrolments | Until you close your account; then **deleted outright** |
@@ -427,7 +442,7 @@ Under the GDPR / UK GDPR you have the right to:
   file of your profile, results, achievements, group memberships, duel history,
   English lesson practice attempts with the answers you gave, the course and channel you signed up from, your teacher links, your conversations with teachers, the names of any private groups a teacher has put you in, the homework assigned to you, whether you have a calendar feed (never its token), your Telegram reminders link (chat id, language, time zone and dates), the
   lessons you opened, the audio clips you listened to, your cohort enrolments, any free access we gave you with our note about it, your Telegram identity, and the author's
-  written feedback and final comment, and the written answers you sent with the feedback published on them, and your notebook (the
+  written feedback and final comment, and the written answers you sent with the feedback published on them, the texts you checked with AI with their feedback, and your notebook (the
   entries copied from AI feedback, the summaries and your own notes). The export includes a copy of your voice
   recordings with their transcripts and AI feedback, and an invite contact label is included once you have claimed it.
 - **Rectify** inaccurate data — Settings › Account.
@@ -453,7 +468,7 @@ When you delete your account we, immediately and irreversibly:
 - erase your English lesson practice attempts and the answers stored with them outright — see the contrast below;
 - end your teacher links, delete your conversations with teachers in full (both sides, with anything attached), take you out of their groups and homework, and delete your calendar feed token and your Telegram reminders link;
 - erase the record of which course and channel you signed up from;
-- erase your voice recordings with their transcripts and AI feedback, your whole notebook (copied entries, summaries and your own notes), the written answers you sent and the feedback on them, the author's written feedback and final comment, your
+- erase your voice recordings with their transcripts and AI feedback, your whole notebook (copied entries, summaries and your own notes), the written answers you sent and the feedback on them, the texts you checked with AI and their feedback, the author's written feedback and final comment, your
   cohort enrolments, any free access and the note about it, your lesson opens and listens, the invite contact label kept with your
   enrolment, and your Telegram identity;
 - delete your course imports with the plan, lessons and report they stored, and any copy
@@ -497,7 +512,7 @@ If you are under 18, a parent or guardian should be aware of your use of the Ser
 
 ## 12. AI systems
 
-We use AI systems in three places. None of them makes a decision about you.
+We use AI systems in four places. None of them makes a decision about you.
 
 **Quiz questions.** Some questions in the library are drafted with the help of an AI system
 and then reviewed. **No personal data of yours is sent to that system** — it receives only
@@ -524,11 +539,19 @@ read it and hide feedback that is wrong; you then see that it was withdrawn and 
 again. We limit how many recordings of one task get feedback and how many a learner gets in
 a day.
 
+**Feedback on a written text.** When you are signed in and press "Check with AI" on a writing
+task, a language model (**Anthropic's Claude**) reads your text and returns feedback: whether it
+answers the task, what worked, its errors with one main error, which of the lesson's expressions
+you used, an improved version of your text, and a goal for next time. It is labelled **"AI
+feedback"** and can be wrong. It is not a grade, it is not part of your lesson score, and it does
+not decide whether you complete a lesson or a course. Each writing task gets one check, and we
+limit how many checks a learner gets in a day.
+
 **Why this is not an "automated decision" under Art. 22 GDPR.** Art. 22 covers a decision
 based solely on automated processing that has legal or similarly significant effects on
-you. This feedback decides nothing: it grants or refuses no access, no certificate, no
+you. Neither kind of feedback decides anything: it grants or refuses no access, no certificate, no
 price and no mark, and nothing in the Service changes for you whatever it says. It is
-advice for your own study, which you can ignore or replace by recording again.
+advice for your own study, which you can ignore, or replace by recording again.
 
 **Drafting a course from your file.** If you are an author with the import permission, a
 language model (**Anthropic's Claude**) reads the file you import and drafts a course from
@@ -537,16 +560,17 @@ course in your Studio that you read and edit before you publish it, and the impo
 report of what it changed or could not do. It uses nothing about learners from the
 Service and decides nothing about anyone.
 
-**Training.** We do not use your recordings, transcripts, feedback or imported files to train any model,
+**Training.** We do not use your recordings, transcripts, texts, feedback or imported files to train any model,
 and no provider uses them for training. Anthropic's Commercial Terms say it may not
 train models on customer content from its services. AssemblyAI's documentation says it does
 not use files sent to its European servers for training, and we send every recording there.
 
-**Written answers.** A written answer you send is not sent to any AI system, and nothing
-analyses it automatically: it is read by people, as section 5 describes.
+**Written answers.** A written answer you send to a course author or a teacher is read by
+people, as section 5 describes. It reaches an AI system only if you also press "Check with AI",
+and then only as the text described above.
 
-**Anonymous visitors** are not affected: without an account a recording stays on your
-device.
+**Anonymous visitors** are not affected: without an account a recording or a text stays on
+your device.
 
 ## 13. Changes to this policy
 
@@ -566,7 +590,8 @@ part of it a teacher you have linked to may see (sections 3 to 5 and 7 to 9). Ve
 keeps, with each correction copied to the notebook, why it was a mistake (sections 3 and 5).
 Version 1.15 added free access that we may give you, and the note we may keep about it
 (sections 3, 4 and 7 to 9). Version 1.16 added which audio clips you listened to in a lesson,
-which now count towards finishing it (sections 3, 4 and 7 to 9).
+which now count towards finishing it (sections 3, 4 and 7 to 9). Version 1.17 added AI feedback
+on a text you write in a writing task, when you ask for it (sections 3 to 5, 7 to 9 and 12).
 
 ---
 

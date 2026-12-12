@@ -314,9 +314,13 @@ block kind beside theory and practice.
   The author ticks whether answers go to a teacher. If ticked, a cohort enrolee's answer goes to
   the course's authors, and a student linked to a teacher who edits the course or assigned the
   lesson sends it to that teacher, who writes feedback; the answer locks once it is published.
-  Everyone else practises, and the draft stays in the browser. A writing task is not
-  `free_text`. An AI check on writing, by the learner's subscription, is planned but not
-  designed (0225 Decision 13).
+  Everyone else practises, and the draft stays in the browser until they ask for the AI check.
+  A writing task is not `free_text`.
+- **AI check on writing (owner, 2026-12-12, docs/decisions/0313):** a signed-in learner gets one
+  AI check per writing task, practice or ticked, behind `WRITING_ANALYSIS_MODE`: errors, a main
+  error, what worked, the lesson's expressions used, an improved version and a goal. Feedback,
+  never scored. While it is on, the player does not show the `self_check` example that follows a
+  writing task.
 
 Per-type scoring and normalisation are settled in `docs/decisions/0008`–`0015`. Read those before
 changing any scoring behaviour.
@@ -389,8 +393,9 @@ or taking a course out of the catalogue, closes the course for the holder.
 - **Spaced repetition and mistake-based review.** Not a capacity deferral: it doesn't fit. A
   course is ~1 hour of work finished in a week; SRS earns its keep only in long-term
   comprehensive learning. See "Product thesis".
-- LLM grading of free writing. (The AI voice analysis, 0156, is feedback and never scored; a
-  teacher's feedback on a writing task, 0225, is not grading either.)
+- LLM grading of free writing. (The AI voice analysis, 0156, and the AI check on writing, 0313,
+  are feedback and never scored; a teacher's feedback on a writing task, 0225, is not grading
+  either.)
 - XP, leaderboards or achievements for English courses.
 - Full interface translation.
 - Partial play of paid lessons.

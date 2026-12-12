@@ -5279,6 +5279,90 @@ export const CARDS = [
     ],
     notes: 'A Telegram ping when writing feedback is published is a separate proposal in 0225 (COH-011 knows voice and final only).',
   },
+  // Owner, 2026-12-12: an AI check on writing tasks instead of the model answer (docs/decisions/0313).
+  {
+    key: 'WRITE-006',
+    title: 'AI check on writing: decision, privacy policy 1.17 and subprocessors 1.10',
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3341,
+    dependsOn: ['WRITE-005'],
+    goal:
+      'Record the owner\'s decisions on an AI check for writing tasks (docs/decisions/0313) and revise the privacy policy and ' +
+      'the subprocessor list before anything stores or sends a checked text (0225 Decision 13, 0095).',
+    acceptance: [
+      'docs/decisions/0313 records who gets the check, one per task, every writing task, the hidden model answer, feedback not grading, the storage deviation from 0225 Decision 13, the switch and the Terms question. docs/handoff.md updated in the same commit.',
+      'privacy-policy.md 1.17 covers sections 3 to 5, 7 to 9 and 12 and its changes line; subprocessors.md 1.10 widens the Anthropic row. Both state what Anthropic receives, to be confirmed against lib/writing/analysis/request.ts when WRITE-008 is built.',
+    ],
+    notes: 'Material change (0095): published before migration 129 reaches hosted and before WRITING_ANALYSIS_MODE is on.',
+  },
+  {
+    key: 'WRITE-007',
+    title: 'AI check on writing: storage, allowance and caps (migration 129)',
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3342,
+    dependsOn: ['WRITE-006'],
+    goal:
+      'One writing_checks row per AI check: the exact text analysed, its status and result. SQL decides who may check, one ' +
+      'check per task (a failed one may be retried) and a daily cap (docs/decisions/0313 Decisions 1, 2 and 6).',
+    acceptance: [
+      'Print rule first (latest migration, latest delete_my_account body). Migration 129 creates writing_checks (body CHECK 1..4000 with a non-whitespace character; status pending|analysing|done|failed; a partial unique index on (user, lesson, block) where status is not failed), writing_ai_allowance(user), request_writing_check(lesson, block, body) returning JSONB, and service-role claim, finish and fail with a lease. RLS: the owner reads their own rows through a column grant that leaves out usage, failure and lease_until; no app-role writes. provider_usage_events.feature gains writing_analysis. delete_my_account re-emitted from its latest body, the diff printed.',
+      'request_writing_check refuses, each with its own code: not signed in, no allowance, a block that is not a writing task in the published version, a bad body, a lesson the caller cannot open (_lesson_access_at), already_checked, and the daily cap of 10 in a rolling 24 hours.',
+      'supabase/verify/129 under the full protocol with a positive control beside every denial; applied locally and re-applied once; every earlier verify script for a re-emitted function or touched table prints PASS. Hosted only through the gate, after WRITE-006 is published.',
+    ],
+  },
+  {
+    key: 'WRITE-008',
+    title: 'AI check on writing: the pipeline and its routes',
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3343,
+    dependsOn: ['WRITE-007'],
+    goal:
+      'A learner\'s check runs one Claude call in the route\'s after() and the card polls its status, following the voice ' +
+      'pipeline (docs/decisions/0313 Decisions 7 to 9).',
+    acceptance: [
+      'lib/writing/analysis: mode (WRITING_ANALYSIS_MODE, off unless on), the model-output and stored schemas, the user message (no personal data; the course level, the lesson, the task prompt, the expressions and the text), quote validation against the analysed text, a pure pipeline over injected deps that records usage on every paid call, failures included, and the status read. Each under vitest.',
+      'The voice wrapper\'s Claude call is shared with the schema passed in; the voice tests pass unchanged. Prompt prompts/writing-analysis/check-v1.md.',
+      'POST /api/writing/checks and GET /api/writing/checks/[id] (which restarts a stalled run). A real check on the local stack for an A2 and a B2 course, with its provider_usage_events row, is in the evidence.',
+    ],
+  },
+  {
+    key: 'WRITE-009',
+    title: 'AI check on writing: the account export',
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3344,
+    dependsOn: ['WRITE-007'],
+    goal: 'The account export includes the texts a learner checked with AI and their feedback (privacy policy 1.17, section 8).',
+    acceptance: [
+      'The export gains writing checks (the text, the course and lesson, the status, the feedback, the model and instruction version, the dates; never usage or failure detail), with a format version bump, under vitest.',
+      'Pushed only after migration 129 is applied to hosted: the export route fails as a whole on one failed read.',
+    ],
+  },
+  {
+    key: 'WRITE-010',
+    title: 'AI check on writing: the learner card, and the model answer hidden',
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3345,
+    dependsOn: ['WRITE-008'],
+    goal:
+      'A signed-in learner presses "Check with AI" on any writing task and gets the feedback on the card; a visitor is asked ' +
+      'to sign in; while the check is on, the self_check example after a writing task is not shown (docs/decisions/0313 ' +
+      'Decisions 3, 4 and 8).',
+    acceptance: [
+      'The card\'s states: the button (disabled while empty), checking, the result, failed with Try again, already checked (a reload shows the stored check), the daily cap, the visitor line with a sign-in link back to the lesson, and the check beside Send and the teacher\'s feedback on a ticked task. Component tests for each.',
+      'The hide rule is a pure function under vitest; the player applies it only while WRITING_ANALYSIS_MODE is on, in the lesson and the Studio preview.',
+      'Measured at 360px in every state (scrollWidth/innerWidth printed); npm run budget:local before and after on the lesson routes, within limits; a docs/ui-decisions.md entry with the index regenerated.',
+    ],
+  },
   // Owner, 2026-11-20 (author feedback): step 3 of the Studio authoring fixes, split out of the
   // ad hoc session that shipped the visible radio and optional explanations (docs/decisions/0230).
   {

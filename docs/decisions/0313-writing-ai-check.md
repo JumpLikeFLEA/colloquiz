@@ -1,0 +1,87 @@
+# 0313 — An AI check on writing tasks
+
+Status: decided 2026-12-12. Points 1–4 are the owner's answers in the planning session of that
+date; the rest were decided while planning and building. Builds 0225 Decision 13's hooks, with
+the deviations named below. Cards WRITE-006..WRITE-010.
+
+## Context
+
+A voice take gets an AI analysis at once (0156). A writing task gets nothing automatic: a
+practice task keeps the text in the browser, and a ticked task waits for a person (0225). Every
+one of the 66 writing tasks in `authored/courses/*.json` is a practice task followed by a
+`self_check` "Compare your text with an example." whose model answer is all the learner gets
+(counted with a node walk over `authored/courses/*.json`, 2026-12-12: `writing 66 followed by
+self_check 66`, every one with that prompt). The owner finds that unattractive and wants AI
+feedback instead.
+
+0225 Decision 13 reserved: a `writing_ai_allowance(user)` function, the result in a table that
+stores the text it analysed, the voice pipeline's shape (injected deps, versioned prompts, the
+usage ledger of 104, started in `after()`), and named two things to settle: uploading practice
+text needs a privacy revision, and the owner must frame the check as feedback, not grading.
+
+## Decisions
+
+1. **Who: every signed-in learner, on any course** (owner), as voice (0156 Decision 2–3). A
+   visitor sees a line asking them to sign in for AI feedback. `writing_ai_allowance(user)`
+   returns true for any signed-in profile; it is the one place a future plans table plugs in.
+   - Rejected: anonymous visitors too (an unauthenticated route that calls Claude invites a cost
+     flood, 0156 Decision 9); paid or cohort learners only.
+2. **One AI check per task per learner** (owner), as a voice exercise (0261, migration 114). A
+   failed check may be retried. A daily cap of 10 checks per learner over a rolling 24 hours,
+   voice's number (096), bounds a learner who works through many lessons in one day.
+   - Rejected: a few checks per task; unlimited within a daily cap.
+3. **Every writing task, practice or ticked** (owner). The check is its own button, independent
+   of Send: a learner on a ticked task may check first and then send. On a ticked task the AI
+   check sits on the card beside the teacher's feedback when that arrives.
+4. **The model answer goes** (owner): the lesson player does not render a `self_check` that
+   directly follows a writing task. No content changes; the data, Studio, the export and the
+   plain-text export still carry it. The rule follows the switch (Decision 7): while the check
+   is off, the example still shows, so a learner is never left with neither. A visitor loses
+   the example too; accepted by the owner.
+   - Rejected: new draft versions with the block removed (66 lessons to republish); a re-import
+     from the authored JSON (would overwrite Studio edits).
+5. **Feedback, not grading.** The check returns no score, no mark and no pass. handoff's
+   out-of-scope "LLM grading of free writing" stands; this is feedback on writing, framed as
+   0156 framed voice. Writing tasks stay outside the lesson score and completion (0225
+   Decision 6).
+6. **Storage: one `writing_checks` row per check, not keyed by `writing_submissions`**
+   (deviation from 0225 Decision 13, which keyed it by submission). A practice answer has no
+   submission row, and creating one would put it in front of a linked teacher's review
+   predicate. The row stores the exact text analysed (quotes are validated against it, and an
+   answer edited later does not break it). Retention: until the account is closed, as written
+   answers (0225 Decision 10). No 6-month purge: there is no audio.
+   - Not readable by a course author or a teacher yet. A Studio view is a follow-up card with
+     its own privacy line.
+7. **A switch, `WRITING_ANALYSIS_MODE`, `off` | `on`, default off.** Anything else is off. The
+   button and the hide rule both follow it, so the code can ship before the migration and the
+   privacy text are live.
+8. **What the learner gets**: whether the text answers the task, a short summary, what worked
+   (quoted), errors (quoted, with a correction, a category and an explanation) and one main
+   error, which lesson expressions they used, an improved version of their own text corrected
+   at their level (this is what replaces the model answer), and one goal. English, as the
+   voice feedback. The course level reaches the prompt the way it does for voice
+   (`analysisLevel`, 0262).
+9. **Model and call**: the voice wrapper's call (`beta.messages.parse`, structured output, the
+   server-side fallback, the error codes that carry `spent`) is shared, with the schema passed
+   in; voice keeps its own wrapper and tests. Default model `claude-sonnet-5-5`, overridable
+   with `WRITING_ANALYSIS_MODEL`. Usage goes to `provider_usage_events` as feature
+   `writing_analysis`.
+10. **Terms of Service unchanged.** Terms section 4 covers AI feedback on voice only. A Terms
+    bump needs a `current_terms_version()` migration (0095); the AI check is covered by the
+    privacy policy 1.17 and by the "AI feedback … can be wrong" label on the card. Owner to
+    decide whether Terms 1.4 follows.
+
+## Deploy order
+
+1. Privacy policy 1.17 and subprocessors 1.10 published (WRITE-006). A material change by 0095:
+   the in-app notice of Terms §10 goes out before the switch is turned on.
+2. Migration 129 through the hosted-apply gate (WRITE-007).
+3. The code pushed (WRITE-008..010), with the export (WRITE-009) in the same sitting as step 2.
+4. `WRITING_ANALYSIS_MODE=on` in Vercel (owner).
+
+## Revisit when
+
+- A plans or subscription decision exists: `writing_ai_allowance` reads it.
+- Learners ask to check again after fixing their text (Decision 2).
+- A teacher wants the AI check beside a sent answer in Studio (Decision 6).
+- The notebook should keep fixes from writing checks (its FKs are voice-only, migration 112).
