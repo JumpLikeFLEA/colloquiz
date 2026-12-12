@@ -13,14 +13,19 @@ import type { RawWritingCheck, Span, StoredWritingCheck } from "./schema";
  * - At most MAX_STRENGTHS strengths and MAX_ERRORS errors are kept, in the model's order;
  *   `mainError` is re-pointed after drops, and null when its error was dropped.
  * - An expression is kept only if it is one the lesson listed, once.
- * - A text the model judged `off_task` keeps no strengths, errors, expressions or improved version:
- *   an answer to another question earns no corrections (0262's rule for voice).
+ * - A text the model judged `off_task` keeps no strengths, errors, upgrades, expressions or improved
+ *   version: an answer to another question earns no corrections (0262's rule for voice).
+ * - Upgrades (check-v2, 0313 Decision 18) are kept only at B1 and B2 (a course with no level is
+ *   read as B1, as the instruction says), at most MAX_UPGRADES, and never where an error is: not
+ *   overlapping an error's words and not in a sentence that holds one. One whose better version
+ *   says the same words is dropped.
  * - Nothing is rewritten, escaped or stripped beyond trimming and length caps; the view renders
  *   text, never HTML.
  */
 
 export const MAX_STRENGTHS = 3;
 export const MAX_ERRORS = 6;
+export const MAX_UPGRADES = 2;
 /** The improved version is the learner's text corrected, so it may be a little longer than the 4,000 they wrote. */
 export const IMPROVED_MAX_LENGTH = 5000;
 
@@ -38,6 +43,17 @@ function clamp(text: string, max: number = TEXT_MAX_LENGTH): string {
 }
 
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** The sentence around a span: from after the previous . ! ? or line break to the next one. */
+export function sentenceAround(text: string, span: Span): Span {
+  let start = span.start;
+  while (start > 0 && !/[.!?\n]/.test(text[start - 1])) start--;
+  let end = span.end;
+  while (end < text.length && !/[.!?\n]/.test(text[end])) end++;
+  return { start, end: Math.min(text.length, end + 1) };
+}
+
+const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
 
 export function validateWritingCheck(raw: RawWritingCheck, ctx: WritingValidateContext): StoredWritingCheck {
   const offTask = raw.task_fit === "off_task";
@@ -79,6 +95,21 @@ export function validateWritingCheck(raw: RawWritingCheck, ctx: WritingValidateC
     expressions.push({ expression, quote: ctx.answer.slice(span.start, span.end), span });
   }
 
+  const upgrades: StoredWritingCheck["upgrades"] = [];
+  const upgradeSpans: Span[] = [];
+  const errorSentences = errorSpans.map((e) => sentenceAround(ctx.answer, e));
+  for (const u of offTask || ctx.level === "A2" ? [] : raw.upgrades) {
+    if (upgrades.length >= MAX_UPGRADES) break;
+    const span = findQuoteSpan(ctx.answer, u.quote, upgradeSpans);
+    const better = u.better.trim();
+    if (!span || !better || !u.note.trim()) continue;
+    const quote = ctx.answer.slice(span.start, span.end);
+    if (norm(better) === norm(quote)) continue;
+    if (errorSpans.some((e) => overlaps(e, span)) || errorSentences.some((s) => overlaps(s, span))) continue;
+    upgradeSpans.push(span);
+    upgrades.push({ quote, span, better: clamp(better), note: clamp(u.note) });
+  }
+
   return {
     v: 1,
     taskFit: raw.task_fit,
@@ -87,6 +118,7 @@ export function validateWritingCheck(raw: RawWritingCheck, ctx: WritingValidateC
     errors,
     mainError,
     expressions,
+    upgrades,
     improved: offTask ? "" : clamp(raw.improved, IMPROVED_MAX_LENGTH),
     goal: clamp(raw.goal),
     level: ctx.level,

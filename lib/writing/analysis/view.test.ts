@@ -47,6 +47,21 @@ describe("parseStoredWritingCheck", () => {
   });
 });
 
+describe("parseStoredWritingCheck — upgrades (check-v2)", () => {
+  it("reads a check-v1 result, which has no upgrades, as an empty list", () => {
+    expect(parseStoredWritingCheck(stored, body)!.upgrades).toEqual([]);
+  });
+
+  it("keeps an upgrade whose span cuts its quote, and drops one that does not or lacks a field", () => {
+    const upgrades = [
+      { quote: "I work as", better: "I'm", note: "You can also say this.", span: { start: 0, end: 9 } },
+      { quote: "I work as", better: "I'm", note: "Off by one.", span: { start: 1, end: 10 } },
+      { quote: "I work as", better: "", note: "No better.", span: { start: 0, end: 9 } },
+    ];
+    expect(parseStoredWritingCheck({ ...stored, upgrades }, body)!.upgrades).toEqual([upgrades[0]]);
+  });
+});
+
 describe("toCheckView and checkForBlock", () => {
   const row = (over: Record<string, unknown>) => ({ id: "c1", block_id: "w1", status: "done", body, result: stored, created_at: "2026-12-12T10:00:00Z", ...over });
 

@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-231 entries.
+232 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -240,3 +240,4 @@ behaves, find its entries here, then read each one in full in
 - Notebook rows use their width: `/my/notebook` Fixes, Phrases and To try (2026-12-11, ad hoc, owner, docs/decisions/0309)
 - Audio clips count toward done in the lesson (2026-12-11, PLAY-027, docs/decisions/0310, 0312)
 - Writing task: the AI check on the card, and the example after it hidden (2026-12-12, WRITE-010, docs/decisions/0313, migration 129 on the local stack only)
+- Writing check: upgrades, and the result in Russian at A2 (2026-12-12, ad hoc, owner, docs/decisions/0313 Decisions 16-19, check-v2)

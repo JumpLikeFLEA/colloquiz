@@ -318,9 +318,10 @@ block kind beside theory and practice.
   A writing task is not `free_text`.
 - **AI check on writing (owner, 2026-12-12, docs/decisions/0313):** a signed-in learner gets one
   AI check per writing task, practice or ticked, behind `WRITING_ANALYSIS_MODE`: errors, a main
-  error, what worked, the lesson's expressions used, an improved version and a goal. Feedback,
-  never scored. While it is on, the player does not show the `self_check` example that follows a
-  writing task.
+  error, what worked, the lesson's expressions used, an improved version, upgrades (B1 and B2) and
+  a goal. Spelling and punctuation are not listed as errors, though the improved version corrects
+  them; at A2 the feedback and its box are in Russian. Feedback, never scored. While it is on, the
+  player does not show the `self_check` example that follows a writing task.
 
 Per-type scoring and normalisation are settled in `docs/decisions/0008`–`0015`. Read those before
 changing any scoring behaviour.

@@ -20,6 +20,7 @@ const output: RawWritingCheck = {
   strengths: [],
   errors: [{ quote: "a engineer", correction: "an engineer", category: "grammar", explanation: "An." }],
   main_error: 0,
+  upgrades: [],
   expressions_used: [{ expression: "I work as", quote: "I work as" }],
   improved: "I work as an engineer.",
   goal: "Use an.",
@@ -78,7 +79,7 @@ describe("runWritingCheck (WRITE-008)", () => {
     expect(h.log).toEqual([]);
   });
 
-  it("claims, loads, calls once, records usage, validates and finishes with check-v1", async () => {
+  it("claims, loads, calls once, records usage, validates and finishes with check-v2", async () => {
     const h = harness();
     expect(await runWritingCheck("c1", h.deps)).toEqual({ kind: "done" });
     expect(h.log).toEqual(["claim 150", "load", "finish"]);
@@ -89,7 +90,7 @@ describe("runWritingCheck (WRITE-008)", () => {
     expect(h.events).toEqual([
       { provider: "anthropic", feature: "writing_analysis", model: "claude-sonnet-5-5", step: "check", tokens: { inputTokens: 10, outputTokens: 20, cacheWriteTokens: 0, cacheReadTokens: 5 }, audioSeconds: null, outcome: "ok" },
     ]);
-    expect(h.finished!.promptVersion).toBe("check-v1");
+    expect(h.finished!.promptVersion).toBe("check-v2");
     expect(h.finished!.result.errors[0]).toMatchObject({ quote: "a engineer", span: { start: 10, end: 20 } });
     expect(h.finished!.result.level).toBe("A2");
   });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { writingCopy } from "@/lib/alliengll/writingCopy";
+import { checkResultCopy, writingCopy } from "@/lib/alliengll/writingCopy";
 import { writingAnchorId } from "@/lib/writing/cardAnchor";
 import { normaliseWritingBody } from "@/lib/writing/answer";
 import { checkSignInHref, readCheckPost } from "@/lib/writing/analysis/cardRequest";
@@ -53,11 +53,11 @@ type Props = {
   fetchStatus?: CheckFetcher;
 };
 
-function Label() {
+function Label({ text }: { text: string }) {
   return (
     <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand-text">
       <Sparkles className="size-3.5" aria-hidden="true" />
-      {copy.label}
+      {text}
     </p>
   );
 }
@@ -165,13 +165,15 @@ function CheckView({
   retrying: boolean;
 }) {
   const { view, stalled } = useCheckStatus(checkId, initial, fetchStatus);
+  // Russian for a result checked at A2 (0313 Decision 17); English while there is no result.
+  const box = checkResultCopy(view?.status === "done" ? (view.result?.level ?? null) : null);
 
   let content;
   if (view?.status === "done" && view.result) {
     content = (
       <>
         <WritingCheckResult body={view.body} result={view.result} />
-        <p className="mt-4 border-t border-border pt-2 text-xs text-muted-foreground">{copy.disclaimer}</p>
+        <p className="mt-4 border-t border-border pt-2 text-xs text-muted-foreground">{box.disclaimer}</p>
       </>
     );
   } else if (view?.status === "failed" || view?.status === "done") {
@@ -199,8 +201,8 @@ function CheckView({
   }
 
   return (
-    <section className={BOX} aria-label={copy.label} data-testid="writing-check-view">
-      <Label />
+    <section className={BOX} aria-label={box.label} data-testid="writing-check-view">
+      <Label text={box.label} />
       <div role="status" aria-live="polite">
         {content}
       </div>

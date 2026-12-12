@@ -4355,3 +4355,21 @@ one of them is pointing there.
   beside Send at 360px (needs a cohort or linked route; a component test covers it), the stalled
   state, dark mode, a phone, a real provider's result. Do not load the check with `next/dynamic`
   without measuring a lesson route, and do not show the example while the check is on.
+- Writing check: upgrades, and the result in Russian at A2 (2026-12-12, ad hoc, owner,
+  docs/decisions/0313 Decisions 16-19, check-v2), EXTENDING the WRITE-010 entry above.
+  - "To sound more natural" (B1 and B2 only), after "Your text, corrected": one `bg-brand-subtle`
+    card per upgrade, the learner's words in quotes, an arrow, the better version in
+    `font-semibold text-brand-text`, then the note. No amber, no strike-through, and not marked in
+    "Your text", so an upgrade never reads as an error. Absent when there are none.
+  - A result checked at A2 draws its box in Russian: the pill "Отзыв ИИ", the headlines
+    ("Отличная работа!" / "Хорошее начало! Теперь доделай задание"), "Что исправить", "У тебя",
+    "Ещё исправления: N", "Твой текст", the key "исправить" / "хорошо", "Что получилось", "Твой
+    текст с исправлениями", "Фразы из урока в твоём тексте", "Цель на следующий текст" and the
+    disclaimer "Этот отзыв написал ИИ по твоему тексту. Он может ошибаться. Это не оценка." The
+    button and the states before a result stay English. Strings in `lib/alliengll/writingCopy.ts`
+    (`checkResultCopy`); the Russian wording awaits the partner's review.
+  Existing classes and tokens; no new colours. Measured with two real checks
+  (`scripts/writing-check-real-run.ts`, local stack, Edge, every disclosure open): A2 (Russian box)
+  and B1 (one upgrade) both `scrollWidth/innerWidth` 360/360. Not measured: 1280px, dark mode, a
+  phone, a B2 text, two upgrades. Do not mark an upgrade in the learner's text or draw it in amber,
+  and do not put the pre-result states in Russian without the level reaching the card.

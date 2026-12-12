@@ -35,6 +35,7 @@ describe("readCheckStatus", () => {
     errors: [{ quote: "I go", span: { start: 0, end: 4 }, correction: "I went", category: "grammar", explanation: "Past." }],
     mainError: 0,
     expressions: [],
+    upgrades: [],
     improved: "I went home.",
     goal: "Use the past.",
     level: "A2",

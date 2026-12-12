@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RawWritingCheck } from "./schema";
-import { IMPROVED_MAX_LENGTH, MAX_ERRORS, MAX_STRENGTHS, validateWritingCheck } from "./validate";
+import { IMPROVED_MAX_LENGTH, MAX_ERRORS, MAX_STRENGTHS, MAX_UPGRADES, sentenceAround, validateWritingCheck } from "./validate";
 
 const answer = "I work as a engineer. I am responsible for testing. I work as a engineer in Belgrade.";
 const ctx = { answer, expressionsListed: ["I'm responsible for", "I work as"], level: "B1" as const };
@@ -12,6 +12,7 @@ function raw(over: Partial<RawWritingCheck> = {}): RawWritingCheck {
     strengths: [{ quote: "responsible for testing", note: "Good phrase." }],
     errors: [{ quote: "as a engineer", correction: "as an engineer", category: "grammar", explanation: "An before a vowel sound." }],
     main_error: 0,
+    upgrades: [],
     expressions_used: [{ expression: "I work as", quote: "I work as" }],
     improved: "I work as an engineer. I am responsible for testing.",
     goal: "Use an before a vowel sound.",
@@ -111,5 +112,63 @@ describe("validateWritingCheck (WRITE-008)", () => {
     expect(out.summary.length).toBe(600);
     expect(out.summary.endsWith("…")).toBe(true);
     expect(out.improved.length).toBe(IMPROVED_MAX_LENGTH);
+  });
+});
+
+describe("validateWritingCheck — upgrades (check-v2, 0313 Decision 18)", () => {
+  const up = (quote: string, better = "better words", note = "You can also say this.") => ({ quote, better, note });
+
+  it("keeps an upgrade in a sentence with no error, with its offsets", () => {
+    const out = validateWritingCheck(raw({ upgrades: [up("responsible for testing", "in charge of testing")] }), ctx);
+    expect(out.upgrades).toEqual([
+      { quote: "responsible for testing", span: { start: 27, end: 50 }, better: "in charge of testing", note: "You can also say this." },
+    ]);
+  });
+
+  it("drops one that overlaps an error, or sits in a sentence that has an error", () => {
+    const out = validateWritingCheck(raw({ upgrades: [up("a engineer. I"), up("I work"), up("in Belgrade", "in the city of Belgrade")] }), ctx);
+    // "I work" is in the first sentence, which holds the error; the third sentence's error is not listed.
+    expect(out.upgrades.map((u) => u.quote)).toEqual(["in Belgrade"]);
+  });
+
+  it("is empty at A2 and for an off-task text, whatever the model sent", () => {
+    const upgrades = [up("responsible for testing")];
+    expect(validateWritingCheck(raw({ upgrades }), { ...ctx, level: "A2" }).upgrades).toEqual([]);
+    expect(validateWritingCheck(raw({ upgrades, task_fit: "off_task" }), ctx).upgrades).toEqual([]);
+  });
+
+  it("keeps them for a course with no level (read as B1) and at B2", () => {
+    const upgrades = [up("responsible for testing")];
+    expect(validateWritingCheck(raw({ upgrades }), { ...ctx, level: null }).upgrades).toHaveLength(1);
+    expect(validateWritingCheck(raw({ upgrades }), { ...ctx, level: "B2" }).upgrades).toHaveLength(1);
+  });
+
+  it("keeps at most MAX_UPGRADES, drops a missing quote, an empty note, and a better version that is the same words", () => {
+    const text = "We had fun. It was very good. I was very tired. We ate a lot.";
+    const c = { ...ctx, answer: text };
+    const out = validateWritingCheck(
+      raw({
+        errors: [],
+        main_error: null,
+        strengths: [],
+        expressions_used: [],
+        upgrades: [up("not in the text"), up("had fun", "Had  FUN"), up("very good", "great", " "), up("very good", "great"), up("very tired", "exhausted"), up("ate a lot", "ate loads")],
+      }),
+      c,
+    );
+    expect(MAX_UPGRADES).toBe(2);
+    expect(out.upgrades.map((u) => [u.quote, u.better])).toEqual([
+      ["very good", "great"],
+      ["very tired", "exhausted"],
+    ]);
+  });
+});
+
+describe("sentenceAround", () => {
+  it("runs from after the previous stop or line break to the next one", () => {
+    const t = "One two. Three four!\nFive six";
+    expect(t.slice(sentenceAround(t, { start: 9, end: 14 }).start, sentenceAround(t, { start: 9, end: 14 }).end)).toBe(" Three four!");
+    expect(sentenceAround(t, { start: 21, end: 25 })).toEqual({ start: 21, end: 29 });
+    expect(sentenceAround(t, { start: 0, end: 3 })).toEqual({ start: 0, end: 8 });
   });
 });

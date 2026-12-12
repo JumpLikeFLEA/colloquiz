@@ -94,6 +94,17 @@ export function parseStoredWritingCheck(raw: unknown, body: string): StoredWriti
     if (expression && quote && span) expressions.push({ expression, quote, span });
   }
 
+  // check-v2 (0313 Decision 18); a check-v1 result has none.
+  const upgrades: StoredWritingCheck["upgrades"] = [];
+  for (const x of arr(r.upgrades)) {
+    const o = obj(x);
+    const quote = str(o?.quote);
+    const better = str(o?.better);
+    const note = str(o?.note);
+    const span = quote === null ? null : spanOf(o?.span, body, quote);
+    if (quote && better && note && span) upgrades.push({ quote, better, note, span });
+  }
+
   return {
     v: 1,
     taskFit,
@@ -102,6 +113,7 @@ export function parseStoredWritingCheck(raw: unknown, body: string): StoredWriti
     errors,
     mainError,
     expressions,
+    upgrades,
     improved: str(r.improved) ?? "",
     goal: str(r.goal) ?? "",
     level: oneOf(ANALYSIS_LEVELS, r.level),

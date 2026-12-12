@@ -30,9 +30,10 @@ const RESULT: StoredWritingCheck = {
   ],
   mainError: 0,
   expressions: [{ expression: "with my friends", quote: "with my friends", span: at("with my friends") }],
+  upgrades: [],
   improved: "Yesterday I went to the seaside with my friends.",
   goal: "Use the past simple for yesterday.",
-  level: "A2",
+  level: "B1",
 };
 const view = (status: WritingCheckView["status"], result: StoredWritingCheck | null = null): WritingCheckView => ({
   id: "c1",
@@ -237,6 +238,42 @@ describe("WritingCheck — polling and the result", () => {
     expect(screen.queryByText("Nice work!")).toBeNull();
     expect(screen.queryByText("One thing to fix")).toBeNull();
     expect(document.querySelectorAll("mark")).toHaveLength(0);
+  });
+
+  it("draws upgrades as options after the corrected text, never marked in the learner's text (check-v2)", () => {
+    const withUpgrade = {
+      ...RESULT,
+      upgrades: [{ quote: "to the sea", span: at("to the sea"), better: "to the seaside", note: "To sound more natural, try this." }],
+    };
+    render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", withUpgrade)} text="" fetchStatus={vi.fn()} />);
+    const section = screen.getByTestId("writing-check-upgrades");
+    expect(section.textContent).toContain("To sound more natural");
+    expect(section.textContent).toContain("“to the seaside”");
+    expect(section.textContent).toContain("To sound more natural, try this.");
+    expect(section.querySelector("del")).toBeNull();
+    const improved = screen.getByText("Your text, corrected");
+    expect(improved.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Array.from(document.querySelectorAll("mark")).map((m) => m.textContent)).not.toContain("to the sea");
+  });
+
+  it("has no upgrades section when there are none", () => {
+    render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", RESULT)} text="" fetchStatus={vi.fn()} />);
+    expect(screen.queryByTestId("writing-check-upgrades")).toBeNull();
+  });
+
+  it("draws the box in Russian for a result checked at A2, and in English at B1 (0313 Decision 17)", () => {
+    const a2 = { ...RESULT, level: "A2" as const, upgrades: [] };
+    render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", a2)} text="" fetchStatus={vi.fn()} />);
+    expect(screen.getByRole("region", { name: "Отзыв ИИ" })).toBeTruthy();
+    for (const t of ["Отличная работа!", "Что исправить", "Твой текст", "Что получилось", "Твой текст с исправлениями", "Цель на следующий текст", "Ещё исправления: 1"]) {
+      expect(screen.getByText(t)).toBeTruthy();
+    }
+    expect(screen.getByText(/Это не оценка\./)).toBeTruthy();
+    expect(screen.queryByText("One thing to fix")).toBeNull();
+    cleanup();
+    render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", { ...RESULT, level: "B1" })} text="" fetchStatus={vi.fn()} />);
+    expect(screen.getByRole("region", { name: "AI feedback" })).toBeTruthy();
+    expect(screen.getByText("One thing to fix")).toBeTruthy();
   });
 
   it("shows a done check whose result does not read as a failure, with no retry", () => {

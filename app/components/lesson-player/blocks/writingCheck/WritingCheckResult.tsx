@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Check, Pencil, Target } from "lucide-react";
-import { writingCopy } from "@/lib/alliengll/writingCopy";
+import { checkResultCopy, type CheckResultCopy } from "@/lib/alliengll/writingCopy";
 import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { markRuns } from "@/lib/writing/analysis/marks";
 import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
@@ -11,14 +11,15 @@ import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
  * feedback's look (AnalysisResult, VOICE-023 / 0302) so the two read as one feature: a headline
  * over the summary, "One thing to fix" (the rest behind a disclosure), the learner's text with the
  * errors and strengths marked, what worked, the text corrected at their level (what replaces the
- * model answer, Decision 4), the lesson phrases used, and the goal.
+ * model answer, Decision 4), the upgrades (check-v2, B1 and B2 only: options, drawn in violet and
+ * never struck through or marked in the text, so they never read as errors), the lesson phrases
+ * used, and the goal. At A2 the headings are Russian, as the model's text is (Decision 17).
  *
  * Feedback, never a grade (Decision 5): no score, no count tiles, nothing coloured by how good it
  * is. Every string is a React text child; nothing here sets HTML. An off-task text gets one muted
  * card instead, as an off-task voice take does (0262 Decision 1): no praise, marks or fixes.
  */
 
-const copy = writingCopy.check;
 const SECTION_HEADING = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
 const CARD = "rounded-xl bg-muted px-3 py-2.5";
 const DISCLOSURE_SUMMARY =
@@ -29,6 +30,7 @@ const MARK_CLASS = {
 } as const;
 
 export function WritingCheckResult({ body, result: r }: { body: string; result: StoredWritingCheck }) {
+  const copy = checkResultCopy(r.level);
   if (r.taskFit === "off_task") {
     return (
       <div className="flex flex-col gap-4" data-testid="writing-check-off-task">
@@ -40,7 +42,7 @@ export function WritingCheckResult({ body, result: r }: { body: string; result: 
           <h4 className={SECTION_HEADING}>{copy.yourText}</h4>
           <p className="whitespace-pre-wrap break-words text-sm leading-7 text-foreground">{body}</p>
         </section>
-        {r.goal && <Goal text={r.goal} />}
+        {r.goal && <Goal text={r.goal} heading={copy.goalHeading} />}
       </div>
     );
   }
@@ -66,7 +68,7 @@ export function WritingCheckResult({ body, result: r }: { body: string; result: 
         </div>
       </div>
 
-      <Fix result={r} />
+      <Fix result={r} copy={copy} />
 
       <section className="flex flex-col gap-1.5">
         <h4 className={SECTION_HEADING}>{copy.yourText}</h4>
@@ -120,6 +122,23 @@ export function WritingCheckResult({ body, result: r }: { body: string; result: 
         </section>
       )}
 
+      {r.upgrades.length > 0 && (
+        <section className="flex flex-col gap-1.5" data-testid="writing-check-upgrades">
+          <h4 className={SECTION_HEADING}>{copy.upgradesHeading}</h4>
+          <ul className="flex flex-col gap-2">
+            {r.upgrades.map((u, i) => (
+              <li key={i} className="rounded-xl bg-brand-subtle px-3 py-2.5 text-sm">
+                <p className="break-words text-foreground">
+                  “{u.quote}” <ArrowRight className="inline size-3.5" aria-label={copy.to} />{" "}
+                  <span className="font-semibold text-brand-text">“{u.better}”</span>
+                </p>
+                <p className="mt-1 break-words text-foreground">{u.note}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {r.expressions.length > 0 && (
         <section className="flex flex-col gap-1.5">
           <h4 className={SECTION_HEADING}>{copy.phrasesHeading}</h4>
@@ -134,13 +153,13 @@ export function WritingCheckResult({ body, result: r }: { body: string; result: 
         </section>
       )}
 
-      {r.goal && <Goal text={r.goal} />}
+      {r.goal && <Goal text={r.goal} heading={copy.goalHeading} />}
     </div>
   );
 }
 
 /** "One thing to fix", with the other errors behind a disclosure; with no main error, all of them. */
-function Fix({ result: r }: { result: StoredWritingCheck }) {
+function Fix({ result: r, copy }: { result: StoredWritingCheck; copy: CheckResultCopy }) {
   const main = r.mainError !== null ? (r.errors[r.mainError] ?? null) : null;
   const others = main ? r.errors.filter((_, i) => i !== r.mainError) : r.errors;
   if (!main && others.length === 0) return null;
@@ -152,7 +171,7 @@ function Fix({ result: r }: { result: StoredWritingCheck }) {
         {others.map((e, i) => (
           <li key={i} className="rounded-xl bg-card px-3 py-2.5">
             <p className="break-words text-foreground">
-              “{e.quote}” <ArrowRight className="inline size-3.5" aria-label="to" /> “{e.correction}”
+              “{e.quote}” <ArrowRight className="inline size-3.5" aria-label={copy.to} /> “{e.correction}”
             </p>
             {e.explanation && <p className="mt-1 break-words text-muted-foreground">{e.explanation}</p>}
           </li>
@@ -186,10 +205,10 @@ function Fix({ result: r }: { result: StoredWritingCheck }) {
   );
 }
 
-function Goal({ text }: { text: string }) {
+function Goal({ text, heading }: { text: string; heading: string }) {
   return (
     <section className="flex flex-col gap-1.5 rounded-2xl bg-brand-subtle p-3">
-      <h4 className="text-xs font-semibold text-brand-text">{copy.goalHeading}</h4>
+      <h4 className="text-xs font-semibold text-brand-text">{heading}</h4>
       <div className="flex items-start gap-2">
         <Target className="mt-1 size-4 shrink-0 text-brand-text" aria-hidden="true" />
         <p className="min-w-0 break-words text-base font-semibold text-foreground">{text}</p>

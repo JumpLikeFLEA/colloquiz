@@ -20,7 +20,7 @@ export { ERROR_CATEGORIES, TASK_FITS, type TaskFit };
 export type ErrorCategory = (typeof ERROR_CATEGORIES)[number];
 
 /** The live instruction file: prompts/writing-analysis/check-<version>.md. */
-export const CHECK_INSTRUCTION_VERSION = "v1";
+export const CHECK_INSTRUCTION_VERSION = "v2";
 export const checkPromptVersion = (version: string = CHECK_INSTRUCTION_VERSION) => `check-${version}`;
 
 const Quote = z.string().describe("Copied character for character from <answer>");
@@ -39,6 +39,8 @@ export const WritingCheckOutputSchema = z.object({
     }),
   ),
   main_error: z.number().int().nullable(),
+  /** check-v2: B1 and B2 only, at most two (validate.ts enforces both). */
+  upgrades: z.array(z.object({ quote: Quote, better: z.string(), note: z.string() })),
   expressions_used: z.array(z.object({ expression: z.string(), quote: Quote })),
   improved: z.string(),
   goal: z.string(),
@@ -56,6 +58,9 @@ export type StoredWritingCheck = {
   /** An index into `errors`, or null. */
   mainError: number | null;
   expressions: { expression: string; quote: string; span: Span }[];
+  /** check-v2 (0313 Decision 18): a correct phrase that could sound more natural. Empty at A2, for
+   * an off-task text, and on a check-v1 result, which has no such field. */
+  upgrades: { quote: string; span: Span; better: string; note: string }[];
   /** The learner's text, minimally corrected; empty when the model gave none or the text is off task. */
   improved: string;
   goal: string;

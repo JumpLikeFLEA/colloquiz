@@ -101,6 +101,40 @@ text needs a privacy revision, and the owner must frame the check as feedback, n
     +280 B (measured, docs/ui-decisions.md WRITE-010 entry). The cost moves to lessons that have a
     writing task, which already load the card's chunk.
 
+## Changed after the first real checks (owner, 2026-12-12): check-v2
+
+16. **Spelling, punctuation and capital letters are not listed as errors** (owner): the courses
+    work on grammar, structure and words. The level rules lose their spelling clauses, `other` is
+    "anything else that is not spelling or punctuation", and the Never list names them, with one
+    exception: a misspelling that makes another real word and changes the meaning ("a big hose")
+    is listed as vocabulary. `improved` still corrects them silently (owner's answer, same day):
+    the corrected text has no typos, though the learner is not told about each one.
+17. **At A2 the feedback is in Russian** (owner): `summary`, strength notes, explanations and
+    `goal`; quotes, corrections, `improved`, `better` and expressions stay English. The result's
+    box follows (owner's answer): its label, headings and disclaimer are Russian for a result
+    stored with level A2 (`checkResultCopy`), an exception to 0080 Decision 5 inside that box. The
+    button and the states before a result stay English: the level is known only once the check is
+    done. The Russian must not assume the learner's gender (added after the first A2 run wrote «Ты
+    написала»; not yet confirmed by a second run). Wider than voice's first-v3, which puts only
+    the explanations in Russian and is not live.
+18. **Upgrades at B1 and B2** (owner's wording, prompt item 9): up to two correct but plain
+    phrases, each with a better version and a note phrased as an option. `validate.ts` enforces in
+    code what it can: none at A2 or off task, at most two, none overlapping an error or in a
+    sentence that has one, none that only repeats the words. `improved` never applies them; the
+    goal may build on one when there are no errors. Shown after the corrected text, in violet,
+    never struck through or marked in the learner's text. A stored check-v1 result reads as having
+    none. The stored shape stays `v: 1` with an added field, so no migration.
+19. **check-v2, not an edit of v1**: local checks already record check-v1. v2 was edited once more
+    (Decision 17's gender line) before any check-v2 row was kept: the run's rows were deleted and
+    the hosted table does not exist yet.
+
+First real checks (local stack, `scripts/writing-check-real-run.ts`, claude-sonnet-5-5, two calls,
+4,332 instruction tokens cached once): an A2 text got four errors in Russian, the typos ("wether",
+"i") unlisted but fixed in `improved`, "hose" listed as vocabulary, no upgrades; a B1 text got one
+error ("said me to"), "becuase" unlisted but fixed, and one upgrade in a sentence without an error
+("I was very tired" → "I was exhausted", the lesson's expression), not applied in `improved`.
+Observed, not fixed: the A2 `improved` left the last sentence without its full stop.
+
 ## Revisit when
 
 - A plans or subscription decision exists: `writing_ai_allowance` reads it.
