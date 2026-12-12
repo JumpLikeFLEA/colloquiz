@@ -10,7 +10,7 @@ export const EXPORT_ENDPOINT = "/api/account/export";
  * notice. Present in the file so an export can be identified long after it was
  * downloaded.
  */
-export const EXPORT_FORMAT_VERSION = 18;
+export const EXPORT_FORMAT_VERSION = 19;
 
 /** The sections a reader should expect, for the "what's in it" list in the UI. */
 export const EXPORT_CONTENTS = [
@@ -29,6 +29,7 @@ export const EXPORT_CONTENTS = [
   "Voice transcripts and AI feedback — the text of what you said in each recording and the automatic feedback made from it, including any feedback an author withdrew",
   "Notebook — the phrases you said, their fixes, the AI summaries and your own notes",
   "Written answers — each answer you sent for feedback, whether it went to a course's authors or to a teacher, and the published written feedback",
+  "Texts checked with AI — each text you pressed \"Check with AI\" on, as it was checked, with the automatic feedback made from it",
   "Final comments — the author's published closing comment for each course run you joined",
   "Teacher links — which teachers you linked to, when, how, and when and by whom each link ended",
   "Teacher groups — the names of the private groups a linked teacher has put you in",
@@ -150,6 +151,26 @@ export type WritingSubmissionRow = {
   /** Embedded `writing_feedback(body, published_at, updated_at)`. RLS returns a learner only
    * PUBLISHED feedback, so a draft never reaches the export. */
   writing_feedback: unknown;
+};
+
+/** WRITE-009 (migration 129, docs/decisions/0313): one AI check, read under the owner's RLS and
+ * column grant, so usage, failure detail and the lease never reach the export. */
+export type WritingCheckExportRow = {
+  id: string;
+  lesson_id: string;
+  block_id: string;
+  lesson_version_id: string;
+  body: string;
+  status: string;
+  result: unknown;
+  prompt_version: string | null;
+  model: string | null;
+  created_at: string;
+  finished_at: string | null;
+  /** Embedded `lessons(slug, title)`. */
+  lessons: unknown;
+  /** Embedded `courses(slug, title)`. */
+  courses: unknown;
 };
 
 export type FinalCommentRow = {
@@ -318,6 +339,8 @@ export type ExportSources = {
   voiceAudio: Readonly<Record<string, string>>;
   finalComments: FinalCommentRow[];
   writingSubmissions: WritingSubmissionRow[];
+  /** WRITE-009 (129): the reader's AI checks on writing tasks, failed ones too. */
+  writingChecks: WritingCheckExportRow[];
   teacherLinks: TeacherLinkRow[];
   teacherGroups: GroupMembershipRow[];
   conversations: ConversationExportRow[];
@@ -525,6 +548,12 @@ export function buildExportPayload(
     // reader's record needs, and a teacher's own data is not the reader's.
     written_answers: src.writingSubmissions.map(exportWrittenAnswer),
 
+    // WRITE-009 (docs/decisions/0313; privacy-policy.md section 8): every text this reader checked
+    // with AI, as it was checked, and the feedback made from it. A failed check carries its status
+    // and no feedback; the failure detail and the token usage are not the reader's record and are
+    // not readable under their session (129's column grant).
+    writing_checks: src.writingChecks.map(exportWritingCheck),
+
     // COH-008 (docs/decisions/0112): the author's final comment per run
     // enrolment, published only. RLS returns a learner only published rows,
     // but an editor of the course also reads drafts (061), so a learner who
@@ -672,6 +701,27 @@ function exportFinalComment(row: FinalCommentRow) {
     content: row.body ?? null,
     published_at: row.published_at,
     updated_at: row.updated_at,
+  };
+}
+
+function exportWritingCheck(row: WritingCheckExportRow) {
+  const lesson = firstEmbedded<{ slug?: string; title?: string }>(row.lessons);
+  const course = firstEmbedded<{ slug?: string; title?: string }>(row.courses);
+  return {
+    check_id: row.id,
+    course_slug: course?.slug ?? null,
+    course_title: course?.title ?? null,
+    lesson_slug: lesson?.slug ?? null,
+    lesson_title: lesson?.title ?? null,
+    block_id: row.block_id,
+    lesson_version_id: row.lesson_version_id,
+    text: row.body,
+    status: row.status,
+    feedback: row.status === "done" ? (row.result ?? null) : null,
+    prompt_version: row.prompt_version,
+    model: row.model,
+    checked_at: row.created_at,
+    finished_at: row.finished_at,
   };
 }
 

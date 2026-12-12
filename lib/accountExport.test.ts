@@ -31,6 +31,7 @@ const baseSources = {
   telegramLink: null,
   voiceAnalyses: [],
   writingSubmissions: [],
+  writingChecks: [],
 };
 
 describe("buildExportPayload — lesson_attempts (ANON-003)", () => {
@@ -490,7 +491,7 @@ describe("buildExportPayload — final_comments (COH-008)", () => {
   });
 
   it("is format version 18", () => {
-    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(18);
+    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(19);
   });
 });
 
@@ -881,5 +882,54 @@ describe("written_answers (WRITE-005)", () => {
     const leaky = { ...row, enrolment_id: "e-secret", teacher_id: "t-9" };
     const json = JSON.stringify(buildExportPayload({ ...baseSources, writingSubmissions: [leaky] }, []).written_answers);
     expect(json).not.toMatch(/teacher_id|t-9|e-secret|enrolment/);
+  });
+});
+
+describe("writing_checks (WRITE-009)", () => {
+  const row = {
+    id: "c1",
+    lesson_id: "l1",
+    block_id: "w1",
+    lesson_version_id: "v1",
+    body: "I work as a engineer.",
+    status: "done",
+    result: { v: 1, summary: "Clear." },
+    prompt_version: "check-v1",
+    model: "claude-sonnet-5-5",
+    created_at: "2026-12-12T10:00:00.000Z",
+    finished_at: "2026-12-12T10:00:10.000Z",
+    lessons: [{ slug: "jobs", title: "Jobs" }],
+    courses: { slug: "grandma", title: "Grandma" },
+  };
+
+  it("is an empty list for a reader with none", () => {
+    expect(buildExportPayload(baseSources, []).writing_checks).toEqual([]);
+  });
+
+  it("carries the text as checked, the feedback, and where it was", () => {
+    const [out] = buildExportPayload({ ...baseSources, writingChecks: [row] }, []).writing_checks;
+    expect(out).toEqual({
+      check_id: "c1",
+      course_slug: "grandma",
+      course_title: "Grandma",
+      lesson_slug: "jobs",
+      lesson_title: "Jobs",
+      block_id: "w1",
+      lesson_version_id: "v1",
+      text: "I work as a engineer.",
+      status: "done",
+      feedback: { v: 1, summary: "Clear." },
+      prompt_version: "check-v1",
+      model: "claude-sonnet-5-5",
+      checked_at: "2026-12-12T10:00:00.000Z",
+      finished_at: "2026-12-12T10:00:10.000Z",
+    });
+  });
+
+  it("gives a check that is not done no feedback, and never carries usage or failure detail", () => {
+    const leaky = { ...row, status: "failed", result: { v: 1 }, usage: { inputTokens: 9 }, failure: "llm_refusal" };
+    const [out] = buildExportPayload({ ...baseSources, writingChecks: [leaky] }, []).writing_checks;
+    expect(out.feedback).toBeNull();
+    expect(JSON.stringify(out)).not.toMatch(/usage|inputTokens|failure|llm_refusal/);
   });
 });

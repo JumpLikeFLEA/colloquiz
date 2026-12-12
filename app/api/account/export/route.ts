@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { authUserFrom } from "@/lib/auth";
 import { ACHIEVEMENTS } from "@/lib/achievements";
-import { buildExportPayload, exportFilename, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingSubmissionRow } from "@/lib/accountExport";
+import { buildExportPayload, exportFilename, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingCheckExportRow, type WritingSubmissionRow } from "@/lib/accountExport";
 import { VOICE_BUCKET } from "@/lib/voice/recording";
 import { readAccountExportSections } from "@/lib/accountExportReads";
 
@@ -72,7 +72,7 @@ export async function GET() {
     if (!sections.ok) {
       return NextResponse.json({ error: sections.message }, { status: 500 });
     }
-    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes } = sections;
+    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes } = sections;
 
     // my_notebook() always returns both lists; anything else is a failed section, not an empty one.
     const notebook = notebookRes.data as NotebookExport | null;
@@ -118,6 +118,7 @@ export async function GET() {
         voiceAudio,
         finalComments: finalCommentsRes.data ?? [],
         writingSubmissions: (writingRes.data ?? []) as unknown as WritingSubmissionRow[],
+        writingChecks: (writingChecksRes.data ?? []) as unknown as WritingCheckExportRow[],
         teacherLinks: teacherLinksRes.data ?? [],
         teacherGroups: teacherGroupsRes.data ?? [],
         conversations: conversationsRes.data ?? [],
