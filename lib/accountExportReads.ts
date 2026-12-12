@@ -88,10 +88,15 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
           .order("lesson_id", { ascending: true })
           .range(from, to),
       ),
+      // The FK hint is required: lesson_versions and lessons are joined both
+      // ways (lesson_versions.lesson_id, lessons.published_version_id; 041),
+      // and PostgREST refuses a bare `lessons(...)` there with PGRST201, which
+      // failed every export with a 500 (2026-12-12, docs/decisions/0311
+      // "Consequence"; e2e/studioLessonEditor.spec.ts).
       readAllPages((from, to) =>
         supabase
           .from("lesson_listens")
-          .select("lesson_version_id, block_id, first_listened_at, source, lesson_versions(lesson_id, lessons(slug, title, courses(slug, title)))")
+          .select("lesson_version_id, block_id, first_listened_at, source, lesson_versions(lesson_id, lessons!lesson_versions_lesson_id_fkey(slug, title, courses(slug, title)))")
           .eq("user_id", userId)
           .order("first_listened_at", { ascending: false })
           .order("lesson_version_id", { ascending: true })

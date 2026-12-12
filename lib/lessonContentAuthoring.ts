@@ -66,9 +66,14 @@ export type LessonVersionSummary = {
 export async function listLessonVersions(lessonId: string): Promise<LessonVersionSummary[]> {
   const supabase = await createClient();
 
+  // The FK hint is required: lesson_listens (migration 126) holds FKs to both
+  // lesson_versions and profiles inside its primary key, so PostgREST also
+  // sees a many-to-many path between them and refuses a bare `profiles(...)`
+  // with PGRST201, which took the Studio lesson editor down (2026-12-12,
+  // docs/decisions/0311 "Consequence"; e2e/studioLessonEditor.spec.ts).
   const { data, error } = await supabase
     .from("lesson_versions")
-    .select("id, created_at, source, profiles(display_name, full_name)")
+    .select("id, created_at, source, profiles!lesson_versions_created_by_fkey(display_name, full_name)")
     .eq("lesson_id", lessonId)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);

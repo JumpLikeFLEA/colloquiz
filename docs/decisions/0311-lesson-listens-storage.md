@@ -113,8 +113,40 @@ like 0101's observation again. The hypothesis is that two dynamic imports of the
 module running at the same time race; it is not verified. Production bundling does not
 depend on it.
 
+## Consequence (2026-12-12): two PostgREST embeds refused in production
+
+Reported by the owner: an author or an admin could not open a lesson in the Studio editor. The
+HAR of the failing request showed the breadcrumb rendered and the page segment threw (digest
+2726349548). Two embeds were refused with PGRST201 ("more than one relationship was found"),
+both measured on the local stack (PostgREST 14.5, 126 applied):
+
+- `lesson_versions?select=…,profiles(display_name, full_name)` (`listLessonVersions`, the
+  editor page and the versions route). PostgREST listed two paths:
+  `lesson_versions_created_by_fkey` and a many-to-many through `lesson_listens`. Because both of
+  `lesson_listens`' FKs (to `profiles` and to `lesson_versions`) sit inside its primary key,
+  PostgREST treats it as a junction table. This one is caused by 126.
+- `lesson_listens?select=…,lesson_versions(lesson_id, lessons(…))` (the export's listens read,
+  added by PROG-026). `lesson_versions` and `lessons` have been joined both ways since 041
+  (`lesson_versions.lesson_id`, `lessons.published_version_id`), so every account export
+  answered 500.
+
+Fix, code only: each embed names its FK (`profiles!lesson_versions_created_by_fkey`,
+`lessons!lesson_versions_lesson_id_fkey`), and the response shape is unchanged (probed with one
+seeded listen row, then deleted). The PK was not changed: a hint is PostgREST's own remedy,
+and a surrogate key would be a hosted schema change for no gain. Regression check:
+`e2e/studioLessonEditor.spec.ts`. Before the fix, against the local stack, the editor heading
+never rendered, the server logged the `lesson_versions`/`profiles` error, and the export
+returned 500 with the `lesson_versions`/`lessons` message. After the fix, the spec ran on a
+fresh production build in both phone engines: 6 passed.
+
+A sweep listed every table pair with more than one relationship (from `pg_constraint` on the
+local stack: 20 pairs, and only `lesson_versions ↔ profiles` is new) and grepped `lib/` and
+`app/` (quiz code excluded) for unhinted embeds on them. These two were the only ones.
+
 ## Revisit if
 
+- A new table holds FKs to two tables inside its primary key: PostgREST then reads it as a
+  junction, and every unhinted embed between those two tables fails (the consequence above).
 - A clip moves inside another block (a nested theory container): `_audio_block_ids` reads top
   level only.
 - The pending-claims cap is reached in practice (listens being dropped).

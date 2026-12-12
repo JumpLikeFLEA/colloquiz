@@ -80,7 +80,7 @@ export type LessonListenRow = {
   /** 'played' (measured by the player) or 'backfill' (written by migration
    * 127 for a lesson already complete, never a measured listen; 0310). */
   source: string;
-  /** Embedded `lesson_versions(lesson_id, lessons(slug, title, courses(slug, title)))`;
+  /** Embedded `lesson_versions(lesson_id, lessons!lesson_versions_lesson_id_fkey(slug, title, courses(slug, title)))`;
    * null once the version is no longer readable to the reader. */
   lesson_versions: unknown;
 };
