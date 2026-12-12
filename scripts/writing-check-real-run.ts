@@ -6,6 +6,8 @@
  *
  *   node scripts/memGuard.mjs npx tsx scripts/writing-check-real-run.ts
  *
+ * WRITING_REAL_RUN_LEVELS=A2 (comma-separated) runs only those cases: one call each.
+ *
  * Seeds one A2 and one B1 course, each with a lesson holding a writing task and a voice task whose
  * "Try to use" lines are the lesson's expressions. For each, in Edge at 360px: signs in a scratch
  * learner, types the text, presses "Check with AI", waits for the result, opens every disclosure,
@@ -22,6 +24,7 @@ const PORT = 4184;
 const NAME_SHIM = { content: "window.__name = function (f) { return f; };" };
 const PASSWORD = "write-real-local-pass";
 const SHOTS = process.env.WRITING_REAL_RUN_SHOTS ?? "";
+const LEVELS = (process.env.WRITING_REAL_RUN_LEVELS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 
 type Case = { level: "A2" | "B1"; task: string; expressions: string[]; text: string };
 const CASES: Case[] = [
@@ -129,7 +132,7 @@ async function main(): Promise<void> {
   const { origin, proc } = await startLocalServer(PORT, url);
   try {
     const browser = await chromium.launch({ channel: "msedge", headless: true });
-    for (const c of CASES) {
+    for (const c of CASES.filter((x) => LEVELS.length === 0 || LEVELS.includes(x.level))) {
       const s = await seed(admin, c);
       seeded.push(s);
       await runCase(browser, admin, origin, c, s, users);

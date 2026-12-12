@@ -115,7 +115,9 @@ text needs a privacy revision, and the owner must frame the check as feedback, n
     stored with level A2 (`checkResultCopy`), an exception to 0080 Decision 5 inside that box. The
     button and the states before a result stay English: the level is known only once the check is
     done. The Russian must not assume the learner's gender (added after the first A2 run wrote «Ты
-    написала»; not yet confirmed by a second run). Wider than voice's first-v3, which puts only
+    написала»; the second run had no gendered verb but hedged with «был(а)», now named too), and
+    English words inside it go in «» (the second run's explanations were cut off right before a
+    quoted English word: an assumption that a straight `"` closed the JSON string, not verified). Wider than voice's first-v3, which puts only
     the explanations in Russian and is not live.
 18. **Upgrades at B1 and B2** (owner's wording, prompt item 9): up to two correct but plain
     phrases, each with a better version and a note phrased as an option. `validate.ts` enforces in
@@ -133,7 +135,9 @@ First real checks (local stack, `scripts/writing-check-real-run.ts`, claude-sonn
 "i") unlisted but fixed in `improved`, "hose" listed as vocabulary, no upgrades; a B1 text got one
 error ("said me to"), "becuase" unlisted but fixed, and one upgrade in a sentence without an error
 ("I was very tired" → "I was exhausted", the lesson's expression), not applied in `improved`.
-Observed, not fixed: the A2 `improved` left the last sentence without its full stop.
+Observed, not fixed: the A2 `improved` left the last sentence without its full stop (the
+second run added it). Second A2 run, after the gender line: no gendered verbs, «был(а)» once,
+three of four explanations cut off before an English word ("…нужно прошедшее время:").
 
 ## Revisit when
 
