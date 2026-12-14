@@ -137,3 +137,59 @@ export function toRosterRow(r: Record<string, unknown>): RosterRow {
     voicesAnswered: num(r.voices_answered),
   };
 }
+
+/** One learner on the page: the person once, then each of their course rows
+ * (one per course, or per run of a course). docs/decisions/0314. */
+export type LearnerGroup = {
+  userId: string;
+  learnerEmail: string;
+  /** The first invite name across their rows, else the email (learnerLabel). */
+  label: string;
+  /** Distinct invite contacts across their rows, in row order. */
+  inviteeContacts: string[];
+  /** Per learner in SQL (one signup_acquisitions row), so the first non-null. */
+  acquisitionSource: AcquisitionSource | null;
+  acquisitionCourseTitle: string | null;
+  /** The latest of their rows' last activity. */
+  lastActivityAt: string | null;
+  rows: RosterRow[];
+};
+
+/** Rows → one group per learner. Keeps the rows' order: learner_roster()
+ * sorts by last activity, newest first, so a learner sits where their most
+ * recent row was, and their own rows keep the SQL order. Apply after
+ * scopeRoster, so a filter narrows the lines inside each group. */
+export function groupRosterByLearner(rows: readonly RosterRow[]): LearnerGroup[] {
+  const groups = new Map<string, LearnerGroup>();
+  const inviteeName = new Map<string, string>();
+  for (const r of rows) {
+    let g = groups.get(r.userId);
+    if (!g) {
+      g = {
+        userId: r.userId,
+        learnerEmail: r.learnerEmail,
+        label: r.learnerEmail,
+        inviteeContacts: [],
+        acquisitionSource: null,
+        acquisitionCourseTitle: null,
+        lastActivityAt: null,
+        rows: [],
+      };
+      groups.set(r.userId, g);
+    }
+    g.rows.push(r);
+    const name = r.inviteeName?.trim();
+    if (name && !inviteeName.has(r.userId)) inviteeName.set(r.userId, name);
+    const contact = r.inviteeContact?.trim();
+    if (contact && !g.inviteeContacts.includes(contact)) g.inviteeContacts.push(contact);
+    if (!g.acquisitionSource && r.acquisitionSource) {
+      g.acquisitionSource = r.acquisitionSource;
+      g.acquisitionCourseTitle = r.acquisitionCourseTitle;
+    }
+    if (r.lastActivityAt && (!g.lastActivityAt || Date.parse(r.lastActivityAt) > Date.parse(g.lastActivityAt))) {
+      g.lastActivityAt = r.lastActivityAt;
+    }
+  }
+  for (const g of groups.values()) g.label = inviteeName.get(g.userId) ?? g.learnerEmail;
+  return [...groups.values()];
+}

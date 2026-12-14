@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   countLearners,
+  groupRosterByLearner,
   learnerFiltersQuery,
   parseLearnerFilters,
   rosterFilterOptions,
@@ -173,5 +174,54 @@ describe("toRosterRow", () => {
       lessonsCompleted: 2,
       voicesAnswered: 0,
     });
+  });
+});
+
+describe("groupRosterByLearner", () => {
+  it("puts a learner's courses and runs in one group, in row order", () => {
+    const rows = [
+      row({ userId: "u1", courseId: A, runId: RUN_A1, lastActivityAt: "2026-10-10T10:00:00Z" }),
+      row({ userId: "u2", lastActivityAt: "2026-10-09T10:00:00Z" }),
+      row({ userId: "u1", courseId: A, runId: RUN_A2, lastActivityAt: "2026-10-08T10:00:00Z" }),
+      row({ userId: "u1", courseId: B, courseTitle: "Course B", lastActivityAt: null }),
+    ];
+    const groups = groupRosterByLearner(rows);
+    expect(groups.map((g) => g.userId)).toEqual(["u1", "u2"]);
+    expect(groups[0].rows.map((r) => [r.courseId, r.runId])).toEqual([
+      [A, RUN_A1],
+      [A, RUN_A2],
+      [B, null],
+    ]);
+    expect(groups[1].rows).toHaveLength(1);
+    expect(groups.length).toBe(countLearners(rows));
+  });
+
+  it("takes the label from any row's invite name, else the email", () => {
+    const groups = groupRosterByLearner([
+      row({ userId: "u1", learnerEmail: "a@example.test" }),
+      row({ userId: "u1", courseId: B, inviteeName: "  Anna  ", inviteeContact: "@anna" }),
+      row({ userId: "u1", courseId: B, runId: RUN_B, inviteeName: "Later", inviteeContact: "@anna" }),
+      row({ userId: "u2", learnerEmail: "b@example.test" }),
+    ]);
+    expect(groups[0].label).toBe("Anna");
+    expect(groups[0].inviteeContacts).toEqual(["@anna"]);
+    expect(groups[1].label).toBe("b@example.test");
+    expect(groups[1].inviteeContacts).toEqual([]);
+  });
+
+  it("keeps the latest activity and the first recorded acquisition", () => {
+    const [g] = groupRosterByLearner([
+      row({ lastActivityAt: null }),
+      row({ courseId: B, lastActivityAt: "2026-10-08T10:00:00Z", acquisitionSource: "telegram", acquisitionCourseTitle: "Course B" }),
+      row({ runId: RUN_A1, lastActivityAt: "2026-10-12T10:00:00Z" }),
+    ]);
+    expect(g.lastActivityAt).toBe("2026-10-12T10:00:00Z");
+    expect(g.acquisitionSource).toBe("telegram");
+    expect(g.acquisitionCourseTitle).toBe("Course B");
+  });
+
+  it("leaves activity null when no row has any, and returns [] for no rows", () => {
+    expect(groupRosterByLearner([row({})])[0].lastActivityAt).toBeNull();
+    expect(groupRosterByLearner([])).toEqual([]);
   });
 });

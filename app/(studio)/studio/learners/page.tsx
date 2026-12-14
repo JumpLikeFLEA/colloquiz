@@ -4,6 +4,7 @@ import { canEnterStudio, getCourseAccess } from "@/lib/courseAccess";
 import { createClient } from "@/lib/supabase/server";
 import {
   countLearners,
+  groupRosterByLearner,
   parseLearnerFilters,
   rosterFilterOptions,
   scopeRoster,
@@ -63,6 +64,7 @@ export default async function LearnersPage({
   const options = rosterFilterOptions(allRows, filters.course);
   const rows = scopeRoster(allRows, filters, groupMembers);
   const people = countLearners(rows);
+  const learners = groupRosterByLearner(rows);
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -107,12 +109,8 @@ export default async function LearnersPage({
             </div>
           ) : (
             <div className="space-y-3">
-              {rows.map((row) => (
-                <LearnerCard
-                  key={`${row.courseId}:${row.userId}:${row.enrolmentId ?? "none"}`}
-                  row={row}
-                  linked={linkedIds.has(row.userId)}
-                />
+              {learners.map((learner) => (
+                <LearnerCard key={learner.userId} learner={learner} linked={linkedIds.has(learner.userId)} />
               ))}
             </div>
           )}

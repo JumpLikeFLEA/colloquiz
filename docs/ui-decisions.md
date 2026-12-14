@@ -4373,3 +4373,18 @@ one of them is pointing there.
   and B1 (one upgrade) both `scrollWidth/innerWidth` 360/360. Not measured: 1280px, dark mode, a
   phone, a B2 text, two upgrades. Do not mark an upgrade in the learner's text or draw it in amber,
   and do not put the pre-result states in Russian without the level reaching the card.
+- Studio learners: one card per person (2026-12-14, ad hoc, owner, docs/decisions/0314 Decision 1),
+  SUPERSEDING the 0116 entry's "one card per learner × course × enrolment" (its filters, count,
+  fields and privacy limits stand). `/studio/learners` draws one `rounded-2xl border bg-card` card
+  per learner: the label linked to their page, the Linked pill, email · invite contacts, then
+  "Came from: … · Last active: …" on one muted line. Under it, one line per course (and per run),
+  each over a `border-t`: the course title, " · run" (or "Not in a run") muted, the Basic /
+  Extended and Revoked pills inline, then a muted `text-xs` line "Opened N of M · Completed N of M
+  · Recordings N sent, N answered", each stat `whitespace-nowrap` so a number never leaves its
+  label (no Recordings without an enrolment, where it was "—"). The `dl` grid is gone. Existing
+  classes and tokens; no new colours. Measured at 360px (local stack, the PLAY-006 editor also
+  editing the COH-005 fixture; one learner in two courses and two runs of one, one in one run):
+  `scrollWidth/innerWidth` 360/360 on all courses, filtered to COH-005, and a filter that matches
+  nobody; 1280/1280 on all courses. Not measured: dark mode, a phone, a learner with an invite
+  name, a revoked enrolment. Do not repeat a person's header per course: that is what made the
+  page long.
