@@ -92,7 +92,8 @@ Version 1.18 · Last updated 2026-12-14
 > learner's alone. Sections 3.1, 4, 5, 12 and 13. Section 13 says a change that "materially
 > affects your rights" is announced in the app or by email before it takes effect: whether a new
 > reader of future checks is such a change, and whether the "Check with AI" button should say who
-> reads the result, is the owner's call before publishing. New wording, pending owner review.
+> reads the result, was the owner's call before publishing. Approved by the owner 2026-12-14
+> ("publish the privacy and apply migration"), with no in-app notice and the button unchanged.
 
 ---
 

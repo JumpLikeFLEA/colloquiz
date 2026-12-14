@@ -66,3 +66,33 @@ Reviews gets four tabs. No board card.
 - A linked teacher needs the check beside a sent answer (the written-answers rule).
 - An author asks to hide a wrong check from the learner.
 - The roster grows past what one unpaged page holds (paging, or collapsing course lines).
+
+## Migration 130 on hosted (2026-12-14, owner: "publish the privacy and apply migration")
+
+Privacy policy 1.18 approved by the owner the same day (the 0313 precedent: approval in the
+record, the /privacy page updates on the owner's push); no in-app notice, and the "Check with AI"
+button unchanged. Through the hosted-apply gate, every item:
+1. Local: 130 applied twice, exit 0 both times, the cutoff `2026-12-14 14:46:47.405615+00` both
+   times. Verify scripts: 130 ("full protocol, 22 cells") and 129, the table it touches ("full
+   protocol, 65 cells"); no function re-emitted. `npm run check` exit 0; `npm test` 298 files,
+   3,415 tests passed.
+2. Print rule: latest migration 130_writing_checks_editor_read.sql; latest `delete_my_account` body
+   129_writing_checks.sql, not re-emitted by 130 (its one mention is the header comment).
+3. Hosted, read-only before: history 001-129 applied, 130 pending; writing_checks present with RLS
+   on and one policy ("writing_checks: owner read"); `can_edit_course(uuid,uuid)` present;
+   `_writing_checks_author_cutoff()` absent; writing_checks 1 row (done, 2026-12-13 19:12:19 UTC);
+   `@verify.test` users 0.
+4. Not destructive: one function and one policy; no DROP TABLE / COLUMN, TRUNCATE, DELETE or UPDATE.
+5. `db query --linked -f supabase/migrations/130_writing_checks_editor_read.sql` exit 0, then
+   `migration repair --status applied 130 --linked` ("[130] => applied"); history 128, 129, 130.
+6. After: the cutoff is `2026-12-14 15:12:31.910771+00`; policies "writing_checks: editor
+   read:SELECT, writing_checks: owner read:SELECT", the editor policy's qual as written; checks
+   visible to editors 0 of 1 (the 2026-12-13 check stays the learner's). A one-line DO block raising
+   "PASS-130 FAIL: probe" exits 1 with that message, then `db query --linked -f
+   supabase/verify/130_writing_checks_editor_read.sql` exit 0. Afterwards: v130 courses 0,
+   `@verify.test` users 0, writing_checks 1.
+7. One surprise, not a failure: `anon` may EXECUTE `_writing_checks_author_cutoff()` on hosted and
+   locally alike (grantees postgres, anon, authenticated, service_role): Supabase's default
+   privileges grant new functions to the API roles by name, which `REVOKE ALL … FROM PUBLIC` does
+   not touch. Harmless: it returns one constant timestamp, and anon is refused on writing_checks
+   (verify cell "anon is refused"). Left as is; a revoke from anon would be its own migration.
