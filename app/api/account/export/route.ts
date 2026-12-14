@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { authUserFrom } from "@/lib/auth";
 import { ACHIEVEMENTS } from "@/lib/achievements";
-import { buildExportPayload, exportFilename, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingCheckExportRow, type WritingSubmissionRow } from "@/lib/accountExport";
+import { buildExportPayload, exportFilename, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type PaymentOrderExportRow, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingCheckExportRow, type WritingSubmissionRow } from "@/lib/accountExport";
 import { VOICE_BUCKET } from "@/lib/voice/recording";
 import { readAccountExportSections } from "@/lib/accountExportReads";
 
@@ -72,7 +72,7 @@ export async function GET() {
     if (!sections.ok) {
       return NextResponse.json({ error: sections.message }, { status: 500 });
     }
-    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes } = sections;
+    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes } = sections;
 
     // my_notebook() always returns both lists; anything else is a failed section, not an empty one.
     const notebook = notebookRes.data as NotebookExport | null;
@@ -125,6 +125,7 @@ export async function GET() {
         homework: homeworkRes.data ?? [],
         authorSeat: ((authorSeatRes.data ?? []) as AuthorSeatExportRow[])[0] ?? null,
         accessPasses: accessPassesRes.data ?? [],
+        paymentOrders: (paymentOrdersRes.data ?? []) as unknown as PaymentOrderExportRow[],
         calendarFeed: ((calendarFeedRes.data ?? []) as CalendarFeedExportRow[])[0] ?? null,
         telegramLink: ((telegramLinkRes.data ?? []) as TelegramLinkExportRow[])[0] ?? null,
         notebook,

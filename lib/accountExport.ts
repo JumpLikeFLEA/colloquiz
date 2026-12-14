@@ -308,6 +308,24 @@ export type AuthorSeatExportRow = {
   created_at: string;
 };
 
+/** The reader's own `payment_orders` rows (131, PAY-004), under the buyer-read policy. */
+export type PaymentOrderExportRow = {
+  id: string;
+  course_id: string;
+  currency: string;
+  /** Integer minor units (cents). */
+  amount_minor: number;
+  receipt_email: string | null;
+  lava_invoice_id: string | null;
+  status: string;
+  reversed_minor: number;
+  created_at: string;
+  paid_at: string | null;
+  reversed_at: string | null;
+  /** Embedded `courses(slug, title)`; null once the course is not readable to the reader. */
+  courses: unknown;
+};
+
 /** The reader's own rows of `my_access_passes_export` (125). */
 export type AccessPassExportRow = {
   pass_id: string;
@@ -332,6 +350,8 @@ export type ExportSources = {
   lessonOpens: LessonOpenRow[];
   lessonListens: LessonListenRow[];
   courseEntitlements: CourseEntitlementRow[];
+  /** PAY-004 (131): the reader's checkout orders, every status. */
+  paymentOrders: PaymentOrderExportRow[];
   runEnrolments: RunEnrolmentRow[];
   claimedInvites: ClaimedInviteRow[];
   voiceSubmissions: VoiceSubmissionRow[];
@@ -463,6 +483,10 @@ export function buildExportPayload(
     // accounts, future purchases) and cohort run enrolments. Revoked rows are
     // kept, with their revoked_at: they are part of the reader's record.
     course_entitlements: src.courseEntitlements.map(exportCourseEntitlement),
+    // PAY-004 (docs/decisions/0315): the reader's orders through lava, every
+    // status, with the receipt email they gave. A purchase's entitlement is in
+    // course_entitlements above, its source_ref the order id here.
+    payment_orders: src.paymentOrders.map(exportPaymentOrder),
     cohort_enrolments: src.runEnrolments.map(exportRunEnrolment),
 
     // COH-003 (docs/decisions/0107): the invites this reader claimed, with
@@ -823,6 +847,25 @@ function exportCourseEntitlement(row: CourseEntitlementRow) {
     source_ref: row.source_ref,
     granted_at: row.granted_at,
     revoked_at: row.revoked_at,
+  };
+}
+
+function exportPaymentOrder(row: PaymentOrderExportRow) {
+  const course = firstEmbedded<{ slug?: string; title?: string }>(row.courses);
+  return {
+    order_id: row.id,
+    course_id: row.course_id,
+    course_slug: course?.slug ?? null,
+    course_title: course?.title ?? null,
+    currency: row.currency,
+    amount_minor: row.amount_minor,
+    status: row.status,
+    refunded_or_disputed_minor: row.reversed_minor,
+    receipt_email: row.receipt_email,
+    lava_invoice_id: row.lava_invoice_id,
+    created_at: row.created_at,
+    paid_at: row.paid_at,
+    reversed_at: row.reversed_at,
   };
 }
 

@@ -16,6 +16,7 @@ const baseSources = {
   lessonOpens: [],
   lessonListens: [],
   courseEntitlements: [],
+  paymentOrders: [],
   runEnrolments: [],
   claimedInvites: [],
   voiceSubmissions: [],
@@ -695,6 +696,50 @@ describe("buildExportPayload — access_passes (0307)", () => {
       { given_by: "email", note: null, since: "2026-12-12T10:00:00Z", ended_at: null },
       { given_by: "link", note: "Reel", since: "2026-12-10T10:00:00Z", ended_at: "2026-12-11T10:00:00Z" },
     ]);
+  });
+});
+
+describe("buildExportPayload — payment_orders (PAY-004, 0315)", () => {
+  it("is empty for a reader who never ordered", () => {
+    expect(buildExportPayload(baseSources, []).payment_orders).toEqual([]);
+  });
+
+  it("carries every order with its course, amount, status, receipt email and dates, without internal fields", () => {
+    const payload = buildExportPayload(
+      {
+        ...baseSources,
+        paymentOrders: [
+          {
+            id: "o2", course_id: "c1", currency: "USD", amount_minor: 500, receipt_email: "me@example.test",
+            lava_invoice_id: "inv-2", status: "refunded", reversed_minor: 500,
+            created_at: "2026-12-14T10:00:00Z", paid_at: "2026-12-14T10:01:00Z", reversed_at: "2026-12-15T09:00:00Z",
+            courses: { slug: "tricky-pairs", title: "Tricky Pairs" },
+          },
+          {
+            id: "o1", course_id: "c2", currency: "EUR", amount_minor: 450, receipt_email: "me@example.test",
+            lava_invoice_id: null, status: "cancelled", reversed_minor: 0,
+            created_at: "2026-12-13T10:00:00Z", paid_at: null, reversed_at: null,
+            courses: null,
+          },
+        ],
+      },
+      [],
+    );
+    expect(payload.payment_orders).toEqual([
+      {
+        order_id: "o2", course_id: "c1", course_slug: "tricky-pairs", course_title: "Tricky Pairs",
+        currency: "USD", amount_minor: 500, status: "refunded", refunded_or_disputed_minor: 500,
+        receipt_email: "me@example.test", lava_invoice_id: "inv-2",
+        created_at: "2026-12-14T10:00:00Z", paid_at: "2026-12-14T10:01:00Z", reversed_at: "2026-12-15T09:00:00Z",
+      },
+      {
+        order_id: "o1", course_id: "c2", course_slug: null, course_title: null,
+        currency: "EUR", amount_minor: 450, status: "cancelled", refunded_or_disputed_minor: 0,
+        receipt_email: "me@example.test", lava_invoice_id: null,
+        created_at: "2026-12-13T10:00:00Z", paid_at: null, reversed_at: null,
+      },
+    ]);
+    expect(JSON.stringify(payload.payment_orders)).not.toMatch(/held_reversal/);
   });
 });
 
