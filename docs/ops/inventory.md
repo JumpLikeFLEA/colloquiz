@@ -290,6 +290,9 @@ lacked and deleted `.env.local.example`, which was gitignored (`.gitignore:34`,
 | `ANTHROPIC_MODEL_VOICE` | production (fallback for `VOICE_ANALYSIS_MODEL`) | `lib/voice/analysis/claude.ts`, `scripts/voice-bench-claude.ts` | yes | not set |
 | `COURSE_IMPORT_MODE` | production | `lib/courseImport/access.ts`, import routes | yes | P |
 | `COURSE_IMPORT_MODEL` | production | `lib/courseImport/claude.ts` (indirect) | yes | not set |
+| `PAYMENTS_MODE` | production (kill switch, off unless `on`; 0316) | lava webhook route | yes | not probed (added 2026-12-14) |
+| `LAVA_WEBHOOK_SECRET` | production (secret) | lava webhook route | yes | not probed: owner says it goes to Vercel (OPS-056 comment) |
+| `LAVA_API_KEY` | production (secret) | lava webhook route (invoice read-back) | yes | not probed: owner says it is kept only as a secret (OPS-056 comment) |
 | `NEXT_PUBLIC_APP_VERSION` | production (optional; derived from `VERCEL_GIT_COMMIT_SHA` when unset) | `next.config.ts`, `lib/appVersion.ts` | no | not set |
 | `VERCEL_GIT_COMMIT_SHA` | system (Vercel) | `next.config.ts` | — | system |
 | `NODE_ENV` | system | `next.config.ts`, two admin pages | — | system |

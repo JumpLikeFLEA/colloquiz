@@ -192,6 +192,9 @@ Each was learned the hard way. Breaking one is a regression, not a refactor.
   - `lib/courseImport/` — the Studio course import (0203): `pipeline.ts` is the step machine
     over injected deps, `server.ts` wires the real ones; the `course_imports` row is the state;
     prompts in `prompts/course-import/`; `COURSE_IMPORT_MODE` is `off` unless set to `on`.
+  - `lib/payments/` — in-app payments through lava (0316): `lava/handleDelivery.ts` is the
+    webhook's rules over injected deps, `lava/supabaseDeps.ts` wires them; `PAYMENTS_MODE` is
+    `off` unless set to `on`. A course opens only after the invoice is read back from lava.
   - `lib/coursePhrases/` — a course's 4–5 signature phrases (0277, 0279), written only by the
     course import (`replace_course_phrases`, service role).
 - `supabase/migrations/NNN_*.sql` — schema, numbered, applied in order through the gate. Last
