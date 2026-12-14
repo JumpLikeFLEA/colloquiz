@@ -7370,6 +7370,75 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  {
+    key: 'PAY-009',
+    title: "lava's checkout origin in the CSP form-action",
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4440,
+    dependsOn: ['PAY-006', 'OPS-058'],
+    goal:
+      'PAY-006 (docs/decisions/0317 Decision 6) sends the buy form\'s POST on with a 303 to lava\'s payment page, which Chrome checks against `form-action \'self\'` in the report-only CSP (next.config.ts). lava\'s checkout origin is unknown until a real invoice exists: lava has no sandbox, so the OPS-058 pilot\'s first invoice is the earliest source. Split from PAY-006\'s one open acceptance line.',
+    acceptance: [
+      'The origin of the first real invoice\'s `paymentUrl` (OPS-058 pilot) is recorded in 0317 with where it was read, and any further origin lava\'s page redirects to during payment is listed or written down as not seen.',
+      'That origin is added to form-action in next.config.ts, replacing the PAY-006 comment there; no other directive changes.',
+      'A checkout on production in Chrome reports no form-action violation for the redirect (the report endpoint or the console), or the absence of a report is written down as not measured.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'CNT-021',
+    title: 'Reserve the lesson slugs buy and purchase',
+    milestone: 'M4',
+    epic: 'CNT',
+    type: 'task',
+    rank: 4450,
+    dependsOn: ['PAY-006'],
+    goal:
+      'PAY-006 (docs/decisions/0317 Decision 4) put the checkout and return pages at /courses/[courseSlug]/buy and /purchase. Next\'s static segments win over [lessonSlug], so a lesson slugged `buy` or `purchase` would be unreachable. Hosted had 0 such lessons on 2026-12-14 (control: 293 lessons, 10 one-word slugs). Refuse the two slugs where slugs are made, so it cannot happen.',
+    acceptance: [
+      'Hosted probed read-only first: the count of lessons slugged buy or purchase is printed (expected 0, with a control count beside it); a non-zero count stops the card.',
+      'A migration (next free number, re-derived) refuses the two slugs on lessons (a CHECK, or the slug functions from their latest bodies), and the slug generator (lib/lessonSlug.ts and its SQL counterpart) never produces them, e.g. by a suffix; any re-emitted function is emitted from its latest body.',
+      'supabase/verify/NNN_reserved_lesson_slugs.sql (in a transaction, ends in ROLLBACK): creating or renaming a lesson to `buy` or `purchase` is refused; a positive control, `buying`, is accepted. One PASS line; earlier verify scripts for any re-emitted function print PASS again.',
+      'Vitest covers the generator on a title that would slug to buy or purchase.',
+      'Applied to hosted only through the hosted-apply gate; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'SHELL-042',
+    title: 'RU course hero overflows at 360 on play-006-smoke',
+    milestone: 'M4',
+    epic: 'SHELL',
+    type: 'task',
+    rank: 4460,
+    dependsOn: [],
+    goal:
+      'Found during PAY-006 (docs/decisions/0317 "Surprises"): `npm run viewport360 -- --cookie=colloquiz_landing_lang=ru /courses/play-006-smoke` on the local stack prints 377/360, with and without the buy link (offers switched off as the control); the hero h1 and the CTA stick out. /courses/future-imperfect and /courses/coh005-fixture measure 360/360 in RU. Unknown whether a real course can hit it: find the cause first (a hypothesis until measured: the RU CTA label or an unbreakable word in the title).',
+    acceptance: [
+      'The cause is named with the measurement that established it (the element and the width that forces the column), not inferred.',
+      'viewport360 prints 360/360 for /courses/play-006-smoke in RU and EN, signed out and signed in, and the other seeded course pages still print 360/360.',
+      'If the fix changes how the hero looks, a docs/ui-decisions.md entry; existing classes and tokens only.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'OPS-061',
+    title: 'Local seed makes every catalogue fixture the e2e specs expect',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3640,
+    dependsOn: [],
+    goal:
+      'Found during PAY-006 (docs/decisions/0317 "Surprises"): on a freshly reset local stack, `npm run e2e` fails 22 tests in catalogueFilters.spec.ts and dinoGame.spec.ts (7 listed courses expected, 3 shown). The spec\'s header lists play-006-smoke, cal-demo, no-way, tricky-pairs, future-imperfect, coh005-fixture and songs-enjoy-the-silence as listed; scripts/seed-local-fixtures.ts sets `listed` only on the onboarding courses and never seeds cal-demo, so the specs relied on hand-made local state that 0315\'s `db reset` removed.',
+    acceptance: [
+      'scripts/seed-local-fixtures.ts makes every course the two specs\' headers list, listed, with the levels, prices and topics they state; idempotent on a second run.',
+      'After `supabase db reset` and one seed run, `npm run e2e` passes catalogueFilters.spec.ts and dinoGame.spec.ts in WebKit and Chromium, with the printed pass counts; the rest of the suite is unchanged (counts before and after).',
+      '`npm run budget:local` still prints a figure for every route.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
 ];
 
 export function rankOf(key) {
