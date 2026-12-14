@@ -5363,6 +5363,29 @@ export const CARDS = [
       'Measured at 360px in every state (scrollWidth/innerWidth printed); npm run budget:local before and after on the lesson routes, within limits; a docs/ui-decisions.md entry with the index regenerated.',
     ],
   },
+  // Owner, 2026-12-14: proposed in docs/decisions/0314 ("Not in scope"), after migration 130 let a
+  // course's editors read finished AI writing checks (Reviews › AI · writing).
+  {
+    key: 'WRITE-011',
+    title: "Written answers: the learner's AI check beside their answer",
+    milestone: 'M4',
+    epic: 'WRITE',
+    type: 'task',
+    rank: 3346,
+    dependsOn: [],
+    goal:
+      "On Reviews › Written answers, an author answering a learner's text sees the AI feedback that learner already got on the same task, so " +
+      'their written feedback does not contradict or repeat it, the way a cohort recording card shows the voice analysis (0190). Read through ' +
+      "migration 130's editor policy (finished checks made after its cutoff, on courses the caller edits); no migration and no privacy change " +
+      '(policy 1.18 already names course authors).',
+    acceptance: [
+      "Each card on /studio/writing whose learner has a finished check on the same task (same learner, lesson and writing block) shows it in a collapsed `<details>` (\"AI feedback\", the voice analysis's place on the recording card: beside the feedback editor at `lg`, under it below), with WritingCheckResult read only; one batched read per page under the caller's session, scoped to the cards' courses; a failed read costs the disclosure, never the queue.",
+      'When the checked text differs from the answer on the card (the learner edited after checking), the disclosure says so in one muted line and shows the checked text, never marks on the current answer.',
+      'Nothing is shown, and nothing hints at a check, to a reader who cannot read it under RLS: a linked teacher who does not edit the course, or a check made before the cutoff. The row matching (learner, lesson, block, status done) is a pure function under vitest, with a positive control beside each non-match.',
+      "Measured at 360px with the disclosure closed and open (a long unbroken word in the checked text), and at 1280px; a docs/ui-decisions.md entry with the index regenerated; the Guide's Reviews and Writing tasks articles say where the check appears; `npm run check && npm test` exit 0.",
+    ],
+    notes: 'Linked teachers reading checks is a separate card: it changes who reads (policy 1.18 section 5 says a teacher who does not edit the course does not see checks). Inbox, badge and the publish lock are unchanged: a check needs no action.',
+  },
   // Owner, 2026-11-20 (author feedback): step 3 of the Studio authoring fixes, split out of the
   // ad hoc session that shipped the visible radio and optional explanations (docs/decisions/0230).
   {
