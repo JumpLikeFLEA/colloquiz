@@ -42,6 +42,7 @@ import { deflateSync } from "zlib";
 import { join } from "path";
 import { countPracticeBlocks, parseLessonDocument } from "../lib/lessons";
 import { PLAYGROUND_EXAMPLES } from "../lib/items/__fixtures__/playgroundExamples";
+import { LOCAL_LAVA } from "./localPayments";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -79,6 +80,8 @@ const USERS = {
   learnerHome: "prog002-learner@example.com",
   // PROG-007 (docs/decisions/0191): the before/after screen fixture learner.
   finalScreen: "prog007-learner@example.com",
+  // PAY-006 (docs/decisions/0317): the buyer the checkout e2e signs in as.
+  buyer: "pay006-buyer@example.com",
 } as const;
 
 const VALID_DOCUMENT = [
@@ -479,6 +482,7 @@ async function main() {
   await seedOnboardingFixture(editorId);
   await seedCatalogueTopics();
   await seedCoursePhrases();
+  await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
 
   console.log("Done.");
 }
@@ -632,7 +636,11 @@ async function seedCohortRunFixture(editorId: string): Promise<void> {
   const { error: runErr } = await supabase
     .from("course_runs")
     .upsert(
-      { id: COHORT_FIXTURE_RUN_ID, course_id: courseId, title: "Fixture run", starts_at: "2026-11-02T09:00:00Z" },
+      // 23 days before the first seed (PROG-007, scripts/budget.ts): weeks one and four are open
+      // and the run is still on, so enrolling works. A fixed date (2026-11-02) ended the run on
+      // 2026-11-30, after which a fresh stack's seed failed with `run_ended` (0317 "Surprises").
+      // ignoreDuplicates keeps an existing row's start, which a begun run may not change (0093).
+      { id: COHORT_FIXTURE_RUN_ID, course_id: courseId, title: "Fixture run", starts_at: new Date(Date.now() - 23 * 86_400_000).toISOString() },
       { onConflict: "id", ignoreDuplicates: true },
     );
   if (runErr) throw new Error(`cohort run insert failed: ${runErr.message}`);
@@ -1125,4 +1133,65 @@ function restoreLessonExercises(): unknown[] {
     block("r-typed", "slots", raw("slots").payload),
     block("r-drag", "slots", { ...raw("slots").payload, input: "drag" }),
   ];
+}
+
+// PAY-006 (docs/decisions/0317): the paid course on sale in both currencies, for the checkout
+// e2e (scripts/lavaStub.ts knows the same offer id) and the buy page's budget row. Idempotent:
+// an active offer is left as it is. The buyer's open orders are closed, so a run that stopped
+// midway does not leave an `order_pending` that blocks the next one (131, 0315 Decision 4).
+async function seedPaymentsFixture(courseId: string, buyerId: string): Promise<void> {
+  for (const currency of ["EUR", "USD"] as const) {
+    const { data: existing, error } = await supabase
+      .from("course_offers")
+      .select("id")
+      .eq("course_id", courseId)
+      .eq("currency", currency)
+      .eq("active", true)
+      .maybeSingle();
+    if (error) throw new Error(`course_offers read failed: ${error.message}`);
+    if (existing) continue;
+    const ins = await supabase.from("course_offers").insert({
+      course_id: courseId,
+      lava_offer_id: LOCAL_LAVA.offerId,
+      currency,
+      amount_minor: LOCAL_LAVA.offers[currency],
+    });
+    if (ins.error) throw new Error(`course_offers insert failed: ${ins.error.message}`);
+  }
+  const { data: open, error: openErr } = await supabase
+    .from("payment_orders")
+    .select("id")
+    .eq("user_id", buyerId)
+    .in("status", ["created", "pending"]);
+  if (openErr) throw new Error(`payment_orders read failed: ${openErr.message}`);
+  for (const o of open ?? []) {
+    const { error: closeErr } = await supabase.rpc("close_payment_order", { p_order: o.id, p_status: "cancelled" });
+    if (closeErr) throw new Error(`close_payment_order failed: ${closeErr.message}`);
+  }
+  // The return page's budget row (scripts/budget.ts) reads this one: a failed EUR order at a
+  // fixed id. Inserted as the service role straight into its end state; 131's guard checks
+  // transitions on UPDATE, and this row is never updated.
+  const { data: eur, error: eurErr } = await supabase
+    .from("course_offers")
+    .select("id, amount_minor")
+    .eq("course_id", courseId)
+    .eq("currency", "EUR")
+    .eq("active", true)
+    .single();
+  if (eurErr) throw new Error(`course_offers read failed: ${eurErr.message}`);
+  const order = await supabase.from("payment_orders").upsert(
+    {
+      id: LOCAL_LAVA.budgetOrderId,
+      user_id: buyerId,
+      course_id: courseId,
+      offer_id: eur.id,
+      currency: "EUR",
+      amount_minor: eur.amount_minor,
+      receipt_email: USERS.buyer,
+      status: "failed",
+    },
+    { onConflict: "id", ignoreDuplicates: true },
+  );
+  if (order.error) throw new Error(`payment_orders insert failed: ${order.error.message}`);
+  console.log("Payments fixture:", { courseId, buyerId, closedOrders: (open ?? []).length });
 }

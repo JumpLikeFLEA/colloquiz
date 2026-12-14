@@ -48,11 +48,21 @@ export function buildInvoiceRequest(input: {
   return body;
 }
 
-/** The invoice id to attach to the order and the page to send the buyer to; null if unreadable. */
-export function parseInvoiceCreated(json: unknown): { invoiceId: string; paymentUrl: string } | null {
+const LOOPBACK_HTTP = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//;
+
+/**
+ * The invoice id to attach to the order and the page to send the buyer to; null if unreadable.
+ * The page must be https, except that a loopback http page is accepted from a loopback API
+ * (`allowLoopbackHttp`): the local stub (scripts/lavaStub.ts, 0317), never lava.
+ */
+export function parseInvoiceCreated(
+  json: unknown,
+  opts: { allowLoopbackHttp?: boolean } = {},
+): { invoiceId: string; paymentUrl: string } | null {
   const o = asObject(json);
   const invoiceId = asId(o?.id);
-  const paymentUrl = typeof o?.paymentUrl === "string" && /^https:\/\//.test(o.paymentUrl) ? o.paymentUrl : null;
+  const raw = typeof o?.paymentUrl === "string" ? o.paymentUrl : "";
+  const paymentUrl = /^https:\/\//.test(raw) || (opts.allowLoopbackHttp && LOOPBACK_HTTP.test(raw)) ? raw : null;
   return invoiceId && paymentUrl ? { invoiceId, paymentUrl } : null;
 }
 
@@ -148,7 +158,7 @@ export async function createInvoice(
   } catch {
     return { kind: "failed", reason: "bad_json" };
   }
-  const created = parseInvoiceCreated(json);
+  const created = parseInvoiceCreated(json, { allowLoopbackHttp: LOOPBACK_HTTP.test(`${opts.origin ?? LAVA_API_ORIGIN}/`) });
   return created ? { kind: "ok", ...created } : { kind: "failed", reason: "unreadable" };
 }
 

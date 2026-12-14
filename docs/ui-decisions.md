@@ -4414,3 +4414,45 @@ one of them is pointing there.
   listed (28, not 29) and its detail URL answered 404. Not measured: dark mode, a phone, a B1 result
   with upgrades, the lapsed-seat banner's absence for a seat holder. Do not list a check the caller
   only owns (the course scope is explicit), and do not add a Hide control without its own card.
+- In-app checkout: the buy page, the return page, and "Buy the course" on the course hero and the
+  paid-lesson card (2026-12-14, PAY-006, docs/decisions/0317), EXTENDING "Gated lessons say how to
+  get in" (PAY-001, 0136) and the course hero (0079, 0166). All of it shows only while
+  `PAYMENTS_MODE` is on and the course is self-paced with an active `course_offers` row.
+  - `/courses/[courseSlug]/buy`: the pass page's layout (0307): the grid paper, the band top bar,
+    the "Checkout"/«Оплата» highlight pill and the course title as the `h1`, a one-line lead, then
+    one `PAPER_PANEL_CLASS` form. In it: an error line (the onboarding quiz's destructive box) when
+    `?error=` carries a known code; "Pay in" with one row per offer, EUR first and chosen (the
+    quiz's option row, `has-[:checked]:bg-brand-subtle`, a native radio, the price in
+    `font-display` beside "Card, PayPal or Apple Pay"); a muted line that cards issued in Russia
+    aren't accepted yet; the receipt email (`paper-input`, prefilled from the account, required); a
+    required consent checkbox (the sign-up form's checkbox); "Go to payment" (`OFFSET_CTA_CLASS`), a
+    muted line naming lava.top, the in-app browser notice (`text-brand-text`, Instagram/Telegram
+    only); "Back to the course" (`OUTLINE_CTA_CLASS`). No toggle; EN/RU from the saved choice.
+    Already open to the viewer, or a pending order: the heading says so and the panel has one
+    action (open the course / see the order's status) and a back link.
+  - `/courses/[courseSlug]/purchase?order=`: the same frame; the state is the heading (open /
+    waiting for confirmation / didn't go through / refunded); the panel shows the course title,
+    "Amount:" and the price, one sentence and one action, plus "Back to the course" except when
+    refunded. The pending state reloads itself every 5 seconds (a `<meta http-equiv="refresh">`, no
+    client JS) and its panel is `aria-live="polite"`.
+  - Course hero: "Buy the course · €19" / «Купить курс · 19 €» in `OUTLINE_CTA_CLASS`, on its own row
+    under the CTA (the CTA and the anonymous "Continue" slot are untouched), wrapping, never
+    truncated. Hidden when every lesson is already open to the viewer. Signed out, it goes to
+    `/login?next=<buy page>`. On a course with no open lesson it replaces the "no free lesson" line.
+  - Paid-lesson card: "Buy the course" (the player's `SUBMIT_BUTTON_CLASS`) leads; the author's
+    "How to get access" link, when set, drops to the back button's subtle style; "Back to course"
+    is unchanged. English, as all lesson chrome.
+  Existing classes and tokens only; no new colours. Measured at 360px on the local stack
+  (`npm run viewport360`, Edge, `next start` with payments on, the seed's play-006-smoke and
+  pay006-buyer): `scrollWidth/innerWidth` 360/360 for the buy page's form (EN, RU), each of the five
+  `?error=` codes (RU) and `unavailable` (EN), payment in progress (EN, RU) and already open (EN,
+  RU); the return page paid, pending, failed and refunded (EN, RU each); the course hero with the
+  link (EN); the paid-lesson card; the buy page with an Instagram user agent and its notice (EN, RU,
+  a Playwright script). `npm run e2e` (WebKit and Chromium at 360) prints 360/360 on every page of
+  the buy, cancel, pay, open, refund path. The RU course page of play-006-smoke measured 377/360
+  with AND without the buy link (offers switched off for the control): the hero `h1` and CTA, a
+  pre-existing overflow on that fixture, not this change. Not measured: dark theme, a real phone,
+  lava's own page in the Instagram and Telegram in-app browsers. Learner copy pending owner/partner
+  review; the consent line is a draft pending the adviser's wording (0317 Decision 1). Do not read
+  the return page's state from lava's redirect, and do not add a "cancel and pay again" button
+  (0317 Decision 2).

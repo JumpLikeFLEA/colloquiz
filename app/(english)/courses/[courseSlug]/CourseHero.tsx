@@ -55,6 +55,7 @@ export function CourseHero({
   progress,
   cta,
   ctaSlot,
+  buy = null,
   account,
   completed = null,
   anonymousFinish = null,
@@ -71,6 +72,8 @@ export function CourseHero({
   cta: { href: string; label: string } | null;
   /** PROG-003: replaces the CTA link for an anonymous visitor (client, local stores). */
   ctaSlot?: ReactNode;
+  /** PAY-006 (docs/decisions/0317): the checkout page, on its own row under the CTA, its label carrying the price. */
+  buy?: { href: string; label: string } | null;
   account: ReactNode;
   /** PROG-008 (docs/decisions/0209): set once a signed-in learner has completed
    * every lesson. Adds the "Course complete" pill, the next listed course and
@@ -205,9 +208,19 @@ export function CourseHero({
                   />
                 </Link>
               ) : (
-                totals.lessonCount > 0 && <p className="text-sm text-muted-foreground">{c.noFreeLesson}</p>
+                totals.lessonCount > 0 && !buy && <p className="text-sm text-muted-foreground">{c.noFreeLesson}</p>
               )}
             </div>
+            {buy && (
+              // Its own row under the CTA, so the CTA's own layout (and the anonymous
+              // slot's) is untouched. Wraps rather than truncates: the price must stay
+              // readable at 360.
+              <div className={`${HERO_ENTER_CLASS} delay-300 max-w-full`}>
+                <Link href={buy.href} className={`${OUTLINE_CTA_CLASS} max-w-full`} data-testid="course-buy">
+                  <span className="min-w-0 break-words text-balance">{buy.label}</span>
+                </Link>
+              </div>
+            )}
             {completed ? (
               <div className={finishRowClass}>{finishRow}</div>
             ) : (

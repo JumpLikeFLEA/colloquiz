@@ -19,6 +19,8 @@ import { AccountPill } from "../../../AccountPill";
 import { LessonBand } from "./LessonBand";
 import { LessonPageClient } from "./LessonPageClient";
 import { LessonUnavailable } from "./LessonUnavailable";
+import { buyPath } from "@/lib/payments/checkout";
+import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
 import { SignedInLesson } from "./SignedInLesson";
 import { StripBackLink } from "./StripBackLink";
 
@@ -104,12 +106,31 @@ export default async function LessonPage({
   // this lesson (or its course) sees a "Homework" pill with the due date. A
   // failed read shows no pill rather than failing the lesson.
   if (lesson.state === "not_available") {
-    const homework = signedIn ? await getHomeworkPill(lesson.courseId, lessonSlug) : null;
+    // PAY-006 (docs/decisions/0317): a paid lesson of a self-paced course with an active
+    // offer links to the checkout, while in-app payments are on.
+    const sellable =
+      lesson.access === "needs_entitlement" && course.state === "ok" && course.format === "self_paced" && paymentsOn();
+    const [homework, offers] = await Promise.all([
+      signedIn ? getHomeworkPill(lesson.courseId, lessonSlug) : null,
+      sellable ? getActiveOffers(lesson.courseId) : [],
+    ]);
+    const buyHref =
+      offers.length === 0
+        ? null
+        : signedIn
+          ? buyPath(courseSlug)
+          : `/login?${new URLSearchParams({ next: buyPath(courseSlug) }).toString()}`;
     // docs/decisions/0079 D8; ANON-011's sign-in prompt (0104). The course
     // editor's "Visitor view" renders the same component (AUTH-009).
     return (
       <main className="grid-paper flex-1">
-        <LessonUnavailable band={bandFor(homework)} courseSlug={courseSlug} lessonPath={lessonPath} state={lesson} />
+        <LessonUnavailable
+          band={bandFor(homework)}
+          courseSlug={courseSlug}
+          lessonPath={lessonPath}
+          state={lesson}
+          buyHref={buyHref}
+        />
       </main>
     );
   }

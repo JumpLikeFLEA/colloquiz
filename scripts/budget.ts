@@ -69,6 +69,7 @@ import type { ChildProcess } from "node:child_process";
 import { describeSupabaseUrl } from "./budgetBuildStamp";
 import { signInThroughForm } from "./fixtureSignIn";
 import { applyLocalStackEnv, die, killProcessTree, SEED_HINT, startLocalServer } from "./localServer";
+import { applyLocalPaymentsEnv } from "./localPayments";
 
 // ── Configured routes ───────────────────────────────────────────────────
 // Each entry's budgetKB is a recorded decision, not a guess — re-derive it
@@ -223,6 +224,20 @@ const ROUTES: RouteBudget[] = [
   // unknown token (this path) renders the same chunks as a live one. Needs
   // migration 125 on the target: without it the preview RPC errors (a FAIL).
   { path: "/pass/00000000000000000000000000000000", budgetKB: 183, guardForbiddenSignatures: true },
+  // PAY-006 (docs/decisions/0317): the course page of a course on sale (the hero's buy link,
+  // a plain link), the checkout page and the return page. The two pages are Server Components
+  // whose form is a plain POST, the pass page's shape, so they start at its limit; signed in as
+  // the seed's buyer, the return page on the seed's failed order at a fixed id
+  // (scripts/localPayments.ts). Payments are on for --local (applyLocalPaymentsEnv); against
+  // hosted, where PAYMENTS_MODE is off, the two pages 404, a FAIL by design.
+  { path: "/courses/play-006-smoke", budgetKB: 182, guardForbiddenSignatures: true, seeded: true },
+  { path: "/courses/play-006-smoke/buy", budgetKB: 183, guardForbiddenSignatures: true, signInAs: "pay006-buyer@example.com" },
+  {
+    path: "/courses/play-006-smoke/purchase?order=a0060000-0000-4000-8000-0000000000f6",
+    budgetKB: 183,
+    guardForbiddenSignatures: true,
+    signInAs: "pay006-buyer@example.com",
+  },
   // PROG-008 (docs/decisions/0209): where a course-complete share link lands.
   // A Server Component with no client JS of its own (the layout's and
   // next/link's only), so budgetKB starts at the invite page's, the same
@@ -305,7 +320,12 @@ if (useLocalStack && urlOverride) die("--local starts its own server against the
 
 // --local (OPS-042): build and serve against the local Supabase stack;
 // scripts/localServer.ts holds the how and the why (docs/decisions/0245).
-if (useLocalStack) applyLocalStackEnv("--local");
+// PAY-006 (docs/decisions/0317): payments on, so the buy page and the course page's buy link
+// render; no stub is needed, as nothing is bought.
+if (useLocalStack) {
+  applyLocalStackEnv("--local");
+  applyLocalPaymentsEnv();
+}
 const servedSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
 // ── Local server ────────────────────────────────────────────────────────

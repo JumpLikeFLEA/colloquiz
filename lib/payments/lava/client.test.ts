@@ -55,6 +55,15 @@ describe("parseInvoiceCreated", () => {
     expect(parseInvoiceCreated({ ...INVOICE_CREATED, paymentUrl: "javascript:alert(1)" })).toBeNull();
     expect(parseInvoiceCreated(null)).toBeNull();
   });
+
+  it("takes a loopback http page only when told the API is the local stub (0317)", () => {
+    const stubbed = { ...INVOICE_CREATED, paymentUrl: "http://127.0.0.1:4175/pay/x" };
+    expect(parseInvoiceCreated(stubbed)).toBeNull();
+    expect(parseInvoiceCreated(stubbed, { allowLoopbackHttp: true })).toMatchObject({ paymentUrl: stubbed.paymentUrl });
+    expect(parseInvoiceCreated({ ...INVOICE_CREATED, paymentUrl: "http://example.test/pay" }, { allowLoopbackHttp: true })).toBeNull();
+    // A host that merely starts like a loopback one is not one.
+    expect(parseInvoiceCreated({ ...INVOICE_CREATED, paymentUrl: "http://127.0.0.1.evil.test/pay" }, { allowLoopbackHttp: true })).toBeNull();
+  });
 });
 
 describe("parseInvoiceReadback", () => {

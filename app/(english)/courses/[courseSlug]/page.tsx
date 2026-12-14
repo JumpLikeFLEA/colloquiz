@@ -32,6 +32,9 @@ import { CohortLessonList } from "./CohortLessonList";
 import { courseCopy } from "./courseCopy";
 import { CourseHero } from "./CourseHero";
 import { LessonListItem } from "./LessonListItem";
+import { checkoutCopy } from "./checkoutCopy";
+import { buyPath, formatPrice } from "@/lib/payments/checkout";
+import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
 
 /**
  * SHELL-008 — the page a catalogue card opens into (SHELL-010 builds the
@@ -140,11 +143,23 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
   //   covers lessons SQL already opened to them.
   // - The next course, for a signed-in learner who finished and for the
   //   anonymous finish row.
-  const [telegramLinked, lastOpened, nextCourse] = await Promise.all([
+  // - PAY-006 (docs/decisions/0317): the price, for a self-paced course with a lesson this
+  //   visitor cannot open yet, while in-app payments are on.
+  const [telegramLinked, lastOpened, nextCourse, offers] = await Promise.all([
     enrolled ? getMyTelegramLinked() : null,
     signedIn && needsLastOpened(course.lessons, attempts) ? getLastOpenedLessonSlug(await createClient(), course.id) : null,
     signedInComplete || anonCoversCourse ? getNextCatalogueCourse(courseSlug) : null,
+    !isCohort && !totals.allOpen && paymentsOn() ? getActiveOffers(course.id) : [],
   ]);
+  // A signed-out visitor goes straight to the sign-in with the buy page as `next`: there is no
+  // anonymous checkout, and the buy page would send them there anyway.
+  const buy =
+    offers.length > 0
+      ? {
+          href: signedIn ? buyPath(courseSlug) : `/login?${new URLSearchParams({ next: buyPath(courseSlug) }).toString()}`,
+          label: `${checkoutCopy[lang].buyCourse} · ${formatPrice(offers[0].amountMinor, offers[0].currency, lang)}`,
+        }
+      : null;
   const continueLesson = signedIn ? pickContinueLesson(course.lessons, attempts, lastOpened) : null;
   const completed = signedInComplete ? { courseSlug, nextCourse } : null;
   const anonymousFinish = anonCoversCourse ? { courseSlug, nextCourse } : null;
@@ -186,6 +201,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
               ? { href: course.howToJoinUrl, label: c.howToJoin }
               : null
         }
+        buy={buy}
         ctaSlot={
           anonymous && firstOpen ? (
             <AnonymousCta

@@ -68,6 +68,10 @@ const csp = [
   `frame-src 'self' https://www.youtube-nocookie.com`,
   `frame-ancestors 'none'`,
   `base-uri 'self'`,
+  // PAY-006 (docs/decisions/0317 Decision 6): the buy form posts here and is answered with a 303
+  // to lava's payment page, which Chrome checks against form-action. lava's checkout origin is
+  // added once the first real invoice (the OPS-058 pilot) shows which it is; until then that
+  // redirect is reported (this policy is report-only), never blocked.
   `form-action 'self'`,
   `object-src 'none'`,
   `upgrade-insecure-requests`,

@@ -37,4 +37,6 @@ export const scheduledCopy = {
  */
 export const paidCopy = {
   getAccess: "How to get access",
+  /** PAY-006 (docs/decisions/0317): the in-app checkout. */
+  buyCourse: "Buy the course",
 } as const;

@@ -31,7 +31,9 @@ const BACK_BUTTON_CLASS =
  * - `needs_entitlement`: one card with the existing copy and a way back to
  *   the course. PAY-001 (docs/decisions/0136): when the author set a "how to
  *   get access" link it is the primary action (a plain external link, new
- *   tab); without one the card is unchanged. No checkout, no lock icon.
+ *   tab); without one the card is unchanged. No lock icon. PAY-006 (0317): with
+ *   `buyHref` (an active offer, payments on) "Buy the course" is the primary
+ *   action and the author's link drops to the secondary style.
  * - `needs_sign_in` (ANON-011, docs/decisions/0104): the lesson's leading
  *   theory as `lesson_teaser` (055) cut it, then a card asking for sign-in
  *   that links to `/login?next=<this lesson>` (ANON-016 returns the learner
@@ -58,12 +60,16 @@ export function LessonUnavailable({
   courseSlug,
   lessonPath,
   state,
+  buyHref = null,
 }: {
   band: ReactNode;
   courseSlug: string;
   /** This lesson's public path, the sign-in `next`. */
   lessonPath: string;
   state: LessonUnavailableAccess;
+  /** PAY-006 (docs/decisions/0317): the checkout (or the sign-in before it) on a paid lesson
+   * whose course is on sale in the app; null leaves the PAY-001 card as it was. */
+  buyHref?: string | null;
 }) {
   return (
     <div className="grid-paper" data-access={state.access}>
@@ -84,8 +90,18 @@ export function LessonUnavailable({
         <div className={`${LESSON_READING_FRAME_CLASS} py-10 sm:py-12`}>
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
             <p className="max-w-sm text-base font-medium text-foreground">{alliengllCopy.notAvailable.body}</p>
+            {buyHref && (
+              <Link href={buyHref} className={SUBMIT_BUTTON_CLASS} data-testid="lesson-buy">
+                {paidCopy.buyCourse}
+              </Link>
+            )}
             {state.howToJoinUrl && (
-              <a href={state.howToJoinUrl} target="_blank" rel="noopener noreferrer" className={SUBMIT_BUTTON_CLASS}>
+              <a
+                href={state.howToJoinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buyHref ? BACK_BUTTON_CLASS : SUBMIT_BUTTON_CLASS}
+              >
                 {paidCopy.getAccess}
               </a>
             )}

@@ -136,4 +136,34 @@ describe("LessonUnavailable", () => {
     );
     expect(screen.queryByRole("link", { name: paidCopy.getAccess })).toBeNull();
   });
+  it("needs_entitlement with buyHref (PAY-006): 'Buy the course' leads, the author's link stays as the second action", () => {
+    render(
+      <LessonUnavailable
+        band={band}
+        courseSlug="paid"
+        lessonPath="/courses/paid/lesson-3"
+        state={{ access: "needs_entitlement", howToJoinUrl: "https://example.test/join" }}
+        buyHref="/courses/paid/buy"
+      />,
+    );
+    const links = screen.getAllByRole("link");
+    expect(links.map((a) => a.textContent)).toEqual([paidCopy.buyCourse, paidCopy.getAccess, alliengllCopy.player.backToCourse]);
+    expect(screen.getByRole("link", { name: paidCopy.buyCourse }).getAttribute("href")).toBe("/courses/paid/buy");
+    // The author's link loses the primary style to the buy button.
+    expect(screen.getByRole("link", { name: paidCopy.getAccess }).className).toBe(
+      screen.getByRole("link", { name: alliengllCopy.player.backToCourse }).className,
+    );
+  });
+
+  it("needs_entitlement without buyHref: no buy link (payments off, or no offer)", () => {
+    render(
+      <LessonUnavailable
+        band={band}
+        courseSlug="paid"
+        lessonPath="/courses/paid/lesson-3"
+        state={{ access: "needs_entitlement", howToJoinUrl: null }}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: paidCopy.buyCourse })).toBeNull();
+  });
 });
