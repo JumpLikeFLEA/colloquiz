@@ -5,16 +5,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { voiceListQuery } from "@/lib/voice/analysis/studioList";
 
 // VOICE-015: the list's one filter lives in the URL (parseVoiceListFilters allow-lists it), the
-// review queue's pattern. Changing the course goes back to page 1.
+// review queue's pattern. Changing the course goes back to page 1. The AI writing list (0314)
+// filters the same way, so it passes its own `basePath`.
 
 const ANY = "any";
 
-export function VoiceFilters({ course, courses }: { course: string | null; courses: { id: string; title: string }[] }) {
+export function VoiceFilters({
+  course,
+  courses,
+  basePath = "/studio/voice",
+}: {
+  course: string | null;
+  courses: { id: string; title: string }[];
+  basePath?: string;
+}) {
   const router = useRouter();
   return (
     <Select
       value={course ?? ANY}
-      onValueChange={(v) => router.push(`/studio/voice${voiceListQuery({ course: v === ANY ? null : v })}`)}
+      onValueChange={(v) => router.push(`${basePath}${voiceListQuery({ course: v === ANY ? null : v })}`)}
     >
       <SelectTrigger className="w-full sm:w-72" aria-label="Course">
         <SelectValue />

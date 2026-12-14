@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.17 · Last updated 2026-12-12
+Version 1.18 · Last updated 2026-12-14
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -84,6 +84,15 @@ Version 1.17 · Last updated 2026-12-12
 > Anthropic receives against `lib/writing/analysis/request.ts` before publishing. Nobody but the
 > learner reads a check yet; a Studio view (a follow-up card) re-checks sections 5 and 12. New
 > wording, pending owner review.
+>
+> **1.18 lets course authors read AI writing checks (docs/decisions/0314).** It must be published
+> before migration 130 is applied to hosted: 130 lets a course's editors read the finished checks
+> on it, but only those created at or after the moment 130 is first applied
+> (`_writing_checks_author_cutoff()`), so a text checked under 1.17's "only you see it" stays the
+> learner's alone. Sections 3.1, 4, 5, 12 and 13. Section 13 says a change that "materially
+> affects your rights" is announced in the app or by email before it takes effect: whether a new
+> reader of future checks is such a change, and whether the "Check with AI" button should say who
+> reads the result, is the owner's call before publishing. New wording, pending owner review.
 
 ---
 
@@ -128,7 +137,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Voice recordings — if you are signed in and send one for a voice task, in any course: the audio | You, in the voice task | So you get automatic feedback on it (section 12), so the course author can listen and, in a cohort course, answer in writing, and so you can compare your first and last recording |
 | Files you import — if you are an author with the import permission and you upload a file to draft a course (PDF, Word, Markdown or plain text): the file, and the title, address and level you enter | You, in Studio | So the Service can draft a course from your file for you to review and edit (section 12) |
 | Written answers — if you are signed in and press Send on a writing task that the author set to send answers: the text you wrote (up to 4,000 characters) | You, in the writing task | So the course author, or your teacher, can read it and write feedback. Only the people described in section 5 see it |
-| Texts you check with AI — if you are signed in and press "Check with AI" on a writing task: the text you wrote (up to 4,000 characters), as it was when you pressed it | You, in the writing task | So you get automatic feedback on it (section 12). Only you see it |
+| Texts you check with AI — if you are signed in and press "Check with AI" on a writing task: the text you wrote (up to 4,000 characters), as it was when you pressed it | You, in the writing task | So you get automatic feedback on it (section 12). You see it, and so do the course's authors for a text checked after version 1.18 took effect (section 5) |
 | Messages — if you write to a teacher you have linked to: what you write and, if you choose, a frozen copy of an exercise and your answer to it | You, in the messages page or the "Ask the teacher" link on an exercise | So you can ask your teacher a question about the content or a task. Only you and that teacher see it |
 | Notebook notes — if you save any: a phrase and, if you add one, a note, with the date and, if you saved it from a lesson, the course and lesson | You, in the notebook or a lesson | To keep what you want to remember. Only you see them, and they are never shown to a teacher or a course author |
 | Invite contact label — an author's note of a name and a contact (email or @telegram) for someone they invite to a course | The course author, not you | To send you the invite. Only the course author sees it |
@@ -259,6 +268,7 @@ name, feedback or notebook notes, or into a file you import.
 | Keeping your notebook: copying phrases, corrections and summaries from your AI feedback, and storing the notes you write | **Contract** (Art. 6(1)(b)) — the notebook is part of the Service you get when you are signed in |
 | Sending a written answer when you press Send on a writing task, so the course author (in a cohort course you joined) or your teacher (if you are linked to one who edits the course or assigned the lesson) can read it and write feedback | **Contract** (Art. 6(1)(b)) — in a cohort course, the written feedback the course promises; for a linked teacher, the teacher relationship you asked for by linking (the next row). It is a feature you start yourself by pressing Send; nothing is sent while you type, and a practice answer is never sent |
 | Sending a text you wrote in a writing task to an AI provider, and showing you the feedback, when you press "Check with AI" | **Contract** (Art. 6(1)(b)) — feedback on writing is a feature of the Service that you start yourself by pressing the button; nothing is sent while you type |
+| Showing the course's authors a text you checked with AI and its feedback (section 5) | **Legitimate interests** (Art. 6(1)(f)) — the author sees how learners answer the course's writing tasks and whether the AI feedback on them is right, so they can fix a task or the course. Only a finished check, and only one made after version 1.18 took effect. You can object (section 8) |
 | A teacher you have linked to seeing your answers, your scores and part of your notebook (section 5), writing to you, grouping you and assigning you homework | **Contract** (Art. 6(1)(b)) — the teacher relationship you asked for by linking, after the app has told you what the teacher will see. We considered consent and did not choose it: a link made by claiming a run invite is a step to join a course you have chosen, so consent to it would not be freely given. You can leave a link at any time whatever the basis (section 5) |
 | The calendar feed, if you turn it on | **Contract** (Art. 6(1)(b)) — a feature of the Service that you switch on yourself; turning it off, or replacing the address, stops it |
 | Messaging you in Telegram about a course you joined, if you turn reminders on | **Contract** (Art. 6(1)(b)) — a feature of the Service that you switch on yourself by pressing Start in our bot; you turn it off with the button in the app, with /stop in the bot, or by blocking the bot |
@@ -308,7 +318,7 @@ Storing your answers does not depend on a link: we store them for every signed-i
 
 A reader sees the text, who sent it and when. You can edit it and send it again until feedback on it is published; we keep only the latest text, and after feedback is published the answer can no longer be changed. A feedback draft is not visible to you until it is published. Access is decided each time someone opens the answer: when a link ends, or the homework that made the lesson readable is deleted, that teacher stops seeing it at once. In a cohort course the authors keep access after the run ends, and after your access to the course is ended (for example after a refund), for as long as the answer exists. An answer you did not send, a practice task, and any task you open without being signed in, never reach us, unless you press "Check with AI" (below): the text stays on your device. No provider in the [subprocessors](./subprocessors.md) receives a written answer you send other than the ones that host the Service. We access written answers only to run the Service.
 
-**AI check on writing.** If you are signed in and press "Check with AI" on a writing task, practice or not, we store the text as it is at that moment, and **Anthropic**, listed in the [subprocessors](./subprocessors.md), receives it with the task, the course's level, the lesson's title and description, the expressions the lesson practises, and our instruction, and returns the feedback. It does not receive your name, email or account details. Only you see the text you checked and its feedback: not the course author and not a teacher, even when you also send the answer to them. Anthropic acts as our processor, does not train on what we send (section 12), and section 7 says how long it keeps it. Please do not write anything you would not want read by a machine, such as health details or other people's personal data. If you are not signed in, the button is not offered and nothing is sent.
+**AI check on writing.** If you are signed in and press "Check with AI" on a writing task, practice or not, we store the text as it is at that moment, and **Anthropic**, listed in the [subprocessors](./subprocessors.md), receives it with the task, the course's level, the lesson's title and description, the expressions the lesson practises, and our instruction, and returns the feedback. It does not receive your name, email or account details. The course's authors (see "Course authors" below) can read the text you checked and its feedback if you checked it after version 1.18 of this policy took effect; a text you checked before then stays visible only to you. A check that failed or has not finished is seen only by you. A teacher who does not edit the course does not see your checks, even when you also send the answer to them. Anthropic acts as our processor, does not train on what we send (section 12), and section 7 says how long it keeps it. Please do not write anything you would not want read by a machine, such as health details or other people's personal data. If you are not signed in, the button is not offered and nothing is sent.
 
 **Your notebook.** You see all of it. A teacher you have linked to may see part of it, as described above; nobody else does. A course author who is not a teacher you linked to does not see your notebook, although the author of a course does see the AI feedback that entries from that course are copied from, for as long as that feedback is kept (see "Voice recordings" below). No provider in the [subprocessors](./subprocessors.md) receives your notebook other than the ones that host the Service. We access it only to run the Service.
 
@@ -319,7 +329,9 @@ course. The author of a course you take while signed in, free or paid, sees your
 address or Telegram username; your invite's contact label (if you were invited); how you
 found the course (the course and the arrival channel); and your activity in that course:
 lessons opened and completed, recordings sent and answered, and your last activity. The
-purpose is to run the course and contact you about it. The author also sees, for each
+author also sees the texts you checked with AI in that course's writing tasks, with their
+feedback, when you checked them after version 1.18 took effect ("AI check on writing" above).
+The purpose is to run the course and contact you about it. The author also sees, for each
 exercise, the average score of signed-in learners, shown only when at least 5 learners
 attempted it, and, unless you have linked to that author as a teacher (below), never the score of an individual learner. For a cohort course you joined
 this rests on contract; for a free course it rests on legitimate interests, and you can
@@ -545,7 +557,8 @@ answers the task, what worked, its errors with one main error, which of the less
 you used, an improved version of your text, and a goal for next time. It is labelled **"AI
 feedback"** and can be wrong. It is not a grade, it is not part of your lesson score, and it does
 not decide whether you complete a lesson or a course. Each writing task gets one check, and we
-limit how many checks a learner gets in a day.
+limit how many checks a learner gets in a day. The course's authors can read the text and the
+feedback, as section 5 describes; they cannot change or hide it.
 
 **Why this is not an "automated decision" under Art. 22 GDPR.** Art. 22 covers a decision
 based solely on automated processing that has legal or similarly significant effects on
@@ -592,6 +605,8 @@ Version 1.15 added free access that we may give you, and the note we may keep ab
 (sections 3, 4 and 7 to 9). Version 1.16 added which audio clips you listened to in a lesson,
 which now count towards finishing it (sections 3, 4 and 7 to 9). Version 1.17 added AI feedback
 on a text you write in a writing task, when you ask for it (sections 3 to 5, 7 to 9 and 12).
+Version 1.18 lets the course's authors read a text you check with AI after it took effect, and
+its feedback; texts checked before then stay visible only to you (sections 3.1, 4, 5 and 12).
 
 ---
 

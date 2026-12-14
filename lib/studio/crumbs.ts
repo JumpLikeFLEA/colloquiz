@@ -17,6 +17,7 @@ const SECTIONS: Record<string, string> = {
   reviews: "Reviews",
   writing: "Reviews",
   voice: "Reviews",
+  "writing-checks": "Reviews",
   learners: "Learners",
   homework: "Homework",
   messages: "Messages",

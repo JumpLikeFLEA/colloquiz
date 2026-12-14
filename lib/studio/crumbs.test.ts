@@ -10,11 +10,13 @@ describe("studioTrail (docs/decisions/0259)", () => {
     expect(studioTrail(["learners"])).toEqual([{ label: "Learners" }]);
     expect(studioTrail(["topics"])).toEqual([{ label: "Topics" }]);
     expect(studioTrail(["writing"])).toEqual([{ label: "Reviews" }]);
+    expect(studioTrail(["writing-checks"])).toEqual([{ label: "Reviews" }]);
   });
 
   it("gives a deeper section page a link back to its section", () => {
     expect(studioTrail(["learners", "u1"])).toEqual([{ label: "Learners", href: "/studio/learners" }]);
     expect(studioTrail(["voice", "s1"])).toEqual([{ label: "Reviews", href: "/studio/voice" }]);
+    expect(studioTrail(["writing-checks", "k1"])).toEqual([{ label: "Reviews", href: "/studio/writing-checks" }]);
   });
 
   it("puts imports under Courses", () => {

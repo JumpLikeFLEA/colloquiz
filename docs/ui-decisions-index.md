@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-233 entries.
+234 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -242,3 +242,4 @@ behaves, find its entries here, then read each one in full in
 - Writing task: the AI check on the card, and the example after it hidden (2026-12-12, WRITE-010, docs/decisions/0313, migration 129 on the local stack only)
 - Writing check: upgrades, and the result in Russian at A2 (2026-12-12, ad hoc, owner, docs/decisions/0313 Decisions 16-19, check-v2)
 - Studio learners: one card per person (2026-12-14, ad hoc, owner, docs/decisions/0314 Decision 1)
+- Studio Reviews: four tabs, and "AI · writing" (2026-12-14, ad hoc, owner, docs/decisions/0314 Decisions 2-4)

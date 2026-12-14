@@ -4388,3 +4388,29 @@ one of them is pointing there.
   nobody; 1280/1280 on all courses. Not measured: dark mode, a phone, a learner with an invite
   name, a revoked enrolment. Do not repeat a person's header per course: that is what made the
   page long.
+- Studio Reviews: four tabs, and "AI · writing" (2026-12-14, ad hoc, owner, docs/decisions/0314
+  Decisions 2-4), EXTENDING the WRITE-003 entry (Reviews tabs) and the VOICE-015 entry (the AI
+  feedback list). `ReviewsTabs` is "Recordings | Written answers | AI · voice | AI · writing" (the
+  same pill classes; at 360px the strip wraps to two rows). `/studio/voice` keeps its route; its
+  tab is "AI · voice" and its `h1`, title and the detail page's back link say "AI feedback on
+  recordings". The sidebar's Reviews entry is also active on `/studio/writing-checks`; its badge and
+  where it opens are unchanged (a check needs no action).
+  - `/studio/writing-checks`: the voice list's frame: "AI feedback on writing", one sentence, a
+    muted line saying checks made before learners were told stay private, the Course Select (the
+    voice list's `VoiceFilters` with a `basePath`), "Checked texts (N)", then one link row per
+    finished check (`rounded-2xl border bg-card`, `hover:bg-accent`): the learner's label, course ·
+    lesson, "Checked <time>". No state pill (only finished checks are listed). 25 per page with
+    Newer / Older; a dashed empty box.
+  - `/studio/writing-checks/[checkId]`: a back link, the learner and course · lesson header, the
+    task in a card, then the learner's own result view (`WritingCheckResult`, read only, the checked
+    text with its marks; at A2 its headings stay Russian, as the learner saw them) with the model and
+    prompt version in a muted line. No Hide button. A check that is missing, unfinished, made before
+    the cutoff or on a course the caller does not edit is a 404.
+  Existing classes and tokens; no new colours. Measured at 360px (local stack, the PLAY-006 editor,
+  28 finished checks copied from a real A2 check after the cutoff, one turned off-task):
+  `scrollWidth/innerWidth` 360/360 on the list (page 1 "Checked texts (28)" and page 2), a course
+  filter with no match, a detail, an off-task detail, and `/studio/voice` with the four-tab strip;
+  1280/1280 on the list, a detail and `/studio/voice`. The real check made before the cutoff was not
+  listed (28, not 29) and its detail URL answered 404. Not measured: dark mode, a phone, a B1 result
+  with upgrades, the lapsed-seat banner's absence for a seat holder. Do not list a check the caller
+  only owns (the course scope is explicit), and do not add a Hide control without its own card.

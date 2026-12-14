@@ -14,7 +14,7 @@ import { StudioAnalysis } from "../StudioAnalysis";
 // course they do not edit is visible to them through the owner policy, and is not theirs to
 // review here. A take that is not there, or not the caller's to review, is the same 404.
 
-export const metadata = { title: "AI feedback" };
+export const metadata = { title: "AI feedback on recordings" };
 
 export default async function VoiceDetailPage({ params }: { params: Promise<{ submissionId: string }> }) {
   const access = await getCourseAccess();
@@ -42,7 +42,7 @@ export default async function VoiceDetailPage({ params }: { params: Promise<{ su
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <Link href="/studio/voice" className="text-sm text-muted-foreground hover:text-foreground">
-        ← AI feedback
+        ← AI feedback on recordings
       </Link>
 
       <header className="space-y-1">

@@ -23,7 +23,7 @@ import { ReviewsTabs } from "../ReviewsTabs";
 // because the same table lets a caller read their OWN takes on courses they do not edit.
 // getCourseAccess() is the page gate (the Studio layout's too), not the data boundary.
 
-export const metadata = { title: "AI feedback" };
+export const metadata = { title: "AI feedback on recordings" };
 
 const ROW_LINK = "block rounded-2xl border border-border bg-card px-4 py-3 space-y-1 hover:bg-accent transition-colors";
 const PAGE_LINK = "inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-medium hover:bg-accent";
@@ -50,7 +50,7 @@ export default async function VoiceListPage({
       <div className="space-y-3">
         <ReviewsTabs tab="voice" />
         <div>
-          <h1 className="text-2xl font-bold text-foreground">AI feedback</h1>
+          <h1 className="text-2xl font-bold text-foreground">AI feedback on recordings</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Every voice take the AI has analysed on your courses, free ones too, with the recording. Open one to
             hear it and, if the analysis is wrong, hide it.

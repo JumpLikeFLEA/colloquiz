@@ -169,8 +169,8 @@ export function StudioSidebar({
 }) {
   const pathname = usePathname();
 
-  // Reviews is the recordings queue, the written answers and the AI feedback list under one
-  // entry (0225 Decision 4, superseding 0208 Decision 2's label). Where it opens and what its
+  // Reviews is the recordings queue, the written answers and the two AI feedback lists (voice,
+  // and writing, 0314) under one entry (0225 Decision 4, superseding 0208 Decision 2's label). Where it opens and what its
   // badge sums is lib/writing/review.ts `reviewsNav`.
   const reviews = reviewsNav(waitingCount, writingCount);
   const contentItems: NavItem[] = [
@@ -180,7 +180,7 @@ export function StudioSidebar({
       label: "Reviews",
       href: reviews.href,
       icon: MessageSquareText,
-      match: ["/studio/reviews", "/studio/writing", "/studio/voice"],
+      match: ["/studio/reviews", "/studio/writing", "/studio/voice", "/studio/writing-checks"],
     },
     // Not admin-only: an admin can grant a seat the switch, so it sits in Content, not Admin
     // (docs/decisions/0273 Decision 1). Shown to exactly who can_manage_topics() says.

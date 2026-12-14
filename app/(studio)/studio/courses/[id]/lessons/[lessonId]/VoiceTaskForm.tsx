@@ -145,7 +145,7 @@ export function VoiceTaskForm({
         {block.singleCheck ? (
           <p className="text-xs text-muted-foreground">
             The learner records as many takes as they like and checks one. That take gets the exercise&rsquo;s
-            only AI feedback, and you see it under Reviews › AI feedback. It never goes to the review queue.
+            only AI feedback, and you see it under Reviews › AI · voice. It never goes to the review queue.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
