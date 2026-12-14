@@ -74,6 +74,36 @@ delivery, and a way to turn a confirmed payment into access. Access is decided i
   course fails on the foreign key (23503) instead of with a named blocker. Proposed as its own
   card, not changed here.
 
+## Migration 131 on hosted (2026-12-14)
+
+Through the hosted-apply gate, every item:
+1. Local: the local stack's history read 079 (see 7), so it was rebuilt by `db reset`
+   (131 rows, max 131), then 131 re-applied, psql exit 0. `PASS-131: 79 cells`. The 30 earlier
+   verify scripts that touch `delete_my_account` or `course_entitlements` (068 to 129, 119
+   included) each print their PASS line with 0 ERROR or FAIL lines. `npm run check` exit 0;
+   `npm test` 298 files, 3,417 tests passed.
+2. Print rule: latest migration before 131 is 130_writing_checks_editor_read.sql; latest
+   `delete_my_account` body 129_writing_checks.sql.
+3. Hosted, read-only before: history 001-130 applied, 131 pending; `course_entitlements` with
+   `revoked_at` and `source_ref`, `access_passes`, `writing_checks`, `lesson_listens` and
+   `teacher_revoke_course_grant` present; the three new tables and seven new functions absent;
+   hosted `delete_my_account` md5 `21791cfac401c248ac108af047ec06ac`, equal to 129's body
+   computed locally in a rolled-back transaction.
+4. Not destructive: every DELETE and UPDATE is inside a function body; the `ALTER TABLE`s enable
+   RLS on the three new tables.
+5. `db query --linked -f supabase/migrations/131_lava_payments.sql` exit 0, then
+   `migration repair --status applied 131 --linked` ("[131] => applied").
+6. After: the three tables and seven functions present; `delete_my_account` md5
+   `7c606fdb91184422de3dafb289dd277a`, equal to local 131's, and it names `payment_orders`;
+   latest history version 131. A one-line DO block raising "PASS-131 FAIL: probe" exits 1 with
+   that message; then `db query --linked -f supabase/verify/131_lava_payments.sql` exits 0.
+   Counts before and after are identical: offers 0, orders 0, events 0, `v131-%` courses 0,
+   `@verify.test` users 0, entitlements 0, passes 4.
+7. Surprises: none on hosted. Locally, the stack's history read 079 and it lacked the 125, 126
+   and 129 tables (it had 112's `notebook_entries`, so files had been applied by hand without
+   being recorded). 131 still applied there, because plpgsql resolves tables only when a
+   function runs; the verify script stopped on the missing `access_passes`.
+
 ## Revisit if
 
 - lava's refund or chargeback payload turns out to carry no `parent_invoice_id` (decision 8).
