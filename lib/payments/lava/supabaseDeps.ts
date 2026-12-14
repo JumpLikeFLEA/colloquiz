@@ -13,7 +13,14 @@ import type { DeliveryDeps, RpcResult } from "./handleDelivery";
 
 export function supabaseDeliveryDeps(
   admin: SupabaseClient,
-  env: { secret: string | undefined; apiKey: string | undefined; fetch: typeof fetch; log: (code: string) => void },
+  env: {
+    secret: string | undefined;
+    apiKey: string | undefined;
+    fetch: typeof fetch;
+    log: (code: string) => void;
+    /** lava's API origin (origin.ts); omitted, lava's own. */
+    origin?: string;
+  },
 ): DeliveryDeps {
   const rpc = async (fn: string, args: Record<string, unknown>): Promise<RpcResult> => {
     const { data, error } = await admin.rpc(fn, args);
@@ -48,7 +55,7 @@ export function supabaseDeliveryDeps(
 
     readInvoice: async (invoiceId) => {
       if (!env.apiKey) return { kind: "unavailable", reason: "no_api_key" };
-      return readInvoice(invoiceId, { apiKey: env.apiKey, fetch: env.fetch });
+      return readInvoice(invoiceId, { apiKey: env.apiKey, fetch: env.fetch, origin: env.origin });
     },
 
     findOrderByInvoice: async (invoiceId) => {

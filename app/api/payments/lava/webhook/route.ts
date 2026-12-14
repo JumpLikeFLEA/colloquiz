@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { parsePaymentsMode } from "@/lib/payments/mode";
 import { handleDelivery } from "@/lib/payments/lava/handleDelivery";
 import { supabaseDeliveryDeps } from "@/lib/payments/lava/supabaseDeps";
+import { lavaApiOrigin } from "@/lib/payments/lava/origin";
 
 export const runtime = "nodejs";
 
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
         apiKey: process.env.LAVA_API_KEY,
         fetch,
         log,
+        origin: lavaApiOrigin(process.env.LAVA_API_ORIGIN),
       }),
     );
   } catch {

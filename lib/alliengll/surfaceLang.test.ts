@@ -54,6 +54,14 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice on the checkout and return pages (%s)", (saved) => {
+    expect(pageLangForPath("/courses/future-imperfect/buy", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/purchase", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/purchase/", saved)).toBe(saved);
+    // Only those two words: a lesson that merely starts with one is still a lesson.
+    expect(pageLangForPath("/courses/future-imperfect/buying-things", saved)).toBe("en");
+  });
+
   it.each([["ru"], ["en"]] as const)("is always English on the author's lesson preview, whatever was saved (%s)", (saved) => {
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe("en");

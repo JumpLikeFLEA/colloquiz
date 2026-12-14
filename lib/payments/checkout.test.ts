@@ -1,0 +1,128 @@
+import { describe, expect, it } from "vitest";
+import {
+  buyPath,
+  formatPrice,
+  isReceiptEmail,
+  isSameOriginPost,
+  parseCheckoutError,
+  parseCheckoutForm,
+  purchasePath,
+  purchaseState,
+  readOrderOutcome,
+  sortOffers,
+} from "./checkout";
+
+const form = (fields: Record<string, string>) => ({ get: (k: string) => (k in fields ? fields[k] : null) });
+const good = { course: "future-imperfect", currency: "EUR", email: " Buyer@Example.com ", consent: "yes" };
+
+describe("parseCheckoutForm", () => {
+  it("accepts a complete form and trims the email", () => {
+    expect(parseCheckoutForm(form(good))).toEqual({
+      ok: true,
+      courseSlug: "future-imperfect",
+      currency: "EUR",
+      email: "Buyer@Example.com",
+    });
+  });
+
+  it("refuses RUB and anything but EUR or USD (0293)", () => {
+    expect(parseCheckoutForm(form({ ...good, currency: "RUB" }))).toMatchObject({ ok: false, error: "invalid_currency" });
+    expect(parseCheckoutForm(form({ ...good, currency: "" }))).toMatchObject({ ok: false, error: "invalid_currency" });
+    expect(parseCheckoutForm(form({ ...good, currency: "USD" }))).toMatchObject({ ok: true, currency: "USD" });
+  });
+
+  it("requires the consent box", () => {
+    const { consent: _c, ...noConsent } = good;
+    expect(parseCheckoutForm(form(noConsent))).toMatchObject({ ok: false, error: "no_consent", courseSlug: "future-imperfect" });
+    expect(parseCheckoutForm(form({ ...good, consent: "on" }))).toMatchObject({ ok: false, error: "no_consent" });
+  });
+
+  it("refuses a missing or malformed email", () => {
+    expect(parseCheckoutForm(form({ ...good, email: "" }))).toMatchObject({ ok: false, error: "invalid_email" });
+    expect(parseCheckoutForm(form({ ...good, email: "no-at-sign" }))).toMatchObject({ ok: false, error: "invalid_email" });
+  });
+
+  it("refuses a course slug that could not be one, with no slug to send back to", () => {
+    expect(parseCheckoutForm(form({ ...good, course: "../etc" }))).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
+    expect(parseCheckoutForm(form({ ...good, course: "" }))).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
+  });
+
+  it("ignores non-string values (a File)", () => {
+    expect(parseCheckoutForm({ get: () => new Blob() })).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
+  });
+});
+
+describe("isReceiptEmail", () => {
+  it("matches create_payment_order's rule (131)", () => {
+    expect(isReceiptEmail("a@b")).toBe(true);
+    expect(isReceiptEmail("a b@c.d")).toBe(false);
+    expect(isReceiptEmail("@")).toBe(false);
+    expect(isReceiptEmail(`${"a".repeat(320)}@b.c`)).toBe(false);
+  });
+});
+
+describe("readOrderOutcome", () => {
+  it("reads a created order", () => {
+    expect(
+      readOrderOutcome({ ok: true, order_id: "o1", offer_id: "x", lava_offer_id: "lo1", currency: "USD", amount_minor: 1900 }),
+    ).toEqual({ kind: "created", orderId: "o1", lavaOfferId: "lo1", currency: "USD" });
+  });
+
+  it("maps each refusal", () => {
+    expect(readOrderOutcome({ ok: false, error: "has_access" })).toEqual({ kind: "has_access" });
+    expect(readOrderOutcome({ ok: false, error: "order_pending", order_id: "p1" })).toEqual({ kind: "pending", orderId: "p1" });
+    expect(readOrderOutcome({ ok: false, error: "no_offer" })).toEqual({ kind: "no_offer" });
+    expect(readOrderOutcome({ ok: false, error: "course_not_found" })).toEqual({ kind: "no_offer" });
+    expect(readOrderOutcome({ ok: false, error: "invalid_email" })).toEqual({ kind: "invalid_email" });
+    expect(readOrderOutcome({ ok: false, error: "user_not_found" })).toEqual({ kind: "unavailable" });
+  });
+
+  it("treats an unreadable answer as unavailable, never as created", () => {
+    expect(readOrderOutcome(null)).toEqual({ kind: "unavailable" });
+    expect(readOrderOutcome({ ok: true, order_id: "o1" })).toEqual({ kind: "unavailable" });
+    expect(readOrderOutcome({ ok: false, error: "order_pending" })).toEqual({ kind: "unavailable" });
+  });
+});
+
+describe("purchaseState", () => {
+  it("maps every status 131 allows", () => {
+    expect(
+      ["created", "pending", "paid", "failed", "cancelled", "refunded", "partially_refunded", "charged_back"].map(purchaseState),
+    ).toEqual(["pending", "pending", "paid", "failed", "failed", "reversed", "paid", "reversed"]);
+  });
+});
+
+describe("paths and codes", () => {
+  it("builds the buy and return paths", () => {
+    expect(buyPath("future-imperfect")).toBe("/courses/future-imperfect/buy");
+    expect(purchasePath("future-imperfect", "abc")).toBe("/courses/future-imperfect/purchase?order=abc");
+  });
+
+  it("knows only its own error codes", () => {
+    expect(parseCheckoutError("no_consent")).toBe("no_consent");
+    expect(parseCheckoutError("<script>")).toBeNull();
+    expect(parseCheckoutError(undefined)).toBeNull();
+  });
+
+  it("accepts a same-origin or Origin-less POST only", () => {
+    expect(isSameOriginPost("https://colloquiz.app", "https://colloquiz.app")).toBe(true);
+    expect(isSameOriginPost(null, "https://colloquiz.app")).toBe(true);
+    expect(isSameOriginPost("https://evil.example", "https://colloquiz.app")).toBe(false);
+    expect(isSameOriginPost("null", "https://colloquiz.app")).toBe(false);
+  });
+});
+
+describe("formatPrice and sortOffers", () => {
+  it("drops zero cents and keeps real ones", () => {
+    expect(formatPrice(1900, "EUR", "en")).toBe("€19");
+    expect(formatPrice(1950, "USD", "en")).toBe("US$19.50");
+    expect(formatPrice(1900, "EUR", "ru").replace(/\s/g, " ")).toBe("19 €");
+  });
+
+  it("lists EUR before USD", () => {
+    expect(sortOffers([{ currency: "USD", amountMinor: 1 }, { currency: "EUR", amountMinor: 2 }]).map((o) => o.currency)).toEqual([
+      "EUR",
+      "USD",
+    ]);
+  });
+});
