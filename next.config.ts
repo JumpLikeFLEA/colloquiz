@@ -119,6 +119,11 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: appVersion,
   },
   images: {
+    // 31 days, not Next 16's 4 h default (docs/decisions/0318): Supabase Storage sends
+    // max-age=3600, so every cover and lesson image was re-transformed after each 4 h window and
+    // the Hobby plan's 5,000 monthly transformations ran short. Safe because every upload goes
+    // to a new random path; a deleted object's variants can outlive it (purge in Vercel).
+    minimumCacheTTL: 2678400,
     remotePatterns: supabaseHost
       ? [
           {

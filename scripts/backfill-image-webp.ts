@@ -17,6 +17,11 @@
  * changing the extension would mean a new path, which is the one thing this
  * script exists to avoid.
  *
+ * Since docs/decisions/0318 (next.config.ts `images.minimumCacheTTL` = 31 days) the window is
+ * no longer 3600s: re-running this script with --apply now means the old variants, same-looking
+ * but heavier, can be served from /_next/image for up to 31 days. A manual purge in the Vercel
+ * dashboard fixes that. The script's behaviour is unchanged.
+ *
  * Every existing object in `lesson-images` gets the THEORY max width
  * (LESSON_IMAGE_MAX_WIDTH_THEORY, 2048px) uniformly, not the tighter
  * matching-element width (400px) new uploads now get for that kind — there
