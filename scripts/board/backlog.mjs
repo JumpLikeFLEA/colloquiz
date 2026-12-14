@@ -7351,6 +7351,25 @@ export const CARDS = [
     ],
     notes: 'The pg_constraint query in the AUTH-030 sweep (both directions of every FK, plus junctions whose FKs sit in their primary key) lists the pairs at risk; the script itself asks PostgREST, which is the only judge that matters.',
   },
+  {
+    key: 'PAY-008',
+    title: 'Course deletion names payment orders as a blocker',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4430,
+    dependsOn: ['PAY-004'],
+    goal:
+      'Migration 131 (PAY-004, docs/decisions/0315 "Unchanged, noted") made payment_orders.course_id ON DELETE RESTRICT. course_delete_blockers (latest in 109) already blocks a course with any entitlement, but not one with only unpaid orders (created, pending, failed, cancelled), so delete_course fails on the foreign key (23503) instead of returning a named blocker the Studio dialog can show. ' +
+      'Low priority: it can only happen once checkout (PAY-006) writes orders.',
+    acceptance: [
+      'A migration (next free number, re-derived) re-emits course_delete_blockers from its latest body with an `orders` blocker for any payment_orders row on the course; delete_course is unchanged unless its body must be re-emitted, and then from its latest body.',
+      'The Studio delete dialog shows the new blocker in words, with the existing blockers\' copy pattern; a docs/ui-decisions.md entry if the dialog\'s text changes.',
+      'supabase/verify/NNN_course_delete_orders.sql (seeds in a transaction, ends in ROLLBACK): a course with only a cancelled order returns `not_deletable` with `orders` and is still there; a positive control, the same course without the order, is deleted. One PASS line.',
+      'Every earlier verify script for the re-emitted function prints PASS again (068, 083, 109); applied to hosted only through the hosted-apply gate.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
 ];
 
 export function rankOf(key) {
