@@ -111,6 +111,7 @@ describe("articles", () => {
       "import-grants",
       "manage-topics",
       "costs",
+      "sales",
     ]) {
       expect(findArticle(slug), slug).toBeDefined();
     }
@@ -139,14 +140,14 @@ describe("visibility (0206 Decision 8)", () => {
   const adminOnly = ["authors", "catalogue-listing", "free-access", "import-grants"];
   it("a plain author misses the import, topics and admin articles; each grant shows its own, an admin all", () => {
     const hidden = GUIDE_ARTICLES.filter((a) => !canReadArticle(a, plain)).map((a) => a.slug);
-    expect(hidden).toEqual(["import-a-course", ...adminOnly, "manage-topics", "costs"]);
-    expect(visibleArticles(plain).length).toBe(GUIDE_ARTICLES.length - 7);
-    expect(visibleArticles({ isAdmin: false, canImport: true }).length).toBe(GUIDE_ARTICLES.length - 6);
+    expect(hidden).toEqual(["import-a-course", ...adminOnly, "manage-topics", "costs", "sales"]);
+    expect(visibleArticles(plain).length).toBe(GUIDE_ARTICLES.length - 8);
+    expect(visibleArticles({ isAdmin: false, canImport: true }).length).toBe(GUIDE_ARTICLES.length - 7);
     expect(visibleArticles({ isAdmin: false, canImport: false, canManageTopics: true }).map((a) => a.slug)).toContain(
       "manage-topics",
     );
     expect(visibleArticles({ isAdmin: false, canImport: false, canManageTopics: true }).length).toBe(
-      GUIDE_ARTICLES.length - 6,
+      GUIDE_ARTICLES.length - 7,
     );
     expect(visibleArticles({ isAdmin: true, canImport: true, canManageTopics: true }).length).toBe(GUIDE_ARTICLES.length);
   });

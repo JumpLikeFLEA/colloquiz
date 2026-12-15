@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grantAction, grantErrorMessage, grantStateNote, toGrantableCourse, toGrantee } from "./courseGrants";
+import { grantAction, grantErrorMessage, grantStateNote, markPurchased, toGrantableCourse, toGrantee } from "./courseGrants";
 import { SEAT_LAPSED_MESSAGE } from "./studioWriteLock";
 
 describe("toGrantableCourse", () => {
@@ -11,6 +11,7 @@ describe("toGrantableCourse", () => {
       published: true,
       state: "granted",
       grantedAt: "2026-10-17T10:00:00Z",
+      purchased: false,
     });
   });
   it("marks a draft as not published", () => expect(toGrantableCourse({ ...row, status: "draft" }).published).toBe(false));
@@ -35,6 +36,26 @@ describe("grantStateNote", () => {
   it("explains exactly the states with no action", () => {
     for (const s of ["none", "granted", "revoked"] as const) expect(grantStateNote(s)).toBeNull();
     for (const s of ["other", "unavailable"] as const) expect(grantStateNote(s)).toMatch(/\S/);
+  });
+  it("leaves a purchase to its pill, and names an admin's grant", () => {
+    expect(grantStateNote("other", true)).toBeNull();
+    expect(grantStateNote("other")).toMatch(/admin/);
+  });
+});
+
+describe("markPurchased (PAY-007)", () => {
+  const base = { title: "T", published: true, grantedAt: null, purchased: false };
+  const courses = [
+    { ...base, courseId: "a", state: "other" as const },
+    { ...base, courseId: "b", state: "other" as const },
+    { ...base, courseId: "c", state: "granted" as const },
+  ];
+  it("marks only 'other' rows named in the set", () => {
+    const out = markPurchased(courses, new Set(["a", "c"]));
+    expect(out.map((c) => c.purchased)).toEqual([true, false, false]);
+  });
+  it("marks nothing with an empty set", () => {
+    expect(markPurchased(courses, new Set()).every((c) => !c.purchased)).toBe(true);
   });
 });
 

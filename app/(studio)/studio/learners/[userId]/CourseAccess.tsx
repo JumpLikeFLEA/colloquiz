@@ -23,7 +23,8 @@ import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../../studioClasses";
 // linked student. One row per course the teacher edits; the state and the
 // button come from teacher_grantable_courses (087), and the RPC refuses
 // anything the button should not have offered. Composed from the group page's
-// button classes, row frame and AlertDialog confirm; no new tokens.
+// button classes, row frame and AlertDialog confirm; no new tokens. PAY-007 (0319):
+// a course bought in the app shows "Purchased", the "Access opened" pill's look.
 
 
 function CourseAccessInner({
@@ -63,7 +64,7 @@ function CourseAccessInner({
         <ul className="space-y-2">
           {courses.map((c) => {
             const action = grantAction(c.state);
-            const note = grantStateNote(c.state);
+            const note = grantStateNote(c.state, c.purchased);
             return (
               <li
                 key={c.courseId}
@@ -76,6 +77,9 @@ function CourseAccessInner({
                       <span className="text-xs px-2 py-0.5 rounded-full bg-brand-subtle text-brand-text">
                         Access opened
                       </span>
+                    )}
+                    {c.purchased && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-brand-subtle text-brand-text">Purchased</span>
                     )}
                     {!c.published && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">Draft</span>

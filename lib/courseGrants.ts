@@ -29,6 +29,8 @@ export type GrantableCourse = {
   published: boolean;
   state: GrantState;
   grantedAt: string | null;
+  /** An 'other' row whose entitlement is an in-app purchase (PAY-007, docs/decisions/0319). */
+  purchased: boolean;
 };
 
 const STATES: readonly GrantState[] = ["none", "granted", "other", "revoked", "unavailable"];
@@ -43,7 +45,17 @@ export function toGrantableCourse(row: GrantableCourseRow): GrantableCourse {
     published: row.status === "published",
     state,
     grantedAt: row.granted_at,
+    purchased: false,
   };
+}
+
+/**
+ * Marks the 'other' rows whose active entitlement is a purchase (PAY-007, 0319). The ids come from
+ * a read of course_entitlements.source made only for the rows 087's function already returned as
+ * 'other' (courseGrantsServer.ts); any other state is never marked, whatever the set says.
+ */
+export function markPurchased(courses: readonly GrantableCourse[], purchasedCourseIds: ReadonlySet<string>): GrantableCourse[] {
+  return courses.map((c) => (c.state === "other" && purchasedCourseIds.has(c.courseId) ? { ...c, purchased: true } : c));
 }
 
 export type GranteeRow = { student_id: string; granted_at: string };
@@ -59,9 +71,9 @@ export function grantAction(state: GrantState): "grant" | "revoke" | null {
   return null;
 }
 
-/** The note shown for a state the teacher cannot change. */
-export function grantStateNote(state: GrantState): string | null {
-  if (state === "other") return "Already has access (a purchase or a grant from an admin).";
+/** The note shown for a state the teacher cannot change. A purchase shows a "Purchased" pill instead. */
+export function grantStateNote(state: GrantState, purchased = false): string | null {
+  if (state === "other") return purchased ? null : "Already has access, given by an admin.";
   if (state === "unavailable") return "Access was removed by someone else. Ask an admin to reopen it.";
   return null;
 }

@@ -356,7 +356,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
     tips: [
       "The same grants are listed on the course's own page under **Granted access**.",
-      "If a student already has the course through a purchase or from an admin, there is no button: you cannot change what you did not give.",
+      "If a student bought the course in the app, the row says **Purchased**. If they have it from an admin, it says so. Neither has a button: you cannot change what you did not give.",
       "Cohort courses do not use this. They use runs and invites.",
     ],
     goTo: { label: "Open Learners", path: "/studio/learners" },
@@ -530,6 +530,28 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Prices were taken from the providers' pricing pages on 2026-10-24.",
     ],
     goTo: { label: "Open Costs", path: "/studio/costs" },
+    audience: "admin",
+  },
+  {
+    slug: "sales",
+    title: "Sales",
+    purpose: "Set a course's price in the app and see every order made through lava.",
+    steps: [
+      "Open **Sales** in the menu.",
+      "Under **Prices**, find the course. Paste the offer id from lava's cabinet into **lava offer id**.",
+      "Type the price lava charges in **EUR**, **USD** or both, such as 19 or 19.50. Leave a currency empty to not sell in it.",
+      "Press **Save prices**. The course page then shows the buy button.",
+      "To stop selling, press **Stop selling** and confirm. Everyone who bought it keeps access.",
+      "Under **Orders**, each order shows the course, the amount, the buyer and its status: **Awaiting payment**, **Paid**, **Failed**, **Cancelled**, **Refunded**, **Partly refunded** or **Chargeback**.",
+    ],
+    tips: [
+      "The price here must be the price of the same offer in lava. If they differ, lava's payment does not open the course; the order stays **Awaiting payment**.",
+      "A changed price applies to new checkouts. Orders already made keep their price.",
+      "Once a day the app asks lava about orders still awaiting payment, so a lost notice from lava only delays access. A checkout nobody paid for is cancelled after a day.",
+      "Refunds and chargebacks are made in lava's cabinet. A full refund or a chargeback closes the course for the buyer; a partial refund does not.",
+      "Only cohort courses are missing from **Prices**: their seats are sold through runs and invites.",
+    ],
+    goTo: { label: "Open Sales", path: "/studio/sales" },
     audience: "admin",
   },
 ];

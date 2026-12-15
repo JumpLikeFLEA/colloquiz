@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-235 entries.
+236 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -244,3 +244,4 @@ behaves, find its entries here, then read each one in full in
 - Studio learners: one card per person (2026-12-14, ad hoc, owner, docs/decisions/0314 Decision 1)
 - Studio Reviews: four tabs, and "AI · writing" (2026-12-14, ad hoc, owner, docs/decisions/0314 Decisions 2-4)
 - In-app checkout: the buy page, the return page, and "Buy the course" on the course hero and the paid-lesson card (2026-12-14, PAY-006, docs/decisions/0317)
+- Studio Sales page `/studio/sales` and "Purchased" in a linked learner's Course access (2026-12-15, PAY-007, docs/decisions/0319)

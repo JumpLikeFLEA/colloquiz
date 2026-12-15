@@ -14,6 +14,10 @@
  *   POST /pay/{id}/cancel       marks it FAILED, sends payment.failed, then 303 to the return URL
  *   POST /test/refund/{id}      sends refund.success (wrapped shape, full); answers the webhook's
  *                               status and outcome as JSON
+ *   POST /test/complete-silently/{id}[?amountMinor=N]
+ *                               PAY-007 (0319): marks it COMPLETED and sends NO webhook, the lost
+ *                               delivery the reconcile cron must cover; with amountMinor, lava's
+ *                               read-back then reports that amount instead of the offer's
  * Each webhook is awaited before the redirect, so a test sees the effect without polling; the
  * race the return page's "waiting" state covers is tested by not paying at all.
  */
@@ -129,6 +133,16 @@ export async function startLavaStub(opts: {
           res.writeHead(303, { Location: inv.returnUrl });
           return res.end();
         }
+      }
+
+      const silent = /^\/test\/complete-silently\/([^/]+)$/.exec(path);
+      if (req.method === "POST" && silent) {
+        const inv = invoices.get(silent[1]);
+        if (!inv) return json(res, 404, { error: "not found" });
+        inv.status = "COMPLETED";
+        const amount = Number(url.searchParams.get("amountMinor"));
+        if (Number.isInteger(amount) && amount > 0) inv.amountMinor = amount;
+        return json(res, 200, { id: inv.id, status: inv.status, amountMinor: inv.amountMinor });
       }
 
       const refund = /^\/test\/refund\/([^/]+)$/.exec(path);

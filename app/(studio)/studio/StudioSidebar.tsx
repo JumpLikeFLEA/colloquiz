@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CalendarDays, ClipboardList, ExternalLink, Gift, Inbox, LayoutGrid, Library, LogOut, MessageSquare, MessageSquareText, PenTool, Shield, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, ClipboardList, ExternalLink, Gift, Inbox, LayoutGrid, Library, LogOut, MessageSquare, MessageSquareText, PenTool, Shield, Receipt, Tags, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
 import { LANDING_VIEW_HREF } from "@/lib/landingView";
 import { cn } from "@/lib/utils";
 import { reviewsNav } from "@/lib/writing/review";
@@ -46,13 +46,14 @@ const studentItems: NavItem[] = [
   { label: "Calendar", href: "/studio/calendar", icon: CalendarDays },
 ];
 
-// Admin only: each page 404s for anyone else (TCH-007, TCH-010, OPS-032, 0307).
+// Admin only: each page 404s for anyone else (TCH-007, TCH-010, OPS-032, 0307, 0319).
 // /app/admin has no index page of its own; the review queue is the first entry
 // of AppSidebar's Admin section that stays in Colloquiz.
 const adminItems: NavItem[] = [
   { label: "Authors", href: "/studio/authors", icon: UserCog },
   { label: "Catalogue", href: "/studio/catalogue", icon: LayoutGrid },
   { label: "Free access", href: "/studio/access", icon: Gift },
+  { label: "Sales", href: "/studio/sales", icon: Receipt },
   { label: "Costs", href: "/studio/costs", icon: Wallet },
   { label: "Colloquiz admin", href: "/app/admin/review", icon: Shield, external: true },
 ];

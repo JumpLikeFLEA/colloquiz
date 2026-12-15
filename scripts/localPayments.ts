@@ -16,6 +16,8 @@ export const LOCAL_LAVA = {
   offers: { EUR: 1900, USD: 2100 },
   /** A failed order of the buyer's at a fixed id, so the return page has a budget row. */
   budgetOrderId: "a0060000-0000-4000-8000-0000000000f6",
+  /** The cron routes' Bearer secret on the local server (PAY-007's reconcile spec, 0319). */
+  cronSecret: "local-cron-secret",
 } as const;
 
 export const LOCAL_LAVA_STUB_ORIGIN = `http://127.0.0.1:${LOCAL_LAVA.stubPort}`;
@@ -36,4 +38,6 @@ export function applyLocalPaymentsEnv(): void {
   process.env.LAVA_API_KEY = LOCAL_LAVA.apiKey;
   process.env.LAVA_WEBHOOK_SECRET = LOCAL_LAVA.webhookSecret;
   process.env.LAVA_API_ORIGIN = LOCAL_LAVA_STUB_ORIGIN;
+  // A fixed local string over whatever .env.local holds, so the reconcile spec can call the cron.
+  process.env.CRON_SECRET = LOCAL_LAVA.cronSecret;
 }

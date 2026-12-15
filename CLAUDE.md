@@ -195,6 +195,8 @@ Each was learned the hard way. Breaking one is a regression, not a refactor.
   - `lib/payments/` — in-app payments through lava (0316): `lava/handleDelivery.ts` is the
     webhook's rules over injected deps, `lava/supabaseDeps.ts` wires them; `PAYMENTS_MODE` is
     `off` unless set to `on`. A course opens only after the invoice is read back from lava.
+    `reconcile.ts` is the daily cron's rules (0319); `salesServer.ts` reaches the service role
+    only through `serviceClientForAdmin()`.
   - `lib/coursePhrases/` — a course's 4–5 signature phrases (0277, 0279), written only by the
     course import (`replace_course_phrases`, service role).
 - `supabase/migrations/NNN_*.sql` — schema, numbered, applied in order through the gate. Last

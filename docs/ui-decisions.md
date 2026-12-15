@@ -4456,3 +4456,30 @@ one of them is pointing there.
   review; the consent line is a draft pending the adviser's wording (0317 Decision 1). Do not read
   the return page's state from lava's redirect, and do not add a "cancel and pay again" button
   (0317 Decision 2).
+- Studio Sales page `/studio/sales` and "Purchased" in a linked learner's Course access
+  (2026-12-15, PAY-007, docs/decisions/0319). Admin only, in the sidebar's Admin section between
+  Free access and Costs (lucide `Receipt`); anyone else gets Studio's own 404. The free-access
+  page's frame (0307): `h1` "Sales" and a muted lead, then two sections. **Prices**: one `CARD`
+  per self-paced course (cohort courses are not listed), its title with an "On sale" pill
+  (`bg-brand-subtle text-brand-text`) or "Not on sale" (muted), plus "Draft" when unpublished; a
+  form of three `INPUT`s with `LABEL`s ("lava offer id" full width on a phone, then "EUR (€)" and
+  "USD ($)" side by side, placeholder "Not sold"; one row of three from `sm`), "Save prices"
+  (`PRIMARY_BUTTON`, disabled until something changes) and, when on sale, "Stop selling"
+  (`SECONDARY_BUTTON`, the AlertDialog confirm). **Orders**: a muted "Kept so far" line (paid and
+  partly refunded money per currency, net of refunds, before lava's fee), then one `CARD` per order,
+  newest first, at most 200: course title and a status pill (Paid / Partly refunded brand, Awaiting
+  payment / Started `bg-warning-subtle text-warning`, Refunded / Chargeback `bg-destructive-subtle
+  text-destructive-text`, Failed / Cancelled muted); the amount (`formatPrice`, English), a partial
+  refund's amount, the buyer's name and receipt email (`break-all`), "Deleted account" once both
+  are gone; "Started <time> · paid <time>". Course access (TCH-009, 0164): an `other` row whose
+  entitlement is a purchase shows a "Purchased" pill in the "Access opened" pill's look and no
+  note; any other `other` row's note now reads "Already has access, given by an admin." Existing
+  classes and tokens only. Measured at 360px on the local stack (`npm run viewport360`, Edge, `next
+  start` against the seeded stack with payments on, one order seeded in each of the 8 statuses, a
+  fixture editor made admin for the run and reverted): `/studio/sales` 360/360, with each of
+  "Awaiting payment", "Chargeback", "Partly refunded", "Started", "Cancelled", "Refunded" and
+  "Failed" checked present; the learner page 360/360 with "Purchased" and with "given by an admin"
+  (two local teacher links, removed after). As a non-admin Studio editor `/studio/sales` answered
+  404 (control: `/studio` 200). Not measured: dark theme, a real phone, the empty states ("No
+  self-paced course yet.", "No orders yet."), the 1280 layout. Do not edit an offer row in place
+  (retire and add, 0319 Decision 4), and do not revoke access from the reconcile (Decision 1).
