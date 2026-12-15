@@ -5,13 +5,14 @@ import { UUID_RE } from "./ids";
  * DELETE route applies before it removes anything from the lesson-images
  * bucket with the service role.
  *
- * The blocker codes are course_delete_blockers()'s (migration 068); SQL
+ * The blocker codes are course_delete_blockers()'s (migration 068; 'orders' from 132); SQL
  * decides whether a course is deletable, and this file only names why not.
  */
 
 export const COURSE_DELETE_BLOCKERS = [
   "published",
   "entitlements",
+  "orders",
   "enrolments",
   "invites",
   "recordings",
@@ -27,6 +28,7 @@ export type CourseDeleteBlocker = (typeof COURSE_DELETE_BLOCKERS)[number];
 const BLOCKER_COPY: Record<CourseDeleteBlocker, string> = {
   published: "it is published. Unpublish it first",
   entitlements: "a learner has been given access to it",
+  orders: "a learner has started a purchase of it",
   enrolments: "a learner has joined one of its runs",
   invites: "one of its runs has an invite",
   recordings: "a learner has sent a recording in it",

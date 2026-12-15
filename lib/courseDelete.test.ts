@@ -46,6 +46,12 @@ describe("courseDeleteBlockedMessage", () => {
     }
   });
 
+  it("names a payment order (132, PAY-008)", () => {
+    expect(courseDeleteBlockedMessage(["orders"])).toBe(
+      "This course can't be deleted because a learner has started a purchase of it.",
+    );
+  });
+
   it("falls back for an unknown code", () => {
     expect(courseDeleteBlockedMessage(["something_new"])).toBe("This course can't be deleted.");
   });

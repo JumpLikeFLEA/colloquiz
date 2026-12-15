@@ -4483,3 +4483,13 @@ one of them is pointing there.
   404 (control: `/studio` 200). Not measured: dark theme, a real phone, the empty states ("No
   self-paced course yet.", "No orders yet."), the 1280 layout. Do not edit an offer row in place
   (retire and add, 0319 Decision 4), and do not revoke access from the reconcile (Decision 1).
+- Course editor's "Delete course" section: a line for a course with payment orders
+  (2026-12-15, PAY-008, docs/decisions/0320). course_delete_blockers (132) returns `orders` for any
+  `payment_orders` row on the course; the muted line under "Delete course" (and the DELETE route's
+  409) then reads "This course can't be deleted because a learner has started a purchase of it.",
+  the existing "This course can't be deleted because <reason>." pattern (`lib/courseDelete.ts`).
+  `orders` sits right after `entitlements`, so a course with a paid order (which also has an
+  entitlement) still shows the entitlements line. No markup or class changes; the line is the one
+  the section already renders, with new words. Not measured at 360px: the text is one more
+  sentence of the same length class as "a learner has been given access to it" in the same muted
+  paragraph, and no local course carries an order.
