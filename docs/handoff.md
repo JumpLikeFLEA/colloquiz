@@ -426,9 +426,10 @@ or taking a course out of the catalogue, closes the course for the holder.
 - **The partner's role** beyond content and promotion: revenue split, capital, whether this stays
   one codebase under one owner. Named as valid, not answered. Content ownership and purchaser
   access ARE settled.
-- **Pricing model**: per-course purchase, bundle or subscription. The partner's quiz draft
-  (2026-11-28) proposes selling routes (course bundles); decided on PAY-002. How a learner pays
-  is settled (0293).
+- **Pricing model: settled (owner, 2026-12-15, PAY-002, docs/decisions/0323).** Single courses
+  are sold now; bundles (routes) are certain to come, so the schema is made bundle-ready with an
+  empty list (PAY-011). Prices are a free parameter set in Studio (0319). Upgrade credit is
+  skipped for now; reminders are their own epic. How a learner pays is settled (0293).
 - **Supabase plan** before the first paid cohort: the Free plan may pause a project after 7 days
   of low activity (0076).
 - **Partner answers (2026-10-07)** were inputs to the M3 cards and are settled there (runs, the

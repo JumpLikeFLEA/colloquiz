@@ -5368,7 +5368,7 @@ export const CARDS = [
   {
     key: 'WRITE-011',
     title: "Written answers: the learner's AI check beside their answer",
-    milestone: 'M4',
+    milestone: 'M5',
     epic: 'WRITE',
     type: 'task',
     rank: 3346,
@@ -7563,6 +7563,47 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
     notes: 'A visual change to an existing surface and a schema change to the model output: the plan stops for the owner.',
+  },
+  // From PAY-002 (#349), owner 2026-12-15, docs/decisions/0323.
+  {
+    key: 'PAY-011',
+    title: 'Bundle-ready payments: bundles of courses, an empty list at launch',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4480,
+    dependsOn: ['PAY-004', 'PAY-007'],
+    goal:
+      'docs/decisions/0323 Decision 1: single courses are sold now, and bundles (a route of three or four courses) are certain to come, so the schema and checkout gain a bundle shape now with no bundle in it. ' +
+      'Today an order, an offer and an entitlement all name one course (0315). A bundle is one lava product and one order that opens several courses: one course_entitlements row per course, source = \'purchase\', source_ref = the order id, so a reversal revokes exactly the rows that order created (0315 Decision 6). ' +
+      'Proposed shape, to be confirmed at the plan: course_bundles (slug, title EN/RU, active), course_bundle_items (bundle, course), offers that name a course OR a bundle, payment_orders that name a course OR a bundle. Schema change: stop and ask at the plan.',
+    acceptance: [
+      'The plan answers, before any SQL: which tables change and how (a bundle column beside course_id with a CHECK that exactly one is set, or a separate offers table); whether a course added to a bundle later reaches earlier buyers (recommended: no, a purchase opens what the bundle held when it was paid); what happens when a buyer already owns one course of the bundle (refuse, or sell the bundle anyway, with credit skipped per 0323 Decision 3); and that a cohort course cannot be in a bundle (0317 Decision 3).',
+      'A migration (next free number, re-derived) adds the shape the owner approved; record_lava_payment writes one entitlement per course of the bundle in one transaction and record_lava_reversal revokes all of them and nothing else; every re-emitted function comes from its latest body.',
+      'supabase/verify/NNN_course_bundles.sql (in a transaction, ends in ROLLBACK, seeded rows): a bundle payment opens every course in it; a duplicate payment leaves one row per course; a refund revokes exactly the bundle\'s rows and leaves an unrelated purchase and a grant open; a single-course purchase behaves as before (131\'s verify script prints PASS again). One PASS line.',
+      'With zero bundles (the launch state) no page shows a bundle, the catalogue, course page, buy and return pages are unchanged, and `npm run budget:local` prints the same bytes before and after for them.',
+      '/studio/sales can create a bundle, pick its courses and set its EUR/USD offer (admin only); measured at 360 (`npm run viewport360`) with one bundle.',
+      'Applied to hosted only through the hosted-apply gate; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Upgrade credit and the bundle price on the quiz result wait for the first real bundle (0323 Decisions 3 and 5).',
+  },
+  {
+    key: 'PAY-012',
+    title: 'Quiz result shows each recommended course\'s price and buy link',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4490,
+    dependsOn: ['PAY-006'],
+    goal:
+      'docs/decisions/0323 Decision 5: the /start result recommends courses but shows no price (docs/onboarding-quiz.md, "No price, no buy button"). Prices now live in course_offers (0315) and the course page already links to /courses/[courseSlug]/buy (0317). Show the same price and link on the result, with no sign-in asked on the result itself.',
+    acceptance: [
+      'Each recommended course on the result shows its active price in the learner\'s currency choice as the course page does, and a plain link to its buy page; a course with no active offer, a cohort course, or PAYMENTS_MODE off shows neither.',
+      'docs/onboarding-quiz.md is updated in the same commit: prices allowed, sign-in still not asked on the result.',
+      '`npm run budget:local` before and after for /start: no new client JS (plain links, server-rendered price).',
+      '`npm run viewport360` on the result in EN and RU, with and without a price.',
+      '`npm run check && npm test` exit 0.',
+    ],
   },
 ];
 
