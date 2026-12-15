@@ -7,17 +7,18 @@
 
 import { OFFER_CURRENCIES, type OfferCurrency } from "./checkout";
 
-export const SALES_PAGE_SIZE = 200;
+export const ORDER_STATUSES = [
+  "created",
+  "pending",
+  "paid",
+  "failed",
+  "cancelled",
+  "refunded",
+  "partially_refunded",
+  "charged_back",
+] as const;
 
-export type OrderStatus =
-  | "created"
-  | "pending"
-  | "paid"
-  | "failed"
-  | "cancelled"
-  | "refunded"
-  | "partially_refunded"
-  | "charged_back";
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   created: "Started",
@@ -61,7 +62,12 @@ export type SalesOrderRow = {
   reversed_minor: number;
   created_at: string;
   paid_at: string | null;
+  reversed_at: string | null;
   receipt_email: string | null;
+  lava_invoice_id: string | null;
+  held_reversal_kind: string | null;
+  held_reversal_amount_minor: number | null;
+  held_reversal_at: string | null;
   user_id: string | null;
   course: { title: string; slug: string } | null;
   buyer: { display_name: string | null } | null;
@@ -75,6 +81,7 @@ export type SalesOrder = {
   reversedMinor: number;
   createdAt: string;
   paidAt: string | null;
+  reversedAt: string | null;
   courseTitle: string;
   /** The name on the account, else the receipt email; "Deleted account" once both are gone. */
   buyer: string;
@@ -82,6 +89,11 @@ export type SalesOrder = {
   buyerEmail: string | null;
   /** For a link to the learner's Studio page; null once the account is deleted. */
   buyerId: string | null;
+  /** The receipt email as stored, for the order's detail; null when there is none. */
+  receiptEmail: string | null;
+  lavaInvoiceId: string | null;
+  /** A refund or chargeback lava reported before the payment was confirmed (131), still waiting. */
+  held: { kind: string; amountMinor: number | null; at: string | null } | null;
 };
 
 export function toSalesOrder(r: SalesOrderRow): SalesOrder {
@@ -95,15 +107,34 @@ export function toSalesOrder(r: SalesOrderRow): SalesOrder {
     reversedMinor: r.reversed_minor,
     createdAt: r.created_at,
     paidAt: r.paid_at,
+    reversedAt: r.reversed_at,
     courseTitle: r.course?.title ?? "Unknown course",
     buyer: r.user_id === null && !email ? "Deleted account" : (name ?? email ?? "Unnamed account"),
     buyerEmail: name && email ? email : null,
     buyerId: r.user_id,
+    receiptEmail: email,
+    lavaInvoiceId: r.lava_invoice_id,
+    held: r.held_reversal_kind
+      ? { kind: r.held_reversal_kind, amountMinor: r.held_reversal_amount_minor, at: r.held_reversal_at }
+      : null,
   };
 }
 
+const HELD_LABEL: Record<string, string> = {
+  refund_full: "Full refund",
+  refund_partial: "Partial refund",
+  chargeback: "Chargeback",
+};
+
+/** A held reversal's kind in words (131's held_reversal_kind). */
+export function heldLabel(kind: string): string {
+  return HELD_LABEL[kind] ?? kind;
+}
+
 /** Paid money by currency, net of refunds; orders still paid or partly refunded only. */
-export function salesTotals(orders: readonly SalesOrder[]): { currency: OfferCurrency; amountMinor: number; count: number }[] {
+export function salesTotals(
+  orders: readonly Pick<SalesOrder, "status" | "currency" | "amountMinor" | "reversedMinor">[],
+): { currency: OfferCurrency; amountMinor: number; count: number }[] {
   return OFFER_CURRENCIES.map((currency) => {
     const kept = orders.filter((o) => o.currency === currency && statusTone(o.status) === "paid");
     return {

@@ -4,6 +4,7 @@ import {
   parsePriceInput,
   planOfferChanges,
   priceInputValue,
+  heldLabel,
   salesTotals,
   statusLabel,
   statusTone,
@@ -23,7 +24,12 @@ function row(over: Partial<SalesOrderRow> = {}): SalesOrderRow {
     reversed_minor: 0,
     created_at: "2026-12-14T10:00:00Z",
     paid_at: "2026-12-14T10:01:00Z",
+    reversed_at: null,
     receipt_email: "a@example.com",
+    lava_invoice_id: "inv-1",
+    held_reversal_kind: null,
+    held_reversal_amount_minor: null,
+    held_reversal_at: null,
     user_id: "u1",
     course: { title: "Future Imperfect", slug: "future-imperfect" },
     buyer: { display_name: "Anna" },
@@ -43,6 +49,26 @@ describe("toSalesOrder", () => {
       buyer: "Deleted account",
       buyerId: null,
     });
+  });
+  it("keeps the receipt email and invoice id for the detail, with no held reversal", () => {
+    expect(toSalesOrder(row({ buyer: { display_name: " " } }))).toMatchObject({
+      receiptEmail: "a@example.com",
+      lavaInvoiceId: "inv-1",
+      held: null,
+    });
+  });
+  it("carries a held reversal while one waits", () => {
+    const o = toSalesOrder(
+      row({
+        status: "pending",
+        held_reversal_kind: "chargeback",
+        held_reversal_amount_minor: 1900,
+        held_reversal_at: "2026-12-14T11:00:00Z",
+      }),
+    );
+    expect(o.held).toEqual({ kind: "chargeback", amountMinor: 1900, at: "2026-12-14T11:00:00Z" });
+    expect(heldLabel(o.held!.kind)).toBe("Chargeback");
+    expect(heldLabel("refund_partial")).toBe("Partial refund");
   });
 });
 

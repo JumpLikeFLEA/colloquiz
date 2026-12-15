@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-241 entries.
+242 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -250,3 +250,4 @@ behaves, find its entries here, then read each one in full in
 - `/my` teacher copy names written answers and the notebook (2026-12-15, PROG-021, docs/decisions/0321)
 - Voice-exercise takes on the Studio learner page and roster (2026-12-15, VOICE-019, docs/decisions/0322)
 - Visitor view on the learner's surface, `/preview/lessons/<lessonId>/visitor` (2026-12-15, AUTH-029, docs/decisions/0324)
+- Studio Sales page: Orders | Prices tabs, compact orders by month, search and attention line (2026-12-15, owner, ad hoc, docs/decisions/0325)

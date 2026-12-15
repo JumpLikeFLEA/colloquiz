@@ -4578,3 +4578,48 @@ one of them is pointing there.
   - The old Studio URL lands on `/preview/lessons/<id>/visitor`; the course editor's three eye links
     point there.
   Not measured: dark theme, a real phone, the buy link (`PAYMENTS_MODE` is not set in `.env.local`, so off, and no offer was seeded).
+- Studio Sales page: Orders | Prices tabs, compact orders by month, search and attention line
+  (2026-12-15, owner, ad hoc, docs/decisions/0325). Amends the 0319 Sales entry and the Prices
+  filters entry above. Under the lead, ReviewsTabs' link pills "Orders" | "Prices" (`?tab=prices`;
+  Orders is the default). **Prices**: the lead paragraph and the filtered, collapsible price
+  cards, unchanged. **Orders**, top to bottom:
+  - An attention line, only when something counts, over every month: a `CARD`-framed row with a
+    lucide `AlertTriangle` in `text-warning`. "N awaiting payment for over 2 days" links to
+    `?status=open`; "N chargeback(s) in the last 30 days" links to `?status=reversed` (both
+    `text-brand-text`); "N refund(s) held until the payment is confirmed" is plain text.
+  - The course list's filter-row look: a "Buyer name or email" search box with its Search button,
+    submitted on Enter, and a status `Select` ("All statuses / Paid / Open / Refunded or
+    chargeback / Failed or cancelled", the pill tones), full width on a phone and `sm:w-56`.
+    Either one searches every month, and the month nav and totals give way to "Showing N matching
+    order(s)" ("Showing the latest 100 matching orders" at the cap) and a "Clear filters" link.
+  - Costs' month arrows (`NAV_LINK`, `?month=`, UTC), opening on the current month. An arrow past
+    the first order's month or past this month is the same box at `opacity-40`,
+    `aria-disabled`, and not a link. "This month" sits under the heading away from it.
+  - Two muted lines: "<Month Year>: €X from N orders · US$Y from M orders, before lava's fee." and
+    "All time: …", each "nothing kept yet." when empty.
+  - The orders in ONE `rounded-2xl border bg-card` with `divide-y`, replacing 0319's card per
+    order. Each row is a native `<details>`, closed, the price cards' `ChevronDown`. The summary
+    has the course title, its 0319 status pill and a muted "Refund held" pill when lava's reversal
+    is waiting; under it (beside it, right-aligned, from `sm`) the amount, a partial refund, the
+    buyer and the day (`LocalTime dateOnly`). The detail is a two-column `dl`: Receipt email,
+    Started, Paid, Reversed, "lava invoice" (`font-mono select-all`), and Held (kind · amount ·
+    time, "Applied once lava confirms the payment.").
+  - Empty: the dashed box "No orders in <Month Year>." or "No order matches these filters."
+  Existing classes and tokens only. Measured at 360px on the local stack (`npm run dev` against
+  it, the fixture editor made admin for the run and reverted, 6 orders seeded in Oct–Dec 2026 and
+  deleted after, 9 left): `npm run viewport360`, every `--expect` present:
+  - `/studio/sales` 360/360, with "2 awaiting payment for over 2 days", "1 chargeback in the last
+    30 days" and "1 refund held…", matching psql's counts of 2, 1 and 1; the totals lines matched
+    psql's sums.
+  - `?month=2026-11` 360/360; `?month=2026-09` 360/360 ("No orders in September 2026").
+  - `?q=nov-buyer_x` 360/360 ("Showing 1 matching order", a November order); `?q=Student` (a
+    name) 360/360 ("Showing 10 matching orders", including October's); `?status=reversed`
+    360/360 ("Showing 3 matching orders").
+  - With every row opened: November 360/360 (opened 3, the invoice id shown); December 360/360
+    (opened 10, the held reversal shown).
+  - `?tab=prices` 360/360.
+  A scratch Playwright run checked the arrows (December: back to November, forward disabled;
+  October, the first month: back disabled), the row counts per month (10 / 3 / 2, psql's), the
+  form search landing on `?q=` with no month nav, Clear emptying the box, and the attention link
+  listing pending, created and pending. As a non-admin editor both tabs answered 404 (control:
+  `/studio` 200). Not measured: dark theme, a real phone, the 1280 layout.
