@@ -4493,3 +4493,25 @@ one of them is pointing there.
   the section already renders, with new words. Not measured at 360px: the text is one more
   sentence of the same length class as "a learner has been given access to it" in the same muted
   paragraph, and no local course carries an order.
+- Studio Sales page: Prices filters and collapsible price cards (2026-12-15, owner, ad hoc
+  addition to PAY-007). Above the Prices list, `/studio/courses`' filter row look
+  (`CourseFilters.tsx`): a full-width "Search by title" box (no search button), then two
+  `Select`s, "All statuses / Published / Draft" and "On sale or not / On sale / Not on sale",
+  two columns on a phone; once anything is picked, "Showing N of M" and a "Reset filters" button
+  in `text-brand-text`. It filters in the browser (`lib/payments/salesFilter.ts`, the course
+  list's title match) and keeps nothing in the URL: every priced course is already on the page,
+  so the search follows each keystroke; the filters reset on a reload. Nothing matching shows the
+  dashed empty box "No course matches these filters." The course order is unchanged (title). Each
+  price card is now a native `<details>`, closed by default, in TopicsManager's "Retired" look:
+  the summary is a `ChevronDown` (rotates open) with the title and the On sale / Not on sale /
+  Draft pills; the form and "Stop selling" open under it. The card frame is `CARD` without its
+  padding (summary `px-4 py-3`, form `px-4 pb-3`). Order cards are unchanged (owner: price cards
+  only). A filtered-out card unmounts and loses unsaved edits. Existing classes and tokens only.
+  Measured at 360px on the local stack (`npm run dev` against it, the fixture editor made admin
+  for the run and reverted, 24 self-paced courses): `npm run viewport360` `/studio/sales` 360/360
+  with "Not on sale" and "On sale or not" present; a scratch Playwright run printed collapsed
+  360/360 (24 cards, 0 open, form hidden), first expanded 360/360 (form and "Save prices"
+  visible), all 24 expanded 360/360, Draft 360/360 ("Showing 17 of 24", 17 Draft pills),
+  Published + Not on sale 360/360 (6 cards, all `data-on-sale="no"`), no match 360/360 (empty
+  box shown), Reset 360/360 (24 of 24), search "BEING" 360/360 (1 card, title matches). Not
+  measured: dark theme, a real phone, the 1280 layout.

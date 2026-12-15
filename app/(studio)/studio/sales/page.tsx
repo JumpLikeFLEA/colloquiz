@@ -5,7 +5,7 @@ import { salesTotals, statusLabel, statusTone, SALES_PAGE_SIZE, type SalesOrder,
 import { getPricedCourses, getSalesOrders, serviceClientForAdmin } from "@/lib/payments/salesServer";
 import { LocalTime } from "@/app/(studio)/studio/courses/[id]/LocalTime";
 import { CARD, PILL } from "../studioClasses";
-import { PriceEditor } from "./PriceEditor";
+import { PricesBrowser } from "./PricesBrowser";
 
 // /studio/sales — in-app sales through lava (PAY-007, docs/decisions/0319). Admin only: anyone
 // else gets Studio's own 404, as on /studio/access. The page gate is getCourseAccess(); the data
@@ -54,11 +54,7 @@ export default async function SalesPage() {
             No self-paced course yet.
           </p>
         ) : (
-          <ul className="space-y-3">
-            {courses.map((c) => (
-              <PriceEditor key={c.id} course={c} />
-            ))}
-          </ul>
+          <PricesBrowser courses={courses} />
         )}
       </section>
 
