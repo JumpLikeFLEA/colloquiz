@@ -65,7 +65,7 @@ describe("pageLangForPath by route", () => {
   it.each([["ru"], ["en"]] as const)("is always English on the author's lesson preview, whatever was saved (%s)", (saved) => {
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe("en");
-    // AUTH-029 (docs/decisions/0323): its Visitor view too.
+    // AUTH-029 (docs/decisions/0324): its Visitor view too.
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor", saved)).toBe("en");
     expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor/", saved)).toBe("en");
     // Only those two pages: anything else under /preview is the 404's Russian.

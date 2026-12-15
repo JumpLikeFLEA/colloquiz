@@ -249,4 +249,4 @@ behaves, find its entries here, then read each one in full in
 - Studio Sales page: Prices filters and collapsible price cards (2026-12-15, owner, ad hoc addition to PAY-007)
 - `/my` teacher copy names written answers and the notebook (2026-12-15, PROG-021, docs/decisions/0321)
 - Voice-exercise takes on the Studio learner page and roster (2026-12-15, VOICE-019, docs/decisions/0322)
-- Visitor view on the learner's surface, `/preview/lessons/<lessonId>/visitor` (2026-12-15, AUTH-029, docs/decisions/0323)
+- Visitor view on the learner's surface, `/preview/lessons/<lessonId>/visitor` (2026-12-15, AUTH-029, docs/decisions/0324)

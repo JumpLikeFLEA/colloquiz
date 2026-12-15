@@ -43,7 +43,7 @@ const COMPLETED_PAGE = /^\/completed\/[^/]+$/;
 // does the secret dino game (0278), in the same pattern rather than a new one.
 const START_PAGE = /^\/(start|dino)$/;
 // docs/decisions/0276: the author's lesson preview draws the lesson page, whose chrome is English;
-// so does its Visitor view (AUTH-029, docs/decisions/0323), the lesson page's denied screens.
+// so does its Visitor view (AUTH-029, docs/decisions/0324), the lesson page's denied screens.
 const PREVIEW_PAGE = /^\/preview\/lessons\/[^/]+(\/visitor)?$/;
 // PAY-006 (docs/decisions/0317): the checkout and return pages sit where a lesson slug would,
 // so they are matched before LESSON_PAGE. They follow the saved choice, no toggle.

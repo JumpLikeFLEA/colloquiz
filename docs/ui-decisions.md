@@ -4541,7 +4541,7 @@ one of them is pointing there.
   the pills "AI feedback" (exercise) and "Waiting" (weekly take). Not measured: dark theme, a real
   phone, the 1280 layout.
 - Visitor view on the learner's surface, `/preview/lessons/<lessonId>/visitor` (2026-12-15, AUTH-029,
-  docs/decisions/0323), SUPERSEDING the AUTH-009 Visitor view inside Studio's shell in a bordered
+  docs/decisions/0324), SUPERSEDING the AUTH-009 Visitor view inside Studio's shell in a bordered
   frame (the "Course editor: per-lesson access level" entry's last sentences) and 0276's "stays
   Studio's Visitor view". The course editor's eye link now opens it under the English root layout,
   beside the preview: grid paper, the violet tokens, Unbounded, `lang="en"`, the lesson page's own
@@ -4564,7 +4564,7 @@ one of them is pointing there.
   - Sign-in lesson: 360/360 and 1280/1280, `data-access` `needs_sign_in`, "Lesson 2 of 3", the
     sign-in link `/login?next=%2Fcourses%2F<slug>%2Ftwo`.
   - Paid lesson: 360/360 and 1280/1280, `needs_entitlement`, "Lesson 3 of 3".
-  - Cohort lesson in week 1 (in place of the scheduled card, which a visitor never gets, 0323):
+  - Cohort lesson in week 1 (in place of the scheduled card, which a visitor never gets, 0324):
     360/360 and 1280/1280, `needs_entitlement`, the "How to join" link shown.
   - Open lesson: 360/360 and 1280/1280, "Lesson 1 of 3", the can-open card; "Preview the lesson"
     goes to `/preview/lessons/<id>?version=<published version>`.

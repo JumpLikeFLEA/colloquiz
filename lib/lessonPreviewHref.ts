@@ -9,7 +9,7 @@ export function lessonPreviewHref(lessonId: string, versionId: string): string {
 }
 
 /**
- * AUTH-029 (docs/decisions/0323) — what a visitor who isn't signed in sees on
+ * AUTH-029 (docs/decisions/0324) — what a visitor who isn't signed in sees on
  * this lesson (app/(english)/preview/lessons/[lessonId]/visitor). The course
  * editor's eye links and Studio's old Visitor view URL, which now redirects,
  * both use it.

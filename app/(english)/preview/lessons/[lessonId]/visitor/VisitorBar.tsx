@@ -4,7 +4,7 @@ import { ArrowLeft, Eye } from "lucide-react";
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 
 /**
- * AUTH-029 (docs/decisions/0323) — the one strip of Studio on the Visitor
+ * AUTH-029 (docs/decisions/0324) — the one strip of Studio on the Visitor
  * view: what this page is, the lesson's access level, and the way back to the
  * course in Studio. PreviewBar's frame (0276) without its publish button, so
  * a Server Component with nothing to hydrate. No Studio imports.

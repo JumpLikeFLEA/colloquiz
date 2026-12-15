@@ -1,5 +1,5 @@
 /**
- * The Visitor view on the learner's surface (AUTH-029, docs/decisions/0323). LOCAL stack only: it
+ * The Visitor view on the learner's surface (AUTH-029, docs/decisions/0324). LOCAL stack only: it
  * reads the stack's URL and keys (`supabase status`) and refuses any non-loopback URL.
  *
  *   npx tsx scripts/lesson-visitor-view-local-run.ts

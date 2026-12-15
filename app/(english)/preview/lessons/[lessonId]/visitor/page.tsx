@@ -19,7 +19,7 @@ import { LessonUnavailable } from "@/app/(english)/courses/[courseSlug]/[lessonS
 import { VisitorBar } from "./VisitorBar";
 
 /**
- * AUTH-029 (docs/decisions/0323) — what a visitor who isn't signed in sees on
+ * AUTH-029 (docs/decisions/0324) — what a visitor who isn't signed in sees on
  * this lesson, on the learner's own surface beside the preview (0276): this
  * route group's root layout (the Alina Cher violet, its fonts, grid paper;
  * no footer, as the layout has none since 2026-12-02) and the lesson page's

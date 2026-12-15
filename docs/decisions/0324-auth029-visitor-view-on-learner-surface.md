@@ -1,4 +1,4 @@
-# 0323 — AUTH-029: the Visitor view moves to the learner's surface
+# 0324 — AUTH-029: the Visitor view moves to the learner's surface
 
 Status: **decided unattended** (AUTH-029 ran `--no-approval`). Follows docs/decisions/0276.
 
