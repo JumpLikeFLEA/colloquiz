@@ -52,6 +52,12 @@ Webhook and client: 0316. Rail: 0293.
    in Chrome. The policy is report-only (`next.config.ts`), so nothing is blocked; lava's
    checkout origin is added when the first real invoice shows it (the pilot). Its acceptance line
    stays open until then.
+   **Done in PAY-009 (2026-12-15).** The first real checkout through the app (owner's live test on
+   production, a fresh account, Tricky Pairs) was sent to
+   `https://app.lava.top/products/<product id>/<offer id>?state=…&utm_source=colloquiz.app…`, read
+   from the browser's address bar and pasted by the owner in chat. `https://app.lava.top` is now in
+   `form-action`. Further origins lava's page may redirect to during payment (card 3-D Secure,
+   PayPal) were not seen; a form-action report after the redirect was not measured.
 7. **The return page is not behind `PAYMENTS_MODE`.** It only reads the buyer's own row;
    switching payments off must not strand someone who has paid. The buy page and the checkout
    route are behind it (404).
