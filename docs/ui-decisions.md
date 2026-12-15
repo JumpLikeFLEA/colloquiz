@@ -4515,3 +4515,14 @@ one of them is pointing there.
   Published + Not on sale 360/360 (6 cards, all `data-on-sale="no"`), no match 360/360 (empty
   box shown), Reset 360/360 (24 of 24), search "BEING" 360/360 (1 card, title matches). Not
   measured: dark theme, a real phone, the 1280 layout.
+- `/my` teacher copy names written answers and the notebook (2026-12-15, PROG-021,
+  docs/decisions/0321). Copy only, no layout or class change: the "Your teachers" lead on `/my`
+  (`teachersLead`), the Leave confirm (`leaveConfirm`) and the join and invite statement's leave
+  line now name "your answers, written answers, scores and/or notebook entries" (RU «ваши ответы,
+  письменные ответы, результаты и записи из блокнота»), the list in privacy-policy.md section 5;
+  the lead also says the teacher never sees the notes the learner writes. `myCopy.test.ts` fails
+  when a statement bullet is added without being classified. Measured at 360px on the local stack
+  (`npm run dev` against it, a teacher link and join token seeded locally for the run and deleted):
+  `npm run viewport360` `/my` with the Leave confirm open (`--open="details.group"`, opened 1) EN
+  360/360 and RU 360/360; `/join/<token>` signed in, EN 360/360 and RU 360/360, each with the new
+  text as `--expect`. Not measured: `/invite`, `/join` signed out, dark theme, a real phone.
