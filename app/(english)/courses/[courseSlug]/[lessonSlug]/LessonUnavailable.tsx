@@ -49,7 +49,8 @@ const BACK_BUTTON_CLASS =
  * written to `data-access`, so a fetched page says which state SQL returned.
  *
  * Renders a <div>, not <main>: the lesson page wraps it in its <main>, and
- * the editor renders it inside the Colloquiz shell, which has its own. No
+ * so does the Visitor view (AUTH-029, docs/decisions/0323), now on this
+ * surface at /preview/lessons/<id>/visitor. No
  * min-h-svh (the root layout's full-height wrapper sizes the page,
  * docs/ui-decisions.md 2026-09-28). A Server Component, and so is
  * everything it renders except `next/link` and `next/image`, which the

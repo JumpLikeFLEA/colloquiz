@@ -130,7 +130,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     ],
     tips: [
       "The default is fine for a first course. You do not have to change anything here.",
-      "Use the eye icon on a row to see what a visitor sees on a lesson that is not open to them.",
+      "Use the eye icon on a row to see what a visitor who isn't signed in sees on a lesson that is not open to them. It opens on the learners' own page, with a bar on top and **Back to course in Studio**.",
     ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",

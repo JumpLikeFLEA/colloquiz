@@ -4540,3 +4540,41 @@ one of them is pointing there.
   `/studio/learners/<id>` 360/360 with the exercise line present; a scratch Playwright run printed
   the pills "AI feedback" (exercise) and "Waiting" (weekly take). Not measured: dark theme, a real
   phone, the 1280 layout.
+- Visitor view on the learner's surface, `/preview/lessons/<lessonId>/visitor` (2026-12-15, AUTH-029,
+  docs/decisions/0323), SUPERSEDING the AUTH-009 Visitor view inside Studio's shell in a bordered
+  frame (the "Course editor: per-lesson access level" entry's last sentences) and 0276's "stays
+  Studio's Visitor view". The course editor's eye link now opens it under the English root layout,
+  beside the preview: grid paper, the violet tokens, Unbounded, `lang="en"`, the lesson page's own
+  `LessonBand` (no account pill) and `LessonUnavailable`, full page in `<main className="grid-paper
+  flex-1">`. No footer: the English layout has none since 2026-12-02. Above the band, one non-sticky
+  bar (`VisitorBar.tsx`, a Server Component in PreviewBar's frame: `border-b-2 border-ink bg-card` at
+  `LESSON_READING_FRAME_CLASS` width): an `Eye` icon and "Visitor view: what a visitor who isn't
+  signed in sees" over a muted "<access level>. Read the way the lesson page reads it for them.",
+  then a muted "Back to course in Studio" link (`min-h-11`). A lesson a visitor can open shows the
+  band and one card in the paid card's frame: "A visitor who isn't signed in can open this lesson, so
+  there is no screen to show.", "Preview the lesson" (`SUBMIT_BUTTON_CLASS`, the published version's
+  preview) and "Open the lesson page" (the back-button class). A lesson visitors can't reach shows
+  that card frame with "Visitors can't reach this lesson yet…" and no band. The sign-in, paid and
+  "How to join" buttons stay real links. The old Studio URL redirects here. Existing classes and
+  tokens; no new colours.
+
+  Measured on the local stack (`scripts/lesson-visitor-view-local-run.ts`, `next build` + `start`,
+  Edge, seeded rows and users removed after: left courses 0, lessons 0, versions 0, users 0;
+  `scrollWidth/innerWidth`):
+  - Sign-in lesson: 360/360 and 1280/1280, `data-access` `needs_sign_in`, "Lesson 2 of 3", the
+    sign-in link `/login?next=%2Fcourses%2F<slug>%2Ftwo`.
+  - Paid lesson: 360/360 and 1280/1280, `needs_entitlement`, "Lesson 3 of 3".
+  - Cohort lesson in week 1 (in place of the scheduled card, which a visitor never gets, 0323):
+    360/360 and 1280/1280, `needs_entitlement`, the "How to join" link shown.
+  - Open lesson: 360/360 and 1280/1280, "Lesson 1 of 3", the can-open card; "Preview the lesson"
+    goes to `/preview/lessons/<id>?version=<published version>`.
+  - Draft lesson: 360/360 and 1280/1280, the can't-reach card, no band.
+  - Every state: `--brand` `#5b3fd9`, the band's h1 in Unbounded (none on the draft card), the bar
+    with the right access level.
+  - Access: signed out goes to `/login?next=/preview/lessons/<id>/visitor`, a learner who edits
+    nothing gets HTTP 404, the admin renders.
+  - Rows: `lesson_attempts` 0 → 0, the admin's `lesson_opens` 0 → 0, `funnel_events` (all) 4158 →
+    4158.
+  - The old Studio URL lands on `/preview/lessons/<id>/visitor`; the course editor's three eye links
+    point there.
+  Not measured: dark theme, a real phone, the buy link (`PAYMENTS_MODE` is not set in `.env.local`, so off, and no offer was seeded).

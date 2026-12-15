@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { pluralize } from "@/lib/format";
 import { LESSON_ACCESS_LEVELS, LESSON_ACCESS_LEVEL_LABELS, lessonsOpenToAnyone, type LessonAccessLevel } from "@/lib/lessonAccessLevels";
 import type { AuthoredLesson } from "@/lib/courseAuthoring";
+import { lessonVisitorViewHref } from "@/lib/lessonPreviewHref";
 import { DuplicateDialog, type DuplicateTarget } from "./DuplicateDialog";
 import { LessonWeekSelect } from "./LessonWeekSelect";
 import { postJson } from "./postJson";
@@ -243,7 +244,7 @@ export function LessonsSection({
 
                 {lesson.accessLevel !== "anyone" && (
                   <Link
-                    href={`/studio/courses/${courseId}/lessons/${lesson.id}/visitor`}
+                    href={lessonVisitorViewHref(lesson.id)}
                     aria-label={`What a visitor sees on ${lesson.title}`}
                     title="Visitor view"
                     className="cursor-pointer shrink-0 p-2 rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
