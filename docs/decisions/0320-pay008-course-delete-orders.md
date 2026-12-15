@@ -36,3 +36,23 @@ only unpaid orders has none, so the function returned no blocker and `delete_cou
 - An admin needs to delete a course that has orders (e.g. test orders on a test course): that
   needs a deliberate purge path, not a cascade.
 - `payment_orders.course_id` stops being RESTRICT.
+
+## Migration 132 on hosted
+
+2026-12-15, through every item of the hosted-apply gate.
+
+1. Local: 132 applied and re-applied (exit 0); verify 132 FAIL before 132 (`blockers = []` with a
+   cancelled order), PASS after; 068, 083, 109 PASS again; `npm run check` exit 0, `npm test`
+   309 files / 3598 tests passed (HEAD 09402c6, which adds 133; 133 touches none of 132's objects).
+2. Print rule: latest migration file 133 (unapplied, after 132 in number order); latest
+   `delete_my_account` body 131, not touched.
+3. Hosted before: `payment_orders`, `course_delete_blockers(uuid)`, `delete_course(uuid,text)`
+   present; `delete_course` calls `course_delete_blockers`; `'orders'` absent from the function;
+   latest applied 131; 0 orders, 34 courses.
+4. Not destructive: one `CREATE OR REPLACE FUNCTION` and its grants.
+5. `db query --linked -f` exit 0; `migration repair --status applied 132` "[132] => applied".
+6. After: `'orders'` in the function; anon EXECUTE false, authenticated true; latest 132.
+   `db query --linked` drops NOTICEs, so there is no PASS line on hosted (the 0315 precedent): a
+   `RAISE EXCEPTION 'PAY-008 FAIL: probe'` DO block exits 1, and the hosted verify exits 0.
+   After: 34 courses, 0 `verify-%` courses, 0 `@verify.test` users, 0 orders, 0 offers.
+7. No surprise.
