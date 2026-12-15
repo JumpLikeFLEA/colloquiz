@@ -1,24 +1,24 @@
 import { LocalTime } from "@/app/(studio)/studio/courses/[id]/LocalTime";
 import { FeedbackContentView } from "@/app/components/lesson-player/blocks/FeedbackContentView";
 import { SignedAudio } from "@/app/components/voice/SignedAudio";
-import type { RecordingRow } from "@/lib/learners/detail";
+import { recordingStatus, type RecordingRow, type RecordingStatus } from "@/lib/learners/detail";
 import { STATUS_LABEL, STATUS_PILL, weekLabel } from "../../reviews/statusLabels";
 
-// One voice take on the learner page (learner_recordings(), 064): the
+// One voice take on the learner page (learner_recordings(), 064, 133): the
 // player, and the feedback with its draft/published state. Read-only:
 // feedback is written in the review queue, which the page links to, so
 // there is one editor (docs/decisions/0119). Playback is a 15-minute signed
 // URL under the editor's session, no download (0109 Decision 13).
+// A voice exercise take (0261) gets AI feedback only: a muted "AI feedback"
+// pill, never Waiting (VOICE-019, docs/decisions/0322).
 
 export type RecordingItemRow = RecordingRow & { promptText: string; playbackUrl: string | null };
 
-export function feedbackStatus(r: RecordingRow): "waiting" | "draft" | "answered" {
-  if (!r.feedbackBody) return "waiting";
-  return r.feedbackPublishedAt ? "answered" : "draft";
-}
+const PILL_LABEL: Record<RecordingStatus, string> = { ...STATUS_LABEL, ai_only: "AI feedback" };
+const PILL_CLASS: Record<RecordingStatus, string> = { ...STATUS_PILL, ai_only: "bg-muted text-muted-foreground" };
 
 export function RecordingItem({ row, heading }: { row: RecordingItemRow; heading?: string }) {
-  const status = feedbackStatus(row);
+  const status = recordingStatus(row);
   return (
     <div className="space-y-3 min-w-0">
       <div className="space-y-1">
@@ -27,8 +27,8 @@ export function RecordingItem({ row, heading }: { row: RecordingItemRow; heading
             <span className="text-xs px-2 py-0.5 rounded-full shrink-0 bg-brand-subtle text-brand-text">{heading}</span>
           )}
           <span className="text-sm font-medium text-foreground">{row.lessonTitle}</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${STATUS_PILL[status]}`}>
-            {STATUS_LABEL[status]}
+          <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${PILL_CLASS[status]}`}>
+            {PILL_LABEL[status]}
           </span>
         </div>
         <p className="text-xs text-muted-foreground">
@@ -46,7 +46,12 @@ export function RecordingItem({ row, heading }: { row: RecordingItemRow; heading
         <SignedAudio submissionId={row.submissionId} initialUrl={row.playbackUrl} />
       )}
 
-      {row.feedbackBody ? (
+      {status === "ai_only" ? (
+        <p className="text-xs text-muted-foreground">
+          A voice exercise: the learner gets AI feedback only, never written feedback. You see it under Reviews › AI ·
+          voice.
+        </p>
+      ) : row.feedbackBody ? (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted-foreground">
             {row.feedbackPublishedAt ? "Feedback" : "Feedback draft: the learner can't see it yet"}

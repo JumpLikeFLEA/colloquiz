@@ -52,8 +52,19 @@ export type RecordingRow = {
   feedbackBody: FeedbackContent | null;
   feedbackUpdatedAt: string | null;
   feedbackPublishedAt: string | null;
+  /** A voice exercise (0261): AI feedback only, never written feedback (133). */
+  singleCheck: boolean;
 };
 
+/** How a take reads on the learner page. An exercise take is AI feedback,
+ * never Waiting: it cannot get written feedback (114, VOICE-019). */
+export type RecordingStatus = "ai_only" | "waiting" | "draft" | "answered";
+
+export function recordingStatus(r: Pick<RecordingRow, "singleCheck" | "feedbackBody" | "feedbackPublishedAt">): RecordingStatus {
+  if (r.singleCheck) return "ai_only";
+  if (!r.feedbackBody) return "waiting";
+  return r.feedbackPublishedAt ? "answered" : "draft";
+}
 
 /** The route's [userId] → a UUID, or null (the page 404s). */
 export function parseLearnerId(raw: string): string | null {
@@ -109,6 +120,8 @@ export function toRecordingRow(r: Record<string, unknown>): RecordingRow {
     feedbackBody: (r.feedback_body as FeedbackContent | null) ?? null,
     feedbackUpdatedAt: (r.feedback_updated_at as string | null) ?? null,
     feedbackPublishedAt: (r.feedback_published_at as string | null) ?? null,
+    // Absent before 133 is applied: reads as not an exercise, today's behaviour.
+    singleCheck: r.single_check === true,
   };
 }
 

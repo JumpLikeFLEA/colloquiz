@@ -289,8 +289,8 @@ it is a v3.
 ## Not done yet
 
 - The partner's review of the v2 Level wording.
-- Follow-up card VOICE-019 (#350, Ready): the learner roster's "N sent · N answered" (063) will count exercise takes as
-  sent and never answered.
+- Follow-up card VOICE-019 (#350): the learner roster's "N sent · N answered" (063) counted exercise takes as
+  sent and never answered. Done by migration 133 (docs/decisions/0322).
 
 ## Revisit when
 

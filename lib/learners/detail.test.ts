@@ -3,6 +3,7 @@ import {
   groupLessonsByCourse,
   groupRecordings,
   parseLearnerId,
+  recordingStatus,
   toLessonActivityRow,
   toRecordingRow,
   type LessonActivityRow,
@@ -54,6 +55,7 @@ function take(over: Partial<RecordingRow>): RecordingRow {
     feedbackBody: null,
     feedbackUpdatedAt: null,
     feedbackPublishedAt: null,
+    singleCheck: false,
     ...over,
   };
 }
@@ -93,6 +95,27 @@ describe("row mappers", () => {
     expect(toRecordingRow({ block_compare: "after" }).compare).toBe("after");
     expect(toRecordingRow({ block_compare: null }).compare).toBeNull();
     expect(toRecordingRow({ block_compare: "middle" }).compare).toBeNull();
+  });
+
+  it("reads single_check only when it is true (absent before 133)", () => {
+    expect(toRecordingRow({ single_check: true }).singleCheck).toBe(true);
+    expect(toRecordingRow({ single_check: false }).singleCheck).toBe(false);
+    expect(toRecordingRow({}).singleCheck).toBe(false);
+    expect(toRecordingRow({ single_check: "true" }).singleCheck).toBe(false);
+  });
+});
+
+describe("recordingStatus", () => {
+  const body = { paragraphs: [] } as unknown as RecordingRow["feedbackBody"];
+  it("reads a take with no feedback as waiting, a draft as draft, a published one as answered", () => {
+    expect(recordingStatus(take({}))).toBe("waiting");
+    expect(recordingStatus(take({ feedbackBody: body }))).toBe("draft");
+    expect(recordingStatus(take({ feedbackBody: body, feedbackPublishedAt: "2026-10-03T00:00:00Z" }))).toBe("answered");
+  });
+
+  it("reads an exercise take as AI feedback, never waiting (VOICE-019)", () => {
+    expect(recordingStatus(take({ singleCheck: true }))).toBe("ai_only");
+    expect(recordingStatus(take({ singleCheck: true, feedbackBody: body }))).toBe("ai_only");
   });
 });
 

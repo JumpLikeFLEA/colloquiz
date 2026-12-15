@@ -4526,3 +4526,17 @@ one of them is pointing there.
   `npm run viewport360` `/my` with the Leave confirm open (`--open="details.group"`, opened 1) EN
   360/360 and RU 360/360; `/join/<token>` signed in, EN 360/360 and RU 360/360, each with the new
   text as `--expect`. Not measured: `/invite`, `/join` signed out, dark theme, a real phone.
+- Voice-exercise takes on the Studio learner page and roster (2026-12-15, VOICE-019,
+  docs/decisions/0322). Amends "Studio learner page" (0119): a take of a voice exercise
+  (`singleCheck`, 0261) gets AI feedback only, so its pill reads "AI feedback" in the muted pill
+  classes (`bg-muted text-muted-foreground`) instead of Waiting, and in place of "No feedback yet."
+  a muted line reads "A voice exercise: the learner gets AI feedback only, never written feedback.
+  You see it under Reviews › AI · voice." (the lesson editor's wording). No link: the AI feedback
+  page 404s for a hidden or failed analysis. The roster card's "N sent, N answered" and the lesson
+  card's "Recordings: N sent · N answered" leave exercise takes out (migration 133), so the gap can
+  close. Existing classes and tokens only. Measured at 360px on the local stack (`npm run dev`
+  against it, a cohort learner with one weekly take and one exercise take seeded for the run and
+  deleted): `npm run viewport360` `/studio/learners` 360/360 with "1 sent, 0 answered" present;
+  `/studio/learners/<id>` 360/360 with the exercise line present; a scratch Playwright run printed
+  the pills "AI feedback" (exercise) and "Waiting" (weekly take). Not measured: dark theme, a real
+  phone, the 1280 layout.
