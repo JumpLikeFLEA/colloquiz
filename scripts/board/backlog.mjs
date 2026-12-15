@@ -7439,6 +7439,41 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  {
+    key: 'PAY-010',
+    title: 'SQL admin functions for the Sales page and a purchased state in Course access',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4470,
+    dependsOn: ['PAY-007'],
+    goal:
+      'PAY-007 (docs/decisions/0319 Decisions 3 and 6) avoided a migration under --no-approval: /studio/sales and POST /api/studio/course-offers reach the service role through one admin check, serviceClientForAdmin() in lib/payments/salesServer.ts, and Course access tells a purchase from an admin grant with a service-role read of course_entitlements.source (lib/courseGrantsServer.ts). Every other admin page reads through a SECURITY DEFINER function that raises for a non-admin (access_passes_list, author_seats_list, admin_expenses_list). Move these behind the same kind of boundary, and make the retire-and-add price save one transaction.',
+    acceptance: [
+      'A migration (next free number, re-derived) adds admin_sales_list() and admin_set_course_offers(course, lava offer id, EUR, USD) (SECURITY DEFINER, raise or return forbidden for a non-admin; the save retires and adds in one transaction, never editing a row, 0319 Decision 4), and re-emits teacher_grantable_courses from its latest body (087) with a `purchased` state for an active purchase entitlement.',
+      'supabase/verify/NNN_*.sql (in a transaction, ends in ROLLBACK, seeded rows, not an empty table): a non-admin is refused by both functions with an admin as the positive control beside each; a price change leaves the old offer inactive and one new active row; `purchased` vs `other` for a purchase and an admin grant. One PASS line; 087\'s and 131\'s verify scripts print PASS again.',
+      'serviceClientForAdmin() and the service-role read in lib/courseGrantsServer.ts are gone; the page and the route call the functions under the user\'s session; rg shows no createAdminClient in either path.',
+      '/studio/sales and a learner page with "Purchased" still measure 360/360 (`npm run viewport360`).',
+      'Applied to hosted only through the hosted-apply gate; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'OPS-062',
+    title: 'Local fixtures: an admin account and a teacher-student link',
+    milestone: 'M5',
+    epic: 'OPS',
+    type: 'task',
+    rank: 3650,
+    dependsOn: [],
+    goal:
+      'Found during PAY-007 (docs/decisions/0319, #375 evidence "Surprises"): the local seed has no admin account and no teacher-student link, so /studio/sales, /studio/access, /studio/authors and a linked learner\'s Course access could be measured only after hand edits (a fixture editor made admin and linked to two students by SQL, then reverted).',
+    acceptance: [
+      'scripts/seed-local-fixtures.ts creates an admin fixture account (role admin, FIXTURE_PASSWORD) and a live teacher_student_links row from a fixture teacher who edits a seeded self-paced course to a fixture student with an active purchase entitlement on it; idempotent on a second run.',
+      'After `supabase db reset` and one seed run, `npm run viewport360` with --as=<the admin fixture> prints 360/360 for /studio/sales, and with --as=<the teacher fixture> for the student\'s learner page with --expect=Purchased, with no SQL by hand.',
+      'The existing e2e suite\'s pass counts are unchanged before and after (printed).',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
 ];
 
 export function rankOf(key) {
