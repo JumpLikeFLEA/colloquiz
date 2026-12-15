@@ -7605,6 +7605,26 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  // Found in the first live checkout test, 2026-12-15 (owner, in chat).
+  {
+    key: 'PAY-013',
+    title: 'Checkout names why it refused: a deleted account gets a clear message, the log the real reason',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4500,
+    dependsOn: ['PAY-006'],
+    goal:
+      'First live checkout, 2026-12-15: "Go to payment" sent the buyer back with error=unavailable, and the only production log line was `lava checkout: order_unavailable`. The cause was found by hand: create_payment_order (131) returned `user_not_found`, because the account had been deleted (profiles.deleted_at set) and its login still worked. readOrderOutcome (lib/payments/checkout.ts) has no case for `user_not_found`, so it falls to `unavailable`, and the route logs only that. ' +
+      'A real learner who deletes their account and signs in again sees a working buy page and then a vague error. Name the cause in the log and show that buyer a message that says what happened.',
+    acceptance: [
+      'readOrderOutcome maps `user_not_found` to its own outcome; any other unrecognised `error` value is logged with that value (e.g. `order_unavailable:<error>`), never only `order_unavailable`. Vitest covers `user_not_found` and an unknown error string.',
+      'The buy page shows a clear message for that outcome in EN and RU (copy in app/(english)/courses/[courseSlug]/checkoutCopy.ts), and offers no checkout button that would fail again; nothing is created at lava.',
+      'Whether a deleted account should reach the buy page at all is checked against docs/adr/0002 and the current delete_my_account (latest body) and written down in the evidence; changing sign-in for deleted accounts is out of scope here (propose a card if needed).',
+      '`npm run viewport360` on the buy page with the new message, EN and RU, printed.',
+      '`npm run check && npm test` exit 0.',
+    ],
+  },
 ];
 
 export function rankOf(key) {
