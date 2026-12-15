@@ -56,3 +56,27 @@ Unchanged: self-paced takes have no enrolment and are not in the roster's counts
 
 - An exercise take gains a human answer (it would rejoin the counts).
 - The learner page shows the AI analysis itself; then the pill could link to it.
+
+## Migration 133 on hosted
+
+2026-12-15, through every item of the hosted-apply gate, after 132 (PAY-008, 0320) was applied.
+
+1. Local, re-run on HEAD 6de2166: 133 re-applied (exit 0); verify `VOICE-019 PASS: 133 full
+   protocol (25 asserted cells)`; `AUTH-019 PASS` (073), `TCH-008 PASS: 083 full protocol (126
+   asserted cells)`, `VOICE-010 PASS: 094 full protocol (83 asserted cells)`, `VOICE-0261 PASS:
+   114 full protocol (33 asserted cells)`. `npm run check` exit 0 on HEAD; `npm test` 309 files /
+   3598 tests on 09402c6 (no lib/, app/ or supabase/ change since).
+2. Print rule: latest migration file 133; latest `delete_my_account` body 131, not touched.
+3. Hosted before: latest applied 132; `learner_roster(uuid,uuid)`, `learner_lessons(uuid)`,
+   `learner_recordings(uuid)` present, `_voice_take_is_exercise` absent, no `single_check` in
+   learner_recordings' result, no "133" in learner_roster; 0 objects depend on
+   learner_recordings; voice_submissions has lesson_version_id and block_id; 18 takes.
+4. Not destructive: `DROP FUNCTION IF EXISTS learner_recordings` + `CREATE` in one transaction
+   (a new return column), grants restated; no table, column, row or role change.
+5. `db query --linked -f` exit 0; `migration repair --status applied 133` "[133] => applied".
+6. After: latest 133; helper present, not executable by authenticated; learner_recordings has
+   single_check, EXECUTE authenticated true, anon false; learner_roster and learner_lessons carry
+   the "133" marks; 18 takes. NOTICEs are dropped by the CLI (0315 precedent): `VOICE-019 FAIL:
+   probe` exits 1, the hosted verify exits 0. Counts before = after: 34 courses, 0 `v133-%`
+   courses, 0 `@verify.test` users, 18 takes, 0 enrolments, 0 runs, 2 seats.
+7. No surprise.
