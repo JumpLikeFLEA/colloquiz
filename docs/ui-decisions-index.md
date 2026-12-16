@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-242 entries.
+243 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -55,6 +55,7 @@ behaves, find its entries here, then read each one in full in
 - Account chip on the English surface (2026-10-07, SHELL-019, docs/decisions/0086)
 - Lesson page "Your best" note (2026-10-07, ad-hoc, docs/decisions/0088)
 - RegistrationOffer sign-in entry (2026-10-08, ANON-016, docs/decisions/0092)
+- RegistrationOffer after an audio-only lesson (2026-12-16, ANON-021, docs/decisions/0326)
 - Voice task placeholder (2026-10-10, VOICE-003, docs/decisions/0100)
 - Course editor: per-lesson access level (2026-10-10, AUTH-009, docs/decisions/0103)
 - Sign-in lesson screen (2026-10-10, ANON-011, docs/decisions/0104)

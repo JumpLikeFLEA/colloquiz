@@ -770,6 +770,7 @@ function LessonPlayerBody({
           bestPercent={previousBest}
           progress={exercises}
           clipsLeft={clips.total - clips.answered}
+          clipCount={clips.total}
           review={reviewEntriesForSession(document, visible)}
           onRetake={onRetake}
           courseSlug={courseSlug}

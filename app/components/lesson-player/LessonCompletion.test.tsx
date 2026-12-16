@@ -70,6 +70,48 @@ describe("LessonCompletion — registration offer gating", () => {
     expect(live.closest("[inert]")).toBeNull();
   });
 
+  // ANON-021 (docs/decisions/0326): an audio-only lesson is complete once every
+  // clip is listened (0310 Decision 4), and that completion earns the offer.
+  describe("an audio-only lesson (no exercises)", () => {
+    const noExercises = { answered: 0, total: 0 };
+
+    it("shows the offer once every clip is listened", async () => {
+      render(
+        <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
+      );
+      expect(await screen.findByText(alliengllCopy.signupOffer.title)).toBeDefined();
+    });
+
+    it("shows no offer while a clip is left (positive control beside it)", async () => {
+      render(
+        <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={1} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
+      );
+      expect(screen.getByText(/1 audio clip/)).toBeDefined();
+      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+      cleanup();
+
+      render(
+        <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
+      );
+      expect(await screen.findByText(alliengllCopy.signupOffer.title)).toBeDefined();
+    });
+
+    it("shows no offer for a signed-in learner", () => {
+      render(
+        <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={true} />,
+      );
+      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    });
+
+    it("shows no offer on a theory-only lesson: nothing to carry to an account", () => {
+      render(
+        <LessonCompletion score={unscored} progress={noExercises} clipCount={0} clipsLeft={0} review={[]} courseSlug="c" nextLesson={{ slug: "l2", title: "Two" }} isSignedIn={false} />,
+      );
+      expect(screen.getByText(/Two/)).toBeDefined();
+      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    });
+  });
+
   it("defaults to no offer when isSignedIn is not passed (pre-ANON-004 callers)", () => {
     render(<LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} />);
     expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();

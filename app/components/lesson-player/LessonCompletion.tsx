@@ -56,7 +56,9 @@ const pointsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }
  * because no "every item attempted" signal existed. `sessionProgress` is
  * that signal, and docs/handoff.md asks for the offer "AFTER a completed
  * lesson". It renders as its own card under the score, not inside the
- * gradient. The review list ("Answer review") stays available in both
+ * gradient. ANON-021 (docs/decisions/0326): a lesson with clips and no
+ * exercises is never scored, so its completion (every clip listened) earns
+ * the offer on its own. The review list ("Answer review") stays available in both
  * states, as its own card. It is the same text a wrong row's inline "Why?"
  * shows, deliberately (0058 Decision 2).
  *
@@ -76,6 +78,7 @@ export function LessonCompletion({
   bestPercent = null,
   progress,
   clipsLeft = 0,
+  clipCount = 0,
   review,
   courseSlug,
   nextLesson,
@@ -98,6 +101,10 @@ export function LessonCompletion({
    * neutral one, which counts them ("2 exercises and 1 audio clip left"):
    * never a score card that isn't a completion (owner, PLAY-027). */
   clipsLeft?: number;
+  /** ANON-021 (docs/decisions/0326) — the lesson's clips in all, listened or
+   * not. An exercise-free lesson with clips is complete once they are all
+   * listened, and that completion earns the registration offer. */
+  clipCount?: number;
   /** PLAY-016 — wrong sub-parts with their exercise number and statement. */
   review: ReadonlyArray<ReviewEntry>;
   courseSlug: string;
@@ -132,6 +139,12 @@ export function LessonCompletion({
   // 0143: a lesson with no exercises is complete once opened, and it is
   // open; with clips, once they are all listened (0310 Decision 4).
   const lessonDone = clipsLeft === 0 && (progress.total === 0 || (complete && score.status === "scored"));
+  // ANON-021 (docs/decisions/0326): the offer follows a completed lesson that
+  // left something to carry to an account: answers (a scored lesson) or, with
+  // no exercises, listens (every clip heard). A theory-only lesson is complete
+  // on opening and has nothing to carry, so it still gets none.
+  const audioOnlyDone = progress.total === 0 && clipCount > 0 && clipsLeft === 0;
+  const offerEarned = (complete && score.status === "scored") || audioOnlyDone;
   const nextHref = nextLesson ? `/courses/${courseSlug}/${nextLesson.slug}` : null;
   // A theory-only lesson that is also the course's last has nothing to say
   // here; render no empty card.
@@ -231,7 +244,7 @@ export function LessonCompletion({
         </button>
       )}
 
-      {complete && score.status === "scored" && !isSignedIn &&
+      {offerEarned && !isSignedIn &&
         (preview ? (
           <div inert data-preview-inert>
             <RegistrationOffer lessonPath={lessonPath} />

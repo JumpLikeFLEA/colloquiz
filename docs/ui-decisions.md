@@ -933,6 +933,14 @@ one of them is pointing there.
   under the offer, collapsed and expanded, to `/login?next=<lesson path>`.
   Composed from the offer's existing link/text classes. Do not remove: an
   existing account had no sign-in entry on a lesson at all.
+- RegistrationOffer after an audio-only lesson (2026-12-16, ANON-021,
+  docs/decisions/0326): the same offer card, in the same place under the
+  completion card, also shows to a signed-out learner once every clip of a
+  lesson with no exercises is listened. Not on a theory-only lesson (no
+  clips): it is complete on opening and has nothing to carry. Do not
+  "simplify" the gate back to `score.status === "scored"`: that is what hid
+  the offer after audio-only lessons. Measured at 360px: offer collapsed
+  360/360, offer form 360/360 (local stack, scratch audio-only lesson).
 - Voice task placeholder (2026-10-10, VOICE-003, docs/decisions/0100). A
   voice task block renders in the lesson player and the admin preview as an
   exercise card (`PRACTICE_CARD_CLASS`, `PROMPT_TEXT_CLASS`) with a "Voice
