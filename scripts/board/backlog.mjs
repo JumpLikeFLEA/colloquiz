@@ -7625,6 +7625,39 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  // Owner, 2026-12-16 (in chat): the buy page redesign, option A from the mockup canvas.
+  {
+    key: 'VIS-008',
+    title: 'Checkout page, redesigned: course summary, one big price with a €/$ switch preselected by country, shorter consent, "Pay €5"',
+    milestone: 'M4',
+    epic: 'VIS',
+    type: 'task',
+    rank: 4510,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-12-16: the buy page (/courses/[courseSlug]/buy, PAY-006, 0317) looks plain. About 70% of buyers arrive in Instagram or Telegram in-app browsers, so the page is designed for a phone first. ' +
+      'Picked option A ("clean") from the mockup canvas https://claude.ai/artifact/E4K3osnKY4wC3Fn9xhpva9 (artboards "A · Clean", "A · Russian", "A · Desktop"). The mockup is the reference for layout and hierarchy. Its exact pixel values are not binding; the app\'s tokens and surfaceClasses are. ' +
+      'The page keeps its constraints: a Server Component, no client JS of its own, a plain form POST, EN/RU from the saved choice.',
+    acceptance: [
+      'Plan first, with no code: list each change below and the file it touches. Print a screenshot of today\'s page at 390x844 (EN) as the "before".',
+      'Top: "Back to the course" moves from the bottom of the form to a PAPER_LINK_CLASS link with a left chevron, above the summary. The OUTLINE_CTA button at the bottom of the form goes. The closed states ("already open", "payment in progress") do not change.',
+      'Course summary, short. Phone: one row holding the cover as a small aspect-video thumbnail (about 8rem wide, rounded, border-2 border-ink, shadow-offset, next/image with a fitting sizes value; no cover: the level placeholder, like CourseHero\'s), and beside it the "Checkout" pill, the course title as the h1, and one meta line. The meta line is built from data, in EN and RU: the number of lessons with correct plural forms (RU: 1 урок, 2 урока, 5 уроков), "audio" only if some lesson has audioCount > 0, and "yours to keep". From lg: two columns. The left holds the pill, the h1, the course subtitle (else description, else nothing; at most 2 lines), the cover at full column width, and the meta line. The right holds the payment panel (about 28rem wide, not sticky). The old lead line ("One payment opens every lesson…") goes: its message moves under the price.',
+      'Price and currency. At the top of the panel: the price of the checked currency, large in font-display with the .marker highlight, and under it "One payment, no subscription" / "Один платёж, без подписки". To its right sits the currency switch: the same native radio inputs (name="currency"), in a fieldset with a visually hidden legend ("Currency" / "Валюта"), drawn as two joined segments showing "€" and "$". Each radio\'s accessible name is its full price (print them). Each offer has its own price span, and only the checked one shows, through CSS :has() on the form. No client JS. With a single offer there is no switch, only the price. The "Card, PayPal or Apple Pay" text leaves the rows.',
+      'Default currency from the country. A pure function in lib/payments (with tests) maps the x-vercel-ip-country header to a preferred currency: EU and EEA countries plus Switzerland -> EUR, any other known country -> USD, no header or an unknown value -> no preference. The buy page preselects that currency when it is offered. With no preference it keeps today\'s order (EUR first), so e2e and local runs behave as now. The consent box stays required of everyone (0317 Decision 1 unchanged): the country only chooses which radio starts checked. Print the function\'s table of test cases.',
+      'Short prices. formatPrice gains a buyer-facing short form using currencyDisplay "narrowSymbol": EN "€5", "$5", "$19.50"; RU "5 €", "5 $". The buy page, the course page\'s buy link and the purchase page use it. Studio\'s sales keep "US$" (the owner reads codes there). Print every caller and which form it uses. Update checkout.test.ts to cover both forms.',
+      'Removed: the russianCards string (EN and RU) and its paragraph, and the email hint line ("lava.top sends the receipt here."; the trust line below now names lava). The email field, its label and its autocomplete stay.',
+      'Consent, shorter, still marked DRAFT pending the adviser in checkoutCopy.ts\'s comment. EN: "Open the course right away. I understand this ends my 14-day right to withdraw." RU: "Открыть курс сразу. Я понимаю, что так теряю право отказаться от покупки в течение 14 дней." The checkbox stays a separate, unticked, required input with name="consent". No link next to it (the terms have no withdrawal section yet).',
+      'The button. It spans the full width of the panel, uses OFFSET_CTA_CLASS, and reads "Pay €5" / "Оплатить 5 €" for the checked currency (one label per offer, shown through CSS :has(), like the price). While the consent box is unchecked it looks inactive (muted fill, no offset shadow; CSS :has() only) and a line under it reads "Tick the box above to continue" / "Отметьте галочку выше, чтобы продолжить". It is never `disabled`: the browser\'s required check and the route\'s no_consent error stay the real guard, and the button stays focusable. Its accessible name starts with "Pay" / "Оплатить" (print it).',
+      'Trust line under the button, centred: three small outlined chips "Card", "PayPal", "Apple Pay" (RU "Карта", "PayPal", "Apple Pay"), then a lock icon (inline stroke SVG, aria-hidden) with "Secure payment by lava.top. You come back here after paying." / "Безопасная оплата через lava.top. После оплаты вы вернётесь сюда." The in-app-browser notice stays, below that, unchanged. The error alert stays at the top of the panel.',
+      'Tokens only: no hex literals (the hex-literal guard), and light and dark both read well (.marker\'s dark variant, ink and brand tokens). Targets at least 44 px (the currency segments too), inputs 16 px, focus visible on every control.',
+      'Tests. Unit: the country function and formatPrice\'s two forms. e2e/checkout.spec.ts: the "Go to payment" locator becomes the new name (match /^Pay/). Add: the first radio is checked with no country header (positive control), the price shown changes when the $ radio is checked, and the russianCards text is absent. npm run check && npm test && npm run e2e -- e2e/checkout.spec.ts (counts printed).',
+      'Looked at: screenshots in light and dark, EN and RU, at 360x740, 390x844 with an Instagram in-app user agent (the notice showing), 1280x800 and 1440x900, with the box unticked and ticked, and the $ radio checked once. Look at them in the scratchpad, describe them in the evidence, and do not commit them. npm run budget:local before and after: the buy page must add no client JS. If a limit moves, stop and print the figures.',
+      'Docs: a decision file (next free number) that amends 0317 (layout, country preselection, the short price form, the shorter draft consent, the removed Russian-cards note) and a docs/ui-decisions.md entry: the button is never disabled, it only looks inactive. checkoutCopy.ts\'s header comment is updated.',
+    ],
+    notes:
+      'Not picked (owner, 2026-12-16): option B, which added a handwritten Caveat note ("pay once, keep it forever") and a small dinosaur peeking over the panel. It may come back as its own card. ' +
+      'Outside this card: a right-of-withdrawal section in the terms (owner\'s legal follow-up), after which a "Why?" link can sit next to the consent line.',
+  },
 ];
 
 export function rankOf(key) {
