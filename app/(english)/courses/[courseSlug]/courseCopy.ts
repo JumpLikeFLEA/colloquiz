@@ -44,6 +44,9 @@ type CourseStrings = {
   bestScoreLabel: string;
   /** The in-progress lesson tile (0143): exercises answered, no score. */
   inProgressLabel: (answered: number, total: number) => string;
+  /** PROG-027 (0330): an in-progress lesson with no exercise answered (a clip
+   * heard), where "0 of N" would read as no progress. */
+  startedLabel: string;
   aboutTitle: string;
   lessonsEyebrow: string;
   lessonsTitle: string;
@@ -105,6 +108,7 @@ export const courseCopy: Record<SurfaceLang, CourseStrings> = {
     paidBadge: "Платный",
     bestScoreLabel: "Лучший",
     inProgressLabel: (answered, total) => `${answered} из ${total} заданий`,
+    startedLabel: "Начат",
     aboutTitle: "О курсе",
     lessonsEyebrow: "Программа",
     lessonsTitle: "Уроки курса",
@@ -157,6 +161,7 @@ export const courseCopy: Record<SurfaceLang, CourseStrings> = {
     paidBadge: "Paid",
     bestScoreLabel: "Best",
     inProgressLabel: (answered, total) => `${answered} of ${total} exercises`,
+    startedLabel: "Started",
     aboutTitle: "About the course",
     lessonsEyebrow: "Syllabus",
     lessonsTitle: "Lessons",

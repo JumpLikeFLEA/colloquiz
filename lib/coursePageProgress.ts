@@ -98,11 +98,14 @@ export function firstOpenLessonLink<
 }
 
 /**
- * What `get_course_attempt_summary` (migration 075, docs/decisions/0143)
- * reports for a lesson the caller has answered or completed. `complete` is
- * decided in SQL (every exercise answered, or a zero-exercise lesson that was
- * opened); nothing here recomputes it. `bestPercent` is null unless the lesson
- * is complete through its exercises, so an in-progress lesson carries no score.
+ * What `get_course_attempt_summary` (migrations 075, 128, 135;
+ * docs/decisions/0143, 0310, 0330) reports for a lesson the caller has
+ * started or completed. A row exists once the lesson is complete, has an
+ * exercise answered, or has a clip heard: a row that is not complete is a
+ * started lesson. `complete` is decided in SQL (`lesson_completion()`);
+ * nothing here recomputes it. `bestPercent` is null unless the lesson is
+ * complete, so an in-progress lesson carries no score. The `exercises*`
+ * fields count exercises only (0310 Decision 6).
  */
 export type LessonAttemptSummary = {
   bestPercent: number | null;
@@ -139,8 +142,9 @@ export function bestScoreForLesson(slug: string, attempts: AttemptsByLessonSlug)
 }
 
 /** A lesson's row state on the course page: completed (with or without a
- * score), in progress (some but not all exercises answered, no score), or
- * neither. */
+ * score), in progress (started and not complete, no score), or neither. An
+ * in-progress lesson with no exercise answered (only a clip heard, PROG-027)
+ * has `answered: 0`; the row labels that "Started" rather than "0 of N". */
 export type LessonRowProgress = {
   complete: boolean;
   bestPercent: number | null;
@@ -154,7 +158,7 @@ export function lessonRowProgress(slug: string, attempts: AttemptsByLessonSlug):
   return {
     complete: false,
     bestPercent: null,
-    inProgress: a.exercisesAnswered > 0 ? { answered: a.exercisesAnswered, total: a.exercisesTotal } : null,
+    inProgress: { answered: a.exercisesAnswered, total: a.exercisesTotal },
   };
 }
 

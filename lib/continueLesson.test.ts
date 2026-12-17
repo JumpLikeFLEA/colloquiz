@@ -45,6 +45,12 @@ describe("pickContinueLesson", () => {
     expect(pickContinueLesson(four, { a: partial }, null)?.slug).toBe("a");
   });
 
+  it("engages on a lesson with only a clip heard, and continues there (PROG-027, 0330)", () => {
+    const heard: LessonAttemptSummary = { bestPercent: null, complete: false, exercisesAnswered: 0, exercisesTotal: 0 };
+    expect(pickContinueLesson(four, { b: heard }, null)?.slug).toBe("a");
+    expect(pickContinueLesson(four, { a: done, b: heard }, "b")?.slug).toBe("b");
+  });
+
   it("does not stop on a completed theory-only lesson", () => {
     expect(pickContinueLesson(four, { a: done, b: theoryDone }, "b")?.slug).toBe("c");
   });

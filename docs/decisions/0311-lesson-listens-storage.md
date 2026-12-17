@@ -60,7 +60,8 @@ complete, and a way for clips heard before sign-up to reach the account the way 
 - `get_course_attempt_summary` (075) returns a lesson only when it is complete or has an
   exercise answered. An audio-only lesson where 1 of 2 clips was heard is therefore absent from
   it. The course tile counts exercises (0310 Decision 6), so this matches today's rule, but the
-  course row cannot show "in progress" for it from this function.
+  course row cannot show "in progress" for it from this function. (Resolved by PROG-027,
+  migration 135, docs/decisions/0330.)
 - `RegistrationOffer` is mounted only after a scored, completed lesson
   (`LessonCompletion.tsx:125`, `score.status === "scored"`). An anonymous learner who finishes
   an audio-only lesson never sees it, so the claim path carries their listens only if they sign

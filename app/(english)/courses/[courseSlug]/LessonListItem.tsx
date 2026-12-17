@@ -118,7 +118,9 @@ export function LessonListItem({
             )}
             {progress.inProgress && (
               <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                {c.inProgressLabel(progress.inProgress.answered, progress.inProgress.total)}
+                {progress.inProgress.answered > 0
+                  ? c.inProgressLabel(progress.inProgress.answered, progress.inProgress.total)
+                  : c.startedLabel}
               </span>
             )}
           </div>

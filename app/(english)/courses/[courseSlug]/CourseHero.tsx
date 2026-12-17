@@ -129,7 +129,10 @@ export function CourseHero({
         />
 
         <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
-          <div className="flex flex-col items-start gap-5">
+          {/* min-w-0: a grid item's min width is its content's, so without it the
+              phone column grew to the Continue label's full width and the label
+              never truncated (PROG-027, docs/decisions/0330). */}
+          <div className="flex min-w-0 flex-col items-start gap-5">
             <div className={`${HERO_ENTER_CLASS} flex flex-wrap items-center gap-2`}>
               <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{level}</span>
               {completed ? (
@@ -196,7 +199,7 @@ export function CourseHero({
                 )}
               </dl>
             )}
-            <div className={`${HERO_ENTER_CLASS} delay-300 pt-1`}>
+            <div className={`${HERO_ENTER_CLASS} delay-300 max-w-full pt-1`}>
               {ctaSlot ? (
                 ctaSlot
               ) : cta ? (

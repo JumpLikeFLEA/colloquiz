@@ -87,7 +87,6 @@ describe("anonAttemptSummary with clips (PLAY-027, 0310 Decision 4)", () => {
 
   it("an audio-only lesson: opening it is not enough; every clip heard is", () => {
     expect(anonAttemptSummary(clips, [], ["vo"], []).audio).toBeUndefined();
-    expect(anonAttemptSummary(clips, [], ["vo"], heard("vo", "a1")).audio).toBeUndefined();
     expect(anonAttemptSummary(clips, [], [], heard("vo", "a1", "a2")).audio).toEqual({
       bestPercent: null,
       complete: true,
@@ -96,9 +95,32 @@ describe("anonAttemptSummary with clips (PLAY-027, 0310 Decision 4)", () => {
     });
   });
 
-  it("listens on another version, or a repeat of one clip, do not count", () => {
+  it("listens on another version, or a repeat of one clip, do not complete it", () => {
     expect(anonAttemptSummary(clips, [], [], heard("old", "a1", "a2")).audio).toBeUndefined();
-    expect(anonAttemptSummary(clips, [], [], heard("vo", "a1", "a1")).audio).toBeUndefined();
+    expect(anonAttemptSummary(clips, [], [], heard("vo", "a1", "a1")).audio?.complete).toBe(false);
+  });
+});
+
+describe("anonAttemptSummary: a clip heard means started (PROG-027, 0330, as migration 135)", () => {
+  const clips = [
+    { slug: "mixed", versionId: "vm", itemCount: 2, audioCount: 1 },
+    { slug: "audio", versionId: "vo", itemCount: 0, audioCount: 2 },
+    { slug: "ex", versionId: "ve", itemCount: 1, audioCount: 0 },
+  ];
+  const heard = (version: string, ...blocks: string[]) => blocks.map((blockId) => ({ lessonVersionId: version, blockId }));
+  const started = (total: number) => ({ bestPercent: null, complete: false, exercisesAnswered: 0, exercisesTotal: total });
+
+  it("an audio-only lesson with 1 of 2 clips heard is present and not complete", () => {
+    expect(anonAttemptSummary(clips, [], [], heard("vo", "a1")).audio).toEqual(started(0));
+  });
+
+  it("a mixed lesson with its clip heard and no exercise answered is present; exercises_* count exercises only", () => {
+    expect(anonAttemptSummary(clips, [], [], heard("vm", "a1")).mixed).toEqual(started(2));
+  });
+
+  it("denials: nothing heard, a clip of another version, an exercise-only lesson merely opened", () => {
+    expect(anonAttemptSummary(clips, [], ["vo", "ve"], [])).toEqual({});
+    expect(anonAttemptSummary(clips, [], [], heard("old", "a1")).audio).toBeUndefined();
   });
 });
 

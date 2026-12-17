@@ -21,9 +21,11 @@ import { bestPercentForVersion } from "./previousBest";
  * required step too. A lesson is complete when every exercise has an attempt
  * AND as many of its clips as `audioCount` (the page's
  * `published_audio_count`) were listened here; a lesson with neither is
- * complete on open. As on the server (`get_course_attempt_summary`, 0311
- * "Observations"), a lesson appears only once it is complete or has an
- * exercise answered: an audio-only lesson part-heard is absent.
+ * complete on open. As on the server (`get_course_attempt_summary`, migration
+ * 135, PROG-027, docs/decisions/0330), a lesson appears once it is complete,
+ * has an exercise answered, or has a clip of its current version heard: a
+ * row means "started". `exercisesAnswered` / `exercisesTotal` count
+ * exercises only.
  */
 
 export type AnonLesson = { slug: string; versionId: string; itemCount: number; audioCount: number };
@@ -40,14 +42,15 @@ export function anonAttemptSummary(
     for (const x of listens) if (x.lessonVersionId === l.versionId) heard.add(x.blockId);
     const clipsDone = heard.size >= l.audioCount;
     if (l.itemCount === 0) {
-      if (l.audioCount === 0 ? opens.includes(l.versionId) : clipsDone) {
-        out[l.slug] = { bestPercent: null, complete: true, exercisesAnswered: 0, exercisesTotal: 0 };
+      const complete = l.audioCount === 0 ? opens.includes(l.versionId) : clipsDone;
+      if (complete || heard.size > 0) {
+        out[l.slug] = { bestPercent: null, complete, exercisesAnswered: 0, exercisesTotal: 0 };
       }
       continue;
     }
     const blocks = new Set<string>();
     for (const a of attempts) if (a.lessonVersionId === l.versionId) blocks.add(a.blockId);
-    if (blocks.size === 0) continue;
+    if (blocks.size === 0 && heard.size === 0) continue;
     const complete = blocks.size >= l.itemCount && clipsDone;
     out[l.slug] = {
       bestPercent: complete ? bestPercentForVersion(attempts, l.versionId) : null,

@@ -4672,3 +4672,20 @@ one of them is pointing there.
   `npm run e2e -- e2e/checkout.spec.ts`: 360/360 on every page of the flow in WebKit and Chromium.
   Not measured: the no-cover tile (a published course must have a cover), a real phone, a browser
   without `:has()`. Consent copy is still a draft pending the adviser (0317 Decision 1).
+- Course row "Started" chip and the Continue label's truncation (2026-12-17, PROG-027,
+  docs/decisions/0330), REVISING the PROG-003 "Continue" entry's trigger. A signed-in learner's
+  lesson that is started but has no exercise answered (a clip heard: an audio-only lesson part
+  heard, or a mixed lesson whose clip was heard first) shows a "Started" / «Начат» chip on its
+  course-page row, in the existing in-progress chip's classes (`bg-muted text-muted-foreground`);
+  "N of M exercises" stays once an exercise is answered. The hero's "Continue: <title>" and
+  `/my`'s Continue appear from the first clip heard, anonymous visitors included (their row
+  still gets no chip, per the PROG-003 entry). The Continue label now truncates on a phone as the
+  PROG-003 entry intended: the hero column and `/my`'s course `li` gained `min-w-0`, the hero
+  CTA wrapper `max-w-full`. Before, a long lesson title widened the page (measured 600/360 on the
+  course page and 540/360 on `/my`, local stack). No new colour or class. Measured at 360px on
+  the local stack (`npm run viewport360`, `next dev`, a scratch course with an exercise lesson
+  with a long title, an audio-only lesson with two clips and a mixed lesson): course page 360/360
+  signed in after one clip (EN "Started", RU «Начат») and after one exercise; `/my` 360/360 for
+  both learners; 1280/1280 for both pages; anonymous (browser script, listens store set) 360/360
+  and 1280/1280 fresh and after one clip, the CTA 52px tall in both. Not measured: a real phone,
+  an in-app browser. Do not show "0 of N exercises" for a started lesson.

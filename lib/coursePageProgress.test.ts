@@ -140,6 +140,15 @@ describe("lessonRowProgress", () => {
       inProgress: { answered: 2, total: 25 },
     });
   });
+
+  it("reports a started lesson with no exercise answered (a clip heard, PROG-027) as in progress, 0 answered", () => {
+    expect(lessonRowProgress("a", { a: partial(0, 0) })).toEqual({
+      complete: false,
+      bestPercent: null,
+      inProgress: { answered: 0, total: 0 },
+    });
+    expect(lessonRowProgress("a", { a: partial(0, 4) }).inProgress).toEqual({ answered: 0, total: 4 });
+  });
 });
 
 describe("courseProgress", () => {

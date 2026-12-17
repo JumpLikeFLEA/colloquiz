@@ -44,3 +44,24 @@ describe("LessonListItem cue", () => {
     expect(screen.queryByText(courseCopy.en.signInBadge)).toBeNull();
   });
 });
+
+describe("LessonListItem in-progress chip (PROG-027, 0330)", () => {
+  function progressRow(answered: number, total: number) {
+    render(
+      <ol>
+        <LessonListItem lang="en" href="/x" position={1} lesson={base} showFreeBadge={false}
+          progress={{ complete: false, bestPercent: null, inProgress: { answered, total } }} />
+      </ol>,
+    );
+  }
+  it("a started lesson with no exercise answered says Started, never 0 of N", () => {
+    progressRow(0, 0);
+    expect(screen.getByText(courseCopy.en.startedLabel)).toBeTruthy();
+    expect(screen.queryByText(courseCopy.en.inProgressLabel(0, 0))).toBeNull();
+  });
+  it("an exercise answered keeps N of M exercises (control)", () => {
+    progressRow(1, 3);
+    expect(screen.getByText(courseCopy.en.inProgressLabel(1, 3))).toBeTruthy();
+    expect(screen.queryByText(courseCopy.en.startedLabel)).toBeNull();
+  });
+});

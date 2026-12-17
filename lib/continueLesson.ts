@@ -16,8 +16,9 @@ export type ContinueCandidate = { slug: string; state: LessonState };
  * "Not yet attempted" is "not complete" in the sense of docs/decisions/0143:
  * a partly answered lesson is not complete, so it is where the learner left
  * off. The CTA appears only once the learner is engaged with the course: some
- * lesson complete or partly answered. Before that the caller keeps its
- * first-lesson CTA.
+ * lesson in the summary at all, i.e. complete or started (an exercise
+ * answered or a clip heard; PROG-027, migration 135, docs/decisions/0330).
+ * Before that the caller keeps its first-lesson CTA.
  *
  * When every candidate is complete the target is the last one the learner
  * opened (`lastOpenedSlug`), else the last candidate in course order.
@@ -29,10 +30,7 @@ export function pickContinueLesson<T extends ContinueCandidate>(
   attempts: AttemptsByLessonSlug,
   lastOpenedSlug: string | null,
 ): T | null {
-  const engaged = lessons.some((l) => {
-    const a = attempts[l.slug];
-    return a !== undefined && (a.complete || a.exercisesAnswered > 0);
-  });
+  const engaged = lessons.some((l) => attempts[l.slug] !== undefined);
   if (!engaged) return null;
 
   const candidates = lessons.filter((l) => l.state === "open");

@@ -188,7 +188,9 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {home.courses.map((card) => (
-                <li key={card.course.id}>
+                // min-w-0: without it the grid item took the Continue label's full
+                // width and the label never truncated (PROG-027, docs/decisions/0330).
+                <li key={card.course.id} className="min-w-0">
                   <CourseRow lang={lang} card={card} />
                 </li>
               ))}
