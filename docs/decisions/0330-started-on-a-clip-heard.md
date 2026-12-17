@@ -46,7 +46,19 @@ against the 075 body failed on its first case ("got none, want audio:false/0/0/-
 
 ## Hosted
 
-Not applied in this session (owner: apply 135 after the push, through the gate).
+**135 applied 2026-12-17** through the gate, after the owner pushed 3f48c49.
+
+- Before: `migration list --linked` showed 134 as the latest applied and 135 pending; every
+  object 135 requires existed (`lesson_completion` with listens, `_audio_block_ids`,
+  `lesson_listens`); `get_course_attempt_summary` was the 075 body (no `lesson_listens`), anon
+  could not execute it and authenticated could.
+- Applied with `db query --linked -f` (exit 0) and recorded with `migration repair --status
+  applied 135`.
+- After: the body references `lesson_listens`, the grants are unchanged, the latest recorded
+  version is 135.
+- The verify script exited 0 on hosted (the CLI prints no NOTICE lines; a raised FAIL exits 1,
+  as for 125 and 126). Nothing seeded remains: 0 `v135-` users, 0 `v135` courses, 0 of their
+  listen rows.
 
 ## Revisit if
 
