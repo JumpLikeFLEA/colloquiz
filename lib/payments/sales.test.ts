@@ -2,14 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   parseOfferRequest,
   parsePriceInput,
-  planOfferChanges,
   priceInputValue,
   heldLabel,
   salesTotals,
   statusLabel,
   statusTone,
+  toPricedCourses,
   toSalesOrder,
-  type ActiveOffer,
   type SalesOrderRow,
 } from "./sales";
 
@@ -31,8 +30,9 @@ function row(over: Partial<SalesOrderRow> = {}): SalesOrderRow {
     held_reversal_amount_minor: null,
     held_reversal_at: null,
     user_id: "u1",
-    course: { title: "Future Imperfect", slug: "future-imperfect" },
-    buyer: { display_name: "Anna" },
+    course_title: "Future Imperfect",
+    course_slug: "future-imperfect",
+    buyer_name: "Anna",
     ...over,
   };
 }
@@ -42,16 +42,16 @@ describe("toSalesOrder", () => {
     expect(toSalesOrder(row())).toMatchObject({ buyer: "Anna", buyerEmail: "a@example.com", buyerId: "u1", courseTitle: "Future Imperfect" });
   });
   it("falls back to the email when the account has no name", () => {
-    expect(toSalesOrder(row({ buyer: { display_name: " " } }))).toMatchObject({ buyer: "a@example.com", buyerEmail: null });
+    expect(toSalesOrder(row({ buyer_name: " " }))).toMatchObject({ buyer: "a@example.com", buyerEmail: null });
   });
   it("says Deleted account once delete_my_account cleared the buyer and the email", () => {
-    expect(toSalesOrder(row({ user_id: null, receipt_email: null, buyer: null }))).toMatchObject({
+    expect(toSalesOrder(row({ user_id: null, receipt_email: null, buyer_name: null }))).toMatchObject({
       buyer: "Deleted account",
       buyerId: null,
     });
   });
   it("keeps the receipt email and invoice id for the detail, with no held reversal", () => {
-    expect(toSalesOrder(row({ buyer: { display_name: " " } }))).toMatchObject({
+    expect(toSalesOrder(row({ buyer_name: " " }))).toMatchObject({
       receiptEmail: "a@example.com",
       lavaInvoiceId: "inv-1",
       held: null,
@@ -151,31 +151,29 @@ describe("parseOfferRequest", () => {
   });
 });
 
-describe("planOfferChanges", () => {
-  const eur: ActiveOffer = { id: "eur-1", currency: "EUR", amountMinor: 1900, lavaOfferId: "off-1" };
-  const usd: ActiveOffer = { id: "usd-1", currency: "USD", amountMinor: 2100, lavaOfferId: "off-1" };
-
-  it("changes nothing when the price and offer id are the same", () => {
-    expect(planOfferChanges([eur, usd], { lavaOfferId: "off-1", prices: { EUR: 1900, USD: 2100 } })).toEqual({ retire: [], add: [] });
+describe("toPricedCourses", () => {
+  const base = { title: "A", status: "published", offer_id: null, currency: null, amount_minor: null, lava_offer_id: null };
+  it("groups a course's offers and keeps a course with none", () => {
+    expect(
+      toPricedCourses([
+        { ...base, course_id: "a", offer_id: "e1", currency: "EUR", amount_minor: 1900, lava_offer_id: "off" },
+        { ...base, course_id: "a", offer_id: "u1", currency: "USD", amount_minor: 2100, lava_offer_id: "off" },
+        { ...base, course_id: "b", title: "B", status: "draft" },
+      ]),
+    ).toEqual([
+      {
+        id: "a",
+        title: "A",
+        published: true,
+        offers: [
+          { id: "e1", currency: "EUR", amountMinor: 1900, lavaOfferId: "off" },
+          { id: "u1", currency: "USD", amountMinor: 2100, lavaOfferId: "off" },
+        ],
+      },
+      { id: "b", title: "B", published: false, offers: [] },
+    ]);
   });
-  it("retires and replaces only the currency whose price changed", () => {
-    expect(planOfferChanges([eur, usd], { lavaOfferId: "off-1", prices: { EUR: 2500, USD: 2100 } })).toEqual({
-      retire: ["eur-1"],
-      add: [{ currency: "EUR", amountMinor: 2500, lavaOfferId: "off-1" }],
-    });
-  });
-  it("replaces both when lava's offer id changes", () => {
-    const plan = planOfferChanges([eur, usd], { lavaOfferId: "off-2", prices: { EUR: 1900, USD: 2100 } });
-    expect(plan.retire).toEqual(["eur-1", "usd-1"]);
-    expect(plan.add.map((a) => a.lavaOfferId)).toEqual(["off-2", "off-2"]);
-  });
-  it("retires a currency left empty, and adds a new one", () => {
-    expect(planOfferChanges([eur], { lavaOfferId: "off-1", prices: { EUR: null, USD: 2100 } })).toEqual({
-      retire: ["eur-1"],
-      add: [{ currency: "USD", amountMinor: 2100, lavaOfferId: "off-1" }],
-    });
-  });
-  it("retires everything when the course goes off sale", () => {
-    expect(planOfferChanges([eur, usd], null)).toEqual({ retire: ["eur-1", "usd-1"], add: [] });
+  it("drops an offer in a currency the editor does not know", () => {
+    expect(toPricedCourses([{ ...base, course_id: "a", offer_id: "r1", currency: "RUB", amount_minor: 100, lava_offer_id: "off" }])[0].offers).toEqual([]);
   });
 });

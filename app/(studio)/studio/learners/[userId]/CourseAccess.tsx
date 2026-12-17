@@ -64,7 +64,7 @@ function CourseAccessInner({
         <ul className="space-y-2">
           {courses.map((c) => {
             const action = grantAction(c.state);
-            const note = grantStateNote(c.state, c.purchased);
+            const note = grantStateNote(c.state);
             return (
               <li
                 key={c.courseId}
@@ -78,7 +78,7 @@ function CourseAccessInner({
                         Access opened
                       </span>
                     )}
-                    {c.purchased && (
+                    {c.state === "purchased" && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-brand-subtle text-brand-text">Purchased</span>
                     )}
                     {!c.published && (

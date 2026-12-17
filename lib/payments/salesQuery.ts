@@ -85,15 +85,6 @@ export function salesHref(p: Partial<SalesParams>): string {
   return qs ? `/studio/sales?${qs}` : "/studio/sales";
 }
 
-/**
- * The search text made safe to put inside a PostgREST `or=(…)` filter: its separators and
- * quoting characters (`,` `(` `)` `"` `\`) and the `*` wildcard become spaces, then whitespace is
- * collapsed. `%` and `_` stay: inside ilike they only widen an admin's own search.
- */
-export function safeSearchTerm(q: string): string {
-  return q.replace(/[,()"\\*]/g, " ").trim().replace(/\s+/g, " ");
-}
-
 /** The month's created_at bounds as ISO instants, half-open; null for an unreadable month. */
 export function monthBounds(month: string): { from: string; to: string } | null {
   const p = monthPeriod(month);

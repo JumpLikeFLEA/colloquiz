@@ -14,15 +14,8 @@ import {
   salesHref,
   type SalesParams,
 } from "@/lib/payments/salesQuery";
-import {
-  getAllTimeTotals,
-  getAttentionCounts,
-  getEarliestOrderMonth,
-  getPricedCourses,
-  getSalesOrders,
-  serviceClientForAdmin,
-  type AttentionCounts,
-} from "@/lib/payments/salesServer";
+import { getPricedCourses, getSalesOrders, getSalesSummary, type AttentionCounts } from "@/lib/payments/salesServer";
+import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { OrderRow } from "./OrderRow";
 import { OrdersFilters } from "./OrdersFilters";
@@ -31,8 +24,8 @@ import { SalesTabs } from "./SalesTabs";
 
 // /studio/sales — in-app sales through lava (PAY-007, docs/decisions/0319). Admin only: anyone
 // else gets Studio's own 404, as on /studio/access. The page gate is getCourseAccess(); the data
-// is read with the service role only through serviceClientForAdmin(), which checks the same
-// role again (salesServer.ts says why there is no SQL admin function behind it yet).
+// is read under the caller's session through 134's admin functions, which check the role again
+// in SQL (PAY-010, docs/decisions/0329).
 // Orders | Prices tabs, orders by month, search across months and the attention line:
 // docs/decisions/0325. No new colours.
 
@@ -51,8 +44,7 @@ export default async function SalesPage({
 }) {
   const access = await getCourseAccess();
   if (!access.isAdmin) notFound();
-  const admin = await serviceClientForAdmin();
-  if (!admin) notFound();
+  const supabase = await createClient();
 
   const now = new Date();
   const params = parseSalesParams(await searchParams, now);
@@ -67,15 +59,15 @@ export default async function SalesPage({
         </p>
       </div>
       <SalesTabs tab={params.tab} />
-      {params.tab === "prices" ? <PricesTab admin={admin} /> : <OrdersTab admin={admin} params={params} now={now} />}
+      {params.tab === "prices" ? <PricesTab supabase={supabase} /> : <OrdersTab supabase={supabase} params={params} now={now} />}
     </div>
   );
 }
 
-type Admin = NonNullable<Awaited<ReturnType<typeof serviceClientForAdmin>>>;
+type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-async function PricesTab({ admin }: { admin: Admin }) {
-  const courses = await getPricedCourses(admin);
+async function PricesTab({ supabase }: { supabase: Supabase }) {
+  const courses = await getPricedCourses(supabase);
   return (
     <section className="space-y-3" data-studio="sales-prices">
       <p className="text-sm text-muted-foreground">
@@ -87,14 +79,13 @@ async function PricesTab({ admin }: { admin: Admin }) {
   );
 }
 
-async function OrdersTab({ admin, params, now }: { admin: Admin; params: SalesParams; now: Date }) {
+async function OrdersTab({ supabase, params, now }: { supabase: Supabase; params: SalesParams; now: Date }) {
   const searching = isSearching(params);
-  const [orders, attention, earliest, allTime] = await Promise.all([
-    getSalesOrders(admin, searching ? { q: params.q, status: params.status } : { month: params.month }),
-    getAttentionCounts(admin, now),
-    searching ? Promise.resolve(null) : getEarliestOrderMonth(admin),
-    searching ? Promise.resolve(null) : getAllTimeTotals(admin),
+  const [orders, summary] = await Promise.all([
+    getSalesOrders(supabase, searching ? { q: params.q, status: params.status } : { month: params.month }),
+    getSalesSummary(supabase, now),
   ]);
+  const { attention, earliestMonth: earliest, allTime } = summary;
   const thisMonth = monthOf(now);
 
   return (
@@ -107,7 +98,7 @@ async function OrdersTab({ admin, params, now }: { admin: Admin; params: SalesPa
           <MonthNav month={params.month} thisMonth={thisMonth} earliest={earliest} />
           <div className="space-y-0.5 text-sm text-muted-foreground" data-studio="sales-totals">
             <TotalsLine label={formatMonth(params.month)} totals={salesTotals(orders)} />
-            <TotalsLine label="All time" totals={allTime ?? []} />
+            <TotalsLine label="All time" totals={allTime} />
           </div>
         </div>
       )}

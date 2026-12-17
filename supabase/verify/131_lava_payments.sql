@@ -106,7 +106,7 @@ BEGIN
     (SELECT count(*) FROM course_offers WHERE course_id IN (ca[1], cb[1]))::text
     || '/' || (SELECT count(*) FROM course_entitlements WHERE user_id IN (b, o, tg, r, ph))::text
     || '/' || (SELECT count(*) FROM payment_orders WHERE course_id IN (ca[1], cb[1]))::text
-    || '/' || (SELECT count(*) FROM payment_events)::text, '3/1/0/0');
+    || '/' || (SELECT count(*) FROM payment_events WHERE dedupe_key LIKE 'v131-%')::text, '3/1/0/0');
 
   -- ── 0. Grants ───────────────────────────────────────────────────────────
   PERFORM pg_temp.check_eq('app-role table grants (role:table:privilege)',

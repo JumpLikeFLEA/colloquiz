@@ -1,8 +1,9 @@
 /**
  * Studio's Sales page (PAY-007, docs/decisions/0319), the pure part: the order row and its
- * status label, reading the price editor's form, and working out which course_offers rows a
- * save changes. The reads and writes are in salesServer.ts; every rule about what an order may
- * become stays in SQL (131).
+ * status label, the price list's rows, and reading the price editor's form. The reads and the
+ * write are 134's admin functions, called in salesServer.ts (PAY-010, docs/decisions/0329);
+ * which offer rows a save retires and adds is decided there, in SQL, in one transaction, and
+ * every rule about what an order may become stays in SQL (131).
  */
 
 import { OFFER_CURRENCIES, type OfferCurrency } from "./checkout";
@@ -54,6 +55,7 @@ export function statusTone(status: string): StatusTone {
   }
 }
 
+/** One row of admin_sales_list (134). */
 export type SalesOrderRow = {
   id: string;
   status: string;
@@ -69,8 +71,9 @@ export type SalesOrderRow = {
   held_reversal_amount_minor: number | null;
   held_reversal_at: string | null;
   user_id: string | null;
-  course: { title: string; slug: string } | null;
-  buyer: { display_name: string | null } | null;
+  course_title: string | null;
+  course_slug: string | null;
+  buyer_name: string | null;
 };
 
 export type SalesOrder = {
@@ -97,7 +100,7 @@ export type SalesOrder = {
 };
 
 export function toSalesOrder(r: SalesOrderRow): SalesOrder {
-  const name = r.buyer?.display_name?.trim() || null;
+  const name = r.buyer_name?.trim() || null;
   const email = r.receipt_email?.trim() || null;
   return {
     id: r.id,
@@ -108,7 +111,7 @@ export function toSalesOrder(r: SalesOrderRow): SalesOrder {
     createdAt: r.created_at,
     paidAt: r.paid_at,
     reversedAt: r.reversed_at,
-    courseTitle: r.course?.title ?? "Unknown course",
+    courseTitle: r.course_title ?? "Unknown course",
     buyer: r.user_id === null && !email ? "Deleted account" : (name ?? email ?? "Unnamed account"),
     buyerEmail: name && email ? email : null,
     buyerId: r.user_id,
@@ -169,6 +172,33 @@ export type ActiveOffer = { id: string; currency: OfferCurrency; amountMinor: nu
 /** A self-paced course with its active offers, as the price editor shows it. */
 export type PricedCourse = { id: string; title: string; published: boolean; offers: ActiveOffer[] };
 
+/** One row of admin_course_offers_list (134): one per active offer, or one with NULL offer columns. */
+export type CourseOfferRow = {
+  course_id: string;
+  title: string;
+  status: string;
+  offer_id: string | null;
+  currency: string | null;
+  amount_minor: number | null;
+  lava_offer_id: string | null;
+};
+
+/** Groups the offer rows by course, keeping the order SQL returned (by title). */
+export function toPricedCourses(rows: readonly CourseOfferRow[]): PricedCourse[] {
+  const byId = new Map<string, PricedCourse>();
+  for (const r of rows) {
+    let c = byId.get(r.course_id);
+    if (!c) {
+      c = { id: r.course_id, title: r.title, published: r.status === "published", offers: [] };
+      byId.set(r.course_id, c);
+    }
+    if (r.offer_id && r.amount_minor !== null && r.lava_offer_id && (r.currency === "EUR" || r.currency === "USD")) {
+      c.offers.push({ id: r.offer_id, currency: r.currency, amountMinor: r.amount_minor, lavaOfferId: r.lava_offer_id });
+    }
+  }
+  return [...byId.values()];
+}
+
 /** What the admin asked for: lava's offer id, and a price per currency (null = not sold in it). */
 export type OfferRequest = { lavaOfferId: string; prices: Record<OfferCurrency, number | null> };
 
@@ -216,25 +246,3 @@ export const OFFER_ERROR_MESSAGES: Record<OfferRequestError | "forbidden" | "not
   cohort_course: "Cohort courses are sold through runs and invites, not here.",
   failed: "Could not save the price.",
 };
-
-/**
- * Which rows a save changes. An offer whose price and lava id are unchanged is kept; any other
- * active offer for that currency is retired (active = false, kept for the orders that point at
- * it) and a new one is added. A null request retires every active offer.
- */
-export function planOfferChanges(
-  active: readonly ActiveOffer[],
-  request: OfferRequest | null,
-): { retire: string[]; add: { currency: OfferCurrency; amountMinor: number; lavaOfferId: string }[] } {
-  const retire: string[] = [];
-  const add: { currency: OfferCurrency; amountMinor: number; lavaOfferId: string }[] = [];
-  for (const currency of OFFER_CURRENCIES) {
-    const current = active.find((o) => o.currency === currency) ?? null;
-    const wanted = request?.prices[currency] ?? null;
-    const same = current !== null && wanted !== null && current.amountMinor === wanted && current.lavaOfferId === request!.lavaOfferId;
-    if (same) continue;
-    if (current) retire.push(current.id);
-    if (wanted !== null) add.push({ currency, amountMinor: wanted, lavaOfferId: request!.lavaOfferId });
-  }
-  return { retire, add };
-}

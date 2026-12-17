@@ -6,7 +6,6 @@ import {
   isSearching,
   monthBounds,
   parseSalesParams,
-  safeSearchTerm,
   salesHref,
   statusesIn,
   stuckCutoff,
@@ -68,19 +67,6 @@ describe("salesHref", () => {
     expect(salesHref({ tab: "prices" })).toBe("/studio/sales?tab=prices");
     expect(salesHref({ month: "2026-11" })).toBe("/studio/sales?month=2026-11");
     expect(salesHref({ q: "a b@x.com", status: "open" })).toBe("/studio/sales?q=a+b%40x.com&status=open");
-  });
-});
-
-describe("safeSearchTerm", () => {
-  it("removes what would break a PostgREST or() filter", () => {
-    expect(safeSearchTerm('a,b) or(c*"d\\')).toBe("a b or c d");
-  });
-  it("keeps an ordinary email or name as it is", () => {
-    expect(safeSearchTerm("anna_k.1@mail.com")).toBe("anna_k.1@mail.com");
-    expect(safeSearchTerm("Анна К")).toBe("Анна К");
-  });
-  it("is empty when nothing searchable is left", () => {
-    expect(safeSearchTerm(" ,(*) ")).toBe("");
   });
 });
 

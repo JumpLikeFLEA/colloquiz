@@ -272,11 +272,12 @@ BEGIN
     pg_temp.as_user(t, format($q$ SELECT string_agg(title || ':' || state, ',' ORDER BY title) FROM public.teacher_grantable_courses(%L) $q$, s)), 'E:granted');
   PERFORM pg_temp.check_eq('...for sx: E:none',
     pg_temp.as_user(t, format($q$ SELECT string_agg(title || ':' || state, ',') FROM public.teacher_grantable_courses(%L) $q$, sx)), 'E:none');
-  PERFORM pg_temp.check_eq('...for sc: E:other; sa: E:other; sr: E:unavailable',
+  -- 134 (PAY-010) splits 'other': an active purchase is 'purchased'; an admin grant stays 'other'.
+  PERFORM pg_temp.check_eq('...for sc: E:purchased; sa: E:other; sr: E:unavailable',
     pg_temp.as_user(t, format($q$ SELECT string_agg(state, ',' ORDER BY ord) FROM (
         SELECT 1 AS ord, state FROM public.teacher_grantable_courses(%L)
         UNION ALL SELECT 2, state FROM public.teacher_grantable_courses(%L)
-        UNION ALL SELECT 3, state FROM public.teacher_grantable_courses(%L)) q $q$, sc, sa, sr)), 'other,other,unavailable');
+        UNION ALL SELECT 3, state FROM public.teacher_grantable_courses(%L)) q $q$, sc, sa, sr)), 'purchased,other,unavailable');
   PERFORM pg_temp.check_eq('teacher_grantable_courses(n) as t (not linked): nothing',
     pg_temp.as_user(t, format($q$ SELECT count(*)::text FROM public.teacher_grantable_courses(%L) $q$, n)), '0');
   PERFORM pg_temp.check_eq('teacher_grantable_courses(s) as t2 (s is not t2''s student): nothing',
