@@ -82,6 +82,12 @@ const USERS = {
   finalScreen: "prog007-learner@example.com",
   // PAY-006 (docs/decisions/0317): the buyer the checkout e2e signs in as.
   buyer: "pay006-buyer@example.com",
+  // Staff fixture (PAY-010, docs/decisions/0329): an admin for the admin pages, and a teacher
+  // with two linked students for Course access ("Purchased" and "given by an admin").
+  admin: "staff-admin@example.com",
+  teacher: "staff-teacher@example.com",
+  purchasedStudent: "staff-student-purchased@example.com",
+  grantedStudent: "staff-student-granted@example.com",
 } as const;
 
 const VALID_DOCUMENT = [
@@ -483,6 +489,7 @@ async function main() {
   await seedCatalogueTopics();
   await seedCoursePhrases();
   await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
+  await seedStaffFixture(courseId);
 
   console.log("Done.");
 }
@@ -1194,4 +1201,101 @@ async function seedPaymentsFixture(courseId: string, buyerId: string): Promise<v
   );
   if (order.error) throw new Error(`payment_orders insert failed: ${order.error.message}`);
   console.log("Payments fixture:", { courseId, buyerId, closedOrders: (open ?? []).length });
+}
+
+// Staff fixture (PAY-010, docs/decisions/0329), so admin pages and Course access measure without
+// hand-written SQL:
+//   - staff-admin: profiles.role = 'admin' (/studio/sales, /studio/access, /studio/authors, ...).
+//   - staff-teacher: a teacher seat, an editor of play-006-smoke, linked to two students:
+//     staff-student-purchased holds a purchase of play-006-smoke (a paid order of its own), so
+//     /studio/learners/<id> shows "Purchased"; staff-student-granted holds an admin's grant, so it
+//     shows "given by an admin".
+// The paid order is dated 2026-01-15, outside the reconcile's 7-day read-back of paid orders
+// (lib/payments/reconcileDeps.ts), so the reconcile e2e never sees it. Idempotent: fixed order id,
+// upserts, and a link inserted only when none is live.
+const STAFF_PAID_ORDER_ID = "a0100000-0000-4000-8000-0000000000a1";
+
+async function seedStaffFixture(courseId: string): Promise<void> {
+  const adminId = await upsertUser(USERS.admin);
+  const teacherId = await upsertUser(USERS.teacher);
+  const purchasedId = await upsertUser(USERS.purchasedStudent);
+  const grantedId = await upsertUser(USERS.grantedStudent);
+
+  const names: [string, string, string | null][] = [
+    [adminId, "Staff Admin", "admin"],
+    [teacherId, "Staff Teacher", null],
+    [purchasedId, "Student Purchased", null],
+    [grantedId, "Student Granted", null],
+  ];
+  for (const [id, display_name, role] of names) {
+    const { error } = await supabase
+      .from("profiles")
+      .update(role ? { display_name, role } : { display_name })
+      .eq("id", id);
+    if (error) throw new Error(`profiles update failed (${display_name}): ${error.message}`);
+  }
+
+  const seat = await supabase
+    .from("author_seats")
+    .upsert({ user_id: teacherId, kind: "teacher", public_name: "Staff Teacher" }, { onConflict: "user_id", ignoreDuplicates: true });
+  if (seat.error) throw new Error(`author_seats upsert failed: ${seat.error.message}`);
+  const editor = await supabase
+    .from("course_editors")
+    .upsert({ course_id: courseId, user_id: teacherId, granted_by: adminId }, { onConflict: "course_id,user_id", ignoreDuplicates: true });
+  if (editor.error) throw new Error(`course_editors upsert failed: ${editor.error.message}`);
+
+  for (const studentId of [purchasedId, grantedId]) {
+    const { data: live, error } = await supabase
+      .from("teacher_student_links")
+      .select("id")
+      .eq("teacher_id", teacherId)
+      .eq("student_id", studentId)
+      .is("ended_at", null)
+      .maybeSingle();
+    if (error) throw new Error(`teacher_student_links read failed: ${error.message}`);
+    if (live) continue;
+    const ins = await supabase.from("teacher_student_links").insert({ teacher_id: teacherId, student_id: studentId, source: "join_link" });
+    if (ins.error) throw new Error(`teacher_student_links insert failed: ${ins.error.message}`);
+  }
+
+  const { data: eur, error: eurErr } = await supabase
+    .from("course_offers")
+    .select("id, amount_minor")
+    .eq("course_id", courseId)
+    .eq("currency", "EUR")
+    .eq("active", true)
+    .single();
+  if (eurErr) throw new Error(`course_offers read failed: ${eurErr.message}`);
+  const order = await supabase.from("payment_orders").upsert(
+    {
+      id: STAFF_PAID_ORDER_ID,
+      user_id: purchasedId,
+      course_id: courseId,
+      offer_id: eur.id,
+      currency: "EUR",
+      amount_minor: eur.amount_minor,
+      receipt_email: USERS.purchasedStudent,
+      status: "paid",
+      created_at: "2026-01-15T10:00:00Z",
+      paid_at: "2026-01-15T10:01:00Z",
+    },
+    { onConflict: "id", ignoreDuplicates: true },
+  );
+  if (order.error) throw new Error(`payment_orders insert failed: ${order.error.message}`);
+
+  const ents = await supabase.from("course_entitlements").upsert(
+    [
+      { user_id: purchasedId, course_id: courseId, source: "purchase", source_ref: STAFF_PAID_ORDER_ID, revoked_at: null },
+      { user_id: grantedId, course_id: courseId, source: "grant", source_ref: null, revoked_at: null },
+    ],
+    { onConflict: "user_id,course_id" },
+  );
+  if (ents.error) throw new Error(`course_entitlements upsert failed: ${ents.error.message}`);
+
+  console.log("Staff fixture:", {
+    admin: USERS.admin,
+    teacher: USERS.teacher,
+    purchasedLearnerPage: `/studio/learners/${purchasedId}`,
+    grantedLearnerPage: `/studio/learners/${grantedId}`,
+  });
 }
