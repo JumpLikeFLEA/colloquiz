@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
 import type { CatalogueCourse } from "@/lib/courseCatalogue";
@@ -68,7 +68,7 @@ export function CourseCard({
     >
       <div className="relative aspect-video w-full flex-none overflow-hidden rounded-xl border-2 border-ink bg-muted sm:w-2/5 sm:self-start lg:w-full">
         {course.coverImageUrl ? (
-          <Image
+          <PlainImage
             src={course.coverImageUrl}
             alt=""
             fill

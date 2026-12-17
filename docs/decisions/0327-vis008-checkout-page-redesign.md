@@ -73,7 +73,8 @@ Component with no client JS of its own and a plain form POST.
    itself calls (`get-img-props`, `image-loader`) with the bundler's `__NEXT_IMAGE_OPTS`, and the
    page renders a plain `<img>` with that `srcset` (`/_next/image?url=…&w=…`), `sizes` "(min-width:
    1024px) 520px, 128px", eager, `fetchpriority="high"`. Internal paths: a Next upgrade that
-   moves them fails `tsc` or the build.
+   moves them fails `tsc` or the build. **Superseded by 0328**: `app/components/PlainImage.tsx`
+   replaces this helper and every `<Image>` on the English surface.
 
 ## Evidence
 

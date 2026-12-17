@@ -13,7 +13,7 @@ import { getActiveOffers, getMyPendingOrderId, paymentsOn } from "@/lib/payments
 import { initialCurrency, preferredCurrency } from "@/lib/payments/preferredCurrency";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { serverImageProps } from "@/app/components/serverImageProps";
+import { PlainImage } from "@/app/components/PlainImage";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
 import {
@@ -133,18 +133,12 @@ export default async function BuyPage({
   ].join(" · ");
   const lead = course.subtitle?.trim() || course.description?.trim() || null;
 
-  // serverImageProps, not <Image>: next/image's optimised srcset, built here on the server, on a
-  // plain <img>, so next/image's client component (6 KB gzip, measured in 0327) never reaches
-  // this page's bundle. Eager and high priority: it is above the fold on a phone.
+  // PlainImage, not <Image>: next/image's srcset without its client JS (0327, 0328). Eager and
+  // high priority: it is above the fold on a phone.
   const cover = (className: string, sizes: string) =>
     course.coverImageUrl ? (
       <div className={`relative aspect-video overflow-hidden rounded-xl border-2 border-ink bg-muted shadow-offset ${className}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- serverImageProps' output: next/image's srcset, no client JS */}
-        <img
-          {...serverImageProps({ src: course.coverImageUrl, alt: "", fill: true, sizes, loading: "eager", fetchPriority: "high" })}
-          alt=""
-          className="object-cover"
-        />
+        <PlainImage src={course.coverImageUrl} alt="" fill sizes={sizes} loading="eager" fetchPriority="high" className="object-cover" />
       </div>
     ) : (
       <div

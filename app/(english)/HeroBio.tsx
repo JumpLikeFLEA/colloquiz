@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import { ArrowRight } from "lucide-react";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { landingCopy, SOCIAL_LINKS } from "./landingCopy";
@@ -28,7 +28,7 @@ export function HeroBio({ lang }: { lang: SurfaceLang }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex max-w-md items-center gap-3">
-        <Image
+        <PlainImage
           src="/images/alina.jpg"
           alt=""
           width={48}

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import type { MatchingContent } from "@/lib/items/matching";
 import { LineBreaks } from "../LineBreaks";
 
@@ -31,7 +31,7 @@ export function MatchingContentView({
     <span
       className={`relative ${inline ? "size-10" : "size-12"} shrink-0 overflow-hidden rounded-md border border-border bg-muted ${className ?? ""}`}
     >
-      <Image src={content.src} alt={content.alt ?? ""} fill className="object-cover" sizes="48px" />
+      <PlainImage src={content.src} alt={content.alt ?? ""} fill className="object-cover" sizes="48px" />
     </span>
   );
 }

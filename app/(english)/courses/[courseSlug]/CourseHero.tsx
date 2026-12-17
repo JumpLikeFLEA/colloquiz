@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Gift, ListChecks, Trophy } from "lucide-react";
 import { ShareLinkButton } from "@/app/components/ShareLinkButton";
@@ -230,11 +230,11 @@ export function CourseHero({
 
           {coverImageUrl ? (
             <div className="relative order-first aspect-video w-full overflow-hidden rounded-2xl border-2 border-ink bg-muted shadow-offset animate-in fade-in zoom-in-95 duration-700 delay-150 fill-mode-both motion-reduce:animate-none lg:order-none lg:rotate-1">
-              <Image
+              <PlainImage
                 src={coverImageUrl}
                 alt=""
                 fill
-                priority
+                preload
                 className="object-cover"
                 sizes="(min-width: 1024px) 440px, (min-width: 576px) 544px, 100vw"
               />

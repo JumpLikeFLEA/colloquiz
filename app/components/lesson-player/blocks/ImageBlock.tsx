@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import type { ReactNode } from "react";
 import type { z } from "zod";
 import type { ImageBlockSchema } from "@/lib/lessons";
@@ -19,7 +19,7 @@ import { InlineContentView } from "../InlineContent";
 export function ImageBlockView({ block, overlay }: { block: z.infer<typeof ImageBlockSchema>; overlay?: ReactNode }) {
   const frame = imageFrame(block.size);
   const image = (
-    <Image
+    <PlainImage
       src={block.url}
       alt={block.alt ?? ""}
       width={block.width ?? 0}

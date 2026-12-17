@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -538,7 +538,7 @@ function CourseRow({ lang, card }: { lang: SurfaceLang; card: HomeCourseCard }) 
       <div className="flex gap-3">
         <div className="relative size-16 flex-none overflow-hidden rounded-xl border-2 border-ink bg-muted">
           {course.coverImageUrl ? (
-            <Image src={course.coverImageUrl} alt="" fill className="object-cover" sizes="64px" />
+            <PlainImage src={course.coverImageUrl} alt="" fill className="object-cover" sizes="64px" />
           ) : (
             // CourseCard's grid-paper level tile (0165), not a gradient.
             <div className="grid-paper relative flex h-full items-center justify-center overflow-hidden bg-brand-subtle">

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 
 /**
  * The talking dinosaur of the landing's courses block (docs/decisions/0277, 0303): the owner's
@@ -30,7 +30,7 @@ const LAYER_CLASS = "absolute inset-0 size-full";
 
 function Layer({ name, className = "" }: { name: "tail" | "spikes" | "body"; className?: string }) {
   return (
-    <Image
+    <PlainImage
       src={`/images/dino/${name}.webp`}
       alt=""
       width={480}

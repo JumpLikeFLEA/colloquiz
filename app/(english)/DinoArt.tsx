@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { PlainImage } from "@/app/components/PlainImage";
 
 /**
  * The furry dinosaur, whole and still (docs/decisions/0303): the owner's `dino-open-mouth.svg` and
@@ -13,5 +13,5 @@ const ART = {
 } as const;
 
 export function DinoArt({ mouth, className = "" }: { mouth: keyof typeof ART; className?: string }) {
-  return <Image {...ART[mouth]} alt="" unoptimized loading="eager" draggable={false} className={`dino-art h-auto ${className}`} />;
+  return <PlainImage {...ART[mouth]} alt="" unoptimized loading="eager" draggable={false} className={`dino-art h-auto ${className}`} />;
 }
