@@ -61,7 +61,8 @@ async function submitBuy(page: Page): Promise<string> {
   await expect(page.locator("[data-checkout-state]")).toHaveAttribute("data-checkout-state", "form");
   await expect(page.locator("#checkout-email")).toHaveValue(BUYER);
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Go to payment" }).tap();
+  // VIS-008 (0327): "Pay €5"; it only looks inactive until the box is ticked, never disabled.
+  await page.getByRole("button", { name: /^Pay/ }).tap();
   await page.waitForURL((u) => u.origin === STUB && u.pathname.startsWith("/pay/"));
   return new URL(page.url()).pathname.split("/")[2];
 }
@@ -81,9 +82,23 @@ test("buy, pay, return, open the lesson; refund, lose access", async ({ page, re
   await page.click("button[type=submit]");
   await page.waitForURL((u) => u.pathname === `${COURSE}/buy`);
   await width(page, "buy page, form");
-  // Both currencies, EUR first and chosen.
+  // Both currencies, EUR first and chosen: no x-vercel-ip-country locally, so no preference
+  // (VIS-008, 0327; the positive control for the country preselection).
   await expect(page.getByRole("radio")).toHaveCount(2);
   await expect(page.getByRole("radio").first()).toBeChecked();
+  // The price and the button follow the checked radio through CSS :has(), no client JS.
+  const form = page.locator("form.checkout-form");
+  const shownPrice = () => form.locator(".marker [data-offer]:visible").innerText();
+  const eurPrice = await shownPrice();
+  await expect(form.getByRole("button", { name: /^Pay/ })).toHaveAccessibleName(`Pay ${eurPrice}`);
+  await page.getByRole("radio").nth(1).check();
+  await expect(form.locator(".marker [data-offer]:visible")).not.toHaveText(eurPrice);
+  const usdPrice = await shownPrice();
+  expect(usdPrice).toMatch(/^\$/);
+  await expect(form.getByRole("button", { name: /^Pay/ })).toHaveAccessibleName(`Pay ${usdPrice}`);
+  await page.getByRole("radio").first().check();
+  // The Russian-cards note is gone (VIS-008).
+  await expect(page.getByText("Cards issued in Russia")).toHaveCount(0);
 
   // 2. Leave lava's page without paying: the order waits, and a second checkout is not made.
   const abandoned = await submitBuy(page);

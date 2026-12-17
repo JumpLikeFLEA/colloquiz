@@ -1,4 +1,5 @@
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
+import type { PluralForms } from "@/lib/pluralCategory";
 import type { CheckoutError, PurchaseState } from "@/lib/payments/checkout";
 
 /**
@@ -8,7 +9,10 @@ import type { CheckoutError, PurchaseState } from "@/lib/payments/checkout";
  * ships to no client bundle.
  *
  * New copy, pending owner/partner review. The consent line is a DRAFT pending the adviser's
- * wording (OPS-057 closed without recording it, 0317 Decision 1).
+ * wording (OPS-057 closed without recording it, 0317 Decision 1); VIS-008 (docs/decisions/0327)
+ * shortened it, still a draft, and it carries no link until the terms have a withdrawal section.
+ * VIS-008 also removed the Russian-cards note, the receipt-email hint and the lead line; the
+ * trust line under the button now names lava.top.
  */
 type State = { title: string; body: string; cta: string };
 type CheckoutStrings = {
@@ -17,15 +21,22 @@ type CheckoutStrings = {
   buy: {
     metaTitle: string;
     eyebrow: string;
-    lead: string;
+    /** The summary's meta line: "5 lessons · audio · yours to keep". */
+    lessonForms: PluralForms;
+    audio: string;
+    yoursToKeep: string;
+    /** Under the price. */
+    priceNote: string;
+    /** The currency switch's visually hidden legend. */
     currencyLegend: string;
-    methods: string;
-    russianCards: string;
     emailLabel: string;
-    emailHint: string;
     consent: string;
-    submit: string;
-    provider: string;
+    /** The button: followed by the checked offer's price ("Pay €5"). */
+    payPrefix: string;
+    /** Under the button while the consent box is unticked. */
+    tickHint: string;
+    methodChips: readonly string[];
+    trust: string;
     inAppNotice: string;
     errors: Record<CheckoutError, string>;
     alreadyOpen: State;
@@ -47,16 +58,17 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
     buy: {
       metaTitle: "Buy the course",
       eyebrow: "Checkout",
-      lead: "One payment opens every lesson of this course, and it stays yours.",
-      currencyLegend: "Pay in",
-      methods: "Card, PayPal or Apple Pay",
-      russianCards: "Cards issued in Russia aren't accepted yet.",
+      lessonForms: { one: "lesson", other: "lessons" },
+      audio: "audio",
+      yoursToKeep: "yours to keep",
+      priceNote: "One payment, no subscription",
+      currencyLegend: "Currency",
       emailLabel: "Email for the receipt",
-      emailHint: "lava.top sends the receipt here.",
-      consent:
-        "I ask for access to start now, and I understand that I lose the 14-day right of withdrawal once the course is opened.",
-      submit: "Go to payment",
-      provider: "The payment is taken by lava.top. You come back here after paying.",
+      consent: "Open the course right away. I understand this ends my 14-day right to withdraw.",
+      payPrefix: "Pay ",
+      tickHint: "Tick the box above to continue",
+      methodChips: ["Card", "PayPal", "Apple Pay"],
+      trust: "Secure payment by lava.top. You come back here after paying.",
       inAppNotice:
         "If the payment page doesn't work inside this app, open this page in your browser: the ⋯ menu, then \"Open in browser\".",
       errors: {
@@ -99,16 +111,17 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
     buy: {
       metaTitle: "Покупка курса",
       eyebrow: "Оплата",
-      lead: "Один платёж открывает все уроки курса, и они остаются вашими.",
-      currencyLegend: "Валюта оплаты",
-      methods: "Карта, PayPal или Apple Pay",
-      russianCards: "Карты российских банков пока не принимаются.",
+      lessonForms: { one: "урок", few: "урока", many: "уроков", other: "урока" },
+      audio: "аудио",
+      yoursToKeep: "навсегда ваш",
+      priceNote: "Один платёж, без подписки",
+      currencyLegend: "Валюта",
       emailLabel: "Почта для чека",
-      emailHint: "Сюда lava.top пришлёт чек.",
-      consent:
-        "Я прошу открыть доступ сразу и понимаю, что после открытия курса теряю право отказаться от покупки в течение 14 дней.",
-      submit: "Перейти к оплате",
-      provider: "Оплату принимает lava.top. После оплаты вы вернётесь сюда.",
+      consent: "Открыть курс сразу. Я понимаю, что так теряю право отказаться от покупки в течение 14 дней.",
+      payPrefix: "Оплатить ",
+      tickHint: "Отметьте галочку выше, чтобы продолжить",
+      methodChips: ["Карта", "PayPal", "Apple Pay"],
+      trust: "Безопасная оплата через lava.top. После оплаты вы вернётесь сюда.",
       inAppNotice:
         "Если страница оплаты не работает внутри приложения, откройте эту страницу в браузере: меню ⋯, затем «Открыть в браузере».",
       errors: {

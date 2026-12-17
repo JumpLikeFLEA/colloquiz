@@ -157,7 +157,7 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
     offers.length > 0
       ? {
           href: signedIn ? buyPath(courseSlug) : `/login?${new URLSearchParams({ next: buyPath(courseSlug) }).toString()}`,
-          label: `${checkoutCopy[lang].buyCourse} · ${formatPrice(offers[0].amountMinor, offers[0].currency, lang)}`,
+          label: `${checkoutCopy[lang].buyCourse} · ${formatPrice(offers[0].amountMinor, offers[0].currency, lang, "short")}`,
         }
       : null;
   const continueLesson = signedIn ? pickContinueLesson(course.lessons, attempts, lastOpened) : null;

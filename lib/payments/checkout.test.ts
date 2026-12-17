@@ -119,6 +119,19 @@ describe("formatPrice and sortOffers", () => {
     expect(formatPrice(1900, "EUR", "ru").replace(/\s/g, " ")).toBe("19 €");
   });
 
+  it("keeps the code form for Studio and gives buyers the short form", () => {
+    const ru = (s: string) => s.replace(/\s/g, " ");
+    // "code", the default: Studio's sales.
+    expect(formatPrice(500, "USD", "en", "code")).toBe("US$5");
+    expect(formatPrice(500, "EUR", "en", "code")).toBe("€5");
+    // "short": the buy page, the course page's buy link, the return page.
+    expect(formatPrice(500, "EUR", "en", "short")).toBe("€5");
+    expect(formatPrice(500, "USD", "en", "short")).toBe("$5");
+    expect(formatPrice(1950, "USD", "en", "short")).toBe("$19.50");
+    expect(ru(formatPrice(500, "EUR", "ru", "short"))).toBe("5 €");
+    expect(ru(formatPrice(500, "USD", "ru", "short"))).toBe("5 $");
+  });
+
   it("lists EUR before USD", () => {
     expect(sortOffers([{ currency: "USD", amountMinor: 1 }, { currency: "EUR", amountMinor: 2 }]).map((o) => o.currency)).toEqual([
       "EUR",

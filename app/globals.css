@@ -568,6 +568,36 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
   border-radius: 0.15em;
 }
 
+/* The buy page's form (VIS-008, docs/decisions/0327), with no client JS. Each offer has its
+   own price span and button label ([data-offer]); only the checked radio's shows. Without
+   :has() (an old in-app WebView) the server's preselected offer ([data-initial]) shows and the
+   button keeps its normal look. The button is NEVER disabled: until the consent box is ticked
+   it only looks inactive, and the browser's required check and the route's no_consent stay
+   the guard. Unlayered, so these beat the Tailwind utilities on the same elements. */
+.checkout-form [data-offer]:not([data-initial]),
+.checkout-form .checkout-tick-hint {
+  display: none;
+}
+@supports selector(:has(*)) {
+  .checkout-form [data-offer] {
+    display: none;
+  }
+  .checkout-form:has(input[name="currency"][value="EUR"]:checked) [data-offer="EUR"],
+  .checkout-form:has(input[name="currency"][value="USD"]:checked) [data-offer="USD"],
+  .checkout-form:has(input[type="hidden"][name="currency"]) [data-offer] {
+    display: inline;
+  }
+  .checkout-form:not(:has(input[name="consent"]:checked)) .checkout-submit {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    box-shadow: none;
+    translate: none;
+  }
+  .checkout-form:not(:has(input[name="consent"]:checked)) .checkout-tick-hint {
+    display: block;
+  }
+}
+
 /* Sign-in screens in the paper look (VIS-006, docs/decisions/0222): a 2px ink
    outline and, on focus, a 3px hard offset shadow in --brand-text in place of
    the soft ring. Chromium paints an autofilled field pale yellow, which beside

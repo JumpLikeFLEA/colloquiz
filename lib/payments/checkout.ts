@@ -128,12 +128,22 @@ export function purchaseState(status: string): PurchaseState {
   }
 }
 
-/** A price from minor units: "€19", "€19.50", "19 €" in Russian. */
-export function formatPrice(amountMinor: number, currency: OfferCurrency, lang: SurfaceLang): string {
+/**
+ * A price from minor units. Two forms (VIS-008, docs/decisions/0327):
+ *   "code"  (default) Studio's sales, where the owner reads codes: "€19", "US$19.50", "19 €"
+ *   "short" every buyer-facing price: "€19", "$19.50"; Russian "19 €", "19 $"
+ */
+export function formatPrice(
+  amountMinor: number,
+  currency: OfferCurrency,
+  lang: SurfaceLang,
+  form: "code" | "short" = "code",
+): string {
   const whole = amountMinor % 100 === 0;
   return new Intl.NumberFormat(lang === "ru" ? "ru-RU" : "en-GB", {
     style: "currency",
     currency,
+    currencyDisplay: form === "short" ? "narrowSymbol" : "symbol",
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amountMinor / 100);

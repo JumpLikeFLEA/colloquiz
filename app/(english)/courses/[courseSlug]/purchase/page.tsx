@@ -100,7 +100,7 @@ export default async function PurchasePage({
         >
           <p className="max-w-full break-words font-display text-lg font-extrabold text-foreground">{course.title}</p>
           <p className="text-sm text-muted-foreground">
-            {m.purchase.amount} {formatPrice(order.amountMinor, order.currency, lang)}
+            {m.purchase.amount} {formatPrice(order.amountMinor, order.currency, lang, "short")}
           </p>
           <p className="max-w-sm text-sm text-muted-foreground sm:text-base">{s.body}</p>
           <Link href={href} className={OFFSET_CTA_CLASS}>

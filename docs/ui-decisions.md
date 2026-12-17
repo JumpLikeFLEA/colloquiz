@@ -4631,3 +4631,44 @@ one of them is pointing there.
   form search landing on `?q=` with no month nav, Clear emptying the box, and the attention link
   listing pending, created and pending. As a non-admin editor both tabs answered 404 (control:
   `/studio` 200). Not measured: dark theme, a real phone, the 1280 layout.
+- Checkout page `/courses/[courseSlug]/buy`, redesigned (2026-12-17, VIS-008, docs/decisions/0327),
+  REPLACING the buy-page bullet of "In-app checkout: the buy page, the return page…" (PAY-006,
+  0317). The closed states ("already open", "payment in progress") are unchanged. Option A of the
+  owner's mockup canvas; phone first.
+  - Top: "Back to the course" as `PAPER_LINK_CLASS` with an inline left chevron, above the summary.
+    The `OUTLINE_CTA_CLASS` back button at the foot of the form is gone.
+  - Summary, phone: one row, the cover as a `w-32` aspect-video thumbnail (`rounded-xl border-2
+    border-ink shadow-offset`; no cover: the grid-paper level tile in `text-brand-text`), beside it
+    the highlight pill, the title (`h1`, `font-display`) and one muted meta line ("9 lessons ·
+    audio · yours to keep"). From `lg`: frame `max-w-5xl`, two columns: pill, `h1` (`text-5xl`),
+    the subtitle else description (`line-clamp-2`), the cover at column width, the meta line in
+    `font-semibold`; the payment panel `w-[28rem]`, not sticky. One cover element, reordered with
+    `lg:order-*`. The lead line under the title is gone.
+  - Panel (`PAPER_PANEL_CLASS`): the error alert; the price in `font-display text-4xl sm:text-5xl`
+    on `.marker`, "One payment, no subscription" under it; beside it the currency switch, two
+    joined 44px segments "€" and "$" in a `border-2 border-ink rounded-xl` box, the checked one
+    `bg-brand text-white` (native radios as transparent inputs over each segment, a visually
+    hidden legend, each radio named by its full price); a dashed divider; the receipt email
+    (`paper-input`, no hint line); the consent checkbox; the button; the chips "Card", "PayPal",
+    "Apple Pay" (`border-border text-muted-foreground`) and a lock with "Secure payment by
+    lava.top. You come back here after paying."; the in-app-browser notice, unchanged. The
+    Russian-cards note and "Card, PayPal or Apple Pay" in the rows are gone. One offer: the price
+    and no switch.
+  - The button: `OFFSET_CTA_CLASS`, full width, "Pay €19" / «Оплатить 19 €» for the checked
+    currency. **It is never `disabled`.** Until the consent box is ticked it only LOOKS inactive
+    (`--muted` fill, `--muted-foreground` text, no offset shadow, no lift) and "Tick the box above
+    to continue" shows under it; the `required` checkbox and the route's `no_consent` are the
+    guard, and it stays focusable. Do not "fix" it by adding `disabled`.
+  - Price, button label and inactive look are CSS `:has()` on `.checkout-form` (`app/globals.css`),
+    no client JS, inside `@supports selector(:has(*))`; without `:has()` the server's preselected
+    offer shows and the button looks normal. The radio that starts checked follows the visitor's
+    country (EUR in the EU, EEA and Switzerland, else USD; no country: EUR first). Buyer-facing
+    prices use the short form ("$21", «21 $»): the buy page, the course hero's "Buy the course ·
+    €19" and the return page's amount; Studio's sales keep "US$".
+  Tokens and existing classes only; no new colour. Measured on the local stack (`next start`,
+  `play-006-smoke` as `pay006-buyer`, Edge): 360/360 at 360x740 (EN light, ticked, RU light, EN
+  dark, RU dark ticked with $), 390/390 at 390x844 with an Instagram user agent (EN, RU dark) and
+  EN with $ ticked, 1280/1280 (EN light, RU dark ticked), 1440/1440 (EN dark, RU light with $).
+  `npm run e2e -- e2e/checkout.spec.ts`: 360/360 on every page of the flow in WebKit and Chromium.
+  Not measured: the no-cover tile (a published course must have a cover), a real phone, a browser
+  without `:has()`. Consent copy is still a draft pending the adviser (0317 Decision 1).
