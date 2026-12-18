@@ -265,7 +265,9 @@ ships VOC-005 and VOC-006, 0331 ruling 11). For each `kind = 'own'` row:
 
 - **Within the rule** → a `vocab_words` row: phrase, note, course, lesson and titles kept,
   `context` NULL, `translation` from `_vocab_lookup` or NULL (the sweep fills it, counted against
-  that learner's daily cap), `source_entry_id` = the entry's id.
+  that learner's daily cap), `source_entry_id` = the entry's id. VOC-001's "source `learner`"
+  means the word's origin, which `source_entry_id` records; `translation_source` only says where
+  the translation came from (owner, 2026-12-18).
 - **Over it** (≤ 200 characters by 112's CHECK) → the same row, `fits_rule` false: shown in
   Vocabulary marked "not in the Quiz", never translated or voiced, never offered to the Quiz,
   brought in by shortening it (VOC-006).
