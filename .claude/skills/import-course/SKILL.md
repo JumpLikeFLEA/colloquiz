@@ -65,6 +65,39 @@ Read the course, all of it, then write 4 or 5 items into the file's `phrases`:
 Show the phrases to the owner in the report (step 6). They are the most visible text the import
 writes.
 
+## 2a. Word list: draft the translations (CNT-022, docs/decisions/0331 input 5)
+
+A course file may carry `words`: the course's English words and phrases, each with one Russian
+translation. A learner who saves one of them in this course gets that translation at once, with no
+AI call. The partner checks them in Studio later, so these are drafts, but drafts she should rarely
+have to fix.
+
+```json
+"words": [
+  { "phrase": "break the ice", "translation": "разрядить обстановку" },
+  { "phrase": "get rid of", "translation": "избавиться от", "note": "phrasal verb" }
+]
+```
+
+- Take the words from the course: its target expressions, glossaries, word boxes and the phrases
+  its exercises practise. A word list in the source is used as it stands.
+- **One Russian translation per phrase, for the meaning the course uses.** If "run" appears as
+  "run a business", the translation is «управлять», not «бегать». No list of synonyms, no
+  slashes, no "1) … 2) …": the learner sees one translation.
+- Short: a dictionary headword, not a sentence (at most 100 characters). Match the form where it
+  matters (a verb as an infinitive, a phrase as a phrase).
+- `phrase` follows the word rule (`lib/vocabulary/phrase.ts`): at most 5 words and 40
+  characters. Leave a longer expression out rather than shortening it into something else.
+- `note` (optional, at most 500 characters) is the course's own remark: a register, a
+  construction, a false friend. Leave it out when there is nothing to say.
+- No phrase twice, compared as a learner's word is: case, a trailing full stop and curly
+  apostrophes aside.
+
+The schema (`lib/courseWords/words.ts`) and the database (`replace_course_words`, migration 137)
+both enforce these limits. A re-import **merges**: new phrases are added, a word never edited in
+Studio is updated, a word edited in Studio is skipped, and a word missing from the file is kept.
+`--prune` also removes the missing words never edited in Studio; use it only when the owner asks.
+
 ## 3. Validate (offline, no env)
 
 ```
@@ -86,7 +119,9 @@ npx tsx --env-file=<scratch.env> scripts/import-lesson.ts authored/courses/<slug
 npx tsx --env-file=<scratch.env> scripts/import-lesson.ts authored/courses/<slug>.json
 ```
 
-Check the printout: lessons created and versions written, `Topics applied`, `Phrases applied: N`.
+Check the printout: lessons created and versions written, `Topics applied`, `Phrases applied: N`,
+and the word list's counts (added / updated / unchanged / skipped as edited in Studio / missing from
+the file / removed).
 Look at a lesson in the Studio preview if anything was unusual (the `verify` skill launches the app).
 
 ## 5. Hosted import
@@ -132,3 +167,16 @@ npx tsx --env-file=<env> scripts/import-lesson.ts <file> --phrases-only
 On hosted, the same rule as step 5 applies: run the dry run, show the phrases, and write only after
 the owner's OK. If the course has an `authored/courses/<slug>.json`, add the same `phrases` to it,
 so a later re-import doesn't leave them out.
+
+## Word list only, for a course already in the database
+
+The same procedure as the phrase backfill, with `{ "slug": "<slug>", "words": [...] }` (or a
+whole course file) and `--words-only`. It writes the word list and nothing else, in one call, and
+prints the counts and the elapsed time:
+
+```
+npx tsx --env-file=<env> scripts/import-lesson.ts <file> --words-only --dry-run
+npx tsx --env-file=<env> scripts/import-lesson.ts <file> --words-only
+```
+
+On hosted, step 5's rule applies: post the dry run's counts, and write only after the owner's OK.

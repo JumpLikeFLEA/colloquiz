@@ -7816,6 +7816,7 @@ export const CARDS = [
       'The size of 5,000 rows with indexes is printed from pg_total_relation_size and compared with 0331\'s estimate.',
       'The import-course skill\'s guide says how to draft translations: one Russian translation per phrase for the meaning used in the course, no synonyms list.',
       'A verify script: anon and a signed-in learner cannot read or write course_words; the service role can (the positive control).',
+      '_vocab_lookup is re-emitted with the course\'s own list first (source \'author\'), then the cache for lesson_text words; another course\'s list is never read. The verify script shows the list hit, the cache fallback and another course\'s list ignored (owner, 2026-12-18, plan review).',
       'Applied to hosted only through the gate; `npm run check && npm test` exit 0.',
     ],
     notes: 'Schema change: stop and ask at the plan. Can run beside VOC-002.',

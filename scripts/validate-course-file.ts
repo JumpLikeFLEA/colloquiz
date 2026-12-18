@@ -143,6 +143,9 @@ function run(): void {
     } else {
       console.warn("warning: no `phrases` (4–5 signature phrases): a new course stays out of the landing's dino block.");
     }
+    // CNT-022: the word list is checked by the schema above (every rule replace_course_words
+    // has); absent is fine and leaves the course's list as it is.
+    if (fileCheck.data.words) console.log(`Word list: ${fileCheck.data.words.length} word(s), all within the word rule.`);
   }
 
   if (issueCount > 0) {

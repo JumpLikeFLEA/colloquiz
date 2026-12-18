@@ -75,6 +75,18 @@
  *   file is a `{ "slug", "phrases" }` file or a whole course file. It is the backfill
  *   path for a course already imported or built in Studio, and it cannot clobber an
  *   in-app edit to a lesson.
+ * --words-only (CNT-022) writes ONLY the course's word list, to a course that already exists
+ *   by slug, the --phrases-only pattern. The file is a `{ "slug", "words" }` file or a whole
+ *   course file.
+ * --prune (with `words`) also removes the list's words that are missing from the file and were
+ *   never edited in Studio. Without it nothing is ever removed.
+ *
+ * WORDS (CNT-022, docs/decisions/0332 section 1): a course file's optional `words` ({ phrase,
+ * translation, note? }, possibly thousands) are MERGED into `course_words` through
+ * `replace_course_words` (137, service role only), in one call: new phrases are added, a word
+ * never edited in Studio is updated, a word edited in Studio is skipped, a word missing from the
+ * file is kept (unless --prune). --dry-run asks the same function for its counts without writing.
+ * Absent `words` leaves the list untouched.
  *
  * PHRASES (docs/decisions/0279): a course file's optional `phrases` (4–5 { text, chip })
  * replace the course's signature phrases through `replace_course_phrases` (118, service
@@ -93,10 +105,17 @@ import { readFileSync } from "fs";
 import {
   CourseFileSchema,
   CoursePhrasesOnlyFileSchema,
+  CourseWordsOnlyFileSchema,
   type CourseFile,
   type LessonFile,
 } from "../lib/lessons/courseFile";
 import { replacePhrasesErrorMessage, type CoursePhraseFile } from "../lib/coursePhrases/phrases";
+import {
+  courseWordsErrorMessage,
+  formatCourseWordsResult,
+  type CourseWord,
+  type CourseWordsResult,
+} from "../lib/courseWords/words";
 import { parseLessonDocument } from "../lib/lessons";
 import { findLiteralMarkers } from "../lib/lessons/literalMarkers";
 import { matchingPresentationWarning } from "../lib/items/matching";
@@ -117,6 +136,8 @@ const dryRun = process.argv.includes("--dry-run");
 // reason — the file in authored/ should not silently clobber an in-app fix.
 const adopt = process.argv.includes("--adopt");
 const phrasesOnly = process.argv.includes("--phrases-only");
+const wordsOnly = process.argv.includes("--words-only");
+const prune = process.argv.includes("--prune");
 
 function die(msg: string): never {
   console.error(msg);
@@ -124,8 +145,10 @@ function die(msg: string): never {
 }
 
 if (!filePath) {
-  die("Usage: import-lesson.ts <file> [--dry-run] [--adopt] [--phrases-only]");
+  die("Usage: import-lesson.ts <file> [--dry-run] [--adopt] [--phrases-only | --words-only] [--prune]");
 }
+if (phrasesOnly && wordsOnly) die("--phrases-only and --words-only are exclusive");
+if (prune && phrasesOnly) die("--prune applies to a word list, not to --phrases-only");
 if (!url || !key) {
   die("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in env");
 }
@@ -254,6 +277,51 @@ async function runPhrasesOnly(): Promise<void> {
   await writePhrases(supabase, course.id as string, phrases);
 }
 
+// ── Word list (CNT-022) ───────────────────────────────────────────────────
+/**
+ * One `replace_course_words` call for the whole list; with --dry-run, the same call with
+ * p_dry_run, which counts and writes nothing. Prints the counts and the elapsed time.
+ */
+async function writeWords(
+  supabase: SupabaseClient,
+  courseId: string,
+  words: readonly CourseWord[],
+): Promise<void> {
+  console.log(`Word list: ${words.length} word(s) in the file${prune ? ", --prune" : ""}${dryRun ? ", dry run" : ""}.`);
+  const started = performance.now();
+  const { data, error } = await supabase.rpc("replace_course_words", {
+    p_course_id: courseId,
+    p_words: [...words],
+    p_prune: prune,
+    p_dry_run: dryRun,
+  });
+  const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+  if (error) die(`words: ${error.message} (after ${elapsed} s)`);
+  const result = data as (CourseWordsResult | { ok: false; error?: string; position?: number }) | null;
+  if (!result?.ok) die(`words: refused, ${courseWordsErrorMessage(result)}`);
+  for (const line of formatCourseWordsResult(result)) console.log(line);
+  console.log(`  replace_course_words: one call, ${elapsed} s`);
+}
+
+/** --words-only: the word list of a course that already exists, nothing else. */
+async function runWordsOnly(): Promise<void> {
+  const parsed = CourseWordsOnlyFileSchema.safeParse(readJson(filePath!));
+  if (!parsed.success) {
+    console.error(`Validation failed in ${filePath}:`);
+    for (const issue of parsed.error.issues) console.error(`  [${issue.path.join(".")}] ${issue.message}`);
+    process.exit(1);
+  }
+  const { slug, words } = parsed.data;
+  const supabase = createClient(url!, key!);
+  const { data: course, error } = await supabase.from("courses").select("id, title").eq("slug", slug).maybeSingle();
+  if (error) die(`course read failed: ${error.message}`);
+  if (!course) die(`course "${slug}" does not exist: --words-only never creates a course`);
+
+  console.log(`Course "${slug}" (${course.title as string}): word list only.`);
+  await writeWords(supabase, course.id as string, words);
+  if (dryRun) console.log("Dry run — nothing written.");
+}
+
 // ── Plan: what each lesson would do, computed against current DB state ──
 type LessonPlan =
   | { slug: string; action: "create"; lesson: LessonFile }
@@ -373,6 +441,9 @@ async function run() {
   }
   if (course.phrases) printPhrases(course.phrases);
   else console.log("No signature phrases in the file: the course's phrases are left as they are.");
+  if (!course.words) console.log("No word list in the file: the course's words are left as they are.");
+  else if (courseIsNew) console.log(`Word list: ${course.words.length} word(s), all new.`);
+  else if (dryRun) await writeWords(supabase, courseId!, course.words);
 
   if (dryRun) {
     console.log("Dry run — nothing written.");
@@ -424,6 +495,8 @@ async function run() {
 
   // docs/decisions/0279: absent `phrases` leaves the course's phrases untouched.
   if (course.phrases) await writePhrases(supabase, courseId!, course.phrases);
+  // CNT-022: absent `words` leaves the course's list untouched.
+  if (course.words) await writeWords(supabase, courseId!, course.words);
 
   for (const plan of plans) {
     const { lesson } = plan;
@@ -490,7 +563,7 @@ async function run() {
   );
 }
 
-(phrasesOnly ? runPhrasesOnly() : run()).catch((e) => {
+(phrasesOnly ? runPhrasesOnly() : wordsOnly ? runWordsOnly() : run()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

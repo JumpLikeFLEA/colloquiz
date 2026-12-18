@@ -108,6 +108,34 @@ phrase_key GENERATED (the same expression), translation text NOT NULL 1–100, n
 NULL)`. No grant to anon or authenticated (0331 B). Written by `replace_course_words` (service
 role) and AUTH-031's Studio RPCs.
 
+**A re-import merges (owner, 2026-12-18, CNT-022 plan review; migration 137).** The table also
+has `edited_at timestamptz NULL` (and `created_at`): NULL until a Studio write sets it, and
+AUTH-031's RPCs set it. `replace_course_words(p_course_id, p_words, p_prune DEFAULT false,
+p_dry_run DEFAULT false)` keeps the name the card uses, but it does not replace. A phrase_key
+not yet in the course is added. An existing word is updated only while `edited_at` is NULL. A
+word edited in Studio is skipped. A word missing from the file is kept. Deletion happens only
+with `p_prune` (`--prune`), and it removes only the missing words never edited in Studio (decided
+unattended at CNT-022: pruning must not undo the partner's Studio work either). `p_dry_run`
+returns the same counts, added / updated / unchanged / skipped_edited / missing_from_file /
+removed / total, and writes nothing. One bad word refuses the whole list before anything is
+written. The options were a full replace (the 0279 pattern for phrases) and a merge. The merge
+won because a re-import of the course file must never cost the partner her checked
+translations. Revisit if Studio grows a "reset to the file" action.
+
+**A saved word keeps the translation it got (owner, 2026-12-18, CNT-022 plan review).**
+`_vocab_lookup` copies a list translation into `vocab_words` (`translation_source = 'author'`)
+when the word is added. A later change to the course's list, by a re-import or in Studio, never
+touches a learner's saved words; only the learner's own edit does. The learner's Vocabulary is
+theirs, and a translation that changes under them would read as an error.
+
+**The lookup reads the list first (CNT-022, migration 137).** `_vocab_lookup` returns the
+course's own entry (`author`) for every origin, then the cache for a `lesson_text` word. Its
+course is the word's course: `vocab_add` takes it from a lesson the learner can read, and
+`vocab_add_from_fix` and `_vocab_import_own_notes` from the learner's own notebook entry. This
+means a learner who can read one lesson of a course (a free sample of a paid one, say) can learn
+that course's translation for a phrase they save. Assumed acceptable: it is one translation per
+phrase the learner already has, never the list itself, and the list is not paid content.
+
 ## 2. Functions
 
 Every learner RPC is SECURITY DEFINER, `SET search_path = public`, `REVOKE ... FROM PUBLIC,

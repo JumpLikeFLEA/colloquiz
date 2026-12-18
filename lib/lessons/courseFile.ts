@@ -3,6 +3,7 @@ import { authoredString } from "../authoredString";
 import { CEFR_LEVELS } from "../courseLevels";
 import { LESSON_SLUG_RE } from "../lessonSlug";
 import { CoursePhrasesFileSchema } from "../coursePhrases/phrases";
+import { CourseWordsFileSchema } from "../courseWords/words";
 
 /**
  * The authored-file shape for one course plus every one of its lessons
@@ -51,6 +52,10 @@ export const CourseFileSchema = z
     // whoever imports the file (the import-course skill). The importer replaces the
     // course's phrases with these; absent leaves them untouched.
     phrases: CoursePhrasesFileSchema.optional(),
+    // CNT-022 (docs/decisions/0332 section 1): the course's word list ({ phrase, translation,
+    // note? }), possibly thousands long. The importer merges it into course_words; absent
+    // leaves the list untouched.
+    words: CourseWordsFileSchema.optional(),
     status: z.enum(["draft", "published"]).default("draft"),
     lessons: z.array(LessonFileSchema).min(1),
   })
@@ -86,4 +91,13 @@ export type LessonFile = z.infer<typeof LessonFileSchema>;
 export const CoursePhrasesOnlyFileSchema = z.object({
   slug: slugField(),
   phrases: CoursePhrasesFileSchema,
+});
+
+/**
+ * CNT-022: what `import-lesson.ts --words-only` reads, for a course already in the database. A
+ * `{ "slug", "words" }` file or a whole course file (its other keys are ignored here).
+ */
+export const CourseWordsOnlyFileSchema = z.object({
+  slug: slugField(),
+  words: CourseWordsFileSchema,
 });
