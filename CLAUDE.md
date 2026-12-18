@@ -261,7 +261,7 @@ Milestones: **M0** item engine · **M1** content & authoring · **M2** public su
 first paid cohort · **M4** progression & polish · **M5** technical debt & test runs · **M6**
 separation from Colloquiz. Keys are epic-prefixed: `ITEM-`, `CNT-`, `AUTH-`, `PLAY-`, `SHELL-`,
 `ANON-`, `PAY-`, `PROG-`, `OPS-`, `INFRA-`, `VIS-`, `COH-`, `VOICE-`, `TCH-`, `WRITE-`, `MIG-`,
-`ONB-`.
+`ONB-`, `VOC-`.
 
 Invocations:
 

@@ -43,8 +43,11 @@ sits beside the partner's written feedback. Built and live.
 **The notebook (owner, 2026-11-24, docs/decisions/0235).** `/my/notebook` keeps a signed-in
 learner's phrases, fixes, AI summaries and own notes. Its text outlives the 6-month audio purge;
 the audio and the analysis do not. A record, not a retention mechanic: no streaks, goals,
-reminders, drills, resurfacing or scheduling. Built (PROG-012..025); saving a phrase while
-signed out was dropped (0246).
+reminders, resurfacing or scheduling. Built (PROG-012..025); saving a phrase while signed out
+was dropped (0246). **Planned (owner, 2026-12-18, docs/decisions/0331):** the notebook becomes
+Fixes and Vocabulary (highlighted words with a translation and a voice), and a Quiz under My
+learning drills the learner's own words (Study, Test, Match). Vocabulary and the Quiz are
+practice the learner chooses; no streaks, XP, reminders or leaderboards.
 
 **Teachers on manual seats (owner, 2026-10-15, docs/decisions/0141).** A teacher pays outside
 the app for a seat with an expiry, then builds courses in Studio, links students, groups them,
@@ -385,7 +388,8 @@ or taking a course out of the catalogue, closes the course for the holder.
 - **M4 — progression & polish.** Content export; other teachers (seats, freeze on lapse,
   teacher grants, catalogue promotion, "By <name>", the teacher terms); AI voice feedback on
   every course (0156); the Alina Cher redesign; in-app checkout through lava (PAY-003..007,
-  OPS-056..058, 0293); the Telegram reminders (COH-010..013) at the bottom.
+  OPS-056..058, 0293); Vocabulary and the Quiz (VOC, 0331); the Telegram reminders
+  (COH-010..013) at the bottom.
 - **M5 — technical debt & test runs.**
 - **M6 — separation from Colloquiz** (0226), waiting on MIG-004.
 
