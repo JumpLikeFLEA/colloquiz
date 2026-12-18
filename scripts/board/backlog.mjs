@@ -36,10 +36,11 @@ export const MILESTONES = [
   },
   {
     key: 'M6',
-    title: 'Separation from Colloquiz',
+    title: 'New domain & quiz removal',
     goal:
-      'Colloquiz is closed and the English product runs on its own domain, repo, Supabase project and Vercel ' +
-      'project, with every account, lesson, recording and entitlement intact.',
+      'The English product runs under its own name on its own domain, on the same repo, Supabase project and ' +
+      'Vercel project, and the quiz product is removed, with every account, lesson, recording and entitlement ' +
+      'intact (docs/decisions/0333).',
   },
 ];
 
@@ -77,10 +78,10 @@ export const EPICS = [
   },
   {
     key: 'MIG',
-    title: 'Separation & migration',
+    title: 'Domain switch & quiz removal',
     desc:
-      'Closing Colloquiz in place, then moving the English product to its own organisation, domain, repo, ' +
-      'Supabase project and Vercel project.',
+      'Moving the English product to its own domain and name on the existing stack, and removing the quiz ' +
+      'product in place. The move to a new organisation, repo and Supabase project was dropped (0333).',
   },
 ];
 
@@ -5981,10 +5982,12 @@ export const CARDS = [
   },
 
   // ---------------------------------------------------------------- MIG ---
-  // M6, separation from Colloquiz (docs/decisions/0226). No date: the owner
-  // starts it only if the English product goes well. MIG-001..003 are worth
-  // doing now; everything else waits behind MIG-004, which the owner parks in
-  // Hold. Conventions for every card here are in 0226 ("Conventions"): counts
+  // M6, separation from Colloquiz (docs/decisions/0226), reshaped by 0333
+  // (owner, 2026-12-18): no move to a new organisation, repo, Supabase or
+  // Vercel project. Two tracks on the existing stack: the domain switch
+  // (MIG-002, MIG-014, MIG-021..024, MIG-026) and the quiz removal (MIG-003..
+  // MIG-012, behind MIG-004, which the owner parks in Hold). MIG-013, 015..020
+  // and 025 served only the move: dropped, kept here as the record. Conventions for every card here are in 0226 ("Conventions"): counts
   // are printed, a comparison over zero objects is a FAIL, hosted writes go
   // through the hosted-apply gate, English-route cards print npm run budget
   // before and after, secrets are never printed. An owner's gate is a card's
@@ -6056,24 +6059,23 @@ export const CARDS = [
   },
   {
     key: 'MIG-004',
-    title: 'Go, and the fresh audit',
+    title: 'Go for the quiz removal, and the fresh audit',
     milestone: 'M6',
     epic: 'MIG',
     type: 'decision',
     rank: 4030,
     dependsOn: [],
     goal:
-      'The owner starts M6 only if the English product goes well. This card records the go and re-audits the repo and ' +
-      'hosted as they stand that day. No later card starts on the strength of docs/decisions/0226 alone.',
+      'The owner decides when the quiz product is removed (0333: archived sooner or later). This card records the go ' +
+      'and re-audits the repo and hosted as they stand that day. No quiz-removal card starts on the strength of ' +
+      'docs/decisions/0226 alone. The domain switch does not wait for this card.',
     acceptance: [
       'Owner\'s gate: the owner\'s go, with its date. Until then the card stays in Hold.',
       'Every route, route handler, lib module, component, script, skill, npm dependency, env name, doc and content file classified quiz / English / shared, with counts from printed output. app/api/admin/courses/** and the /app/admin/courses -> /studio 308 are English (0109 Decision 3).',
       'Every table, view, function, trigger, policy, cron job, bucket and profiles column classified the same way, from a read-only hosted probe; for each shared function, which quiz objects its latest body touches (delete_my_account, the export, handle_new_user at least; print rule).',
       'Features in the Colloquiz area used by English learners or authors, named one by one and each marked dies / moves: tutoring, assignments, groups, notifications, feedback, admin pages, and the profile fields name, city and picture (0181 Decision 2 keeps them off the English surface). If the profile fields move, this card proposes the card that moves them.',
-      'Stored addresses: every text and jsonb column probed read-only for the hosted project host and for colloquiz.app, by table and column, with each table\'s total beside it; the three columns measured on 2026-11-12 (0226 fact 12) re-measured.',
-      'Storage: shown that no policy and no code reads storage.objects.owner or owner_id (the policies seen so far key on the path, storage.foldername: 022:63, 041:500), since a copy through the API does not keep them.',
-      'Each of 0226\'s facts 9 to 18 and assumed decisions A to G: still true, or what changed.',
-      'Output: a decision file, the list of differences from 0226, and an amended card list for MIG-005 to MIG-025 for the owner to approve.',
+      'Each of 0226\'s facts that bear on the quiz removal, and 0333: still true, or what changed.',
+      'Output: a decision file, the list of differences from 0226 and 0333, and an amended card list for MIG-005 to MIG-012 for the owner to approve.',
     ],
     notes: 'The owner parks this card in Hold by hand; next-card.mjs never picks a Hold card.',
   },
@@ -6218,13 +6220,11 @@ export const CARDS = [
     rank: 4110,
     dependsOn: ['MIG-011'],
     goal:
-      'The site runs English-only on colloquiz.app, the legal text describes only that, and a reference schema exists ' +
-      'for Stage 2.',
+      'The site runs English-only, and the legal text describes only that.',
     acceptance: [
       'Owner\'s gate: 14 days have passed since MIG-011 reached hosted, and the owner states that nothing was rolled back (checklist C14). The card closes only then.',
       'Printed: the route table, the hosted object inventory, npm run budget, bucket object counts (orphaned avatars swept with counts before and after, or the bucket handled as MIG-004 ruled for profile pictures), env names in use.',
       'Privacy Policy and Subprocessors no longer describe quiz data or the quiz-drafting row; version bump per 0083; whether notice is needed under 0095 is written in the evidence. The legal diff is shown to the owner before commit.',
-      'A schema dump of hosted is stored as the reference for Stage 2.',
     ],
   },
   {
@@ -6249,18 +6249,22 @@ export const CARDS = [
       'Restated, not options: fact 9 (the same bot moves; the provider stays custom:telegram with the same client id); the old project\'s JWT secret is not carried, and since session cookies belong to a domain, everyone signs in again on NEW-DOMAIN whatever the secret is, recorded with Supabase\'s "Migrating auth users between projects" page as the source, re-read that day.',
       'Output: a decision file; final name, domain and operator recorded if the owner has them by then.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): Nothing moves to a new organisation, repo or project, so there is no Stage 2 to design. The points that still apply (Google client, anonymous learners, calendar feeds, sign-in once more) are carried by MIG-021.',
   },
   {
     key: 'MIG-014',
-    title: 'One build runs on either domain by configuration alone',
+    title: 'One build runs on either domain and Supabase address by configuration alone',
     milestone: 'M6',
     epic: 'MIG',
     type: 'task',
     rank: 4130,
-    dependsOn: ['MIG-002', 'MIG-013'],
-    goal: 'The same commit serves colloquiz.app or NEW-DOMAIN under NEW-NAME, chosen by configuration, with nothing else changed.',
+    dependsOn: ['MIG-002'],
+    goal:
+      'The same commit serves colloquiz.app or NEW-DOMAIN under NEW-NAME, and the project\'s supabase.co address or a ' +
+      'custom Supabase domain, chosen by configuration, with nothing else changed (0333).',
     acceptance: [
-      'Name, origin, contact address, the Supabase host (CSP, image hosts in next.config.ts), OG images, Telegram message links, email templates and the package name are driven by configuration or by one constant.',
+      'Name, origin, contact address, OG images, Telegram message links, email templates and the package name are driven by configuration or by one constant (lib/site.ts; NEXT_PUBLIC_SITE_URL, unset on Vercel today, docs/ops/inventory.md).',
+      'next.config.ts allows images, img-src, media-src and connect-src for the host in NEXT_PUBLIC_SUPABASE_URL AND for the project\'s own supabase.co host, so saved lesson images and avatars that carry the supabase.co address keep loading when the client uses a custom Supabase domain (MIG-026). Shown with a build whose NEXT_PUBLIC_SUPABASE_URL is a second host: an existing lesson image still loads.',
       'Printed: two builds of the same commit with the old values compare equal after normalising the build id and hashed asset names (the control); then a build with the old values whose rendered /, a lesson page and a Telegram message fixture equal, under the same normalisation, those from before the change.',
       'Printed: a build with NEW-NAME and NEW-DOMAIN values, in whose output rg -i "colloquiz" over the English routes finds only the allow-listed UID constant, beside the non-zero count over the old-value build.',
       'npm run budget unchanged.',
@@ -6283,6 +6287,7 @@ export const CARDS = [
       'A lesson tab already open when the freeze starts has its writes refused and shows a readable message; shown on the local stack.',
       'What happens to a sign-up that slips through the owner\'s dashboard step (checklist D4) is stated.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): No data moves, so moving day needs no write freeze: the domain switch keeps one database and serves both domains during the change.',
   },
   {
     key: 'MIG-016',
@@ -6303,6 +6308,7 @@ export const CARDS = [
       'After the rewrite, lib/lessonImages still resolves a stored address to its object path on the new host: a vitest case with a second, non-source host, so deferred deletion (0037) and lesson duplication keep working.',
       'Demonstrated local to local first, never with .env.local: its own env file, with no TELEGRAM_BOT_TOKEN, ANTHROPIC_API_KEY or ASSEMBLYAI_API_KEY and pointing only at the local stack, its NAMES printed. Printed: a second run of every step changing nothing. No key is printed.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): No data moves: the same Supabase project stays, so nothing is copied and no stored address is rewritten. Saved image addresses keep the project host; MIG-014 keeps that host allowed.',
   },
   {
     key: 'MIG-017',
@@ -6318,6 +6324,7 @@ export const CARDS = [
       'A class with zero objects on both sides is a FAIL unless the report declares it expected-empty, with a reason and a control. The leftover-address class (rows still containing the source host or the old domain, outside the allow-list) must be zero; its control is the count before the rewrite, printed beside it (at least 40 by the 2026-11-12 probe).',
       'Positive control, printed: one deliberate difference in a scratch target (a dropped policy, a changed grant, a deleted row, a missing object) makes the report FAIL and name it.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): No source and target exist to compare: the same project stays.',
   },
   {
     key: 'MIG-018',
@@ -6335,6 +6342,7 @@ export const CARDS = [
       'Printed: elapsed time per move step, and from it the first estimate of the freeze window.',
       'The local copy of production data is destroyed at the end; the evidence says so.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): No move to rehearse.',
   },
   {
     key: 'MIG-019',
@@ -6355,6 +6363,7 @@ export const CARDS = [
       'A deployment on NEW-DOMAIN serves the landing against the empty project.',
       'If MIG-013 moved the repo: scripts/board/config.mjs points at the new owner, repo and project, and board-status.mjs prints the same cards as before the move.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): There is no new home: the same Supabase and Vercel projects stay.',
   },
   {
     key: 'MIG-020',
@@ -6372,68 +6381,76 @@ export const CARDS = [
       'Shown by construction that the rehearsal sent nothing: the new project\'s env names printed without TELEGRAM_BOT_TOKEN and CRON_SECRET and with VOICE_ANALYSIS_MODE and COURSE_IMPORT_MODE off, and a cron route refusing a request, printed.',
       'The target reset and the move re-run; the report prints PASS again. Elapsed times printed for both runs.',
     ],
+    notes: 'Dropped 2026-12-18 (docs/decisions/0333): No move to rehearse; the switch-day smoke test is in MIG-023.',
   },
   {
     key: 'MIG-021',
-    title: 'Moving-day runbook and rollback, written from the rehearsals',
+    title: 'Domain-switch runbook and rollback',
     milestone: 'M6',
     epic: 'MIG',
     type: 'task',
     rank: 4200,
-    dependsOn: ['MIG-015', 'MIG-020'],
-    goal: 'Moving day follows a written, timed runbook with a rollback, approved by the owner.',
+    dependsOn: ['MIG-014'],
+    goal:
+      'Switch day follows a written runbook with a rollback, approved by the owner. Built from the owner\'s domain ' +
+      'switch checklist (0333).',
     acceptance: [
-      'docs/release/cutover-runbook.md: numbered steps, each with who does it (owner or session, using the checklist\'s D codes), the expected printed output and a time budget taken from MIG-020\'s timings.',
-      'Go and no-go criteria; the point of no return (the domain switch, D10); rollback before it (maintenance off on the old site, nothing lost); after it, fix forward, with the paused source kept 30 days.',
-      'The smoke suite for the new domain; the redirect check list; the announcement texts in English and Russian.',
-      'The owner approves it (checklist R9).',
+      'docs/release/domain-switch-runbook.md: numbered steps, each with who does it (owner or session) and the expected printed output. At least: Vercel (paid Pro team, NEW-DOMAIN added, NEXT_PUBLIC_SITE_URL, primary domain, colloquiz.app and www as a path-keeping permanent redirect); Supabase Auth (Site URL, redirect allow-list keeping the colloquiz.app entries for now, SMTP sender, hosted email templates); Resend sending domain verified on NEW-DOMAIN before the switch; privacy@ forwarding; BotFather Web Login trusted origin and setWebhook to the new address with the same secret (Telegram does not follow a redirect for a webhook); the Google OAuth consent screen and authorised domains; the lava webhook URL in the cabinet; the five Vercel crons.',
+      'Stated with evidence, re-read that day: everyone signs in once more (cookies belong to a domain); what happens to anonymous learners\' progress held on colloquiz.app (localStorage is per origin) and whether a nudge or a hand-over is wanted; whether calendar clients follow the redirect for subscribed feeds; the ICS UID keeps its @colloquiz.app suffix (0226 assumed decision C).',
+      'Rollback: before the primary domain changes, nothing user-facing has moved; after it, colloquiz.app made primary again and NEXT_PUBLIC_SITE_URL reverted, with what a sign-in or webhook during the window does.',
+      'The smoke list for NEW-DOMAIN (MIG-023) and the announcement texts in English and Russian.',
+      'The owner approves it.',
     ],
+    notes:
+      'Replaces the moving-day runbook of 0226, which was written for a copy to new projects (0333). The owner\'s ' +
+      'checklist: "Domain switch checklist" (claude.ai doc, 2026-12-17).',
   },
   {
     key: 'MIG-022',
-    title: 'Legal revision for the new name, domain and operator',
+    title: 'Legal revision for the new name and domain',
     milestone: 'M6',
     epic: 'MIG',
     type: 'task',
     rank: 4210,
-    dependsOn: ['MIG-013', 'MIG-014'],
-    goal: 'Terms, Privacy and Subprocessors name the new product, domain, contact address and operator before moving day.',
+    dependsOn: ['MIG-014'],
+    goal: 'Terms, Privacy and Subprocessors name the new product, domain and contact address before switch day.',
     acceptance: [
-      'Owner\'s gate: the new name, domain and operator are decided (0226 settled input 7: the operator is decided before this card and nowhere else).',
-      'Terms, Privacy and Subprocessors carry the new name, domain, contact address and operator; the successor clause (Terms §12) is used if the operator changes. Version bump, current_terms_version() re-emitted through the hosted-apply gate.',
-      'The diff is shown to the owner before commit. The notice period before moving day is stated (at least 14 days, Terms §10), counted from a printed request showing the revised text live; whether an in-app notice is needed under 0095 is written in the evidence.',
+      'Owner\'s gate: the new name and domain are decided. The operator stays as in Terms §1 unless the owner says otherwise; if it changes, the successor clause (Terms §12) is used.',
+      'Terms, Privacy and Subprocessors carry the new name, domain and contact address (privacy@NEW-DOMAIN, with forwarding set up by the owner). Vercel\'s plan change and, if MIG-026 is done, the Supabase plan are checked against the Subprocessors rows. Version bump, current_terms_version() re-emitted through the hosted-apply gate.',
+      'The diff is shown to the owner before commit. The notice period before switch day is stated (at least 14 days, Terms §10), counted from a printed request showing the revised text live; whether an in-app notice is needed under 0095 is written in the evidence.',
     ],
-    notes: 'The email is the owner\'s step (checklist R10).',
+    notes: 'The notice email, if any, is the owner\'s step.',
   },
   {
     key: 'MIG-023',
-    title: 'Moving day',
+    title: 'Switch day',
     milestone: 'M6',
     epic: 'MIG',
     type: 'task',
     rank: 4220,
     dependsOn: ['MIG-021', 'MIG-022'],
-    goal: 'The English product moves to NEW-DOMAIN and the new projects, following the runbook.',
+    goal: 'The English product is served on NEW-DOMAIN, following the runbook; colloquiz.app redirects to it.',
     acceptance: [
-      'Owner\'s gate: the owner\'s go (checklist D1), and MIG-022\'s notice period over.',
-      'The runbook executed with the owner. Printed: the freeze proof; the parity report PASS; the smoke suite on NEW-DOMAIN; getWebhookInfo showing the new address; ten old URLs each answering with a permanent redirect to the same path on NEW-DOMAIN; the first cron run on the new project; the first real sign-in after the switch.',
-      'Any FAIL before the point of no return ends the attempt with the rollback step and a report. Nothing is patched on the spot.',
+      'Owner\'s gate: the owner\'s go, and MIG-022\'s notice period over.',
+      'The runbook executed with the owner. Printed: the Supabase site_url and uri_allow_list read back; getWebhookInfo showing the new address; ten old URLs each answering with a permanent redirect to the same path on NEW-DOMAIN; the first cron run after the switch; a lava webhook delivery to the new address (a real small payment and refund, as in PAY-005).',
+      'Sign-in on NEW-DOMAIN by email (a new sign-up\'s confirmation and a password reset, both links working), Google and Telegram, each existing account landing on the SAME user id as before the switch (ids printed side by side).',
+      'Any FAIL before the primary domain changes ends the attempt with the rollback step and a report. Nothing is patched on the spot.',
     ],
   },
   {
     key: 'MIG-024',
-    title: 'The old home is switched off',
+    title: 'The old domain only redirects, and the repo describes one domain',
     milestone: 'M6',
     epic: 'MIG',
     type: 'task',
     rank: 4230,
     dependsOn: ['MIG-023'],
-    goal: 'Nothing of the old home can act or holds data beyond 30 days, and the repo describes one product on one domain.',
+    goal: 'After the switch, colloquiz.app only redirects, nothing else points at it, and the docs describe one domain.',
     acceptance: [
-      'By day 7: old redirect addresses removed from Google and BotFather; every secret that lived in the old Vercel project replaced (owner, checklist F5 and F6), and the webhook re-set after the bot token changes.',
-      'By day 30: the old Supabase project deleted and the old Vercel project removed (owner, F8 and F9); move-day dump files destroyed.',
-      'The repo describes one product on one domain: CLAUDE.md, handoff.md, README.md, docs/setup.md, the verify skill, .env.example. The "Latest applied" line is re-derived against the new project.',
-      'Printed: rg -i "colloquiz" over tracked files, with every remaining hit explained (history, the UID constant, the redirect).',
+      'By day 30: the colloquiz.app entries removed from the Supabase redirect allow-list, BotFather and the Google OAuth client (owner); read back and printed where an API reads it.',
+      'colloquiz.app stays registered with auto-renew on and keeps redirecting for at least 12 months (0226 assumed decision B); the owner records the renewal date.',
+      'The repo describes one product on one domain: CLAUDE.md, handoff.md, README.md, docs/setup.md, docs/ops/inventory.md, the verify skill, .env.example.',
+      'Printed: rg -i "colloquiz" over tracked files, with every remaining hit explained (history, the UID constant, the frozen quiz code until MIG-012).',
     ],
   },
   {
@@ -6449,7 +6466,27 @@ export const CARDS = [
       'Owner\'s gate: the owner wants the history squashed (otherwise the card is dropped), and gives the word before the hosted history is repaired.',
       'One baseline migration replaces the numbered history. db reset from the baseline produces a schema the parity report (MIG-017) calls identical to hosted.',
     ],
-    notes: 'Drop the card if the owner prefers the full history.',
+    notes:
+      'Dropped 2026-12-18 (docs/decisions/0333): Tied to the new project. The numbered migration history stays; a squash would be a card of its own if ever wanted. ' +
+      'Drop the card if the owner prefers the full history.',
+  },
+  {
+    key: 'MIG-026',
+    title: 'Sign-in shows our own address: a Supabase custom domain (optional)',
+    milestone: 'M6',
+    epic: 'MIG',
+    type: 'task',
+    rank: 4245,
+    dependsOn: ['MIG-014'],
+    goal:
+      'Google\'s and Telegram\'s sign-in screens show the project\'s supabase.co address, which learners read as ' +
+      'untrustworthy (owner, 2026-12-17). A Supabase custom domain (for example auth.NEW-DOMAIN) replaces it there (0333).',
+    acceptance: [
+      'Owner\'s gate: the owner buys it (Supabase Pro plus the custom domain add-on, priced on Supabase\'s pages that day; $25 + $10 a month on 2026-12-17) and NEW-DOMAIN is registered. Otherwise the card is dropped.',
+      'The custom domain verified and activated following Supabase\'s custom-domains guide, re-read that day; the CNAME and the _acme-challenge TXT record in the NEW-DOMAIN DNS. https://auth.NEW-DOMAIN/auth/v1/callback added beside the existing callback, before activation, in the Google OAuth client and in BotFather\'s Web Login allowed URLs; the old ones stay.',
+      'NEXT_PUBLIC_SUPABASE_URL set to the custom domain on Vercel. Printed: the Google and Telegram sign-in screens naming the custom domain, each existing account landing on the same user id; an existing lesson image and avatar still loading (MIG-014\'s second host); a voice recording playing.',
+    ],
+    notes: 'The supabase.co address keeps working after activation (Supabase\'s guide), so the card is reversible.',
   },
   // Owner, 2026-11-29: the follow-up docs/decisions/0261 named (voice exercises, migration 114).
   {

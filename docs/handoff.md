@@ -11,7 +11,7 @@ legacy and frozen (owner, 2026-12-03, docs/decisions/0280) and is removed under 
 is decided; see `docs/colloquiz-legacy.md`.
 
 Status (2026-12-03, from the GitHub milestones): M0 to M3 complete. Open: M4 progression &
-polish, M5 technical debt, M6 separation from Colloquiz.
+polish, M5 technical debt, M6 new domain & quiz removal (0333).
 
 ## Product thesis
 
@@ -90,8 +90,10 @@ project, one account per person. `/` is the English landing; Colloquiz lives und
 (SHELL-001, 0005). The landing is for visitors: someone signed in who opens `/`, or signs in with
 `next` absent or `/`, lands on `/my`, or on `/studio` if they edit at least one course; an explicit
 deeper `next` wins, and `/?view=landing` still shows them the landing (0117, 0308).
-**Planned (owner, 2026-11-12, docs/decisions/0226):** remove the quiz product, then move the
-English product to its own domain and organisation (M6); every step waits on MIG-004.
+**Planned (owner, 2026-12-18, docs/decisions/0333, changing 0226):** the English product moves
+to its own domain and name on this same repo, Supabase project and Vercel project (Vercel Pro),
+with colloquiz.app redirecting; there is no move to a new organisation or project. The quiz
+product is removed in place, as cleanup, behind MIG-004; the domain switch does not wait for it.
 
 **Studio (owner, 2026-10-10, docs/decisions/0109)** is the author's workspace at `/studio`:
 course editing, Reviews (Recordings | Written answers | AI feedback, 0225), the learners roster,
@@ -391,7 +393,8 @@ or taking a course out of the catalogue, closes the course for the holder.
   OPS-056..058, 0293); Vocabulary and the Quiz (VOC, 0331); the Telegram reminders
   (COH-010..013) at the bottom.
 - **M5 — technical debt & test runs.**
-- **M6 — separation from Colloquiz** (0226), waiting on MIG-004.
+- **M6 — new domain & quiz removal** (0226, reshaped by 0333): the domain switch, and the quiz
+  removal waiting on MIG-004.
 
 ## Deliberately out of scope for v1
 
