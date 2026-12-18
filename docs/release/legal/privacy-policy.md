@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.18 · Last updated 2026-12-14
+Version 1.19 · Last updated 2026-12-18
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -94,6 +94,25 @@ Version 1.18 · Last updated 2026-12-14
 > reader of future checks is such a change, and whether the "Check with AI" button should say who
 > reads the result, was the owner's call before publishing. Approved by the owner 2026-12-14
 > ("publish the privacy and apply migration"), with no in-app notice and the button unchanged.
+>
+> **1.19 adds Vocabulary (docs/decisions/0331, 0332, OPS-063).** It must be published before
+> VOC-002's migration is applied to hosted, and before VOC-003 (Anthropic translation) or VOC-004
+> (Google speech) reach production. Sections 3 to 9 and 12. Re-check before publishing, and
+> correct in those cards if they ship differently: what Anthropic receives for a translation
+> against VOC-003's request builder (the phrase, the sentence, our instruction; no user id); that
+> VOC-004 calls Google through the EU endpoint `eu-texttospeech.googleapis.com` with the phrase
+> text only (if the chosen voice is not served there, this text and subprocessors 1.11 change
+> first); that `vocab_ai_claims` rows go after 48 hours (0332 section 1); and that only a phrase
+> highlighted in lesson text (it has a source sentence) reads and writes the shared translation
+> cache and the shared clip, while a typed phrase and a phrase added from Fixes (the learner's own
+> speech) get a translation and a clip stored with that learner's word only, deleted with the word
+> or the account (owner, 2026-12-18, 0332 section 4.4). Said phrases and what a linked teacher sees
+> of the notebook are VOC-012's lines, untouched here.
+>
+> **No in-app notice for 1.19 (owner, 2026-12-18, as for 1.18).** Vocabulary processes only words
+> a learner saves after 1.19 takes effect. Own notes written before it are moved into Vocabulary
+> by `_vocab_import_own_notes()` (0332 section 4.2) and translated from the course word list only:
+> none is sent to Anthropic or Google until the learner edits the word or saves it again.
 
 ---
 
@@ -140,7 +159,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Written answers — if you are signed in and press Send on a writing task that the author set to send answers: the text you wrote (up to 4,000 characters) | You, in the writing task | So the course author, or your teacher, can read it and write feedback. Only the people described in section 5 see it |
 | Texts you check with AI — if you are signed in and press "Check with AI" on a writing task: the text you wrote (up to 4,000 characters), as it was when you pressed it | You, in the writing task | So you get automatic feedback on it (section 12). You see it, and so do the course's authors for a text checked after version 1.18 took effect (section 5) |
 | Messages — if you write to a teacher you have linked to: what you write and, if you choose, a frozen copy of an exercise and your answer to it | You, in the messages page or the "Ask the teacher" link on an exercise | So you can ask your teacher a question about the content or a task. Only you and that teacher see it |
-| Notebook notes — if you save any: a phrase and, if you add one, a note, with the date and, if you saved it from a lesson, the course and lesson | You, in the notebook or a lesson | To keep what you want to remember. Only you see them, and they are never shown to a teacher or a course author |
+| Vocabulary — if you save words: each word or short phrase (up to 5 words), its Russian translation (one we add, or one you type), a note if you add one, the sentence of the lesson or correction you saved it from, the course and lesson, and the date. Notes you wrote in your notebook before Vocabulary existed are moved into it | You, in a lesson or the notebook | To keep the words you want to learn, and to let you practise them in the Quiz. Only you see them, and they are never shown to a teacher or a course author |
 | Invite contact label — an author's note of a name and a contact (email or @telegram) for someone they invite to a course | The course author, not you | To send you the invite. Only the course author sees it |
 
 ### 3.2 Data created as you use the Service
@@ -171,6 +190,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Voice transcripts and AI feedback — for a voice recording you send: a text transcript of what you said (including filler words and false starts), the automatic feedback made from it, which instruction version and AI model made it, and a count of how many recordings of each task you have sent | To show you the feedback, to compare your first and last recording, and to keep the limits on how many recordings get feedback |
 | AI feedback on a written text — for a text you check: the automatic feedback made from it, which instruction version and AI model made it, and when | To show you the feedback, and to keep the limit of one check per writing task and the daily limit |
 | Notebook, copied from AI feedback — the phrases from the lesson that you said in a recording, with your own words around them; one correction per recording (what you said, a better way to say it, and why); and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
+| Vocabulary practice — for each word, where you are with it in Study ("Know it" or "Still learning") and when that last changed; and, for 48 hours, a count of the translations and pronunciations made for your words | To show you which words you are still learning, and to keep the daily limits on new translations and pronunciations. A Test score is not stored |
 | Course imports — for each import: its status, the plan and the lessons the AI wrote, a report of what it changed or flagged, how many tokens each AI call used and which model and instruction version made them, and the reason if it failed | To show you its progress and the report, to apply the limits on how many imports you can start, and so we can fix problems |
 
 **Your numeric skill rating is never shown to anyone, including you.** It is stored with
@@ -222,7 +242,7 @@ implementations. **We therefore do not show a cookie banner.** We set no adverti
 tracking or analytics cookies. If that ever changes, we will ask for your consent first.
 
 Your browser's local storage is used for small interface conveniences (for example a
-remembered tab), which never leave your device. For the English course platform
+remembered tab, or your best time in the Quiz's Match game), which never leave your device. For the English course platform
 specifically, it also holds the scores of practice items you complete, and which audio clips
 you listened to, before you have an account. Once you sign in, those scores and listens are
 uploaded to your account and then cleared from the browser. A writing task also keeps what you are typing there, on that device, so
@@ -247,7 +267,7 @@ We do not collect special-category data (health, race, religion, political opini
 biometrics, sexual orientation), payment details, or precise location. We do not use voice recordings to recognise or identify you, so they are not biometric data. We collect no
 payment details: paid courses are paid to the author through a third-party platform, and
 we never see your card or account details there. Please do not put such information into free-text fields such as your display
-name, feedback or notebook notes, or into a file you import.
+name, feedback, notebook or Vocabulary notes, or into a file you import.
 
 ## 4. Why we process it, and our legal basis
 
@@ -267,6 +287,7 @@ name, feedback or notebook notes, or into a file you import.
 | A course author seeing, in a cohort course you joined, your email or Telegram username, your invite's contact label, how you found the course, and your activity in it | **Contract** (Art. 6(1)(b)) — running the course you joined |
 | Storing the answers you give while signed in, so they can be shown back to you and a lesson can resume | **Contract** (Art. 6(1)(b)) — saving your answers and scores as part of your progress is part of the Service, as Terms section 4 describes. Where a reader holds that this goes beyond what the contract needs, **legitimate interests** (Art. 6(1)(f)) — giving you your answers back. You can object (section 8) |
 | Keeping your notebook: copying phrases, corrections and summaries from your AI feedback, and storing the notes you write | **Contract** (Art. 6(1)(b)) — the notebook is part of the Service you get when you are signed in |
+| Keeping your Vocabulary and your progress in Study; sending a word you save, with its sentence, to an AI provider for a translation, and the word alone to a speech provider for its pronunciation | **Contract** (Art. 6(1)(b)) — Vocabulary and the Quiz are part of the Service you get when you are signed in, and you start each of these steps yourself by saving a word; nothing is sent before you save it |
 | Sending a written answer when you press Send on a writing task, so the course author (in a cohort course you joined) or your teacher (if you are linked to one who edits the course or assigned the lesson) can read it and write feedback | **Contract** (Art. 6(1)(b)) — in a cohort course, the written feedback the course promises; for a linked teacher, the teacher relationship you asked for by linking (the next row). It is a feature you start yourself by pressing Send; nothing is sent while you type, and a practice answer is never sent |
 | Sending a text you wrote in a writing task to an AI provider, and showing you the feedback, when you press "Check with AI" | **Contract** (Art. 6(1)(b)) — feedback on writing is a feature of the Service that you start yourself by pressing the button; nothing is sent while you type |
 | Showing the course's authors a text you checked with AI and its feedback (section 5) | **Legitimate interests** (Art. 6(1)(f)) — the author sees how learners answer the course's writing tasks and whether the AI feedback on them is right, so they can fix a task or the course. Only a finished check, and only one made after version 1.18 took effect. You can object (section 8) |
@@ -322,6 +343,15 @@ A reader sees the text, who sent it and when. You can edit it and send it again 
 **AI check on writing.** If you are signed in and press "Check with AI" on a writing task, practice or not, we store the text as it is at that moment, and **Anthropic**, listed in the [subprocessors](./subprocessors.md), receives it with the task, the course's level, the lesson's title and description, the expressions the lesson practises, and our instruction, and returns the feedback. It does not receive your name, email or account details. The course's authors (see "Course authors" below) can read the text you checked and its feedback if you checked it after version 1.18 of this policy took effect; a text you checked before then stays visible only to you. A check that failed or has not finished is seen only by you. A teacher who does not edit the course does not see your checks, even when you also send the answer to them. Anthropic acts as our processor, does not train on what we send (section 12), and section 7 says how long it keeps it. Please do not write anything you would not want read by a machine, such as health details or other people's personal data. If you are not signed in, the button is not offered and nothing is sent.
 
 **Your notebook.** You see all of it. A teacher you have linked to may see part of it, as described above; nobody else does. A course author who is not a teacher you linked to does not see your notebook, although the author of a course does see the AI feedback that entries from that course are copied from, for as long as that feedback is kept (see "Voice recordings" below). No provider in the [subprocessors](./subprocessors.md) receives your notebook other than the ones that host the Service. We access it only to run the Service.
+
+**Your Vocabulary.** Only you see it: not a teacher you have linked to, not a course author, and no other learner. When you save a word, we look for its translation first in the course's own word list. If it has none, **Anthropic**, listed in the [subprocessors](./subprocessors.md), receives the word, the sentence you saved it from (if there is one) and our instruction, and returns a Russian translation. To voice a word, **Google Cloud Text-to-Speech**, also listed there, receives the word's text only, and returns an audio clip. Neither receives your name, email, account details, your note or anything you recorded.
+
+What happens to the translation and the clip depends on where the word came from:
+
+- **A word you highlight in a lesson's text** is the course's own wording. Its AI translation and its clip are kept without any link to you and reused for every learner who saves the same word (a translation, for the same word in the same lesson), so such a word may arrive already translated and voiced, and another learner may get the translation or the clip first made for yours, never knowing it was yours.
+- **A word you type, or add from a correction in your notebook** (which comes from your own speech), is never shared: its translation and clip are stored with your word only, used for nobody else, and deleted with the word or your account.
+
+A translation you type yourself always stays on your word only. Notes you wrote in your notebook before Vocabulary existed are moved into it and translated from the course's word list only; nothing about them is sent to Anthropic or Google until you edit the word or save it again. Anthropic acts as our processor and does not train on what we send (section 12); Google acts as our processor and does not log the text it voices (section 7).
 
 **Dates and the calendar feed.** A teacher can add dated events (such as a test day) to a run or a group; they contain nothing about you and are shown to the people in that run or group. If you turn on the calendar feed, your calendar app (for example Google or Apple Calendar) fetches your dates from a private address and keeps them under its own terms. Anyone who has the address can read your dates, so do not share it; you can replace it at any time, which stops the old one working.
 
@@ -405,7 +435,9 @@ and usage data in the United States, and its staff outside the EU may access a r
 transcript when handling an incident or a support request, under the transfer terms of its
 data processing addendum. **Anthropic**, which handles transcripts and imported files, does not state where it
 processes them, so we treat that as a transfer outside the EEA under the Standard
-Contractual Clauses in its data processing addendum.
+Contractual Clauses in its data processing addendum. **Google Cloud Text-to-Speech** voices
+your words through its European endpoint, which Google says keeps the data it processes within
+the EU.
 
 ## 7. How long we keep it
 
@@ -423,7 +455,12 @@ Contractual Clauses in its data processing addendum.
 | Voice recordings | A recording you replace is deleted when you replace it. In a cohort course, all recordings are deleted 6 months after the end of the run. In any other course, a recording is deleted 6 months after you sent it. In both cases a recording is also deleted when you delete your account, whichever comes first |
 | Voice transcripts and AI feedback | The transcript and the full feedback are deleted together with the recording they were made from, at the same time and for the same reasons, except for the copies in your notebook (next row). The feedback on a later recording can quote short passages of your first recording; those quotes are deleted with that later feedback, unless a summary copied to your notebook contains one |
 | Notebook entries copied from AI feedback | Until you delete the entry (or ask us to) or close your account; then **deleted outright**. They are also deleted when you replace the recording they were copied from, or when the course author hides its feedback. They are kept when the recording is deleted at the end of its retention period, and after that only you can have them removed. A summary that compares two recordings belongs to the later one: if it quotes the earlier recording, replacing the earlier recording or hiding its feedback does not remove that quote |
-| Notebook notes you write | Until you delete the note (or ask us to) or close your account; then **deleted outright** |
+| Notebook notes you wrote before version 1.19 | Moved into Vocabulary (next row): each note is deleted from the notebook once it has been copied there. A note that could not be copied (for example because you already had the same word) stays in the notebook until you delete it (or ask us to) or close your account; then **deleted outright** |
+| Vocabulary: your words, their translations, notes and sentences, and your progress in Study | Until you delete the word or close your account; then **deleted outright** |
+| The count of translations and pronunciations made for your words (kept to apply the daily limits) | 48 hours, or until you close your account, whichever comes first |
+| AI translations and pronunciation clips of words highlighted in a lesson's text | Kept without any link to you, reused for every learner who saves the same word, and not deleted when you close your account, since nothing in them identifies you. A translation is deleted when the lesson it was made for is deleted |
+| AI translations and pronunciation clips of words you typed or added from a correction | Stored with your word only; deleted when you delete the word or close your account |
+| What Anthropic and Google keep of a word | Anthropic: its published policy is to delete inputs and outputs within 30 days of receipt, and to keep them for up to 2 years if a request is flagged as a violation of its usage policy. Google: its documentation says it does not log the text it voices or the audio it returns |
 | The count of recordings you sent for each task (kept to apply the limits on AI feedback) | Deleted 6 months after you sent the recording, or when you delete your account, whichever comes first. If the feedback made from that recording is still kept (a cohort course keeps recordings until 6 months after the run ends), the count is deleted once the feedback is |
 | What AssemblyAI and Anthropic keep of a voice recording | AssemblyAI: as soon as we have a transcript we ask AssemblyAI to delete it, and its documentation says the audio it read is deleted with the transcript. If that request fails, its documentation says it starts deleting a transcript automatically 30 days after it was made. It keeps some metadata for logging and billing. Anthropic: its published policy is to delete inputs and outputs within 30 days of receipt, and to keep them for up to 2 years if a request is flagged as a violation of its usage policy. |
 | A file you import (our copy, and for a PDF the copy at Anthropic) | Deleted when the import finishes or fails, and when you delete your account. An import that stops without finishing is failed after 24 hours, and a daily clean-up then deletes any copy left behind, normally within about three days of the upload |
@@ -455,8 +492,8 @@ Under the GDPR / UK GDPR you have the right to:
   file of your profile, results, achievements, group memberships, duel history,
   English lesson practice attempts with the answers you gave, the course and channel you signed up from, your teacher links, your conversations with teachers, the names of any private groups a teacher has put you in, the homework assigned to you, whether you have a calendar feed (never its token), your Telegram reminders link (chat id, language, time zone and dates), the
   lessons you opened, the audio clips you listened to, your cohort enrolments, any free access we gave you with our note about it, your Telegram identity, and the author's
-  written feedback and final comment, and the written answers you sent with the feedback published on them, the texts you checked with AI with their feedback, and your notebook (the
-  entries copied from AI feedback, the summaries and your own notes). The export includes a copy of your voice
+  written feedback and final comment, and the written answers you sent with the feedback published on them, the texts you checked with AI with their feedback, your notebook (the
+  entries copied from AI feedback, the summaries and your own notes), and your Vocabulary (each word with its translation, note, sentence, course and lesson, and your progress in Study). The export includes a copy of your voice
   recordings with their transcripts and AI feedback, and an invite contact label is included once you have claimed it.
 - **Rectify** inaccurate data — Settings › Account.
 - **Erase** your data ("right to be forgotten") — **Settings › Data and privacy › Delete
@@ -481,7 +518,7 @@ When you delete your account we, immediately and irreversibly:
 - erase your English lesson practice attempts and the answers stored with them outright — see the contrast below;
 - end your teacher links, delete your conversations with teachers in full (both sides, with anything attached), take you out of their groups and homework, and delete your calendar feed token and your Telegram reminders link;
 - erase the record of which course and channel you signed up from;
-- erase your voice recordings with their transcripts and AI feedback, your whole notebook (copied entries, summaries and your own notes), the written answers you sent and the feedback on them, the texts you checked with AI and their feedback, the author's written feedback and final comment, your
+- erase your voice recordings with their transcripts and AI feedback, your whole notebook (copied entries, summaries and your own notes), your Vocabulary with your progress in Study and the count kept for its daily limits, the written answers you sent and the feedback on them, the texts you checked with AI and their feedback, the author's written feedback and final comment, your
   cohort enrolments, any free access and the note about it, your lesson opens and listens, the invite contact label kept with your
   enrolment, and your Telegram identity;
 - delete your course imports with the plan, lessons and report they stored, and any copy
@@ -525,7 +562,7 @@ If you are under 18, a parent or guardian should be aware of your use of the Ser
 
 ## 12. AI systems
 
-We use AI systems in four places. None of them makes a decision about you.
+We use AI systems in five places. None of them makes a decision about you.
 
 **Quiz questions.** Some questions in the library are drafted with the help of an AI system
 and then reviewed. **No personal data of yours is sent to that system** — it receives only
@@ -561,6 +598,13 @@ not decide whether you complete a lesson or a course. Each writing task gets one
 limit how many checks a learner gets in a day. The course's authors can read the text and the
 feedback, as section 5 describes; they cannot change or hide it.
 
+**Translating and voicing your words.** When you save a word to Vocabulary and the course's
+word list has no translation for it, a language model (**Anthropic's Claude**) reads the word
+and the sentence you saved it from and returns one Russian translation for its meaning there.
+A speech service (**Google Cloud Text-to-Speech**) reads the word aloud in an American English
+voice. A translation can be wrong; you can change it. We limit how many new translations and
+pronunciations a learner gets in a day; past the limit, the word is saved and they follow later.
+
 **Why this is not an "automated decision" under Art. 22 GDPR.** Art. 22 covers a decision
 based solely on automated processing that has legal or similarly significant effects on
 you. Neither kind of feedback decides anything: it grants or refuses no access, no certificate, no
@@ -574,10 +618,11 @@ course in your Studio that you read and edit before you publish it, and the impo
 report of what it changed or could not do. It uses nothing about learners from the
 Service and decides nothing about anyone.
 
-**Training.** We do not use your recordings, transcripts, texts, feedback or imported files to train any model,
+**Training.** We do not use your recordings, transcripts, texts, words, feedback or imported files to train any model,
 and no provider uses them for training. Anthropic's Commercial Terms say it may not
 train models on customer content from its services. AssemblyAI's documentation says it does
 not use files sent to its European servers for training, and we send every recording there.
+Google's documentation says it does not log the text it voices.
 
 **Written answers.** A written answer you send to a course author or a teacher is read by
 people, as section 5 describes. It reaches an AI system only if you also press "Check with AI",
@@ -608,6 +653,9 @@ which now count towards finishing it (sections 3, 4 and 7 to 9). Version 1.17 ad
 on a text you write in a writing task, when you ask for it (sections 3 to 5, 7 to 9 and 12).
 Version 1.18 lets the course's authors read a text you check with AI after it took effect, and
 its feedback; texts checked before then stay visible only to you (sections 3.1, 4, 5 and 12).
+Version 1.19 added Vocabulary, the words you save with their translations and pronunciations,
+and the Quiz; the notes you wrote in your notebook move into it; Google Cloud Text-to-Speech
+joins the providers (sections 3 to 9 and 12).
 
 ---
 

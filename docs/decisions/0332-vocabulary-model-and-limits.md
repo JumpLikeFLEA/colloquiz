@@ -254,9 +254,11 @@ alternative, the same cases typed twice, is how the two lists drift.
 | `supabase/verify/112_notebook.sql:197, 267–283` | calls `notebook_add_note` as authenticated | adapted to assert the revoke (a positive control: the service role still can) | VOC-006 |
 | `scripts/seed-local-fixtures.ts` | own notes | kept (they are the import's local input), plus Vocabulary seeds | VOC-002 |
 | privacy policy, own-notes rows | — | rewritten | OPS-063 |
+| own rows in `notebook_entries` | kept | each deleted by `_vocab_import_own_notes()` once copied (4.2) | VOC-002 |
 
-Nothing deletes or rewrites an own note: the move copies. Removing the dormant functions and own
-rows is not carded (it would be destructive, gate item 4).
+**Amended by the owner, 2026-12-18 (OPS-063 review).** The move deletes: the import deletes each
+original own row once it is copied, in the same transaction (4.2). Nothing else deletes or
+rewrites an own note. Removing the dormant functions is not carded.
 
 ### 4.2 The import
 
@@ -264,17 +266,21 @@ rows is not carded (it would be destructive, gate item 4).
 ships VOC-005 and VOC-006, 0331 ruling 11). For each `kind = 'own'` row:
 
 - **Within the rule** → a `vocab_words` row: phrase, note, course, lesson and titles kept,
-  `context` NULL, `translation` from `_vocab_lookup` or NULL (the sweep fills it, counted against
-  that learner's daily cap), `source_entry_id` = the entry's id. VOC-001's "source `learner`"
+  `context` NULL, `translation` from the course's word list or NULL, `source_entry_id` = the
+  entry's id. An imported word is never sent to Anthropic or Google (no translation by the sweep,
+  no clip) until the learner edits it or saves it again (owner, 2026-12-18, OPS-063: the ground
+  for no in-app notice for policy 1.19). VOC-001's "source `learner`"
   means the word's origin, which `source_entry_id` records; `translation_source` only says where
   the translation came from (owner, 2026-12-18).
 - **Over it** (≤ 200 characters by 112's CHECK) → the same row, `fits_rule` false: shown in
   Vocabulary marked "not in the Quiz", never translated or voiced, never offered to the Quiz,
   brought in by shortening it (VOC-006).
 
-`INSERT ... ON CONFLICT DO NOTHING` on `source_entry_id`, so a second run copies 0. It returns
-and prints `{ own_notes, already_imported, imported_in_rule, imported_long,
-merged_note, skipped_duplicate, skipped_cap, words_before, words_after }`.
+`INSERT ... ON CONFLICT DO NOTHING` on `source_entry_id`, so a second run copies 0. In the same
+transaction it deletes each own row that was copied (imported, or merged under 4.3); a row
+skipped as a duplicate or at the cap is kept. It returns and prints `{ own_notes,
+already_imported, imported_in_rule, imported_long, merged_note, skipped_duplicate, skipped_cap,
+own_deleted, words_before, words_after, own_before, own_after }` (owner, 2026-12-18).
 
 ### 4.3 Duplicates and the cap (owner, 2026-12-18)
 
@@ -287,16 +293,27 @@ the push and the import, or an earlier own note with the same phrase):
 - **otherwise** → skipped and counted in `skipped_duplicate`. A note the learner wrote later is
   never overwritten.
 
-Idempotence holds: a merged note's entry id is not stored on the word (its own
-`source_entry_id` stays), so a second run finds the word already has a note and skips it,
-copying 0. A note that would take a learner past 1,000 words is skipped and counted in
-`skipped_cap`. Every own row stays in `notebook_entries` and the data export, whatever happens
-to it here.
+Idempotence holds: a copied or merged row is deleted, so a second run does not see it, and a
+skipped row is skipped again, copying 0. A note that would take a learner past 1,000 words is
+skipped and counted in `skipped_cap`. A skipped own row stays in `notebook_entries` and the data
+export.
 
 **Hosted, 2026-12-18 (0331 Phase 1, `db query --linked`, read-only):** 10 own notes, 1 over 5
 words or 40 characters, 5 with a note. The import's printed counts are the evidence on the day;
 this file's rule may count the one long note differently from the Phase 1 query, so the
 expectation is "about 9 in, about 1 long", not a number to match.
+
+### 4.4 Shared and private translations and clips (owner, 2026-12-18, OPS-063 review)
+
+Only a phrase highlighted in lesson text (it has a source sentence from the lesson) reads and
+writes the shared translation cache (`vocab_translations`) and the shared clip (`vocab_audio`).
+A typed phrase and a phrase added from Fixes (which comes from the learner's own speech) get a
+translation and a clip stored with that learner's word only, used for nobody else, and deleted
+with the word or the account. The lookup order for those is the course's word list, then the
+AI call; the cache is neither read nor written. This changes `vocab_fill_translation`'s cache
+upsert and `vocab_fill_audio`'s sharing as drafted in sections 1 and 2: VOC-002, VOC-003 and
+VOC-004 settle the mechanism (where a private clip is stored, and how the word records which
+kind it is) at their plans, and privacy policy 1.19 sections 5 and 7 are what they must match.
 
 ## 5. The caps
 
