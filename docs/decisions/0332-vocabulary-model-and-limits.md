@@ -315,6 +315,32 @@ upsert and `vocab_fill_audio`'s sharing as drafted in sections 1 and 2: VOC-002,
 VOC-004 settle the mechanism (where a private clip is stored, and how the word records which
 kind it is) at their plans, and privacy policy 1.19 sections 5 and 7 are what they must match.
 
+**Settled at VOC-002's plan (owner, 2026-12-18; migration 136).**
+
+- **The word records its kind** in `vocab_words.origin`: `lesson_text`, `typed`, `fix` or
+  `import`, set by the RPC and never by the caller. `vocab_add` with a sentence (and a lesson) is
+  `lesson_text`, without one `typed`; `vocab_add_from_fix` is `fix`; `_vocab_import_own_notes` is
+  `import`. A CHECK keeps a `lesson_text` word's sentence non-null, and `import` exactly when
+  `source_entry_id` is set.
+- **Only `lesson_text` uses the cache.** The cache is keyed by `(phrase_key, lesson_id,
+  sentence_hash)`, every column NOT NULL, where `sentence_hash` is SHA-256 (hex) of the stored
+  sentence after the whitespace normalisation `lib/vocabulary/phrase.ts` `vocabContext` applies
+  (`_vocab_space` in SQL, held to the same cases as the word rule). So the `NULLS NOT DISTINCT`
+  and `COALESCE` forms in section 1 are both gone, and hosted's PostgreSQL version no longer
+  matters here. `_vocab_lookup` takes the hash as a fourth argument; a NULL hash (every origin
+  but `lesson_text`) never reads the cache.
+- **The minimum check, and no more.** A sentence is accepted only when the phrase occurs in it,
+  compared on `phrase_key`'s folding (`phrase_not_in_context` otherwise). There is no check
+  against the lesson document, so a learner can still send a made-up sentence; the hash then
+  keys a cache row no real lesson sentence ever looks up.
+- **An edit cannot move a word into the cache.** When `vocab_edit` changes a `lesson_text`
+  word's `phrase_key` to one not in its sentence, the word becomes `typed`.
+- The private clip's storage stays VOC-004's; the private translation is the word's own
+  `translation` column, so it needs nothing new.
+- Policy 1.19 section 5 says a highlighted word's translation is reused "for the same word in the
+  same lesson"; keying by sentence shares less than that, never more, so the policy needs no
+  change.
+
 ## 5. The caps
 
 1. **1,000 words per learner** (`vocab_word_limit()`), the own-note cap today (112:108, 0331

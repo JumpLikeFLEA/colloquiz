@@ -51,6 +51,14 @@ function trimEdges(s: string): string {
   return s;
 }
 
+/**
+ * Steps 2 and 3 of the rule alone, for text that is already whole words: whitespace collapsed,
+ * edges trimmed. VOC-002 (docs/decisions/0332 section 3) reuses it for every Vocabulary write.
+ */
+export function collapseAndTrimPhrase(raw: string): string {
+  return trimEdges(raw.replace(/\s+/gu, " "));
+}
+
 export function selectionPhrase({ text, before = "", after = "" }: { text: string; before?: string; after?: string }): SelectionPhrase {
   let raw = text;
   // A word cannot begin or end with an apostrophe or hyphen, so a borrowed run is cut at them
@@ -58,7 +66,7 @@ export function selectionPhrase({ text, before = "", after = "" }: { text: strin
   if (raw && WORD.test(raw[0])) raw = wordRunAtEnd(before).replace(/^['’ʼ-]+/u, "") + raw;
   if (raw && WORD.test(raw[raw.length - 1])) raw = raw + wordRunAtStart(after).replace(/['’ʼ-]+$/u, "");
 
-  const phrase = trimEdges(raw.replace(/\s+/gu, " "));
+  const phrase = collapseAndTrimPhrase(raw);
   if (!/\p{L}/u.test(phrase)) return { ok: false, reason: "empty" };
   const length = noteLength(phrase);
   if (length > PHRASE_MAX) return { ok: false, reason: "too_long", length };

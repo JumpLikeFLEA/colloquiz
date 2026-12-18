@@ -10,7 +10,7 @@ export const EXPORT_ENDPOINT = "/api/account/export";
  * notice. Present in the file so an export can be identified long after it was
  * downloaded.
  */
-export const EXPORT_FORMAT_VERSION = 19;
+export const EXPORT_FORMAT_VERSION = 20;
 
 /** The sections a reader should expect, for the "what's in it" list in the UI. */
 export const EXPORT_CONTENTS = [
@@ -28,6 +28,7 @@ export const EXPORT_CONTENTS = [
   "Voice recordings — each recording you sent, with a copy of the audio, and the author's published written feedback",
   "Voice transcripts and AI feedback — the text of what you said in each recording and the automatic feedback made from it, including any feedback an author withdrew",
   "Notebook — the phrases you said, their fixes, the AI summaries and your own notes",
+  "Vocabulary — the words you saved, with their translations, your notes, the sentence each came from and its Study box",
   "Written answers — each answer you sent for feedback, whether it went to a course's authors or to a teacher, and the published written feedback",
   "Texts checked with AI — each text you pressed \"Check with AI\" on, as it was checked, with the automatic feedback made from it",
   "Final comments — the author's published closing comment for each course run you joined",
@@ -288,6 +289,41 @@ export type NotebookExport = {
   }[];
 };
 
+/** One word of `my_vocabulary()` (136), as the export reads it. */
+export type VocabularyExportRow = {
+  id: string;
+  phrase: string;
+  translation: string | null;
+  /** 'author' | 'ai' | 'learner'; null exactly when there is no translation. */
+  translation_source: string | null;
+  note: string | null;
+  /** The lesson sentence or the fix's correction it came from. */
+  context: string | null;
+  /** 'lesson_text' | 'typed' | 'fix' | 'import' (0332 section 4.4). */
+  origin: string;
+  course_id: string | null;
+  course_title: string | null;
+  lesson_id: string | null;
+  lesson_title: string | null;
+  box: number;
+  box_changed_at: string | null;
+  audio_key: string | null;
+  fits_rule: boolean;
+  created_at: string;
+};
+
+/**
+ * The words of one `my_vocabulary(p_limit => 1000)` reply, or null for anything else. The cap and
+ * the read's clamp are both 1,000, so a reply with a next page means words would be missing: a
+ * failed section, not a short one (the 0250 rule that a partial export is worse than none).
+ */
+export function vocabularyExportRows(data: unknown): VocabularyExportRow[] | null {
+  if (typeof data !== "object" || data === null) return null;
+  const { words, next } = data as { words?: unknown; next?: unknown };
+  if (!Array.isArray(words) || next !== null) return null;
+  return words as VocabularyExportRow[];
+}
+
 /** The reader's own row of `my_telegram_link` (090), or none. */
 export type TelegramLinkExportRow = {
   chat_id: number | string;
@@ -376,6 +412,8 @@ export type ExportSources = {
   voiceAnalyses: VoiceAnalysisExportRow[];
   /** PROG-012 (112): the reader's notebook. */
   notebook: NotebookExport;
+  /** VOC-002 (136): the reader's words, from `my_vocabulary` (vocabularyExportRows). */
+  vocabulary: VocabularyExportRow[];
 };
 
 /**
@@ -565,6 +603,27 @@ export function buildExportPayload(
         taken_at: s.taken_at,
       })),
     },
+
+    // VOC-002 (docs/decisions/0332; privacy-policy.md section 8): the reader's Vocabulary, every
+    // word with its note. Where a translation came from is the reader's record; the clip's
+    // storage key is not, and is left out.
+    vocabulary: src.vocabulary.map((w) => ({
+      word_id: w.id,
+      phrase: w.phrase,
+      translation: w.translation,
+      translation_source: w.translation_source,
+      note: w.note,
+      sentence: w.context,
+      origin: w.origin,
+      course_id: w.course_id,
+      course_title: w.course_title,
+      lesson_id: w.lesson_id,
+      lesson_title: w.lesson_title,
+      study_box: w.box,
+      study_box_changed_at: w.box_changed_at,
+      in_quiz_rule: w.fits_rule,
+      created_at: w.created_at,
+    })),
 
     // WRITE-005 (docs/decisions/0225 Decisions 10 and 14): every written answer this reader
     // sent, the route it took ("cohort": the course's authors; "teacher": a linked teacher)

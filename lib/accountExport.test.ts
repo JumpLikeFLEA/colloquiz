@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExportPayload, type ConversationExportRow } from "./accountExport";
+import { buildExportPayload, vocabularyExportRows, type ConversationExportRow } from "./accountExport";
 
 const baseSources = {
   accountId: "user-1",
@@ -11,6 +11,7 @@ const baseSources = {
   memberships: [],
   duels: [],
   notebook: { entries: [], summaries: [] },
+  vocabulary: [],
   lessonAttempts: [],
   signupAcquisition: null,
   lessonOpens: [],
@@ -491,8 +492,8 @@ describe("buildExportPayload — final_comments (COH-008)", () => {
     expect(payload.final_comments.map((c) => c.enrolment_id)).toEqual(["enr-1"]);
   });
 
-  it("is format version 18", () => {
-    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(19);
+  it("is format version 20 (VOC-002 added vocabulary)", () => {
+    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(20);
   });
 });
 
@@ -866,6 +867,54 @@ describe("buildExportPayload — notebook (PROG-012)", () => {
       entries: [{ entry_id: id, ...rest }, { entry_id: ownId, ...ownRest }],
       summaries: [summary],
     });
+  });
+});
+
+describe("buildExportPayload — vocabulary (VOC-002)", () => {
+  const word = {
+    id: "w1", phrase: "break the ice", translation: "растопить лёд", translation_source: "ai",
+    note: "my note", context: "We had to break the ice.", origin: "lesson_text",
+    course_id: "c1", course_title: "Course", lesson_id: "l1", lesson_title: "Lesson",
+    box: 2, box_changed_at: "2026-12-18T10:00:00Z", audio_key: "clips/abc.mp3", fits_rule: true,
+    created_at: "2026-12-18T09:00:00Z",
+  };
+
+  it("is an empty list for a reader with none", () => {
+    expect(buildExportPayload(baseSources, []).vocabulary).toEqual([]);
+  });
+
+  it("carries each word with its note, sentence and box, and not the clip's storage key", () => {
+    const longNote = { ...word, id: "w2", phrase: "a long own note over the rule", translation: null, translation_source: null,
+      context: null, origin: "import", box: 0, box_changed_at: null, audio_key: null, fits_rule: false };
+    const { vocabulary } = buildExportPayload({ ...baseSources, vocabulary: [word, longNote] }, []);
+    expect(vocabulary).toEqual([
+      {
+        word_id: "w1", phrase: "break the ice", translation: "растопить лёд", translation_source: "ai", note: "my note",
+        sentence: "We had to break the ice.", origin: "lesson_text", course_id: "c1", course_title: "Course",
+        lesson_id: "l1", lesson_title: "Lesson", study_box: 2, study_box_changed_at: "2026-12-18T10:00:00Z",
+        in_quiz_rule: true, created_at: "2026-12-18T09:00:00Z",
+      },
+      expect.objectContaining({ word_id: "w2", note: "my note", origin: "import", in_quiz_rule: false, sentence: null }),
+    ]);
+    expect(JSON.stringify(vocabulary)).not.toContain("clips/abc.mp3");
+  });
+});
+
+describe("vocabularyExportRows", () => {
+  it("returns the words of a reply with no next page", () => {
+    expect(vocabularyExportRows({ words: [{ id: "w1" }], next: null, total: 1 })).toEqual([{ id: "w1" }]);
+    expect(vocabularyExportRows({ words: [], next: null, total: 0 })).toEqual([]);
+  });
+
+  it("refuses a reply with a next page: words would be missing", () => {
+    expect(vocabularyExportRows({ words: [{ id: "w1" }], next: { created_at: "x", id: "w1" }, total: 2 })).toBeNull();
+  });
+
+  it("refuses anything that is not a reply", () => {
+    expect(vocabularyExportRows(null)).toBeNull();
+    expect(vocabularyExportRows({ next: null })).toBeNull();
+    expect(vocabularyExportRows({ words: "x", next: null })).toBeNull();
+    expect(vocabularyExportRows({ words: [] })).toBeNull();
   });
 });
 

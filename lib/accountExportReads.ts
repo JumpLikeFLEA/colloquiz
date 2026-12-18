@@ -20,7 +20,7 @@ import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, Grou
  * my_notebook() (one JSONB value) cannot be cut and are not paged.
  */
 export async function readAccountExportSections(supabase: SupabaseClient, userId: string) {
-  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes] =
+  const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes, vocabularyRes] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -251,16 +251,21 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
           .order("id", { ascending: true })
           .range(from, to),
       ),
+      // VOC-002 (docs/decisions/0332; privacy-policy.md section 8): the caller's Vocabulary, one
+      // JSON value (136). 1,000 is both the read's clamp and the word cap, so one call is every
+      // word; the route refuses a reply with a next page. Strict like every other section, so
+      // this ships only once 136 is on hosted.
+      supabase.rpc("my_vocabulary", { p_limit: 1000 }),
     ]);
 
   // A partial export is worse than none: the user would have no way to tell a
   // genuinely empty section from a section that failed to load.
-  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes]
+  const failed = [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes, vocabularyRes]
     .find(r => r.error);
   if (failed?.error) return { ok: false as const, message: failed.error.message };
 
   return {
     ok: true as const,
-    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes,
+    profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes, vocabularyRes,
   };
 }

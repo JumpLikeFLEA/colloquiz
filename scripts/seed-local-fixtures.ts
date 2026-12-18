@@ -82,6 +82,10 @@ const USERS = {
   finalScreen: "prog007-learner@example.com",
   // PAY-006 (docs/decisions/0317): the buyer the checkout e2e signs in as.
   buyer: "pay006-buyer@example.com",
+  // VOC-002 (docs/decisions/0332): a learner with Vocabulary across two courses, and one at the
+  // 1,000-word cap.
+  vocabLearner: "voc002-learner@example.com",
+  vocabCap: "voc002-cap@example.com",
   // Staff fixture (PAY-010, docs/decisions/0329): an admin for the admin pages, and a teacher
   // with two linked students for Course access ("Purchased" and "given by an admin").
   admin: "staff-admin@example.com",
@@ -485,6 +489,7 @@ async function main() {
   const finalScreenId = await upsertUser(USERS.finalScreen);
   await seedFinalScreenFixture(finalScreenId);
   await seedNotebookFixture(finalScreenId, editorId);
+  await seedVocabularyFixture(courseId, await upsertUser(USERS.vocabLearner), await upsertUser(USERS.vocabCap));
   await seedOnboardingFixture(editorId);
   await seedCatalogueTopics();
   await seedCoursePhrases();
@@ -989,6 +994,52 @@ async function seedNotebookFixture(learnerId: string, editorId: string): Promise
   );
   if (noteErr) throw new Error(`notebook note upsert failed: ${noteErr.message}`);
   console.log("Notebook fixture:", USERS.finalScreen, "course:", courseId);
+}
+
+// VOC-002 (docs/decisions/0332): Vocabulary on the local stack. The learner has words in two
+// courses (the PROG-014 fixture's open lesson and the PLAY-006 course): one highlighted in a
+// lesson sentence with a translation, one typed with none, one with a long note, and an imported
+// own note over the word rule (marked, never in the Quiz). A second learner sits at the cap, so
+// the chip's "list is full" state can be reached. Rows are written with the service role,
+// skipping ids that exist: the cap trigger fires before a conflict is detected, so a plain
+// re-insert of the 1,000 would be refused (136 section 3).
+const vocabId = (n: number) => `c0020000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+
+async function insertMissingWords(userId: string, rows: ({ id: string } & Record<string, unknown>)[]): Promise<void> {
+  const { data: have, error: readErr } = await supabase.from("vocab_words").select("id").eq("user_id", userId).range(0, 1999);
+  if (readErr) throw new Error(`vocab_words read failed: ${readErr.message}`);
+  const existing = new Set((have ?? []).map((r) => r.id as string));
+  const missing = rows.filter((r) => !existing.has(r.id));
+  if (missing.length === 0) return;
+  const { error } = await supabase.from("vocab_words").insert(missing, { defaultToNull: false });
+  if (error) throw new Error(`vocab_words insert failed: ${error.message}`);
+}
+
+async function seedVocabularyFixture(playCourseId: string, learnerId: string, capId: string): Promise<void> {
+  const open = await publishedVersionId("prog014-fixture", "open-list");
+  const prog = { course_id: open.courseId, course_title: "PROG-014 notebook fixture", lesson_id: open.lessonId, lesson_title: "An open list" };
+  const play = { course_id: playCourseId, course_title: "PLAY-006 smoke course", lesson_id: null, lesson_title: null };
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+  await insertMissingWords(learnerId, [
+    { id: vocabId(1), user_id: learnerId, ...prog, phrase: "on second thought", origin: "lesson_text",
+      context: "On second thought, I will stay at home.", translation: "если подумать", translation_source: "ai",
+      box: 1, box_changed_at: at(30), created_at: at(60) },
+    { id: vocabId(2), user_id: learnerId, ...prog, phrase: "be about to", origin: "typed", created_at: at(50) },
+    { id: vocabId(3), user_id: learnerId, ...play, phrase: "in the long run", origin: "typed",
+      translation: "в долгосрочной перспективе", translation_source: "learner",
+      note: "Says when something pays off later. ".repeat(13).trim(), created_at: at(40) },
+    { id: vocabId(4), user_id: learnerId, ...play, phrase: "Phrases I keep forgetting when I talk about my plans for the weekend",
+      origin: "import", source_entry_id: vocabId(9001), note: "Imported from my notes.", created_at: at(20) },
+  ]);
+  await insertMissingWords(
+    capId,
+    Array.from({ length: 1000 }, (_, i) => ({
+      id: vocabId(10_000 + i), user_id: capId, ...play, phrase: `word ${i + 1}`, origin: "typed", created_at: at(1000 - i),
+    })),
+  );
+  const { count, error } = await supabase.from("vocab_words").select("id", { count: "exact", head: true }).eq("user_id", capId);
+  if (error) throw new Error(`vocab_words count failed: ${error.message}`);
+  console.log("Vocabulary fixture:", USERS.vocabLearner, "4 words;", USERS.vocabCap, `${count} words`);
 }
 
 

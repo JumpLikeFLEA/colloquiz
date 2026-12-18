@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { authUserFrom } from "@/lib/auth";
 import { ACHIEVEMENTS } from "@/lib/achievements";
-import { buildExportPayload, exportFilename, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type PaymentOrderExportRow, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingCheckExportRow, type WritingSubmissionRow } from "@/lib/accountExport";
+import { buildExportPayload, exportFilename, vocabularyExportRows, type AuthorSeatExportRow, type CalendarFeedExportRow, type NotebookExport, type PaymentOrderExportRow, type TelegramLinkExportRow, type VoiceAnalysisExportRow, type VoiceSubmissionRow, type WritingCheckExportRow, type WritingSubmissionRow } from "@/lib/accountExport";
 import { VOICE_BUCKET } from "@/lib/voice/recording";
 import { readAccountExportSections } from "@/lib/accountExportReads";
 
@@ -72,12 +72,17 @@ export async function GET() {
     if (!sections.ok) {
       return NextResponse.json({ error: sections.message }, { status: 500 });
     }
-    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes } = sections;
+    const { profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes, vocabularyRes } = sections;
 
     // my_notebook() always returns both lists; anything else is a failed section, not an empty one.
     const notebook = notebookRes.data as NotebookExport | null;
     if (!Array.isArray(notebook?.entries) || !Array.isArray(notebook.summaries)) {
       return NextResponse.json({ error: "Could not read the notebook." }, { status: 500 });
+    }
+    // my_vocabulary() with every word on one page, or a failed section.
+    const vocabulary = vocabularyExportRows(vocabularyRes.data);
+    if (!vocabulary) {
+      return NextResponse.json({ error: "Could not read the vocabulary." }, { status: 500 });
     }
 
     // A copy of each take's audio (privacy-policy.md section 8), downloaded
@@ -129,6 +134,7 @@ export async function GET() {
         calendarFeed: ((calendarFeedRes.data ?? []) as CalendarFeedExportRow[])[0] ?? null,
         telegramLink: ((telegramLinkRes.data ?? []) as TelegramLinkExportRow[])[0] ?? null,
         notebook,
+        vocabulary,
         voiceAnalyses: (voiceAnalysesRes.data ?? []) as VoiceAnalysisExportRow[],
       },
       ACHIEVEMENTS,
