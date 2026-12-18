@@ -59,6 +59,15 @@ describe("priceRow", () => {
     expect(usd).toBeCloseTo(0.006 + 0.005 + 0.01, 10);
   });
 
+  it("prices a Vocabulary translation on Haiku 5.5 (VOC-003, 0335): 46 input, 696 cache read, 14 output", () => {
+    expect(rateFor("anthropic", "claude-haiku-5-5", "2026-12-19")).toMatchObject({ input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 });
+    const usd = priceRow(
+      row({ feature: "vocab_translation", model: "claude-haiku-5-5", day: "2026-12-19", inputTokens: 46, cacheReadTokens: 696, outputTokens: 14 }),
+    )!;
+    // (46 x 0.1 + 696 x 0.01 + 14 x 0.5) / 1e6 = 0.00001856, the benchmark's warm call.
+    expect(usd).toBeCloseTo(0.00001856, 12);
+  });
+
   it("prices audio by the hour", () => {
     expect(priceRow(row({ provider: "assemblyai", model: "universal-3-5-pro", audioSeconds: 3600 }))).toBeCloseTo(0.21, 10);
     expect(priceRow(row({ provider: "assemblyai", model: "universal-3-5-pro", audioSeconds: 60 }))).toBeCloseTo(0.0035, 10);

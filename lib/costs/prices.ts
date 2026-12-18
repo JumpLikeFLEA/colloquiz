@@ -10,7 +10,10 @@ import type { UsageProvider } from "./usageEvent";
  * here, not a claim about what the provider charged before them. Add an entry when a price
  * changes; never edit an old one, or past months change.
  *
- * Both Claude pipelines cache with the default 5-minute TTL, so a cache write is priced at the
+ * claude-haiku-5-5 (VOC-003, docs/decisions/0335) was read on 2026-12-19 from the same page, the
+ * row "for prompts up to 100,000 tokens"; a Vocabulary translation is under 1,000.
+ *
+ * Every Claude pipeline caches with the default 5-minute TTL, so a cache write is priced at the
  * 5-minute rate. A model missing from this table is unpriced, never $0 (Decision 6).
  */
 
@@ -34,6 +37,9 @@ export const PRICES: Record<UsageProvider, Record<string, Rate[]>> = {
   anthropic: {
     "claude-opus-5-5": [
       { kind: "tokens", effectiveFrom: "2026-10-24", input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 },
+    ],
+    "claude-haiku-5-5": [
+      { kind: "tokens", effectiveFrom: "2026-12-19", input: 0.1, cacheWrite: 0.125, cacheRead: 0.01, output: 0.5 },
     ],
     "claude-sonnet-5-5": [
       { kind: "tokens", effectiveFrom: "2026-10-24", input: 2, cacheWrite: 2.5, cacheRead: 0.1, output: 10 },

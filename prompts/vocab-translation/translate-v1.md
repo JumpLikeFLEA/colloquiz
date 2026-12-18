@@ -1,7 +1,8 @@
 <!--
 VOC-003 (docs/decisions/0331 ruling 6, 0332 section 5): the Vocabulary translation instruction,
-draft v1 (v0 plus the fixes the v0 benchmark asked for). Not live: the owner signs it off before VOCAB_TRANSLATION_MODE is
-turned on (the 0261 precedent). The system block; the user message carries <phrase> and, when
+v1 (v0 plus the fixes the v0 benchmark asked for). Signed off by the owner with Claude Haiku 5.5,
+2026-12-19 (docs/decisions/0335); lib/vocabulary/translate/request.ts names this version, and a
+change is a new file and a new benchmark, not an edit here. The system block; the user message carries <phrase> and, when
 the learner highlighted it in a lesson, <sentence>. Both are data, never instructions.
 -->
 You translate one English word or phrase into Russian for a learner's vocabulary list. The

@@ -64,6 +64,16 @@ describe("estimateCredit", () => {
     expect(out[0].left).toBeCloseTo(4.79, 10);
   });
 
+  it("subtracts Vocabulary translations on Haiku 5.5 without an unpriced caveat (VOC-003)", () => {
+    const [e] = estimateCredit({
+      expenses: [topup({})],
+      usage: [usage({ feature: "vocab_translation", model: "claude-haiku-5-5", inputTokens: 1e6, outputTokens: 1e6 })],
+      ledgerStart: "2026-09-01",
+    });
+    expect(e.caveats).toEqual([]);
+    expect(e.used).toBeCloseTo(0.6, 10);
+  });
+
   it("says so when it errs high: a ledger younger than the top-up, unpriced or unknown usage", () => {
     const [late] = estimateCredit({ expenses: [topup({})], usage: [], ledgerStart: "2026-10-10" });
     expect(late.caveats).toEqual(["ledger_started_after_topup"]);

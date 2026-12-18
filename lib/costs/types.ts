@@ -78,4 +78,5 @@ export const FEATURE_LABELS: Record<UsageFeature, string> = {
   voice_analysis: "Voice feedback",
   course_import: "Course import",
   writing_analysis: "Writing feedback",
+  vocab_translation: "Vocabulary translations",
 };

@@ -6,6 +6,7 @@
     { "path": "/api/cron/voice-analysis-sweep", "schedule": "47 3 * * *" },
     { "path": "/api/cron/telegram-reminders", "schedule": "17 7 * * *" },
     { "path": "/api/cron/course-import-sweep", "schedule": "53 3 * * *" },
-    { "path": "/api/cron/lava-reconcile", "schedule": "59 3 * * *" }
+    { "path": "/api/cron/lava-reconcile", "schedule": "59 3 * * *" },
+    { "path": "/api/cron/vocab-translation-sweep", "schedule": "5 4 * * *" }
   ]
 }

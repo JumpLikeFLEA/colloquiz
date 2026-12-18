@@ -1,8 +1,8 @@
 # 0335 — Vocabulary translation: the benchmark, and the model to pick
 
-2026-12-19, VOC-003 (#424). The owner approved the benchmark spend the same day. **Open: the
-owner picks the model and signs off on the instruction** (the 0261 precedent). Nothing below is
-live; `VOCAB_TRANSLATION_MODE` does not exist yet.
+2026-12-19, VOC-003 (#424). The owner approved the benchmark spend the same day, then picked the
+model and signed off on the instruction (the 0261 precedent): **"Haiku with v1 and the Cyrillic
+check"** (owner, 2026-12-19). See "Decision" and "Built" at the end.
 
 ## Context
 
@@ -113,6 +113,50 @@ ended `end_turn`. No refusals, no cut-offs, no fallback.
   first (0332 §5.3), and its worst case is the worst one seen in this benchmark.
 - **C. Haiku, and a second v1 run before deciding** ($0.002), to see whether its 7 ambiguous
   answers are stable or noise. Cheap, but it does not change the shape of A.
+
+## Decision (owner, 2026-12-19)
+
+Option A: Claude Haiku 5.5 (`VOCAB_TRANSLATION_MODEL`, default `claude-haiku-5-5`), instruction
+`prompts/vocab-translation/translate-v1.md`. A phrase containing any Cyrillic letter is never
+sent. A second v1 run (option C) was not asked for and was not run.
+
+## Built (VOC-003, migration 138)
+
+These choices were made while building and are not in 0332:
+
+1. **The call:** effort `low`, thinking `disabled`, no server-side fallback (Haiku has none), an
+   output cap of 256 tokens, the instruction as a cached system block. These are the
+   benchmark's settings, given to the shared `lib/claude/structuredCall.ts` as an optional
+   `tuning`. Voice and writing still get the old defaults.
+2. **`vocab_claim(p_word, p_kind)`** answers `not_found`, `not_needed`, `in_flight` (a claim of
+   the same word and kind under 2 minutes old) or `daily_cap` with `retry_at`. When it claims,
+   it returns what the call needs (`phrase`, `phrase_key`, `context`, `origin`), so the server
+   reads nothing else. It takes `speech` already, so VOC-004 has no claim function to write.
+3. **`vocab_fill_translation(p_word, p_claim, p_phrase_key, p_translation, p_model)`.** 0332
+   drafted `(p_word, p_translation, p_model)`; this one adds two parameters:
+   - The claim id, so a failed call releases exactly its own claim.
+   - The phrase key the call was made for, so an answer for a phrase the learner edited
+     meanwhile is dropped.
+   - `p_model` NULL means the call never answered: the claim is released and an attempt is
+     counted.
+   - `p_translation` NULL with a model means the model answered nothing usable: the call was
+     paid for, so the claim stands and the word is not retried.
+4. **`vocab_words.translation_attempts` (0 to 3).** The sweep stops after 3 failed calls, so a
+   phrase that always fails does not cost a call every night. A changed phrase key resets it (a
+   trigger); a capital letter does not. Revisit if words are seen stuck at 3 that a retry would
+   fix.
+5. **`vocab_ai_claims.word_id`**, `ON DELETE SET NULL`, makes 0332's "release that word's claim"
+   possible. A claim already carried `user_id` (136); this adds no personal data.
+6. **The sweep** runs nightly at 04:05 UTC. It takes at most 200 words a run, oldest first,
+   within 240 s, one call at a time. It skips words under 10 minutes old (the request path's
+   turn) and imported own notes (0332 §4.2). It skips Cyrillic in SQL as well as in code. It
+   purges claims older than 48 hours even while the switch is off.
+7. **An answer is cleaned before it is stored:** whitespace collapsed and a trailing full stop
+   dropped. An empty answer, one over 100 characters, or one spread over several lines counts
+   as "no usable answer".
+8. **The request path** is `translateVocabWord(wordId)` in `lib/vocabulary/translate/server.ts`.
+   VOC-005's Save chip calls it after `vocab_add` answers `needs_translation`. Until then only
+   the sweep translates.
 
 ## Revisit when
 

@@ -157,7 +157,7 @@ and checks the rule, nothing more.
 | `vocab_set_box(p_word uuid, p_box smallint) RETURNS jsonb` | authenticated | `box` 0–5, sets `box_changed_at = now()` only when the value changes; `not_found`, `bad_box` |
 | `my_vocabulary(p_course uuid[] DEFAULT NULL, p_quiz boolean DEFAULT false, p_before_created timestamptz DEFAULT NULL, p_before_id uuid DEFAULT NULL, p_limit int DEFAULT 50) RETURNS jsonb` | authenticated, SECURITY INVOKER | below |
 | `vocab_claim(p_word uuid, p_kind text) RETURNS jsonb` | service_role | the cap (section 5): claims for the word's learner, or `{ ok: false, error: 'daily_cap', retry_at }` |
-| `vocab_fill_translation(p_word uuid, p_translation text, p_model text) RETURNS jsonb` | service_role | VOC-003 |
+| `vocab_fill_translation(p_word uuid, p_translation text, p_model text) RETURNS jsonb` | service_role | VOC-003; built with two more parameters, the claim and the phrase key (0335 "Built" 3) |
 | `vocab_fill_audio(p_phrase_key text, p_voice text, p_path text, p_bytes int) RETURNS jsonb` | service_role | VOC-004 |
 | `_vocab_import_own_notes() RETURNS jsonb` | service_role | section 4 |
 | `vocab_enforce_word_cap()` trigger | none | BEFORE INSERT on `vocab_words`, the 112 shape: advisory lock per user, `PT429` DETAIL `word_cap` at `vocab_word_limit()` |

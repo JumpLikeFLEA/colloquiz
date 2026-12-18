@@ -12,12 +12,27 @@ import { AnalysisStepError, isTransientStatus } from "../voice/analysis/errors";
  * effort `high`, and the server-side refusal fallback. Every failure is an AnalysisStepError,
  * and one the model ran carries `spent`, so the usage ledger still records it.
  *
+ * `tuning` (VOC-003, docs/decisions/0335) lets a small call run cheaper: effort `low`, thinking
+ * off, no server-side fallback (Claude Haiku 5.5 has none) and a smaller output cap. Left out,
+ * every call is exactly what it was.
+ *
  * The client is built on the first call, not on import: a route that imports this must still
  * load when ANTHROPIC_API_KEY is absent.
  */
 
+export type CallTuning = {
+  effort: "low" | "high";
+  /** `thinking: { type: "disabled" }`, which Haiku 5.5 accepts at effort high or below. */
+  thinkingOff: boolean;
+  /** The server-side refusal fallback; off for a model that has none. */
+  fallback: boolean;
+  maxTokens: number;
+};
+
+const DEFAULT_TUNING: CallTuning = { effort: "high", thinkingOff: false, fallback: true, maxTokens: 8000 };
+
 export type StructuredUsage = TokenUsage & {
-  effort: "high";
+  effort: CallTuning["effort"];
   stopReason: string | null;
   /** The server-side fallback model answered instead of the one asked for. */
   fallbackRan: boolean;
@@ -30,10 +45,11 @@ export type StructuredCaller = <S extends z.ZodType>(input: {
   schema: S;
   system: string;
   user: string;
+  tuning?: CallTuning;
 }) => Promise<StructuredResult<z.infer<S>>>;
 
-// A cut-off answer is cut off; 0182 measured at most 2,501 output tokens (600 s take).
-const MAX_TOKENS = 8000;
+// The default output cap: a cut-off answer is cut off; 0182 measured at most 2,501 output
+// tokens (600 s take).
 
 export function createStructuredCaller(options: { apiKey?: string; fetchFn?: typeof fetch }): StructuredCaller {
   let client: Anthropic | null = null;
@@ -42,20 +58,22 @@ export function createStructuredCaller(options: { apiKey?: string; fetchFn?: typ
     return client;
   };
 
-  return async ({ model, schema, system, user }) => {
+  return async ({ model, schema, system, user, tuning = DEFAULT_TUNING }) => {
     let res;
     try {
       res = await getClient().beta.messages.parse({
         model,
-        max_tokens: MAX_TOKENS,
+        max_tokens: tuning.maxTokens,
         // The "default" form is newer than this SDK's types (0.104.1 types the array form
         // only); the API accepted it on all 32 bench calls (0182 Decision 11). Drop the
         // cast when the SDK catches up.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default" as unknown as undefined,
+        ...(tuning.fallback
+          ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as unknown as undefined }
+          : {}),
+        ...(tuning.thinkingOff ? { thinking: { type: "disabled" as const } } : {}),
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: user }],
-        output_config: { effort: "high", format: betaZodOutputFormat(schema) },
+        output_config: { effort: tuning.effort, format: betaZodOutputFormat(schema) },
       });
     } catch (e) {
       // `parse` throws, rather than returning, when the text it was handed is not the
@@ -106,7 +124,7 @@ export function createStructuredCaller(options: { apiKey?: string; fetchFn?: typ
       model: res.model,
       usage: {
         ...tokens,
-        effort: "high",
+        effort: tuning.effort,
         stopReason: res.stop_reason,
         fallbackRan: (u as { iterations?: { type: string }[] }).iterations?.some((i) => i.type === "fallback_message") ?? false,
       },

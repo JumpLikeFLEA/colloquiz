@@ -101,6 +101,8 @@ const nextConfig: NextConfig = {
     "/api/writing/checks": ["./prompts/writing-analysis/**/*"],
     "/api/studio/imports": ["./prompts/course-import/**/*"],
     "/api/studio/imports/**": ["./prompts/course-import/**/*"],
+    // VOC-003: the Vocabulary translation instruction (lib/vocabulary/translate/server.ts).
+    "/api/cron/vocab-translation-sweep": ["./prompts/vocab-translation/**/*"],
     // OPS-033: the sponsor report embeds PT Sans (Cyrillic) read from disk at request time.
     "/api/studio/costs/report": ["./assets/fonts/**/*"],
   },
