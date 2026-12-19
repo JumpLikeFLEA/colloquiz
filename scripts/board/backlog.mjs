@@ -7867,7 +7867,7 @@ export const CARDS = [
     milestone: 'M4',
     epic: 'VOC',
     type: 'task',
-    rank: 4580,
+    rank: 4655,
     dependsOn: ['VOC-002', 'OPS-063'],
     goal:
       'Input 7: the original phrase, never the translation, is spoken by a young female General American voice (Google Cloud Text-to-Speech, 0331). Audio is generated when a learner first adds a phrase, stored once in Supabase Storage and shared by every learner with that phrase. ▶ plays it with a plain audio element.',
@@ -7880,7 +7880,7 @@ export const CARDS = [
       'A failed generation leaves the word without ▶, and a retry sweep fills it in. Playback works on iOS Safari and Android Chrome (owner, on real phones; cells not run read "not tested").',
       '`npm run check && npm test` exit 0.',
     ],
-    notes: 'A new provider and a secret: stop and ask at the plan.',
+    notes: 'A new provider and a secret: stop and ask at the plan. Deferred by the owner on 2026-12-19 until the speech provider is settled (Azure AI Speech is now the lead option beside Google): ranked after the Quiz cards and no longer a dependency of VOC-005 or VOC-006, which ship with no ▶ until this card lands. The plan posted on this issue is re-done for the chosen provider at pickup.',
   },
   {
     key: 'VOC-005',
@@ -7889,7 +7889,7 @@ export const CARDS = [
     epic: 'VOC',
     type: 'task',
     rank: 4600,
-    dependsOn: ['VOC-003', 'VOC-004', 'VIS-009'],
+    dependsOn: ['VOC-003', 'VIS-009'],
     goal:
       'Inputs 1 and 3: the Save chip (PROG-024, 0255/0256) and the strip button\'s typed form (PROG-022, 0248) save to Vocabulary, with the sentence the phrase sits in. Over the limit, the chip says "Pick up to 5 words" and saves nothing. After saving, the chip shows the translation and ▶ when they are ready, plus Undo; "Add a note" edits the word\'s note.',
     acceptance: [
@@ -7908,7 +7908,7 @@ export const CARDS = [
     epic: 'VOC',
     type: 'task',
     rank: 4610,
-    dependsOn: ['VOC-002', 'VOC-003', 'VOC-004', 'VOC-012', 'VIS-009'],
+    dependsOn: ['VOC-002', 'VOC-003', 'VOC-012', 'VIS-009'],
     goal:
       'Inputs 2, 3 and 4: /my/notebook has two parts. Vocabulary lists the learner\'s words (phrase, translation, ▶, example sentence, note, course chips) with edit and delete. Fixes is as today, plus a "+" that adds the Better line when it fits the limit, and highlighting inside a longer Better line.',
     acceptance: [
