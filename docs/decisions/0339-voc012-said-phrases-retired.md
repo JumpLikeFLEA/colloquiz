@@ -51,3 +51,23 @@ its kind. The account export reads `my_notebook()` (112), which returns the call
 their kind. Neither depends on a said row existing. 112's verify covers erasure ("erasure, before /
 after"), 136's covers the latest `delete_my_account`, and `lib/accountExport.test.ts` covers the
 export shape. All were re-run after 141.
+
+## Hosted (2026-12-20, through the gate)
+
+- Before: latest applied 140, 141 not recorded; 22 said rows, 10 fix and 10 own (the 22 match 0331's
+  Phase 1 count); the old `_notebook_copy` (123/115 body) and the old `linked_student_notebook`
+  (`IN ('said', 'fix')`); all 7 required helpers and `notebook_entries.explanation` present.
+- Backup (the owner's condition): 22 rows, 22 distinct ids, saved outside the repo in the session
+  scratchpad and not committed. The owner deletes it after a week.
+- Applied with `db query --linked -f`, recorded with `migration repair --status applied 141`.
+  `db query` does not print RAISE NOTICE, so 141's own count line was not visible there. The
+  count is established instead by the probes, before 22 and after 0, and by the DO block, which
+  raises if deleted ≠ before. The apply exited 0, so the deleted count was 22, matching the backup.
+- After: 0 said rows, 10 fix and 10 own (20 entries). `_notebook_copy` is 141's body (2 INSERTs,
+  no `'said'`; 115's taskFit and 123's explanation kept). `linked_student_notebook` reads
+  `e.kind = 'fix'`. Grants unchanged.
+- Verify 141 on hosted: the unmodified script exits 0. The raising copy (the 140 precedent)
+  prints `VOC-012 PASS: 141 full protocol (13 asserted cells)`. Afterwards 0 v141 users, 0
+  courses, 0 said rows and 20 entries: nothing seeded remains.
+- Order: SQL before the push. This change narrows what is kept, so until the push the published
+  policy and statement overstate what a teacher sees, never understate it.
