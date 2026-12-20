@@ -21,8 +21,39 @@ export const SELECTION_CHIP_ATTR = "data-selection-chip";
 export const ASIDE_ATTR = "data-lesson-aside";
 
 const EXCLUDED = `input, textarea, select, [contenteditable]:not([contenteditable="false"]), [aria-roledescription], [role="dialog"], [${SELECTION_CHIP_ATTR}], [${ASIDE_ATTR}]`;
-/** What the phrase rule needs (lib/notebook/selectionPhrase). */
-export type LessonSelection = { text: string; before: string; after: string };
+/**
+ * What the phrase rule needs (lib/notebook/selectionPhrase), and VOC-005's `sentence`: the
+ * selection's sentence in the nearest block, cut by lib/vocabulary/sentence (docs/decisions/0338),
+ * or null. The cut (`lessonSentence`) is passed in, so the chip can load it with the word rule on
+ * the first selection rather than on the lesson's first load (the card's budget).
+ */
+export type LessonSelection = { text: string; before: string; after: string; sentence: string | null };
+/** lib/vocabulary/sentence `lessonSentence`'s shape. */
+export type SentenceCut = (text: string, start: number, end: number) => string | null;
+
+/** The block a sentence is cut from: the nearest of these, else the start's own element. */
+const BLOCK = "p, li, td, th, dd, dt, blockquote, figcaption, h1, h2, h3, h4, h5, h6";
+
+/**
+ * The block's whole text (its textContent, so bold and links inside are plain text) and the
+ * selection's offsets in it, measured by a Range from the block's start. An end outside the block
+ * (a selection running into the next one) is clamped to the block's end.
+ */
+function sentenceOf(range: Range, startEl: Element, scope: Element, cut: SentenceCut): string | null {
+  const found = startEl.closest(BLOCK);
+  const block = found && scope.contains(found) ? found : startEl;
+  const text = block.textContent ?? "";
+  const pre = document.createRange();
+  pre.setStart(block, 0);
+  pre.setEnd(range.startContainer, range.startOffset);
+  const start = pre.toString().length;
+  let end = text.length;
+  if (block.contains(range.endContainer)) {
+    pre.setEnd(range.endContainer, range.endOffset);
+    end = pre.toString().length;
+  }
+  return cut(text, start, end);
+}
 
 function elementOf(node: Node): Element | null {
   return node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
@@ -42,7 +73,7 @@ function endCounts(node: Node, scope: Element, strip: Element | null): boolean {
 }
 
 /** The counting selection, or null. */
-export function readLessonSelection(scope: Element, strip: Element | null): LessonSelection | null {
+export function readLessonSelection(scope: Element, strip: Element | null, cut: SentenceCut): LessonSelection | null {
   const selection = document.getSelection();
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
   if (fieldIsFocused()) return null;
@@ -53,5 +84,6 @@ export function readLessonSelection(scope: Element, strip: Element | null): Less
   const end = range.endContainer;
   const before = start.nodeType === Node.TEXT_NODE ? (start.textContent ?? "").slice(0, range.startOffset) : "";
   const after = end.nodeType === Node.TEXT_NODE ? (end.textContent ?? "").slice(range.endOffset) : "";
-  return { text: selection.toString(), before, after };
+  const startEl = elementOf(start);
+  return { text: selection.toString(), before, after, sentence: startEl ? sentenceOf(range, startEl, scope, cut) : null };
 }

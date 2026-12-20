@@ -179,6 +179,21 @@ const ROUTES: RouteBudget[] = [
   // Raised 268 -> 269 by the owner (2026-12-11, docs/decisions/0312): audio clips count toward done
   // (PLAY-027), measured 273,900 -> 274,683 B.
   { path: "/courses/future-imperfect/true-or-false", budgetKB: 269, guardForbiddenSignatures: true, seeded: true },
+  // VOC-005 (docs/decisions/0338): the same lesson signed in, where the notebook strip button and
+  // the Save chip load (0246: signed-in only). First measured before VOC-005's change: 344.7 KB
+  // (352,951 B, local stack); the limit is that figure, so the card could not grow it.
+  // Re-derive from a real `npm run budget:local` run before raising it.
+  // No signature guard: signed in, the player loads the browser Supabase client, and the same
+  // before-run already found "@supabase/ssr" in one of its chunks. The handoff's rule is about the
+  // signed-out path, which the entry above still guards (with Recharts and KaTeX). A guard with an
+  // allow-list for this entry was not built here (proposed as its own card, 0338).
+  {
+    path: "/courses/future-imperfect/true-or-false",
+    budgetKB: 345,
+    guardForbiddenSignatures: false,
+    seeded: true,
+    signInAs: "prog002-learner@example.com",
+  },
   // PLAY-012 (docs/decisions/0057): a SEPARATE regression budget for a
   // drag-heavy lesson — `future-imperfect`'s `applied-practice` (matching +
   // ordering + selection, 25 blocks; also seeded by

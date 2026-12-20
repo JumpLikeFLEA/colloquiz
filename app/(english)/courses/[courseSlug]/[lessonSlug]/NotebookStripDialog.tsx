@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { notebookHref } from "@/lib/notebook/href";
-import { NoteForm } from "../../../my/notebook/NoteForm";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_LINK_CLASS, PAPER_LINK_INLINE_CLASS } from "../../../surfaceClasses";
-import { addLessonNote, editLessonNote } from "./lessonNoteAction";
 import { lessonNoteCopy as t } from "./lessonNoteCopy";
-import type { LessonNoteTarget, NotebookDialogMode } from "./NotebookStripButton";
+import type { LessonNoteTarget } from "./NotebookStripButton";
+import { WordForm } from "./WordForm";
 
 /**
  * PROG-022 (docs/decisions/0248) — the "Add a phrase" dialog: Phrase, Note, where the note will be
@@ -25,24 +24,21 @@ import type { LessonNoteTarget, NotebookDialogMode } from "./NotebookStripButton
  * `role="status"` line that takes focus, a link to the notebook on this course, "Add another" and
  * Close. Nothing is added to the strip.
  *
- * PROG-023 (docs/decisions/0254): an edit mode for the phrase the Save chip (PROG-024, 0256) just saved ("Add a
- * note"): the same NoteForm with the row's id and phrase and `editLessonNote`, its own title and
- * success line, and no "Add another".
+ * VOC-005 (docs/decisions/0338): the form is WordForm, saving to Vocabulary under the word rule;
+ * PROG-023's edit mode is gone (the Save chip edits the note in place).
  */
 export function NotebookStripDialog({
   open,
   onOpenChange,
-  mode,
   target,
   returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  mode: NotebookDialogMode;
   target: LessonNoteTarget;
   returnFocus: () => void;
 }) {
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState<"added" | "existing" | null>(null);
   // Remounts the form for "Add another", so it starts empty.
   const [formKey, setFormKey] = useState(0);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -52,7 +48,7 @@ export function NotebookStripDialog({
   }, [added]);
 
   const signIn = `/login?next=${encodeURIComponent(target.lessonPath)}`;
-  const edit = mode.kind === "edit" ? mode : null;
+  const onDone = useCallback((existing: boolean) => setAdded(existing ? "existing" : "added"), []);
 
   return (
     <Dialog
@@ -60,7 +56,7 @@ export function NotebookStripDialog({
       onOpenChange={(next) => {
         onOpenChange(next);
         // The next open starts on an empty form.
-        if (!next) setAdded(false);
+        if (!next) setAdded(null);
       }}
     >
       <DialogContent
@@ -71,8 +67,8 @@ export function NotebookStripDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{edit ? t.edit.title : t.title}</DialogTitle>
-          <DialogDescription>{edit ? t.edit.lead : t.lead}</DialogDescription>
+          <DialogTitle>{t.title}</DialogTitle>
+          <DialogDescription>{t.lead}</DialogDescription>
         </DialogHeader>
         <p className="break-words text-sm text-muted-foreground" data-notebook="from">
           {t.from} {target.courseTitle} · {target.lessonTitle}
@@ -86,40 +82,34 @@ export function NotebookStripDialog({
               className="flex items-center gap-2 rounded-lg text-base font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <CheckCircle2 className="size-5 flex-none text-success" aria-hidden="true" />
-              {edit ? t.edit.done : t.added}
+              {added === "existing" ? t.alreadySaved : t.added}
             </div>
             <Link href={notebookHref("phrases", target.courseId)} className={PAPER_LINK_CLASS}>
               {t.openNotebook}
             </Link>
             <div className="flex flex-wrap gap-3">
-              {!edit && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFormKey((k) => k + 1);
-                    setAdded(false);
-                  }}
-                  className={OFFSET_CTA_CLASS}
-                >
-                  {t.addAnother}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setFormKey((k) => k + 1);
+                  setAdded(null);
+                }}
+                className={OFFSET_CTA_CLASS}
+              >
+                {t.addAnother}
+              </button>
               <button type="button" onClick={() => onOpenChange(false)} className={OUTLINE_CTA_CLASS}>
                 {t.close}
               </button>
             </div>
           </div>
         ) : (
-          <NoteForm
-            key={edit ? `edit-${edit.id}` : formKey}
-            strings={edit ? { ...t.form, save: t.edit.save } : t.form}
-            action={edit ? editLessonNote : addLessonNote}
-            id={edit?.id}
-            initial={edit ? { phrase: edit.phrase, note: null } : undefined}
-            hidden={edit ? undefined : { lessonId: target.lessonId }}
-            onDone={() => setAdded(true)}
-            onCancel={edit ? () => onOpenChange(false) : undefined}
-            autoFocus={edit ? false : formKey > 0}
+          <WordForm
+            key={formKey}
+            strings={t.form}
+            lessonId={target.lessonId}
+            onDone={onDone}
+            autoFocus={formKey > 0}
             errorExtra={{
               unauthenticated: (
                 <>

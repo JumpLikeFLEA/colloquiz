@@ -4,6 +4,7 @@ import { PLAYGROUND_EXAMPLES } from "@/lib/items/__fixtures__/playgroundExamples
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { LessonPageClient } from "./LessonPageClient";
 import { SignedInLessonPageClient } from "./SignedInLessonPageClient";
+import { lessonSentence } from "@/lib/vocabulary/sentence";
 import { readLessonSelection, LESSON_SCOPE_ATTR } from "./lessonSelection";
 
 /**
@@ -417,9 +418,33 @@ describe("selection in the sidebar", () => {
     document.body.innerHTML = `<div ${LESSON_SCOPE_ATTR}><p id="text">A phrase to save</p><nav data-lesson-aside><a id="row">Warm up chapter</a></nav></div>`;
     const scope = document.querySelector(`[${LESSON_SCOPE_ATTR}]`)!;
     selectText(document.getElementById("text")!);
-    expect(readLessonSelection(scope, null)?.text).toBe("A phrase to save");
+    expect(readLessonSelection(scope, null, lessonSentence)?.text).toBe("A phrase to save");
     selectText(document.getElementById("row")!);
-    expect(readLessonSelection(scope, null)).toBeNull();
+    expect(readLessonSelection(scope, null, lessonSentence)).toBeNull();
+    window.getSelection()!.removeAllRanges();
+    document.body.innerHTML = "";
+  });
+  it("VOC-005: gives the sentence the selection sits in, from the block's text, across bold", () => {
+    document.body.innerHTML = `<div ${LESSON_SCOPE_ATTR}><p id="p">First one. I finally <b id="b">got rid</b> of my sofa. Last.</p></div>`;
+    const scope = document.querySelector(`[${LESSON_SCOPE_ATTR}]`)!;
+    // "rid" inside the bold run, as a selection would hold it.
+    const bold = document.getElementById("b")!.firstChild!;
+    const range = document.createRange();
+    range.setStart(bold, 4);
+    range.setEnd(bold, 7);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(range);
+    const sel = readLessonSelection(scope, null, lessonSentence);
+    expect(sel).toMatchObject({ text: "rid", before: "got ", sentence: "I finally got rid of my sofa." });
+    // A selection running from the block into the next one is cut at the start block's end.
+    document.body.innerHTML = `<div ${LESSON_SCOPE_ATTR}><p id="a">Get rid of it.</p><p id="c">Next block.</p></div>`;
+    const scope2 = document.querySelector(`[${LESSON_SCOPE_ATTR}]`)!;
+    const r2 = document.createRange();
+    r2.setStart(document.getElementById("a")!.firstChild!, 4);
+    r2.setEnd(document.getElementById("c")!.firstChild!, 4);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(r2);
+    expect(readLessonSelection(scope2, null, lessonSentence)?.sentence).toBe("Get rid of it.");
     window.getSelection()!.removeAllRanges();
     document.body.innerHTML = "";
   });

@@ -2,17 +2,18 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { BookmarkPlus, CheckCircle2, X } from "lucide-react";
+import { BookmarkPlus, X } from "lucide-react";
 import { placeChip, type ChipAnchor } from "@/lib/notebook/chipPlacement";
 import { notebookHref } from "@/lib/notebook/href";
-import type { NoteError } from "@/lib/notebook/noteForm";
 import { phraseKey } from "@/lib/notebook/phraseKey";
-import { selectionPhrase } from "@/lib/notebook/selectionPhrase";
+import type { SavedWord, WordError } from "@/lib/vocabulary/wordForm";
 import { PAPER_LINK_INLINE_CLASS } from "../../../surfaceClasses";
 import { LESSON_SCOPE_ATTR, readLessonSelection, SELECTION_CHIP_ATTR } from "./lessonSelection";
 import type { LessonNoteTarget } from "./NotebookStripButton";
-import { saveSelectedPhrase, undoSelectedPhrase } from "./selectionSaveAction";
+import { CHIP_BUTTON } from "./chipClasses";
+import { saveSelectedPhrase, translateSavedWord, undoSelectedPhrase } from "./selectionSaveAction";
 import { selectionSaveCopy as t } from "./selectionSaveCopy";
 
 /**
@@ -34,28 +35,60 @@ import { selectionSaveCopy as t } from "./selectionSaveCopy";
  * phrase) shows as saved when selected again, until it is undone, so a second tap never adds a
  * second row.
  *
- * The notebook dialog has one owner, NotebookStripButton (0254 Decision 4): "Add a note" asks it to
- * open in edit mode, and this chip's 8 s timer does not run while it is open.
+ * The notebook dialog has one owner, NotebookStripButton (0254 Decision 4); this chip's 8 s timer
+ * does not run while it is open.
+ *
+ * VOC-005 (docs/decisions/0338): the chip saves to Vocabulary (`vocab_add`, migration 136) with the
+ * sentence the phrase sits in. Over the word rule (5 words, 40 characters) it says "Pick up to 5
+ * words" and saves nothing. Once saved it shows SavedWordPanel: the translation when the lookup
+ * answers (a second call, translateSavedWord, made only when the save came back without one), a
+ * field to type one meanwhile, the note in place, Undo (vocab_delete) and a link to Vocabulary.
+ * At the 1,000-word cap it says the list is full.
  */
+type Saved = { word: SavedWord; existing: boolean };
+
+/**
+ * The saved panel is its own chunk (VOC-005, 0338: the signed-in lesson's first load stays under
+ * the figure measured before the card). `loadPanel` starts the fetch as soon as a selection is
+ * saveable, so it has normally arrived before the save's round trip answers.
+ */
+const loadPanel = () => import("./SavedWordPanel").then((m) => m.SavedWordPanel);
+
+/**
+ * The selection rules (the word rule beside selectionPhrase, and the sentence cut), loaded on the
+ * first selectionchange, not with the page (0338, the same budget). Until they arrive a selection
+ * reads as nothing; the arrival reads the selection again.
+ */
+type Rules = {
+  selectionWord: typeof import("@/lib/vocabulary/selectionWord").selectionWord;
+  lessonSentence: typeof import("@/lib/vocabulary/sentence").lessonSentence;
+};
+let rules: Rules | null = null;
+let rulesLoading: Promise<Rules> | null = null;
+function loadRules(): Promise<Rules> {
+  rulesLoading ??= Promise.all([import("@/lib/vocabulary/selectionWord"), import("@/lib/vocabulary/sentence")]).then(
+    ([w, s]) => (rules = { selectionWord: w.selectionWord, lessonSentence: s.lessonSentence }),
+  );
+  return rulesLoading;
+}
+const SavedWordPanel = dynamic(loadPanel, { ssr: false });
 type State =
   | { s: "hidden" }
-  | { s: "ready"; phrase: string }
-  | { s: "too_long"; length: number }
+  | { s: "ready"; phrase: string; sentence: string | null }
+  | { s: "over_limit" }
   | { s: "saving"; phrase: string }
-  | { s: "saved"; phrase: string; id: string }
-  | { s: "undoing"; phrase: string; id: string }
+  | ({ s: "saved" } & Saved)
+  | ({ s: "undoing" } & Saved)
   | { s: "removed" }
-  | { s: "refused"; error: NoteError; undo?: { phrase: string; id: string } };
+  | { s: "full" }
+  | { s: "refused"; error: WordError; undo?: Saved };
 
 /** States that stay on a collapsed or non-counting selection, until close, a new selection or 8 s. */
-const STICKY = new Set<State["s"]>(["saving", "saved", "undoing", "removed", "refused"]);
+const STICKY = new Set<State["s"]>(["saving", "saved", "undoing", "removed", "full", "refused"]);
 /** States the 8 s timer may close (not while a write is on its way). */
-const TIMED = new Set<State["s"]>(["saved", "removed", "refused"]);
+const TIMED = new Set<State["s"]>(["saved", "removed", "full", "refused"]);
 const IDLE_MS = 8000;
 const HIDDEN: State = { s: "hidden" };
-
-const CHIP_BUTTON =
-  "inline-flex min-h-11 flex-none cursor-pointer items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-default disabled:opacity-60";
 /** The chip's frame in every state but ready and saving, where the violet button stands alone. */
 const PANEL = "min-w-0 rounded-xl border-2 border-ink bg-card p-1 shadow-offset";
 
@@ -63,23 +96,19 @@ export function SelectionSaveChip({
   target,
   stripRef,
   dialogOpen,
-  onAddNote,
-  addNoteRef,
 }: {
   target: LessonNoteTarget;
   /** The strip button: the lesson scope and the strip are found from it. */
   stripRef: RefObject<HTMLElement | null>;
   /** The strip's notebook dialog is open: the idle timer waits. */
   dialogOpen: boolean;
-  onAddNote: (id: string, phrase: string) => void;
-  /** Where focus returns when the edit dialog closes. */
-  addNoteRef: RefObject<HTMLButtonElement | null>;
 }) {
   const [state, setState] = useState<State>({ s: "hidden" });
   const [anchor, setAnchor] = useState<ChipAnchor | null>(null);
   const [resizeTick, setResizeTick] = useState(0);
   const chipRef = useRef<HTMLDivElement>(null);
-  const saved = useRef(new Map<string, string>());
+  const saved = useRef(new Map<string, Saved>());
+  const [editing, setEditing] = useState(false);
   const pressing = useRef(false);
   const pointerInside = useRef(false);
   const focusInside = useRef(false);
@@ -106,22 +135,32 @@ export function SelectionSaveChip({
       setAnchor((cur) => (cur && cur.top === next.top && cur.bottom === next.bottom && cur.endX === next.endX ? cur : next));
     };
 
+    let alive = true;
     const read = () => {
       frame = 0;
-      const sel = readLessonSelection(scope, strip);
+      if (!rules) {
+        void loadRules().then(() => alive && onChange());
+        return;
+      }
+      const { selectionWord, lessonSentence } = rules;
+      const sel = readLessonSelection(scope, strip, lessonSentence);
       // A tap on the chip's own button can collapse the selection before its click lands.
       if (!sel && pressing.current) return;
-      const result = sel ? selectionPhrase(sel) : null;
+      const result = sel ? selectionWord(sel) : null;
       const counts = result !== null && (result.ok || result.reason !== "empty");
       setState((current) => {
         if (!result || (!result.ok && result.reason === "empty")) return STICKY.has(current.s) ? current : HIDDEN;
         // A write on its way is not interrupted by a new selection.
         if (current.s === "saving" || current.s === "undoing") return current;
-        if (!result.ok) return current.s === "too_long" && current.length === result.length ? current : { s: "too_long", length: result.length };
-        const id = saved.current.get(phraseKey(result.phrase));
-        if (id) return current.s === "saved" && current.id === id ? current : { s: "saved", phrase: result.phrase, id };
-        return current.s === "ready" && current.phrase === result.phrase ? current : { s: "ready", phrase: result.phrase };
+        if (!result.ok) return current.s === "over_limit" ? current : { s: "over_limit" };
+        const known = saved.current.get(phraseKey(result.phrase));
+        if (known) return current.s === "saved" && current.word.id === known.word.id ? current : { s: "saved", ...known };
+        const sentence = sel?.sentence ?? null;
+        return current.s === "ready" && current.phrase === result.phrase && current.sentence === sentence
+          ? current
+          : { s: "ready", phrase: result.phrase, sentence };
       });
+      if (result?.ok) void loadPanel();
       if (counts) readAnchor();
     };
 
@@ -129,12 +168,13 @@ export function SelectionSaveChip({
       if (!frame) frame = requestAnimationFrame(read);
     };
     const onResize = () => {
-      if (readLessonSelection(scope, strip)) readAnchor();
+      if (rules && readLessonSelection(scope, strip, rules.lessonSentence)) readAnchor();
       setResizeTick((n) => n + 1);
     };
     document.addEventListener("selectionchange", onChange);
     window.addEventListener("resize", onResize);
     return () => {
+      alive = false;
       document.removeEventListener("selectionchange", onChange);
       window.removeEventListener("resize", onResize);
       if (frame) cancelAnimationFrame(frame);
@@ -159,35 +199,58 @@ export function SelectionSaveChip({
   const [idleTick, setIdleTick] = useState(0);
   const rearm = useCallback(() => setIdleTick((n) => n + 1), []);
   useEffect(() => {
-    if (!TIMED.has(state.s) || dialogOpen) return;
+    if (!TIMED.has(state.s) || dialogOpen || editing) return;
     if (pointerInside.current || focusInside.current) return;
     const timer = setTimeout(() => setState({ s: "hidden" }), IDLE_MS);
     return () => clearTimeout(timer);
-  }, [state, dialogOpen, idleTick]);
+  }, [state, dialogOpen, editing, idleTick]);
 
-  async function save(phrase: string) {
+  /** A changed word (a note, a translation) everywhere the chip holds it. */
+  function updateWord(word: SavedWord) {
+    const key = phraseKey(word.phrase);
+    const known = saved.current.get(key);
+    if (known) saved.current.set(key, { ...known, word });
+    setState((cur) => ((cur.s === "saved" || cur.s === "undoing") && cur.word.id === word.id ? { ...cur, word } : cur));
+  }
+
+  async function save(phrase: string, sentence: string | null) {
     setState({ s: "saving", phrase });
-    const result = await saveSelectedPhrase(phrase, target.lessonId).catch(() => ({ ok: false as const, error: "failed" as const }));
-    if (result.ok) {
-      saved.current.set(phraseKey(phrase), result.id);
-      setState({ s: "saved", phrase, id: result.id });
-    } else {
-      setState({ s: "refused", error: result.error });
+    const result = await saveSelectedPhrase(phrase, sentence, target.lessonId).catch(() => ({ ok: false as const, error: "failed" as const }));
+    if (!result.ok) {
+      setState(result.error === "word_cap" ? { s: "full" } : { s: "refused", error: result.error });
+      return;
+    }
+    const entry: Saved = { word: result.word, existing: result.existing };
+    saved.current.set(phraseKey(result.word.phrase), entry);
+    setState({ s: "saved", ...entry });
+    if (result.needsTranslation) {
+      // The lookup on tap (VOC-003): the chip shows "Translation on its way" until it answers.
+      const answer = await translateSavedWord(result.word.id).catch(() => null);
+      if (answer?.ok && answer.translation) {
+        const latest = saved.current.get(phraseKey(result.word.phrase));
+        if (latest && latest.word.id === result.word.id && latest.word.translation === null) {
+          updateWord({ ...latest.word, translation: answer.translation });
+        }
+      }
     }
   }
 
-  async function undo(phrase: string, id: string) {
-    setState({ s: "undoing", phrase, id });
-    const result = await undoSelectedPhrase(id).catch(() => ({ ok: false as const, error: "failed" as const }));
+  async function undo(entry: Saved) {
+    setState({ s: "undoing", ...entry });
+    const result = await undoSelectedPhrase(entry.word.id).catch(() => ({ ok: false as const, error: "failed" as const }));
     if (result.ok) {
-      saved.current.delete(phraseKey(phrase));
+      saved.current.delete(phraseKey(entry.word.phrase));
       setState({ s: "removed" });
     } else {
-      setState({ s: "refused", error: result.error, undo: { phrase, id } });
+      setState({ s: "refused", error: result.error, undo: entry });
     }
   }
 
-  const close = () => setState({ s: "hidden" });
+  const close = () => {
+    setEditing(false);
+    setState({ s: "hidden" });
+  };
+  const vocabularyHref = notebookHref("phrases", target.courseId);
   const signIn = `/login?next=${encodeURIComponent(target.lessonPath)}`;
 
   const closeButton = (
@@ -211,55 +274,58 @@ export function SelectionSaveChip({
         <button
           type="button"
           disabled={state.s === "saving"}
-          onClick={() => state.s === "ready" && save(state.phrase)}
+          onClick={() => state.s === "ready" && save(state.phrase, state.sentence)}
           // Keeps the selection on a mouse press (desktop); a touch is covered by `pressing`.
           onMouseDown={(e) => e.preventDefault()}
           className="flex min-h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl border-2 border-ink bg-brand px-3 text-sm font-semibold text-white shadow-offset outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-default disabled:opacity-70"
           data-selection-save="button"
         >
           <BookmarkPlus className="size-4 flex-none" aria-hidden="true" />
-          <span className="min-w-0 truncate">{state.s === "saving" ? t.saving : `${t.save} “${state.phrase}”`}</span>
+          <span className="min-w-0 truncate">{state.s === "saving" ? t.saving : t.save}</span>
         </button>
       );
       break;
-    case "too_long":
+    case "over_limit":
       body = (
-        <p className={`${PANEL} px-3 py-2 text-sm text-foreground`} data-selection-save="too-long">
-          {t.tooLong(state.length)}
-        </p>
+        <div className={`${PANEL} flex items-center gap-2`}>
+          <p role="status" className="min-w-0 flex-1 pl-2 text-sm font-semibold text-foreground" data-selection-save="over-limit">
+            {t.overLimit}
+          </p>
+          {closeButton}
+        </div>
+      );
+      break;
+    case "full":
+      body = (
+        <div className={`${PANEL} flex flex-col`} data-selection-save="full">
+          <div className="flex min-w-0 items-center gap-2">
+            <p role="status" className="min-w-0 flex-1 pl-2 text-sm font-semibold text-foreground">
+              {t.full.title}
+            </p>
+            {closeButton}
+          </div>
+          <p className="px-2 text-sm text-muted-foreground">{t.full.body}</p>
+          <Link href={vocabularyHref} className={`inline-flex min-h-11 flex-none items-center self-start rounded-lg px-2 text-sm ${PAPER_LINK_INLINE_CLASS}`}>
+            {t.full.open}
+          </Link>
+        </div>
       );
       break;
     case "saved":
     case "undoing":
       body = (
-        <div className={`${PANEL} flex flex-col`}>
-          <div className="flex min-w-0 items-center gap-2">
-            <div role="status" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 pl-1 text-sm font-semibold text-foreground">
-              <CheckCircle2 className="size-5 flex-none text-success" aria-hidden="true" />
-              <span className="min-w-0 truncate">{t.saved}</span>
-            </div>
-            {closeButton}
-          </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-1">
-            <button
-              ref={addNoteRef}
-              type="button"
-              disabled={state.s === "undoing"}
-              onClick={() => onAddNote(state.id, state.phrase)}
-              className={CHIP_BUTTON}
-            >
-              {t.addNote}
-            </button>
-            <button type="button" disabled={state.s === "undoing"} onClick={() => undo(state.phrase, state.id)} className={CHIP_BUTTON}>
-              {state.s === "undoing" ? t.undoing : t.undo}
-            </button>
-            <Link
-              href={notebookHref("phrases", target.courseId)}
-              className={`inline-flex min-h-11 flex-none items-center rounded-lg px-2 text-sm ${PAPER_LINK_INLINE_CLASS}`}
-            >
-              {t.notebook}
-            </Link>
-          </div>
+        <div className={PANEL}>
+          <SavedWordPanel
+            key={state.word.id}
+            word={state.word}
+            existing={state.existing}
+            undoing={state.s === "undoing"}
+            vocabularyHref={vocabularyHref}
+            onWordChange={updateWord}
+            onUndo={() => undo({ word: state.word, existing: state.existing })}
+            onClose={close}
+            onEditing={setEditing}
+          />
         </div>
       );
       break;
@@ -288,7 +354,7 @@ export function SelectionSaveChip({
             )}
           </p>
           {state.undo && (
-            <button type="button" onClick={() => state.undo && undo(state.undo.phrase, state.undo.id)} className={CHIP_BUTTON}>
+            <button type="button" onClick={() => state.undo && undo(state.undo)} className={CHIP_BUTTON}>
               {t.undo}
             </button>
           )}
@@ -306,7 +372,7 @@ export function SelectionSaveChip({
       ref={chipRef}
       {...{ [SELECTION_CHIP_ATTR]: "" }}
       data-state={state.s}
-      className="absolute left-0 top-0 z-30 w-max max-w-[min(22rem,calc(100vw-2rem))]"
+      className={`absolute left-0 top-0 z-30 max-w-[min(22rem,calc(100vw-2rem))] ${state.s === "saved" || state.s === "undoing" ? "w-[min(19.5rem,calc(100vw-2rem))]" : "w-max"}`}
       onPointerDown={() => {
         pressing.current = true;
       }}

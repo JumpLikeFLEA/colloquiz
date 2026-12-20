@@ -3,9 +3,11 @@
  * 360px with touch, signed in as prog002-learner (docs/decisions/0246 Decision 6: a pass is
  * evidence about the engines, not about a phone).
  *
- * Every note this spec adds has a phrase starting with PREFIX, and afterAll deletes them (and the
- * notes the cap test seeds) with the local stack's service key, which `npm run e2e` puts in this
- * process's env (scripts/localServer.ts, applyLocalStackEnv).
+ * VOC-005 (docs/decisions/0338): the dialog saves to Vocabulary (`vocab_words`, migration 136)
+ * under the word rule (5 words, 40 characters), so a spec phrase is three short words: PREFIX, a
+ * tag and a run id. afterAll deletes every word starting with PREFIX (and the words the cap test
+ * seeds) with the local stack's service key, which `npm run e2e` puts in this process's env
+ * (scripts/localServer.ts, applyLocalStackEnv).
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -18,7 +20,7 @@ const FREE_LESSON = "/courses/future-imperfect/true-or-false";
 const THEORY_LESSON = "/courses/play-006-smoke/theory-lesson";
 const GAPS_LESSON = "/courses/play-006-smoke/gaps-lesson";
 const DRAG_LESSON = "/courses/future-imperfect/applied-practice";
-const PREFIX = "e2e-prog022";
+const PREFIX = "e2evoc";
 
 function admin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -37,15 +39,24 @@ async function learnerId(): Promise<string> {
   return user.id;
 }
 
-async function deleteSpecNotes() {
+async function deleteSpecWords() {
   const { error, count } = await admin()
-    .from("notebook_entries")
+    .from("vocab_words")
     .delete({ count: "exact" })
     .eq("user_id", await learnerId())
-    .eq("kind", "own")
     .like("phrase", `${PREFIX}%`);
   if (error) throw error;
   return count ?? 0;
+}
+
+async function words(phrase: string) {
+  const { data, error } = await admin()
+    .from("vocab_words")
+    .select("id, phrase, note, origin, context, course_id, lesson_id")
+    .eq("user_id", await learnerId())
+    .eq("phrase", phrase);
+  if (error) throw error;
+  return data;
 }
 
 /** scrollWidth/innerWidth at 360, printed (the smoke spec's rule, docs/decisions/0247 Decision 3). */
@@ -58,7 +69,7 @@ async function measure(page: Page, label: string) {
 
 const button = (page: Page) => page.getByRole("button", { name: "Add a phrase" });
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Add a phrase" });
-const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to your notebook" });
+const added = (page: Page) => page.getByRole("status").filter({ hasText: "Added to your Vocabulary" });
 
 async function openDialog(page: Page) {
   await button(page).tap();
@@ -70,9 +81,10 @@ async function openDialog(page: Page) {
   expect(box?.y ?? Infinity, "the dialog is pinned to the top").toBeLessThanOrEqual(20);
 }
 
-/** A unique phrase for this project and run. */
+/** A unique phrase for this project and run: three words, well inside the rule. */
 function phrase(what: string) {
-  return `${PREFIX} ${what} ${test.info().project.name} ${Date.now()}`;
+  const engine = test.info().project.name.slice(0, 1);
+  return `${PREFIX} ${what} ${engine}${Date.now().toString(36)}`;
 }
 
 async function savePhrase(page: Page, text: string, note = "") {
@@ -83,7 +95,7 @@ async function savePhrase(page: Page, text: string, note = "") {
 }
 
 test.afterAll(async () => {
-  console.log(`cleanup: deleted ${await deleteSpecNotes()} spec notes`);
+  console.log(`cleanup: deleted ${await deleteSpecWords()} spec words`);
 });
 
 test.describe("signed out", () => {
@@ -98,7 +110,7 @@ test.describe("signed out", () => {
 test.describe("signed in as prog002-learner", () => {
   test.use({ storageState: storageStatePath("prog002") });
 
-  test("adds a phrase from the free lesson and finds it in the notebook through the link", async ({ page }) => {
+  test("adds a phrase from the free lesson to Vocabulary, filed under the lesson", async ({ page }) => {
     await page.goto(FREE_LESSON, { waitUntil: "networkidle" });
     await expect(page.getByRole("progressbar")).toBeVisible();
     await expect(button(page)).toBeVisible();
@@ -113,13 +125,22 @@ test.describe("signed in as prog002-learner", () => {
     await expect(added(page)).toBeFocused();
     await measure(page, `${FREE_LESSON} added`);
 
-    // Client navigation through the success link, so a stale router cache would show up.
-    const link = dialog(page).getByRole("link", { name: "Open your notebook" });
-    const href = await link.getAttribute("href");
-    expect(href).toMatch(/^\/my\/notebook\?course=[0-9a-f-]{36}$/);
-    await link.tap();
-    await expect(page).toHaveURL(new RegExp(`${href!.replace(/[?]/g, "\\?")}$`));
-    await expect(page.getByText(text)).toBeVisible();
+    // One word, typed (no sentence: its translation stays private, 0332 4.4), with the note and
+    // the lesson. The notebook page lists Vocabulary from VOC-006; until then the link is checked
+    // by its href only.
+    const saved = await words(text);
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ note: "from the free lesson", origin: "typed", context: null });
+    expect(saved[0].lesson_id, "filed under the lesson").not.toBeNull();
+    const href = await dialog(page).getByRole("link", { name: "Open your notebook" }).getAttribute("href");
+    expect(href).toBe(`/my/notebook?course=${saved[0].course_id}`);
+
+    // The same phrase again: nothing changes, and the dialog says so.
+    await dialog(page).getByRole("button", { name: "Add another" }).tap();
+    await dialog(page).getByLabel("Phrase", { exact: true }).fill(text);
+    await dialog(page).getByRole("button", { name: "Save" }).tap();
+    await expect(dialog(page).getByRole("status").filter({ hasText: "Already in your Vocabulary" })).toBeVisible();
+    expect(await words(text)).toHaveLength(1);
   });
 
   test("adds a phrase from a lesson with no exercises", async ({ page }) => {
@@ -133,9 +154,15 @@ test.describe("signed in as prog002-learner", () => {
     await openDialog(page);
     const text = phrase("theory");
     await savePhrase(page, text);
-    const href = await dialog(page).getByRole("link", { name: "Open your notebook" }).getAttribute("href");
-    await page.goto(href!, { waitUntil: "networkidle" });
-    await expect(page.getByText(text)).toBeVisible();
+    expect(await words(text)).toHaveLength(1);
+  });
+
+  test("a Russian phrase is saved like anything else (0253 Decision 4)", async ({ page }) => {
+    await page.goto(FREE_LESSON, { waitUntil: "networkidle" });
+    await openDialog(page);
+    const text = `${PREFIX} избавиться ${test.info().project.name.slice(0, 1)}${Date.now().toString(36)}`;
+    await savePhrase(page, text);
+    expect(await words(text)).toHaveLength(1);
   });
 
   test("refusals: empty, too long, the cap, not readable, an expired session", async ({ page, context }) => {
@@ -150,12 +177,19 @@ test.describe("signed in as prog002-learner", () => {
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await measure(page, "refusal: empty phrase");
 
-    await field.fill("x".repeat(201));
+    // The word rule: 41 characters, then 6 words, each refused before sending.
+    await field.fill("abcdefghij abcdefghij abcdefghij abcdefgh");
     await save.tap();
-    await expect(d.getByText("The phrase is longer than 200 characters.")).toBeVisible();
-    await measure(page, "refusal: phrase too long");
+    await expect(d.getByText("The phrase is longer than 40 characters.")).toBeVisible();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(d.getByText("41 / 40")).toBeVisible();
+    await measure(page, "refusal: phrase over 40 characters");
+    await field.fill("I would rather not do that");
+    await save.tap();
+    await expect(d.getByText("Pick up to 5 words.")).toBeVisible();
+    await measure(page, "refusal: six words");
 
-    await field.fill(phrase("long note"));
+    await field.fill(phrase("longnote"));
     await d.getByLabel("Note (optional)").fill("y".repeat(501));
     await save.tap();
     await expect(d.getByText("The note is longer than 500 characters.")).toBeVisible();
@@ -171,36 +205,32 @@ test.describe("signed in as prog002-learner", () => {
       .eq("courses.slug", "play-006-smoke")
       .single();
     if (paidErr) throw paidErr;
-    await field.fill(phrase("not readable"));
+    await field.fill(phrase("unreadable"));
     // Set last: a re-render puts React's value back into the hidden field.
     await d.locator('input[name="lessonId"]').evaluate((el, id) => ((el as HTMLInputElement).value = id), paid.id);
     await save.tap();
     await expect(d.getByText("This lesson isn't open to you now, so the phrase wasn't saved.")).toBeVisible();
     await measure(page, "refusal: not_readable");
 
-    // The cap (PT429): fill the learner's own notes up to 1,000, then save one more.
+    // The cap (PT429 word_cap): fill the learner's Vocabulary up to 1,000, then save one more.
     const userId = await learnerId();
-    const { count } = await admin()
-      .from("notebook_entries")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
-      .eq("kind", "own");
+    const { count } = await admin().from("vocab_words").select("id", { count: "exact", head: true }).eq("user_id", userId);
     const rows = Array.from({ length: 1000 - (count ?? 0) }, (_, i) => ({
       user_id: userId,
-      kind: "own",
       phrase: `${PREFIX} cap ${i}`,
+      origin: "typed",
     }));
-    const { error: capErr } = await admin().from("notebook_entries").insert(rows);
+    const { error: capErr } = await admin().from("vocab_words").insert(rows);
     if (capErr) throw capErr;
     try {
       await page.reload({ waitUntil: "networkidle" });
       await openDialog(page);
-      await dialog(page).getByLabel("Phrase", { exact: true }).fill(phrase("over the cap"));
+      await dialog(page).getByLabel("Phrase", { exact: true }).fill(phrase("overcap"));
       await dialog(page).getByRole("button", { name: "Save" }).tap();
-      await expect(dialog(page).getByText(/You have 1,000 notes, which is the limit/)).toBeVisible();
-      await measure(page, "refusal: the 1,000-note cap");
+      await expect(dialog(page).getByText(/^Your Vocabulary is full\. It holds 1,000 words/)).toBeVisible();
+      await measure(page, "refusal: the 1,000-word cap");
     } finally {
-      await deleteSpecNotes();
+      await deleteSpecWords();
     }
 
     // An expired session: the cookies go; the typed text stays, with a sign-in link back here.

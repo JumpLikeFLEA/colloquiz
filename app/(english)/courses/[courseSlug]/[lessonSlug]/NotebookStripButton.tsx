@@ -7,7 +7,7 @@ import { NotebookDialogContext, useNotebookDialog } from "@/app/components/lesso
 import { notebookHref } from "@/lib/notebook/href";
 import { SelectionSaveChip } from "./SelectionSaveChip";
 
-/** Where a phrase added from this lesson is filed (notebook_add_note's lesson, 112). */
+/** Where a phrase added from this lesson is filed (vocab_add's lesson, 136). */
 export type LessonNoteTarget = {
   lessonId: string;
   courseId: string;
@@ -23,36 +23,30 @@ export type LessonNoteTarget = {
  * docs/decisions/0153), and stays mounted after that so it can close with its animation and hand
  * focus back to whatever opened it.
  *
- * PROG-023 (docs/decisions/0254 Decision 4): the host is the dialog's one owner. A door opens it in
- * add mode; the Save chip under the selection (SelectionSaveChip, PROG-024, 0256) opens it in edit
- * mode for the phrase it just saved, and its idle timer waits while the dialog is open. On close
- * focus goes back to the chip's "Add a note" while the chip still shows it, else to the door that
+ * PROG-023 (docs/decisions/0254 Decision 4): the host is the dialog's one owner, and the Save
+ * chip's idle timer waits while the dialog is open. On close focus goes back to the door that
  * opened it. The chip is portalled to <body>.
+ *
+ * VOC-005 (docs/decisions/0338): the dialog's edit mode is gone. "Add a note" on the chip opens
+ * the note in the chip itself, as the VIS-009 canvas draws it; the dialog is the typed form only,
+ * saving to Vocabulary.
  *
  * docs/decisions/0265: the owner moved from the strip button up to this host, so the strip button
  * (below `xl`) and the sidebar rail's button (from `xl`) open the same dialog.
  */
-export type NotebookDialogMode = { kind: "add" } | { kind: "edit"; id: string; phrase: string };
 const NotebookStripDialog = dynamic(() => import("./NotebookStripDialog").then((m) => m.NotebookStripDialog));
 
 export function NotebookDialogHost({ target, children }: { target: LessonNoteTarget; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<NotebookDialogMode>({ kind: "add" });
   const [loaded, setLoaded] = useState(false);
   const stripButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const addNoteRef = useRef<HTMLButtonElement>(null);
-
-  function openDialog(next: NotebookDialogMode) {
-    setMode(next);
-    setLoaded(true);
-    setOpen(true);
-  }
 
   const controls = {
     openAdd: (trigger: HTMLElement | null) => {
       triggerRef.current = trigger;
-      openDialog({ kind: "add" });
+      setLoaded(true);
+      setOpen(true);
     },
     stripButtonRef,
     notebookHref: notebookHref("phrases", target.courseId),
@@ -61,24 +55,15 @@ export function NotebookDialogHost({ target, children }: { target: LessonNoteTar
   return (
     <NotebookDialogContext.Provider value={controls}>
       {children}
-      <SelectionSaveChip
-        target={target}
-        stripRef={stripButtonRef}
-        dialogOpen={open}
-        onAddNote={(id, phrase) => openDialog({ kind: "edit", id, phrase })}
-        addNoteRef={addNoteRef}
-      />
+      <SelectionSaveChip target={target} stripRef={stripButtonRef} dialogOpen={open} />
       {loaded && (
         <NotebookStripDialog
           open={open}
           onOpenChange={setOpen}
-          mode={mode}
           target={target}
           // WebKit does not focus a button on a tap or click, so Radix's own
           // "focus what was focused before" would land on <body>: name it.
           returnFocus={() => {
-            const addNote = addNoteRef.current;
-            if (mode.kind === "edit" && addNote?.isConnected) return addNote.focus();
             // A door that is hidden now (the strip's, after a resize to `xl`) cannot take focus.
             const door = triggerRef.current;
             if (door?.isConnected && door.getClientRects().length > 0) door.focus();

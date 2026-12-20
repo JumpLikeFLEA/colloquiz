@@ -4782,3 +4782,40 @@ one of them is pointing there.
   without a translation. scrollWidth/innerWidth 360/360 and 1280/1280 in all three states. A
   lapsed seat at 360: the button disabled, 360/360. Not measured: a production build (the button
   adds no route; the page's JS was measured for the "Words" entry), a real phone.
+- Lesson Save chip and "Add a phrase" save to Vocabulary (2026-12-20, VOC-005 #426,
+  docs/decisions/0338). Builds on the VIS-009 canvas entry above and SUPERSEDES parts of the PROG-024
+  "Save chip under the selection" entry: its placement, `<body>` portal, 8 s timer, violet selection
+  and signed-in-only rule stand; its states and wording change, and its "edit dialog" is gone.
+  - Ready: the violet button reads "Save to Vocabulary" (was `Save “phrase”`).
+  - Over the word rule (more than 5 words or 40 characters, 0332 section 3): a panel "Pick up to 5
+    words" with the X; nothing is saved. Replaces the 200-character "Select up to 200 characters…"
+    line.
+  - Saved: the panel is fixed at `min(19.5rem, 100vw - 2rem)` wide. Row 1: the green tick, "Saved to
+    Vocabulary" (or "Already in your Vocabulary" for a phrase saved before) and the X. Row 2: a
+    `bg-brand-subtle` box with the phrase (`font-bold text-brand-text`) and the translation, or
+    "Translation on its way" (muted) until the lookup answers. While pending: "Or type your own
+    translation" over a `paper-input` field, with a violet "Save" beside it once something is typed.
+    Row 3: "Add a note" (`text-brand-text`), "Undo", and a "Vocabulary" link (to the notebook until
+    VOC-006). No Undo on a phrase saved before.
+  - "Add a note" opens in the chip: "Note (optional)", a 2-row `paper-input` textarea, "n / 500"
+    (destructive text over 500), Cancel and a violet "Save note"; the action row hides meanwhile and
+    the idle timer waits.
+  - Full (the 1,000-word cap): "Your Vocabulary is full", "It holds 1,000 words. Delete some to save
+    new ones." and an "Open Vocabulary" link.
+  - No ▶ and no "No sound yet" until VOC-004 (0338 item 1).
+  - The "Add a phrase" dialog: lead "Save a phrase from this lesson to your Vocabulary."; the phrase
+    counter is "n / 40" with the hint "Up to 5 words and 40 characters."; note hint "Up to 500
+    characters. Your Vocabulary holds up to 1,000 words."; success "Added to your Vocabulary" or
+    "Already in your Vocabulary". Layout unchanged (WordForm keeps NoteForm's classes).
+  - Existing classes and tokens; no new colour.
+
+  Measured (`npm run e2e`, local stack, WebKit iPhone and Chromium Pixel at 360 with touch):
+  `scrollWidth/innerWidth` 360/360 in both engines in hidden, ready, left edge, right edge, flipped
+  above, over the limit, saving, saved with a translation, saved with the translation pending,
+  typing a translation, the note open, the note saved, removed, already saved, full (word_cap), and
+  the refusals not_readable, unauthenticated and failed; the dialog open, added, each refusal (empty,
+  over 40 characters, six words, note over 500, not_readable, the 1,000-word cap, expired session).
+  1280/1280 with the chip saved and with the dialog open (Chromium). `npm run budget:local`: the
+  signed-out lesson 268.8 KB before and after, the signed-in lesson 344.7 KB before (352,951 B) and
+  after (352,923 B). Not measured: a real phone, a real long-press, dark theme screenshots of the new
+  states.

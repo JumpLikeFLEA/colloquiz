@@ -1,5 +1,5 @@
-import type { NoteFormFieldStrings } from "../../../my/notebook/NoteForm";
 import { saveRefusals } from "./selectionSaveCopy";
+import type { WordFormStrings } from "./WordForm";
 
 /**
  * PROG-022 (docs/decisions/0248) — the lesson's "Add a phrase" dialog. English, like the rest of
@@ -7,38 +7,34 @@ import { saveRefusals } from "./selectionSaveCopy";
  * imports this, so it ships in the chunk fetched on the first tap, never on the lesson's first
  * load.
  *
+ * VOC-005 (docs/decisions/0338): it saves to Vocabulary, under the word rule. "Pick up to 5 words"
+ * is the canvas's wording for a selection; the form says which limit was hit.
+ *
  * New copy, pending owner/partner review.
  */
 export const lessonNoteCopy = {
   title: "Add a phrase",
-  lead: "Save a phrase from this lesson to your notebook.",
+  lead: "Save a phrase from this lesson to your Vocabulary.",
   from: "From:",
-  added: "Added to your notebook",
+  added: "Added to your Vocabulary",
+  alreadySaved: "Already in your Vocabulary",
   openNotebook: "Open your notebook",
   addAnother: "Add another",
   close: "Close",
   signIn: "Sign in again",
   form: {
     phraseLabel: "Phrase",
-    phraseHint: "Up to 200 characters.",
+    phraseHint: "Up to 5 words and 40 characters.",
     noteLabel: "Note (optional)",
-    noteHint: "Up to 500 characters. Your notebook holds up to 1,000 of your notes.",
+    noteHint: "Up to 500 characters. Your Vocabulary holds up to 1,000 words.",
     save: "Save",
     saving: "Saving…",
-    cancel: "Cancel",
     errors: {
-      phrase_empty: "Write a phrase.",
-      phrase_too_long: "The phrase is longer than 200 characters.",
+      empty: "Write a phrase.",
+      too_long: "The phrase is longer than 40 characters.",
+      too_many_words: "Pick up to 5 words.",
       note_too_long: "The note is longer than 500 characters.",
-      not_found: "This note is no longer in your notebook.",
       ...saveRefusals,
     },
-  } satisfies NoteFormFieldStrings,
-  /** PROG-023 (docs/decisions/0254): "Add a note" on a phrase the Save chip (PROG-024, 0256) just saved. */
-  edit: {
-    title: "Add a note",
-    lead: "Add a note to the phrase you saved, or correct the phrase.",
-    done: "Note saved",
-    save: "Save note",
-  },
+  } satisfies WordFormStrings,
 };
