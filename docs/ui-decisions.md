@@ -4716,3 +4716,50 @@ one of them is pointing there.
     never saved; Match's best is kept in the browser.
   Not measured: nothing is built. The boards are drawn at 360px and 1280px, light and dark, EN
   and RU; each VOC card measures its own surface at 360px when it is built.
+- Studio course editor: "Words", the course's word list (2026-12-20, AUTH-031 #423,
+  docs/decisions/0337, migration 139). Studio only. A card under "Signature phrases", in the
+  same `rounded-2xl border bg-card p-4` look:
+  - Heading "Words", a muted lead, and one line counting "N words · M missing a translation · K
+    not checked yet".
+  - "Add word" and "Import file" (`SECONDARY_BUTTON`, `min-h-11`) in a `WriteArea`, so a lapsed
+    seat sees them disabled. "Add word" opens an inline form under them (phrase, translation,
+    note; three columns from `sm`).
+  - The course list's filter-row look: a search box ("Search phrase or translation") with its
+    square Search button, and a `ui/select` "Show" (All words / Missing translation / Not checked
+    yet, each with its count), full width on a phone and `sm:w-56`. Both stay enabled on a lapsed
+    seat. While narrowed: "Showing N of M" and a "Clear filters" link (`text-brand-text`,
+    `min-h-11`). State is local to the card, not in the URL: the course page holds many sections.
+  - The words in ONE `rounded-2xl border divide-y` list, 50 a page. A row: the phrase
+    (`font-medium`), a muted "Not checked" `PILL` while no one has saved it in Studio, the
+    translation, or "No translation" in italic muted, and the note in `text-xs` muted. Icon
+    buttons (`ICON_BUTTON`, 44px): a tick (only for an unchecked word with a translation; saves it
+    unchanged, which marks it checked), a pencil (edits translation and note in place, Save /
+    Cancel) and a bin (an `AlertDialog` saying a course-file re-import won't bring the word back).
+    On a phone the buttons sit under the text, `-ml-3` so the first icon lines up with it; three
+    44px buttons beside the text left about 130px for the phrase at 360px. From `sm` they sit on
+    the right.
+  - Paging: the costs page's `NAV_LINK` box as buttons (chevrons, `disabled:opacity-40`) either
+    side of "51–100 of N · page 2 of P".
+  - Empty: the dashed box "No words yet. They arrive with the course file, or add them here or
+    from a file."; nothing matching: the dashed box "No word matches."
+  - The import is a `ui/dialog`: a file input, then the preview (N new, brought back, changed,
+    unchanged, refused) and the refused rows by file line with the reason, in a bordered list
+    that scrolls after 15rem; "Import N words" (`PRIMARY_BUTTON`) is disabled when nothing
+    would be written.
+  - `WriteArea` renders a bare fragment while the seat is active, so the layout classes sit on a
+    wrapping `div`, not on `WriteArea` (found in this card's 360px run: the buttons had stacked).
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, a teacher editing `play-006-smoke` with 5,000 seeded words, removed
+  after): `next start` after `npm run budget:local`, three cold-cache loads: TTFB 108 / 83 /
+  79 ms, DOMContentLoaded 200 / 142 / 134 ms; the same page with 0 words 116 / 86 / 74 ms and
+  187 / 130 / 115 ms. JS: 21 files, 1,200,591 B with 0 words and with 5,000; HTML 18,278 B with 0
+  and 22,933 B with 5,000 (one page of 50 rows). The RPC itself 23.4 ms (first page), 29.7 ms
+  (search), 18.6 ms (page 96 of "Not checked yet"). `npm run viewport360` at 360 and 1280:
+  360/360 and 1280/1280 with the expected texts. A Playwright drive on `npm run dev`, at 360 and
+  at 1280, scrollWidth/innerWidth equal to the width in every state: the list, page 2, a search,
+  "Missing translation", the edit form open, after Save, "Not checked yet", after the tick, the
+  add form, after Add, the delete dialog, after delete ("No word matches."), the import preview
+  (an unchanged re-import: 0 new, 0 changed, 3 unchanged, 2 refused, the button disabled). A
+  lapsed seat at 360: Add word, Import file, Edit and Delete disabled, search works, 360/360.
+  Not measured: dark theme screenshots, a real phone.

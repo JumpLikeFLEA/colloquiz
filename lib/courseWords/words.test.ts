@@ -108,13 +108,14 @@ describe("courseWordsErrorMessage and formatCourseWordsResult", () => {
 
   it("prints every count, saying what a dry run would remove", () => {
     const lines = formatCourseWordsResult({
-      ok: true, dry_run: true, prune: true, added: 1, updated: 2, unchanged: 3, skipped_edited: 4, missing_from_file: 5, removed: 6, total: 7,
+      ok: true, dry_run: true, prune: true, added: 1, updated: 2, unchanged: 3, skipped_edited: 4, skipped_deleted: 8, missing_from_file: 5, removed: 6, total: 7,
     });
     expect(lines).toEqual([
       "  added: 1",
       "  updated: 2",
       "  unchanged: 3",
       "  skipped (edited in Studio): 4",
+      "  skipped (deleted in Studio): 8",
       "  missing from the file: 5",
       "  would be removed: 6",
       "  total in the course now: 7",

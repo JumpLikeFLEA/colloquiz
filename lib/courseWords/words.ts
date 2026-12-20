@@ -112,6 +112,8 @@ export type CourseWordsResult = {
   updated: number;
   unchanged: number;
   skipped_edited: number;
+  /** Words deleted in Studio (139): never brought back by a course file. */
+  skipped_deleted?: number;
   missing_from_file: number;
   removed: number;
   total: number;
@@ -125,6 +127,7 @@ export function formatCourseWordsResult(r: CourseWordsResult): string[] {
     `  updated: ${r.updated}`,
     `  unchanged: ${r.unchanged}`,
     `  skipped (edited in Studio): ${r.skipped_edited}`,
+    `  skipped (deleted in Studio): ${r.skipped_deleted ?? 0}`,
     `  missing from the file: ${r.missing_from_file}${r.prune ? "" : " (kept; --prune removes the ones never edited in Studio)"}`,
     `  ${would}removed: ${r.removed}`,
     `  total in the course${r.dry_run ? " now" : ""}: ${r.total}`,

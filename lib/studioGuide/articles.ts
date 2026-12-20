@@ -171,6 +171,30 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     audience: "all",
   },
   {
+    // AUTH-031 (docs/decisions/0337).
+    slug: "course-words",
+    title: "The course's word list",
+    purpose:
+      "The English phrases of your course with one Russian translation each. When a learner saves one of them while reading a lesson, it arrives in their Vocabulary with your translation.",
+    steps: [
+      "Open the course and find **Words**. The line under the heading counts all the words, those missing a translation and those not checked yet. The list shows 50 words a page; use the arrows under it for the next page.",
+      "Search by a phrase or a translation, or pick **Missing translation** or **Not checked yet** in the menu beside the search. **Clear filters** shows every word again.",
+      "To check a word, read its translation. If it is right, tap the tick. If not, tap the pencil, correct the translation or the note, and tap **Save**. Either way the word is marked checked.",
+      "To add a word, tap **Add word**, type the phrase (up to 5 words), its translation and, if you like, a note, then tap **Add**. The translation can wait: the word then shows under **Missing translation**.",
+      "To add or change many words at once, tap **Import file** and pick a CSV or TSV file with three columns: phrase, translation, note. You first see what would be added, changed and left as it is, and every refused row with its line and the reason. Tap **Import** to write the rest.",
+      "To remove a word, tap the bin and confirm.",
+    ],
+    tips: [
+      "A phrase already in the list is updated by an import, never added twice. An empty translation or note in the file keeps the one the word already has.",
+      "Re-importing a file that changes nothing marks nothing as checked.",
+      "A word you deleted stays deleted when the course file is imported again. Adding it here, or importing a file with it, brings it back.",
+      "Words learners already saved keep the translation they had; changing the list only affects words saved from now on.",
+      "A file can have up to 10,000 rows. Excel files saved as CSV with semicolons work too.",
+    ],
+    goTo: { label: "Open your courses", path: "/studio/courses" },
+    audience: "all",
+  },
+  {
     slug: "publish",
     title: "Publish",
     purpose: "Make the course open to the people you share it with.",

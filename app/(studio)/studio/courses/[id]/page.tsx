@@ -16,6 +16,8 @@ import { CourseGrantees } from "./CourseGrantees";
 import { ListedSwitch } from "./ListedSwitch";
 import { CourseTopicsSection } from "./CourseTopicsSection";
 import { CoursePhrasesCard } from "./CoursePhrasesCard";
+import { CourseWordsSection } from "./CourseWordsSection";
+import { fetchWordsPage } from "@/lib/courseWords/studioWordsServer";
 import type { CoursePhrase } from "@/lib/coursePhrases/phrases";
 import { getCourseTopicsView } from "@/lib/topics/courseTopicsServer";
 import { courseTopicChoices } from "@/lib/topics/courseTopics";
@@ -53,7 +55,7 @@ export default async function AdminCourseDetailPage({
     getGranteesSection(id),
   ]);
   if (!detail) notFound();
-  const [topicsView, phrases] = await Promise.all([getTopicsSection(id), getPhrasesSection(id)]);
+  const [topicsView, phrases, words] = await Promise.all([getTopicsSection(id), getPhrasesSection(id), getWordsSection(id)]);
   const [listing, authors] = isAdmin
     ? await Promise.all([getListingSection(id), getAuthorOptions()])
     : [null, null];
@@ -74,6 +76,7 @@ export default async function AdminCourseDetailPage({
         />
       )}
       {phrases && <CoursePhrasesCard phrases={phrases} />}
+      {words && <CourseWordsSection courseId={id} initial={words} />}
       {listing && (
         <section className="mt-8 space-y-2 rounded-2xl border border-border bg-card p-4">
           <h2 className="text-lg font-semibold text-foreground">Catalogue</h2>
@@ -179,6 +182,14 @@ async function getPhrasesSection(courseId: string): Promise<CoursePhrase[] | nul
     return null;
   }
   return (data ?? []).map((p) => ({ position: p.position, text: p.text_en, chipLabel: p.chip_label }));
+}
+
+// AUTH-031: the first page of the course's word list (139), 50 words, never the whole list.
+// null when the read fails or is refused, so the editor renders without the section instead of
+// "No words yet".
+async function getWordsSection(courseId: string) {
+  const page = await fetchWordsPage({ courseId });
+  return page && page.ok ? page : null;
 }
 
 // TCH-010: the admin-only Listed switch (088). null for a non-admin or when the

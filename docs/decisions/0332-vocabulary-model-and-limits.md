@@ -108,6 +108,10 @@ phrase_key GENERATED (the same expression), translation text NOT NULL 1–100, n
 NULL)`. No grant to anon or authenticated (0331 B). Written by `replace_course_words` (service
 role) and AUTH-031's Studio RPCs.
 
+**Amended by 0337 (AUTH-031, migration 139):** `translation` may be NULL (a Studio word not yet
+translated; the course-file import still requires one), and a word deleted in Studio is kept as a
+tombstone (`deleted_at`) that a course-file re-import skips.
+
 **A re-import merges (owner, 2026-12-18, CNT-022 plan review; migration 137).** The table also
 has `edited_at timestamptz NULL` (and `created_at`): NULL until a Studio write sets it, and
 AUTH-031's RPCs set it. `replace_course_words(p_course_id, p_words, p_prune DEFAULT false,
