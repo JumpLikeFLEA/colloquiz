@@ -4689,3 +4689,30 @@ one of them is pointing there.
   both learners; 1280/1280 for both pages; anonymous (browser script, listens store set) 360/360
   and 1280/1280 fresh and after one clip, the CTA 52px tall in both. Not measured: a real phone,
   an in-app browser. Do not show "0 of N exercises" for a started lesson.
+- Vocabulary and Quiz design picks (2026-12-20, VIS-009 #421, docs/decisions/0336). The owner
+  approved the design canvas (https://claude.ai/artifact/T1pnqQq9b4uzcHYvqY6d1S, as of
+  2026-12-20) with the two notes in 0336; it is the design reference for VOC-005 to VOC-010, and
+  the picks below are what it draws. Nothing is built yet.
+  - Mode minimums: Study 1, Test 4, Match 6, the design's values. VOC-007 owns the final numbers
+    and may change them; the pick is the pattern, a disabled mode saying "Needs N words: save M
+    more".
+  - The Quiz entry on `/my`: a card under the courses, beside the notebook link. Not a third
+    notebook tab.
+  - A word whose translation is pending shows "translation pending" with an always-open input to
+    type one. Not a "Type one" link.
+  - Study's buttons: "Still learning" outlined on the left, "Know it" violet on the right
+    (Quizlet's order).
+  - Test (0336): three question kinds. Fill the gap shows the saved sentence with one underlined
+    gap and the translation as a hint; a wrong answer shows the learner's text struck through,
+    then "Not quite. The answer is X" with the full sentence. True or false shows "phrase =
+    translation" with True and False side by side, and the same feedback box. Pick the
+    translation as drawn.
+  - Match (0336): two columns, English left and Russian right. The selected tile is violet,
+    matched tiles dashed and struck through, a wrong pair grey with "Not a pair".
+  - Copy: the canvas's EN and RU text is the approved starting copy. Builders reuse it and change
+    it only through a new entry here.
+  - Kept from the canvas's rules: existing tokens only, no new colour; lesson chrome stays
+    English (0080 Decision 5); no streaks, XP or leaderboards; the Test score is shown once and
+    never saved; Match's best is kept in the browser.
+  Not measured: nothing is built. The boards are drawn at 360px and 1280px, light and dark, EN
+  and RU; each VOC card measures its own surface at 360px when it is built.
