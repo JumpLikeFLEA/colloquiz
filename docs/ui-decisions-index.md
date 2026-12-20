@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-247 entries.
+248 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -256,3 +256,4 @@ behaves, find its entries here, then read each one in full in
 - Course row "Started" chip and the Continue label's truncation (2026-12-17, PROG-027, docs/decisions/0330)
 - Vocabulary and Quiz design picks (2026-12-20, VIS-009 #421, docs/decisions/0336)
 - Studio course editor: "Words", the course's word list (2026-12-20, AUTH-031 #423, docs/decisions/0337, migration 139)
+- Studio course editor, Words: "Mark this page checked" (2026-12-20, AUTH-031 follow-up #423, owner, docs/decisions/0337 item 13, migration 140)

@@ -4763,3 +4763,22 @@ one of them is pointing there.
   (an unchanged re-import: 0 new, 0 changed, 3 unchanged, 2 refused, the button disabled). A
   lapsed seat at 360: Add word, Import file, Edit and Delete disabled, search works, 360/360.
   Not measured: dark theme screenshots, a real phone.
+- Studio course editor, Words: "Mark this page checked" (2026-12-20, AUTH-031 follow-up #423,
+  owner, docs/decisions/0337 item 13, migration 140). Studio only. Amends the "Words" entry above.
+  - Under the list, above the page arrows (read the page, mark it, turn the page): a
+    `SECONDARY_BUTTON` (`min-h-11`, lucide `CheckCheck`) "Mark this page checked (N)", N being the
+    page's words that are not checked yet and have a translation. Absent when N is 0; in a
+    `WriteArea`, so disabled on a lapsed seat. "Marking…" while it writes.
+  - It asks once, in an `AlertDialog`: "Mark N words on this page checked?", saying that only
+    those words are marked and that words without a translation stay under Missing translation;
+    "Cancel" / "Mark checked". Then a toast "Marked N words checked." and the page reloads.
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, `npm run dev`, the teacher on `play-006-smoke` with 120 seeded words, 12
+  without a translation, removed after): at 360 and at 1280, page 1 shows "Mark this page checked
+  (45)" (50 rows, 5 without a translation), the dialog "Mark 45 words on this page checked?", the
+  toast "Marked 45 words checked.", the line "120 words · 12 missing a translation · 75 not
+  checked yet" afterwards and no button on page 1; the database showed 75 unchecked and 0 checked
+  without a translation. scrollWidth/innerWidth 360/360 and 1280/1280 in all three states. A
+  lapsed seat at 360: the button disabled, 360/360. Not measured: a production build (the button
+  adds no route; the page's JS was measured for the "Words" entry), a real phone.

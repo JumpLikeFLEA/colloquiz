@@ -58,6 +58,16 @@ Decided unattended during the work (each recorded here, none changes the deliver
 12. **The card's search, filter and page are local state, not in the URL**: the course page holds
     many sections, and a URL-driven list would re-render all of them on every page turn.
 
+13. **"Mark this page checked" (owner, 2026-12-20: built in this session, no new card; migration
+    140).** One write, `studio_course_words_mark_checked(course, ids[])`, editor and active seat,
+    at most 100 ids (a page is 50). It sets `edited_at` only on words of that course that are
+    live, not checked yet and have a translation; anything else in the list is ignored, not an
+    error, since the page may have changed under her. A word without a translation stays under
+    "Missing translation": checked means its translation was read and is right. The button sits
+    under the list, above the arrows (read, mark, turn the page), says how many it marks, and
+    asks once in an `AlertDialog`. Rejected: marking every word matching the filter in one call
+    (thousands of words she hasn't read).
+
 ## Consequences
 
 - Every write RPC (`studio_course_word_add`, `_update`, `_delete`, `studio_course_words_import`)
@@ -70,7 +80,5 @@ Decided unattended during the work (each recorded here, none changes the deliver
 
 - A course list large enough that the page RPC passes ~200 ms: add a `pg_trgm` index (a schema
   decision).
-- The partner wanting to check a whole page at once: a bulk "mark these checked" RPC (proposed as
-  a card, not built).
 - Learners' saved words wanting to follow a corrected list translation: today a saved word keeps
   its translation (owner, 2026-12-18, CNT-022 plan review D).

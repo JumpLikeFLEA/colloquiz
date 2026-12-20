@@ -180,6 +180,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Open the course and find **Words**. The line under the heading counts all the words, those missing a translation and those not checked yet. The list shows 50 words a page; use the arrows under it for the next page.",
       "Search by a phrase or a translation, or pick **Missing translation** or **Not checked yet** in the menu beside the search. **Clear filters** shows every word again.",
       "To check a word, read its translation. If it is right, tap the tick. If not, tap the pencil, correct the translation or the note, and tap **Save**. Either way the word is marked checked.",
+      "Read a whole page and every translation on it is right? Tap **Mark this page checked** under the list and confirm. It marks the page's words that have a translation and aren't checked yet; then go to the next page.",
       "To add a word, tap **Add word**, type the phrase (up to 5 words), its translation and, if you like, a note, then tap **Add**. The translation can wait: the word then shows under **Missing translation**.",
       "To add or change many words at once, tap **Import file** and pick a CSV or TSV file with three columns: phrase, translation, note. You first see what would be added, changed and left as it is, and every refused row with its line and the reason. Tap **Import** to write the rest.",
       "To remove a word, tap the bin and confirm.",

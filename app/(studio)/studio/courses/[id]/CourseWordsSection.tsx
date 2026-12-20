@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search, Upload } from "lucide-react";
+import { CheckCheck, ChevronLeft, ChevronRight, Plus, Search, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -16,7 +16,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/components/ui/select";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
 import { SECONDARY_BUTTON } from "@/app/(studio)/studio/studioClasses";
-import { WORDS_FILTERS, type StudioWord, type WordsFilter, type WordsPage } from "@/lib/courseWords/studioWords";
+import { markableIds, WORDS_FILTERS, type StudioWord, type WordsFilter, type WordsPage } from "@/lib/courseWords/studioWords";
 import { AddWordForm } from "./AddWordForm";
 import { CourseWordRow } from "./CourseWordRow";
 import { WordsImportDialog } from "./WordsImportDialog";
@@ -47,6 +47,8 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [confirm, setConfirm] = useState<StudioWord | null>(null);
+  const [confirmPage, setConfirmPage] = useState(false);
+  const [marking, setMarking] = useState(false);
   const seq = useRef(0);
 
   async function load(next: { query?: string; filter?: WordsFilter; page?: number }) {
@@ -108,6 +110,21 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
 
   const { counts, rows, page, pages, page_size: size, matching } = data;
   const narrowed = query !== "" || filter !== "all";
+  // 140: the page's unchecked words with a translation, the ones "Mark this page checked" marks.
+  const markable = markableIds(rows);
+
+  async function markPage(ids: string[]) {
+    setMarking(true);
+    try {
+      const r = await postJson("/api/studio/course-words/check", { courseId, wordIds: ids });
+      toast.success(`Marked ${r.marked} word${r.marked === 1 ? "" : "s"} checked.`);
+      await load({});
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not mark the words.");
+    } finally {
+      setMarking(false);
+    }
+  }
   const from = matching === 0 ? 0 : (page - 1) * size + 1;
   const to = Math.min(page * size, matching);
 
@@ -233,6 +250,22 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
         </ul>
       )}
 
+      {/* Under the list, above the arrows: read the page, mark it, turn the page. */}
+      {markable.length > 0 && (
+        <div className="flex">
+          <WriteArea>
+            <button
+              type="button"
+              onClick={() => setConfirmPage(true)}
+              disabled={loading || marking}
+              className={`${SECONDARY_BUTTON} min-h-11`}
+            >
+              <CheckCheck className="size-4" /> {marking ? "Marking…" : `Mark this page checked (${markable.length})`}
+            </button>
+          </WriteArea>
+        </div>
+      )}
+
       {pages > 1 && (
         <nav className="flex items-center justify-between gap-2" aria-label="Word pages">
           <button type="button" onClick={() => load({ page: page - 1 })} disabled={loading || page <= 1} className={NAV_BUTTON} aria-label="Previous page">
@@ -248,6 +281,32 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
       )}
 
       <WordsImportDialog courseId={courseId} open={importing} onOpenChange={setImporting} onImported={() => load({ page: 1 })} />
+
+      <AlertDialog open={confirmPage} onOpenChange={setConfirmPage}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Mark {markable.length} word{markable.length === 1 ? "" : "s"} on this page checked?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Only the words on this page that have a translation and aren&apos;t checked yet. Do it once you&apos;ve read
+              them. Words without a translation stay under Missing translation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="rounded-xl cursor-pointer">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                markPage(markable);
+                setConfirmPage(false);
+              }}
+              className="rounded-xl cursor-pointer"
+            >
+              Mark checked
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={confirm !== null} onOpenChange={(o) => { if (!o) setConfirm(null); }}>
         <AlertDialogContent>

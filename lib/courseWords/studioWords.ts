@@ -58,7 +58,7 @@ const MESSAGES: Record<string, string> = {
   invalid_filter: "Unknown filter.",
   query_too_long: "The search is longer than 100 characters.",
   not_an_array: "The file could not be read.",
-  too_many_rows: "The file has more than 10,000 rows. Split it and import each part.",
+  too_many_rows: "Too many rows at once.",
 };
 
 /** What a refusal code means, for a toast or the import preview. */
@@ -69,4 +69,16 @@ export function wordsErrorMessage(code: string | null | undefined): string {
 /** A refused row in the preview: "duplicate" means an earlier row in the same file. */
 export function refusedRowMessage(code: string): string {
   return code === "duplicate" ? "The same phrase is on an earlier row." : wordsErrorMessage(code);
+}
+
+/** `studio_course_words_mark_checked`'s cap (140); a page is 50. */
+export const MARK_CHECKED_MAX = 100;
+
+/**
+ * The words on a page that "Mark this page checked" would mark: not checked yet and with a
+ * translation (a word with none stays under "Missing translation", 140). The SQL applies the same
+ * rule; this decides whether the button shows and the count it says.
+ */
+export function markableIds(rows: Pick<StudioWord, "id" | "checked" | "translation">[]): string[] {
+  return rows.filter((w) => !w.checked && w.translation).map((w) => w.id);
 }

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
   if (body.words.length > WORDS_IMPORT_MAX_ROWS) {
-    return NextResponse.json({ error: wordsErrorMessage("too_many_rows") }, { status: 400 });
+    return NextResponse.json({ error: "The file has more than 10,000 rows. Split it and import each part." }, { status: 400 });
   }
 
   const out = await relayRpc(

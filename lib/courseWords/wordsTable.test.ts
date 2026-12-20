@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseWordsTable } from "./wordsTable";
-import { parseWordsFilter, refusedRowMessage, wordsErrorMessage } from "./studioWords";
+import { markableIds, parseWordsFilter, refusedRowMessage, wordsErrorMessage } from "./studioWords";
 
 describe("parseWordsTable", () => {
   it("reads a TSV with a header, keeping line numbers", () => {
@@ -74,5 +74,18 @@ describe("studioWords", () => {
     expect(wordsErrorMessage(undefined)).toBe("Something went wrong.");
     expect(refusedRowMessage("duplicate")).toBe("The same phrase is on an earlier row.");
     expect(refusedRowMessage("note_too_long")).toBe("The note is longer than 500 characters.");
+  });
+
+  it("marks only unchecked words with a translation", () => {
+    expect(
+      markableIds([
+        { id: "a", checked: false, translation: "альфа" },
+        { id: "b", checked: true, translation: "бета" },
+        { id: "c", checked: false, translation: null },
+        { id: "d", checked: false, translation: "" },
+        { id: "e", checked: false, translation: "эпсилон" },
+      ]),
+    ).toEqual(["a", "e"]);
+    expect(markableIds([])).toEqual([]);
   });
 });
