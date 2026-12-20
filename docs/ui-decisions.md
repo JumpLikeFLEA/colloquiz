@@ -4819,3 +4819,14 @@ one of them is pointing there.
   signed-out lesson 268.8 KB before and after, the signed-in lesson 344.7 KB before (352,951 B) and
   after (352,923 B). Not measured: a real phone, a real long-press, dark theme screenshots of the new
   states.
+- A linked student's notebook in Studio: fixes and summaries only (2026-12-20, VOC-012 #420,
+  docs/decisions/0339, migration 141), changing the PROG-020 entry above. Migration 141 stops copying
+  said phrases and `linked_student_notebook` returns none, so the Notebook section's lead reads "The
+  fixes and AI summaries this linked student's notebook copied from their recordings, …" and the
+  count pill shows "N fixes · N summaries" (its "N phrases" part only rendered for said rows, so it
+  no longer appears). The join and invite statement's notebook bullet drops "phrases" (EN) and
+  «фразы» (RU). Copy only: layout, classes and tokens unchanged. The said branches in
+  `LinkedNotebook.tsx` and `teacherView.ts` stay until VOC-006 removes them. Measured (local stack,
+  `npm run viewport360`): `/studio/learners/<staff-student-purchased>` as staff-teacher, expecting "The
+  fixes and AI summaries", 360/360; the learner's `/my/notebook?tab=fixes` (RU) and `?tab=phrases` (RU
+  and EN) with no said rows, 360/360. Not measured: `/join` and `/invite` with the shorter bullet.

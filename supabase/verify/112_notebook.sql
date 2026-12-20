@@ -5,6 +5,9 @@
 -- run after 112 is applied, as postgres. Seeds its own data and ROLLS BACK. A failed assertion
 -- aborts with "PROG-012 FAIL: ...". Every denial has a positive control beside it.
 -- (SQL-against-parseStoredAnalysis parity is scripts/notebook-parity-local-run.ts.)
+-- Adapted for 141 (VOC-012, 0331 ruling 2): a copy writes no said row, so a take copies one fix
+-- and one summary (1/1, was 2/1) and a linked teacher reads fixes only. The said rows that
+-- notebook_delete_entry's merge still needs are seeded directly (section 2).
 --
 -- Learners: a (teacher matrix), b (another learner), m (merged phrase, own notes), f (forced
 -- failure), p (purge), r (replace), h (hide), e (cohort enrolee, capped send), d (erased),
@@ -220,14 +223,12 @@ BEGIN
   PERFORM pg_temp.check_eq('b sends', pg_temp.send(b, l1, sb), 'ok:true');
   PERFORM pg_temp.check_eq('before finish: entries/summaries of s1', pg_temp.cnt(s1), '0/0');
   PERFORM pg_temp.check_eq('finish s1 (first)', pg_temp.finish(s1, pg_temp.res('first'), 'first'), 'true');
-  PERFORM pg_temp.check_eq('after finish', pg_temp.cnt(s1), '2/1');
+  PERFORM pg_temp.check_eq('after finish', pg_temp.cnt(s1), '1/1');
   PERFORM pg_temp.check_eq('finish s1 again answers false', pg_temp.finish(s1, pg_temp.res('first'), 'first'), 'false');
-  PERFORM pg_temp.check_eq('after the second finish', pg_temp.cnt(s1), '2/1');
-  PERFORM pg_temp.check_eq('the copy itself, run again, copies nothing', _notebook_copy(s1)::text || ' ' || pg_temp.cnt(s1), 'false 2/1');
-  PERFORM pg_temp.check_eq('the said row',
-    (SELECT concat_ws('|', user_id = a, course_id = cs, lesson_id = l1, course_title, lesson_title, phrase, phrase_key, quote, exact, correction,
-                      created_at = (SELECT submitted_at FROM voice_submissions WHERE id = s1))
-     FROM notebook_entries WHERE submission_id = s1 AND kind = 'said'), 't|t|t|CS|L1|be about to|be about to|was about to|f|t');
+  PERFORM pg_temp.check_eq('after the second finish', pg_temp.cnt(s1), '1/1');
+  PERFORM pg_temp.check_eq('the copy itself, run again, copies nothing', _notebook_copy(s1)::text || ' ' || pg_temp.cnt(s1), 'false 1/1');
+  PERFORM pg_temp.check_eq('141: no said row, though the result has expressionsUsed (the fix row below is the control)',
+    (SELECT count(*)::text FROM notebook_entries WHERE submission_id = s1 AND kind = 'said'), '0');
   PERFORM pg_temp.check_eq('the fix row',
     (SELECT concat_ws('|', quote, correction, phrase IS NULL) FROM notebook_entries WHERE submission_id = s1 AND kind = 'fix'), 'I have went|I went|t');
   PERFORM pg_temp.check_eq('the summary row',
@@ -241,14 +242,14 @@ BEGIN
      LEFT JOIN lessons l ON l.id = s.baseline_lesson_id WHERE s.user_id = a AND s.kind = 'final'), 'L1,none,X1');
   PERFORM pg_temp.check_eq('a final keeps its next step and no goal',
     (SELECT concat_ws('|', next_step, goal IS NULL) FROM notebook_summaries WHERE submission_id = s2), 'A step|t');
-  PERFORM pg_temp.check_eq('a reads 10 entries and 5 summaries [positive control]; b 2 and 1; n none',
+  PERFORM pg_temp.check_eq('a reads 5 entries and 5 summaries [positive control]; b 1 and 1; n none',
     pg_temp.as_user(a, $q$ SELECT jsonb_array_length(public.my_notebook()->'entries') || '/' || jsonb_array_length(public.my_notebook()->'summaries') $q$) || ' ' ||
     pg_temp.as_user(b, $q$ SELECT jsonb_array_length(public.my_notebook()->'entries') || '/' || jsonb_array_length(public.my_notebook()->'summaries') $q$) || ' ' ||
-    pg_temp.as_user(n, $q$ SELECT jsonb_array_length(public.my_notebook()->'entries') || '/' || jsonb_array_length(public.my_notebook()->'summaries') $q$), '10/5 2/1 0/0');
-  PERFORM pg_temp.check_eq('direct select: a sees own 10 [positive control], b cannot see a''s, te (editor, linked) cannot',
+    pg_temp.as_user(n, $q$ SELECT jsonb_array_length(public.my_notebook()->'entries') || '/' || jsonb_array_length(public.my_notebook()->'summaries') $q$), '5/5 1/1 0/0');
+  PERFORM pg_temp.check_eq('direct select: a sees own 5 [positive control], b cannot see a''s, te (editor, linked) cannot',
     pg_temp.as_user(a, 'SELECT count(*)::text FROM public.notebook_entries') || '/' ||
     pg_temp.as_user(b, format('SELECT count(*)::text FROM public.notebook_entries WHERE user_id = %L', a)) || '/' ||
-    pg_temp.as_user(te, 'SELECT count(*)::text FROM public.notebook_entries'), '10/0/0');
+    pg_temp.as_user(te, 'SELECT count(*)::text FROM public.notebook_entries'), '5/0/0');
   PERFORM pg_temp.check_eq('anon: select and my_notebook refused',
     pg_temp.as_role('anon', NULL, 'SELECT count(*)::text FROM public.notebook_entries') || '/' ||
     pg_temp.as_role('anon', NULL, 'SELECT public.my_notebook()::text'), 'ERR:42501/ERR:42501');
@@ -284,7 +285,7 @@ BEGIN
   PERFORM pg_temp.check_eq('edit: owner ok [positive control], another learner not_found, a copied row of one''s own not_found',
     pg_temp.as_user(m, format($q$ SELECT public.notebook_edit_note(%L, 'Edited', '')->>'ok' $q$, v_own)) || '/' ||
     pg_temp.as_user(b, format($q$ SELECT public.notebook_edit_note(%L, 'Hacked')->>'error' $q$, v_own)) || '/' ||
-    pg_temp.as_user(a, format($q$ SELECT public.notebook_edit_note(%L, 'Hacked')->>'error' $q$, (SELECT id FROM notebook_entries WHERE submission_id = s1 AND kind = 'said'))) || '/' ||
+    pg_temp.as_user(a, format($q$ SELECT public.notebook_edit_note(%L, 'Hacked')->>'error' $q$, (SELECT id FROM notebook_entries WHERE submission_id = s1 AND kind = 'fix'))) || '/' ||
     pg_temp.q('SELECT phrase || '','' || (note IS NULL)::text FROM notebook_entries WHERE id = %L', v_own), 'true/not_found/not_found/Edited,true');
   PERFORM pg_temp.check_eq('delete: another learner not_found and the row stays; the owner deletes 1 [positive control]',
     pg_temp.as_user(b, format($q$ SELECT public.notebook_delete_entry(%L)->>'error' $q$, v_own)) || '/' ||
@@ -323,6 +324,13 @@ BEGIN
   PERFORM pg_temp.finish(m2, jsonb_set(pg_temp.res('first'), '{expressionsUsed,0,expression}', to_jsonb(U&'don\2019t worry'::text)), 'first');
   PERFORM pg_temp.finish((SELECT id FROM voice_submissions WHERE user_id = m AND lesson_id = x1),
                          jsonb_set(pg_temp.res('first'), '{expressionsUsed,0,expression}', '"don''t worry"'), 'first');
+  -- 141: the copy writes none; seeded as 112's copy wrote them, for notebook_delete_entry's merge.
+  PERFORM pg_temp.check_eq('141: the three copies wrote no said row', (SELECT count(*)::text FROM notebook_entries WHERE user_id = m AND kind = 'said'), '0');
+  INSERT INTO notebook_entries (user_id, kind, submission_id, course_id, lesson_id, course_title, lesson_title, phrase, quote, exact)
+  SELECT m, 'said', vs.id, vs.course_id, vs.lesson_id, 'C', 'L', x.p, 'was about to', false
+  FROM voice_submissions vs
+  JOIN (VALUES (l1, 'Don''t worry '), (l2, U&'don\2019t worry'), (x1, 'don''t worry')) x(l, p) ON x.l = vs.lesson_id
+  WHERE vs.user_id = m;
   PERFORM pg_temp.check_eq('three said rows, one key',
     (SELECT count(*) || '/' || count(DISTINCT phrase_key) FROM notebook_entries WHERE user_id = m AND kind = 'said'), '3/1');
   PERFORM pg_temp.check_eq('deleting it from CS deletes both CS rows; CX''s row and the fixes stay',
@@ -346,12 +354,12 @@ BEGIN
   PERFORM pg_temp.check_eq('the sweep cannot copy it and does not fail', pg_temp.cnt(sf), '0/0');
   UPDATE voice_analyses SET result = pg_temp.res('first') WHERE submission_id = sf;
   PERFORM voice_analysis_sweep();
-  PERFORM pg_temp.check_eq('the result repaired, the sweep copies it', pg_temp.cnt(sf), '2/1');
-  PERFORM pg_temp.check_eq('f deletes the phrase and the summary',
-    pg_temp.as_user(f, format($q$ SELECT public.notebook_delete_entry(%L)->>'ok' $q$, (SELECT id FROM notebook_entries WHERE submission_id = sf AND kind = 'said'))) || '/' ||
-    pg_temp.as_user(f, format($q$ SELECT public.notebook_delete_summary(%L)->>'ok' $q$, sf)) || '/' || pg_temp.cnt(sf), 'true/true/1/0');
+  PERFORM pg_temp.check_eq('the result repaired, the sweep copies it', pg_temp.cnt(sf), '1/1');
+  PERFORM pg_temp.check_eq('f deletes the fix and the summary',
+    pg_temp.as_user(f, format($q$ SELECT public.notebook_delete_entry(%L)->>'ok' $q$, (SELECT id FROM notebook_entries WHERE submission_id = sf AND kind = 'fix'))) || '/' ||
+    pg_temp.as_user(f, format($q$ SELECT public.notebook_delete_summary(%L)->>'ok' $q$, sf)) || '/' || pg_temp.cnt(sf), 'true/true/0/0');
   PERFORM voice_analysis_sweep();
-  PERFORM pg_temp.check_eq('and the sweep does not bring them back', pg_temp.cnt(sf), '1/0');
+  PERFORM pg_temp.check_eq('and the sweep does not bring them back', pg_temp.cnt(sf), '0/0');
 
   -- ── 4a. Purge ───────────────────────────────────────────────────────────
   PERFORM pg_temp.check_eq('p sends two takes', pg_temp.send(p, l1, p1) || pg_temp.send(p, l2, p2), 'ok:trueok:true');
@@ -359,47 +367,47 @@ BEGIN
   PERFORM pg_temp.finish(p2, pg_temp.res('first'), 'first');
   SELECT object_name INTO v_obj FROM voice_submissions WHERE id = p1;
   PERFORM pg_temp.check_eq('purge, before: analyses, p1, p2',
-    (SELECT count(*) FROM voice_analyses WHERE submission_id IN (p1, p2))::text || ' ' || pg_temp.cnt(p1) || ' ' || pg_temp.cnt(p2), '2 2/1 2/1');
+    (SELECT count(*) FROM voice_analyses WHERE submission_id IN (p1, p2))::text || ' ' || pg_temp.cnt(p1) || ' ' || pg_temp.cnt(p2), '2 1/1 1/1');
   PERFORM pg_temp.check_eq('voice_mark_removed marks p1', pg_temp.as_role('service_role', NULL, format($q$ SELECT public.voice_mark_removed(ARRAY[%L])::text $q$, v_obj)), '1');
   PERFORM pg_temp.check_eq('purge, after: p1''s analysis gone, its notebook kept; p2 untouched',
     (SELECT count(*) FROM voice_analyses WHERE submission_id = p1)::text || (SELECT count(*) FROM voice_analyses WHERE submission_id = p2)::text
-    || ' ' || pg_temp.cnt(p1) || ' ' || pg_temp.cnt(p2), '01 2/1 2/1');
+    || ' ' || pg_temp.cnt(p1) || ' ' || pg_temp.cnt(p2), '01 1/1 1/1');
   PERFORM pg_temp.check_eq('after the purge the author cannot hide it; the learner can delete it',
     pg_temp.as_user(te, format($q$ SELECT public.hide_voice_analysis(%L)->>'error' $q$, p1)) || '/' || pg_temp.cnt(p1) || '/' ||
     pg_temp.as_user(p, format($q$ SELECT public.notebook_delete_entry(%L)->>'ok' $q$, (SELECT id FROM notebook_entries WHERE submission_id = p1 AND kind = 'fix'))) || '/' || pg_temp.cnt(p1),
-    'forbidden/2/1/true/1/1');
+    'forbidden/1/1/true/0/1');
 
   -- ── 4b. Replace ─────────────────────────────────────────────────────────
   PERFORM pg_temp.check_eq('r sends two takes', pg_temp.send(r, l1, r1) || pg_temp.send(r, l2, r2), 'ok:trueok:true');
   PERFORM pg_temp.finish(r1, pg_temp.res('first'), 'first');
   PERFORM pg_temp.finish(r2, pg_temp.res('first'), 'first');
-  PERFORM pg_temp.check_eq('replace, before: r1, r2', pg_temp.cnt(r1) || ' ' || pg_temp.cnt(r2), '2/1 2/1');
+  PERFORM pg_temp.check_eq('replace, before: r1, r2', pg_temp.cnt(r1) || ' ' || pg_temp.cnt(r2), '1/1 1/1');
   PERFORM pg_temp.check_eq('r sends L1 again', pg_temp.send(r, l1, r3), 'ok:true');
   PERFORM pg_temp.check_eq('replace, after: r1 gone, r3 empty until analysed, r2 untouched',
-    pg_temp.cnt(r1) || ' ' || pg_temp.cnt(r3) || ' ' || pg_temp.cnt(r2), '0/0 0/0 2/1');
+    pg_temp.cnt(r1) || ' ' || pg_temp.cnt(r3) || ' ' || pg_temp.cnt(r2), '0/0 0/0 1/1');
   PERFORM pg_temp.check_eq('a late finish of the replaced take writes nothing', pg_temp.finish(r1, pg_temp.res('first'), 'first') || ' ' || pg_temp.cnt(r1), 'false 0/0');
   PERFORM pg_temp.finish(r3, pg_temp.res('first'), 'first');
-  PERFORM pg_temp.check_eq('the new take is copied when it finishes', pg_temp.cnt(r3), '2/1');
+  PERFORM pg_temp.check_eq('the new take is copied when it finishes', pg_temp.cnt(r3), '1/1');
 
   -- Capped cohort send (0185): the 4th send of a task gets no analysis.
   PERFORM pg_temp.check_eq('e sends C1 three times, and C2 once', pg_temp.send(e, c1, e1) || pg_temp.send(e, c1, e2) || pg_temp.send(e, c1, e3) || pg_temp.send(e, c2, eo),
     'ok:trueok:trueok:trueok:true');
   PERFORM pg_temp.finish(e3, pg_temp.res('first'), 'first');
   PERFORM pg_temp.finish(eo, pg_temp.res('first'), 'first');
-  PERFORM pg_temp.check_eq('capped replace, before: e3, eo', pg_temp.cnt(e3) || ' ' || pg_temp.cnt(eo), '2/1 2/1');
+  PERFORM pg_temp.check_eq('capped replace, before: e3, eo', pg_temp.cnt(e3) || ' ' || pg_temp.cnt(eo), '1/1 1/1');
   PERFORM pg_temp.check_eq('the 4th send is accepted without an analysis', pg_temp.send(e, c1, e4), 'ok:false');
   PERFORM pg_temp.check_eq('capped replace, after: e3 gone, e4 none, eo untouched',
-    pg_temp.cnt(e3) || ' ' || pg_temp.cnt(e4) || ' ' || pg_temp.cnt(eo), '0/0 0/0 2/1');
+    pg_temp.cnt(e3) || ' ' || pg_temp.cnt(e4) || ' ' || pg_temp.cnt(eo), '0/0 0/0 1/1');
 
   -- ── 4c. Hide ────────────────────────────────────────────────────────────
   PERFORM pg_temp.check_eq('h sends two takes', pg_temp.send(h, l1, h1) || pg_temp.send(h, l2, h2), 'ok:trueok:true');
   PERFORM pg_temp.finish(h1, pg_temp.res('first'), 'first');
   PERFORM pg_temp.finish(h2, pg_temp.res('first'), 'first');
-  PERFORM pg_temp.check_eq('hide, before: h1, h2', pg_temp.cnt(h1) || ' ' || pg_temp.cnt(h2), '2/1 2/1');
+  PERFORM pg_temp.check_eq('hide, before: h1, h2', pg_temp.cnt(h1) || ' ' || pg_temp.cnt(h2), '1/1 1/1');
   PERFORM pg_temp.check_eq('a non-editor cannot hide and nothing goes',
-    pg_temp.as_user(tw, format($q$ SELECT public.hide_voice_analysis(%L)->>'error' $q$, h1)) || ' ' || pg_temp.cnt(h1), 'forbidden 2/1');
+    pg_temp.as_user(tw, format($q$ SELECT public.hide_voice_analysis(%L)->>'error' $q$, h1)) || ' ' || pg_temp.cnt(h1), 'forbidden 1/1');
   PERFORM pg_temp.check_eq('the editor hides h1 [positive control]', pg_temp.as_user(te, format($q$ SELECT public.hide_voice_analysis(%L)->>'ok' $q$, h1)), 'true');
-  PERFORM pg_temp.check_eq('hide, after: h1 gone, h2 untouched', pg_temp.cnt(h1) || ' ' || pg_temp.cnt(h2), '0/0 2/1');
+  PERFORM pg_temp.check_eq('hide, after: h1 gone, h2 untouched', pg_temp.cnt(h1) || ' ' || pg_temp.cnt(h2), '0/0 1/1');
   UPDATE voice_analyses SET notebook_copied_at = NULL WHERE submission_id = h1;
   PERFORM voice_analysis_sweep();
   PERFORM pg_temp.check_eq('a hidden analysis is never copied, even with no marker', pg_temp.cnt(h1), '0/0');
@@ -409,11 +417,11 @@ BEGIN
     pg_temp.as_user(a, format($q$ SELECT public.notebook_add_note('secret one', 'n', %L)->>'ok' $q$, l1)) || '/' ||
     pg_temp.as_user(a, format($q$ SELECT public.notebook_add_note('secret two', 'n', %L)->>'ok' $q$, x2)), 'true/true');
   PERFORM pg_temp.check_eq('te edits CS: L1, L2, L3 entries; the first and the final whose baseline is readable; the final with no stored baseline (L3) is not returned',
-    pg_temp.view(te, a), 'L1:2,L2:2,L3:2 | L1:first,L2:final');
+    pg_temp.view(te, a), 'L1:1,L2:1,L3:1 | L1:first,L2:final');
   PERFORM pg_temp.check_eq('tw, whole CX assigned: X1 and X2, the final''s baseline readable [positive control for t1]',
-    pg_temp.view(tw, a), 'X1:2,X2:2 | X1:first,X2:final');
+    pg_temp.view(tw, a), 'X1:1,X2:1 | X1:first,X2:final');
   PERFORM pg_temp.check_eq('t1, X2 only: X1 refused; X2''s entries; its final refused (baseline X1 not readable)',
-    pg_temp.view(t1, a), 'X2:2 | -');
+    pg_temp.view(t1, a), 'X2:1 | -');
   PERFORM pg_temp.check_eq('own notes reach no teacher (a has 2 [positive control])',
     (SELECT count(*) FROM notebook_entries WHERE user_id = a AND kind = 'own')::text || '/' ||
     (SELECT count(*) FROM unnest(ARRAY[te, tw, t1]) t
@@ -421,23 +429,23 @@ BEGIN
   PERFORM pg_temp.check_eq('no baseline, take or user id in the teacher''s JSON',
     (pg_temp.as_user(te, format('SELECT public.linked_student_notebook(%L)::text', a)) ~ 'baseline|submission_id|user_id')::text, 'false');
   PERFORM pg_temp.check_eq('tn edits CS but is not linked', pg_temp.view(tn, a), '- | -');
-  PERFORM pg_temp.check_eq('tb is linked to b only: nothing of a; b''s L1 [positive control]', pg_temp.view(tb, a) || ' ; ' || pg_temp.view(tb, b), '- | - ; L1:2 | L1:first');
+  PERFORM pg_temp.check_eq('tb is linked to b only: nothing of a; b''s L1 [positive control]', pg_temp.view(tb, a) || ' ; ' || pg_temp.view(tb, b), '- | - ; L1:1 | L1:first');
   PERFORM pg_temp.check_eq('tq: link and assignment but not a teacher', pg_temp.view(tq, a), '- | -');
   INSERT INTO author_seats (user_id, kind, public_name, expires_at, granted_by) VALUES (tq, 'teacher', 'Tq', now() + interval '1 day', te);
   UPDATE author_seats SET expires_at = now() - interval '1 second' WHERE user_id = tq;
-  PERFORM pg_temp.check_eq('tq with a lapsed seat is a teacher and still reads [positive control; 0155]', pg_temp.view(tq, a), 'X1:2,X2:2 | X1:first,X2:final');
+  PERFORM pg_temp.check_eq('tq with a lapsed seat is a teacher and still reads [positive control; 0155]', pg_temp.view(tq, a), 'X1:1,X2:1 | X1:first,X2:final');
   PERFORM pg_temp.check_eq('another learner', pg_temp.view(b, a), '- | -');
   PERFORM pg_temp.check_eq('a themself through the teacher reader', pg_temp.view(a, a), '- | -');
   PERFORM pg_temp.check_eq('anon', pg_temp.view(NULL, a, 'anon'), 'ERR:42501');
   DELETE FROM homework_assignments WHERE id = hc;
   PERFORM pg_temp.check_eq('tw''s assignment deleted', pg_temp.view(tw, a), '- | -');
   UPDATE teacher_student_links SET ended_at = now(), ended_by = a WHERE teacher_id = te AND student_id = a;
-  PERFORM pg_temp.check_eq('te''s link ended; t1''s still works [positive control]', pg_temp.view(te, a) || ' ; ' || pg_temp.view(t1, a), '- | - ; X2:2 | -');
+  PERFORM pg_temp.check_eq('te''s link ended; t1''s still works [positive control]', pg_temp.view(te, a) || ' ; ' || pg_temp.view(t1, a), '- | - ; X2:1 | -');
   UPDATE teacher_student_links SET ended_at = NULL, ended_by = NULL WHERE teacher_id = te AND student_id = a;
   UPDATE profiles SET deleted_at = now() WHERE id = a;
   PERFORM pg_temp.check_eq('a deleted profile is not read', pg_temp.view(te, a), '- | -');
   UPDATE profiles SET deleted_at = NULL WHERE id = a;
-  PERFORM pg_temp.check_eq('restored [positive control]', pg_temp.view(te, a), 'L1:2,L2:2,L3:2 | L1:first,L2:final');
+  PERFORM pg_temp.check_eq('restored [positive control]', pg_temp.view(te, a), 'L1:1,L2:1,L3:1 | L1:first,L2:final');
 
   -- ── 6. To try ───────────────────────────────────────────────────────────
   PERFORM pg_temp.check_eq('g started nothing: 0 rows', pg_temp.as_user(g, 'SELECT count(*)::text FROM public.notebook_try_gate()'), '0');
@@ -487,12 +495,12 @@ BEGIN
   PERFORM pg_temp.as_role('service_role', NULL, format($q$ SELECT public.voice_mark_removed(ARRAY[%L])::text $q$, v_obj));
   PERFORM pg_temp.check_eq('erasure, before: d entries/summaries, b entries/summaries',
     (SELECT count(*) FROM notebook_entries WHERE user_id = d)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = d)::text || ' ' ||
-    (SELECT count(*) FROM notebook_entries WHERE user_id = b)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = b)::text, '3/1 2/1');
+    (SELECT count(*) FROM notebook_entries WHERE user_id = b)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = b)::text, '2/1 1/1');
   PERFORM pg_temp.check_eq('delete_my_account', pg_temp.as_user(d, $q$ SELECT public.delete_my_account()->>'ok' $q$), 'true');
   PERFORM pg_temp.check_eq('erasure, after: d none (profile row still there), b untouched [positive control]',
     (SELECT count(*) FROM notebook_entries WHERE user_id = d)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = d)::text || ' ' ||
     (SELECT count(*) FROM profiles WHERE id = d AND deleted_at IS NOT NULL)::text || ' ' ||
-    (SELECT count(*) FROM notebook_entries WHERE user_id = b)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = b)::text, '0/0 1 2/1');
+    (SELECT count(*) FROM notebook_entries WHERE user_id = b)::text || '/' || (SELECT count(*) FROM notebook_summaries WHERE user_id = b)::text, '0/0 1 1/1');
 
   RAISE NOTICE 'PROG-012 PASS: 112 full protocol (% asserted cells)', (SELECT t.n FROM pg_temp.tally t);
 END;

@@ -7918,6 +7918,7 @@ export const CARDS = [
       'Long own notes show marked "not in the Quiz" and can be shortened through vocab_edit, which brings them in (translation and audio then follow VOC-003 and VOC-004).',
       '"+" on a fix calls vocab_add_from_fix. A Better line over the limit shows no "+", only a hint to highlight part of it, which saves through the same rule as VOC-005.',
       'lib/notebook/record.ts drops the said-phrases count, and "notes saved" becomes "words saved". The .txt download (PROG-019) gains Vocabulary. The Studio Guide articles change in the same commit if VOC-012 left anything untrue.',
+      'The said kind leaves the readers (owner, 2026-12-20, on VOC-012: 141 copies none and the teacher reads none): lib/notebook/teacherView.ts and LinkedNotebook.tsx drop their said branches, and the learner lines that still name said phrases (myCopy.ts notebookLead, notebookCopy\'s emptyBody) follow. The learner\'s and the teacher\'s notebook measured at 360px.',
       'A migration revokes EXECUTE on notebook_add_note and notebook_edit_note from authenticated (not destructive), applied through the gate with this card\'s push; the owner then runs _vocab_import_own_notes() (VOC-002).',
       'Vocabulary reads through my_vocabulary a page at a time (the 1,000-word learner from VOC-002\'s seeds). Measured at 360px and 1280px, EN and RU, light and dark; `npm run budget:local` before and after; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
     ],

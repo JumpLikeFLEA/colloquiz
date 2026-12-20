@@ -17,7 +17,7 @@ export function LinkedNotebook({ courses }: { courses: TeacherNotebookCourse[] |
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-foreground">Notebook</h2>
         <p className="text-xs text-muted-foreground">
-          The phrases, fixes and AI summaries this linked student&apos;s notebook copied from their recordings, in lessons
+          The fixes and AI summaries this linked student&apos;s notebook copied from their recordings, in lessons
           you can read. Their own notes are never shown. AI feedback can be wrong. It is not a grade.
         </p>
       </div>

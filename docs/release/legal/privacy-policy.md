@@ -2,7 +2,7 @@
 
 **Colloquiz — https://colloquiz.app**
 
-Version 1.19 · Last updated 2026-12-18
+Version 1.20 · Last updated 2026-12-20
 
 > **Source of truth.** This file is the canonical text. `app/(colloquiz)/(legal)/privacy/page.tsx`
 > renders it; edit here first. Placeholders in `[BRACKETS]` must be filled before
@@ -107,12 +107,18 @@ Version 1.19 · Last updated 2026-12-18
 > cache and the shared clip, while a typed phrase and a phrase added from Fixes (the learner's own
 > speech) get a translation and a clip stored with that learner's word only, deleted with the word
 > or the account (owner, 2026-12-18, 0332 section 4.4). Said phrases and what a linked teacher sees
-> of the notebook are VOC-012's lines, untouched here.
+> of the notebook were VOC-012's lines (1.20, below).
 >
 > **No in-app notice for 1.19 (owner, 2026-12-18, as for 1.18).** Vocabulary processes only words
 > a learner saves after 1.19 takes effect. Own notes written before it are moved into Vocabulary
 > by `_vocab_import_own_notes()` (0332 section 4.2) and translated from the course word list only:
 > none is sent to Anthropic or Google until the learner edits the word or saves it again.
+>
+> **1.20 retires the phrases said in a recording (VOC-012, docs/decisions/0331 rulings 2 and 3).**
+> Migration 141 stops `_notebook_copy` writing said rows, deletes the existing ones and re-emits
+> `linked_student_notebook` with fixes only; this text is published with it, never ahead of or
+> behind it. Sections 3, 4, 5 and 13. No in-app notice (0095): 1.20 only narrows what is kept and
+> what a teacher sees, and adds no data, purpose, recipient or provider.
 
 ---
 
@@ -189,7 +195,7 @@ recording (section 12) is not such a decision; section 12 says why.
 | Feedback on a written answer — what the author or teacher writes about it, who wrote it, and when; you see it only once they publish it | So you can read it under your answer |
 | Voice transcripts and AI feedback — for a voice recording you send: a text transcript of what you said (including filler words and false starts), the automatic feedback made from it, which instruction version and AI model made it, and a count of how many recordings of each task you have sent | To show you the feedback, to compare your first and last recording, and to keep the limits on how many recordings get feedback |
 | AI feedback on a written text — for a text you check: the automatic feedback made from it, which instruction version and AI model made it, and when | To show you the feedback, and to keep the limit of one check per writing task and the daily limit |
-| Notebook, copied from AI feedback — the phrases from the lesson that you said in a recording, with your own words around them; one correction per recording (what you said, a better way to say it, and why); and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
+| Notebook, copied from AI feedback — one correction per recording (what you said, a better way to say it, and why), and the AI summary with its goal or next step; each with the date, the course and the lesson. Feedback you already had when the notebook was added is copied too. Before version 1.20 the notebook also copied the phrases from the lesson that you said in a recording; those copies were deleted when 1.20 took effect | To give you one place to keep them, after the recording is gone. No new AI analysis is made for this |
 | Vocabulary practice — for each word, where you are with it in Study ("Know it" or "Still learning") and when that last changed; and, for 48 hours, a count of the translations and pronunciations made for your words | To show you which words you are still learning, and to keep the daily limits on new translations and pronunciations. A Test score is not stored |
 | Course imports — for each import: its status, the plan and the lessons the AI wrote, a report of what it changed or flagged, how many tokens each AI call used and which model and instruction version made them, and the reason if it failed | To show you its progress and the report, to apply the limits on how many imports you can start, and so we can fix problems |
 
@@ -286,7 +292,7 @@ name, feedback, notebook or Vocabulary notes, or into a file you import.
 | Sending a file you chose to import to an AI provider, and drafting a course from it, when you press Start import | **Contract** (Art. 6(1)(b)) — a feature of the Service that an administrator enabled for your account and that you start yourself; nothing is sent before you press the button |
 | A course author seeing, in a cohort course you joined, your email or Telegram username, your invite's contact label, how you found the course, and your activity in it | **Contract** (Art. 6(1)(b)) — running the course you joined |
 | Storing the answers you give while signed in, so they can be shown back to you and a lesson can resume | **Contract** (Art. 6(1)(b)) — saving your answers and scores as part of your progress is part of the Service, as Terms section 4 describes. Where a reader holds that this goes beyond what the contract needs, **legitimate interests** (Art. 6(1)(f)) — giving you your answers back. You can object (section 8) |
-| Keeping your notebook: copying phrases, corrections and summaries from your AI feedback, and storing the notes you write | **Contract** (Art. 6(1)(b)) — the notebook is part of the Service you get when you are signed in |
+| Keeping your notebook: copying corrections and summaries from your AI feedback, and storing the notes you write | **Contract** (Art. 6(1)(b)) — the notebook is part of the Service you get when you are signed in |
 | Keeping your Vocabulary and your progress in Study; sending a word you save, with its sentence, to an AI provider for a translation, and the word alone to a speech provider for its pronunciation | **Contract** (Art. 6(1)(b)) — Vocabulary and the Quiz are part of the Service you get when you are signed in, and you start each of these steps yourself by saving a word; nothing is sent before you save it |
 | Sending a written answer when you press Send on a writing task, so the course author (in a cohort course you joined) or your teacher (if you are linked to one who edits the course or assigned the lesson) can read it and write feedback | **Contract** (Art. 6(1)(b)) — in a cohort course, the written feedback the course promises; for a linked teacher, the teacher relationship you asked for by linking (the next row). It is a feature you start yourself by pressing Send; nothing is sent while you type, and a practice answer is never sent |
 | Sending a text you wrote in a writing task to an AI provider, and showing you the feedback, when you press "Check with AI" | **Contract** (Art. 6(1)(b)) — feedback on writing is a feature of the Service that you start yourself by pressing the button; nothing is sent while you type |
@@ -326,7 +332,7 @@ your chat id, and can see that you use the bot. Telegram is listed in the
 
 **Teachers you link to.** A "teacher" is a course author you choose to link to, by opening their student link or by claiming an invite they created. Before you confirm, the app tells you what they will see. If you link:
 
-- the teacher sees, for lessons in courses they edit and for lessons and courses they assigned you as homework (for a single assigned lesson, that lesson only), each of your attempts with the answer you gave to each exercise, its score, and your best score for the lesson, and the written answers you sent for those lessons (see "Written answers" below). They may also see, from your notebook, the phrases and corrections (with why each correction was needed) copied from your recordings in those lessons, and the AI summaries of those recordings (for a recording that is compared with an earlier one, only if the earlier one's lesson is also among those lessons). They never see the notes you write yourself. They do not see your answers in other lessons or courses, your quiz results or any other Colloquiz data;
+- the teacher sees, for lessons in courses they edit and for lessons and courses they assigned you as homework (for a single assigned lesson, that lesson only), each of your attempts with the answer you gave to each exercise, its score, and your best score for the lesson, and the written answers you sent for those lessons (see "Written answers" below). They may also see, from your notebook, the corrections (with why each correction was needed) copied from your recordings in those lessons, and the AI summaries of those recordings (for a recording that is compared with an earlier one, only if the earlier one's lesson is also among those lessons). They never see the notes you write yourself. They do not see your answers in other lessons or courses, your quiz results or any other Colloquiz data;
 - you and the teacher can write to each other in one conversation. Nobody else reads it. You can attach a frozen copy of an exercise, and your answer to it if you tick that box;
 - the teacher can put you in private groups, which are their own labels, not shown to you in the app (they are included in your data export), other learners or other teachers, and can assign you homework;
 - you can leave at any time in My courses › Your teachers, and the teacher can remove you. When a link ends, the teacher can no longer see your answers, written answers, scores or notebook entries, you are taken out of their groups, and they can no longer assign you homework. The conversation stays readable to both of you and takes no new messages. Copies of an exercise or answer you attached stay in it until you delete your account.
@@ -655,7 +661,9 @@ Version 1.18 lets the course's authors read a text you check with AI after it to
 its feedback; texts checked before then stay visible only to you (sections 3.1, 4, 5 and 12).
 Version 1.19 added Vocabulary, the words you save with their translations and pronunciations,
 and the Quiz; the notes you wrote in your notebook move into it; Google Cloud Text-to-Speech
-joins the providers (sections 3 to 9 and 12).
+joins the providers (sections 3 to 9 and 12). Version 1.20 stopped copying the phrases you said in
+a recording into the notebook and deleted those already copied, so a teacher you have linked to no
+longer sees them (sections 3 to 5).
 
 ---
 

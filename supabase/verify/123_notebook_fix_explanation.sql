@@ -4,6 +4,7 @@
 -- Full protocol for migration 123 (PROG-025, docs/decisions/0300; needs everything through 123).
 -- NOT a migration: run after 123 is applied, as postgres. Seeds its own data and ROLLS BACK. A
 -- failed assertion aborts with "0300 FAIL: ...". Every denial has its positive control beside it.
+-- Adapted for 141 (VOC-012): the copy writes no said row; the shape check on said is unchanged.
 -- ============================================================
 BEGIN;
 
@@ -125,8 +126,8 @@ BEGIN
   PERFORM pg_temp.check_eq('copy: a blank explanation is stored as NULL, the fix row still copied', pg_temp.fix_expl(s_ws), '<null>');
   PERFORM pg_temp.check_eq('copy: a 700-char explanation is cut to 600',
     (SELECT char_length(explanation)::text FROM notebook_entries WHERE submission_id = s_long AND kind = 'fix'), '600');
-  PERFORM pg_temp.check_eq('copy: the said row of the same take has none',
-    (SELECT count(*)::text FROM notebook_entries WHERE submission_id = s1 AND kind = 'said' AND explanation IS NULL), '1');
+  PERFORM pg_temp.check_eq('copy: the same take writes no said row (141)',
+    (SELECT count(*)::text FROM notebook_entries WHERE submission_id = s1 AND kind = 'said'), '0');
 
   -- Readers: the learner and the linked teacher see it; an unlinked teacher sees nothing.
   PERFORM pg_temp.check_eq('learner: my_notebook carries the explanation',

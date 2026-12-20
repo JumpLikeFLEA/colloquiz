@@ -5,6 +5,7 @@
 -- 115). NOT a migration: run after 115 is applied, as postgres. Seeds its own data and ROLLS
 -- BACK. A failed assertion aborts with "0262 FAIL: ...". The off-task denial has its positive
 -- control beside it: the same result without taskFit, and with taskFit "on_task", still copies.
+-- Adapted for 141 (VOC-012): a copy writes a fix and a summary, no said row (1/1, was 2/1).
 -- ============================================================
 BEGIN;
 
@@ -114,15 +115,15 @@ BEGIN
     (SELECT (notebook_copied_at IS NOT NULL)::text FROM voice_analyses WHERE submission_id = s_off), 'true');
 
   -- Positive controls: the same result with no taskFit (every row before first-v3), on_task and
-  -- partly each copy their said row, fix row and summary, as 112 did.
+  -- partly each copy their fix row and summary (no said row since 141).
   PERFORM pg_temp.check_eq('no taskFit / on_task / partly: finish',
     pg_temp.finish(s_none, pg_temp.res(NULL), 'first') || pg_temp.finish(s_on, pg_temp.res('on_task'), 'first')
     || pg_temp.finish(s_part, pg_temp.res('partly'), 'first'), 'truetruetrue');
   PERFORM pg_temp.check_eq('no taskFit / on_task / partly: entries/summaries',
-    pg_temp.cnt(s_none) || ' ' || pg_temp.cnt(s_on) || ' ' || pg_temp.cnt(s_part), '2/1 2/1 2/1');
-  PERFORM pg_temp.check_eq('the learner reads 6 entries and 3 summaries, none from the off-task take',
+    pg_temp.cnt(s_none) || ' ' || pg_temp.cnt(s_on) || ' ' || pg_temp.cnt(s_part), '1/1 1/1 1/1');
+  PERFORM pg_temp.check_eq('the learner reads 3 entries and 3 summaries, none from the off-task take',
     pg_temp.as_user(a, $q$ SELECT jsonb_array_length(public.my_notebook()->'entries') || '/' || jsonb_array_length(public.my_notebook()->'summaries') $q$),
-    '6/3');
+    '3/3');
   PERFORM pg_temp.check_eq('_notebook_copy_missing finds nothing left to copy', _notebook_copy_missing()::text, '0');
   PERFORM pg_temp.check_eq('_notebook_copy: still no client role',
     has_function_privilege('authenticated', 'public._notebook_copy(uuid)', 'EXECUTE')::text || '/' ||

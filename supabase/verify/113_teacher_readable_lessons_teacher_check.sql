@@ -10,6 +10,8 @@
 -- course):
 --   x   an ex-teacher: no admin role, no course_editors row, no author seat;
 --       still linked, still the owner of an assignment. Must read NOTHING.
+-- Adapted for 141 (VOC-012): the seeded notebook entry is a fix, since a linked teacher no
+-- longer reads said rows (141's own verify script covers that denial).
 --   ed  an editor of course C (no seat): control, reads both lessons.
 --   ta  an active seat, assigns L1: control.
 --   tl  a lapsed seat, assigns L1: control (a lapsed seat still reads, 0155).
@@ -108,7 +110,7 @@ BEGIN
   INSERT INTO homework_targets (assignment_id, teacher_id, student_id) VALUES
     (hx, x, s), (hx2, x, s2), (hta, ta, s), (htl, tl, s);
 
-  -- s: an attempt on each lesson, a written answer on L1 (linked route), a said
+  -- s: an attempt on each lesson, a written answer on L1 (linked route), a fix
   -- entry on L1. s2: the same on L1 only.
   INSERT INTO lesson_attempts (id, user_id, lesson_version_id, block_id, earned, possible, response, created_at) VALUES
     (gen_random_uuid(), s,  v1, 'ex1', 1, 1, '{"selectedOptionIds":["a"]}', now() - interval '2 hours'),
@@ -121,9 +123,9 @@ BEGIN
     (gen_random_uuid(), NULL, s2, c, l1, 'vt1', v1, 'verify/' || gen_random_uuid(), 'audio/webm');
   SELECT id INTO vs  FROM voice_submissions WHERE user_id = s;
   SELECT id INTO vs2 FROM voice_submissions WHERE user_id = s2;
-  INSERT INTO notebook_entries (user_id, kind, submission_id, course_id, lesson_id, course_title, lesson_title, phrase, quote, exact) VALUES
-    (s,  'said', vs,  c, l1, 'C', 'L1', 'be about to', 'be about to', true),
-    (s2, 'said', vs2, c, l1, 'C', 'L1', 'be about to', 'be about to', true);
+  INSERT INTO notebook_entries (user_id, kind, submission_id, course_id, lesson_id, course_title, lesson_title, quote, correction) VALUES
+    (s,  'fix', vs,  c, l1, 'C', 'L1', 'I have went', 'I went'),
+    (s2, 'fix', vs2, c, l1, 'C', 'L1', 'I have went', 'I went');
 
   PERFORM pg_temp.check_eq('seed (tables not empty): links/assignments/attempts/answers/notebook',
     (SELECT count(*) FROM teacher_student_links WHERE student_id IN (s, s2))::text || '/' ||
