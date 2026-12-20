@@ -7798,7 +7798,9 @@ export const CARDS = [
       'States drawn: an empty Vocabulary (the invitation, no Quiz), a word with translation pending, a word with no audio, a word with a note, a long own note marked as not in the Quiz and its shortening, the chip\'s "Pick up to 5 words", fewer words than a mode needs, all words known in Study, a perfect Test, a new personal best.',
       'A docs/ui-decisions.md entry recording the picks.',
     ],
-    notes: 'Visual design gets its own card (VIS) by the owner\'s standing rule. Ranked early so design runs beside the schema cards.',
+    notes:
+      'Visual design gets its own card (VIS) by the owner\'s standing rule. Ranked early so design runs beside the schema cards. ' +
+      'Mockups changed after the owner\'s review (2026-12-20, docs/decisions/0336): Test now draws three kinds of question (pick the translation, fill the gap, true or false) and Match two columns, English left and Russian right. The updated mockups are the design reference for VOC-009 and VOC-010.',
   },
   {
     key: 'CNT-022',
@@ -7967,10 +7969,13 @@ export const CARDS = [
     rank: 4640,
     dependsOn: ['VOC-007'],
     goal:
-      'Input 9: 10 questions (fewer if the learner has fewer words) mixing multiple choice in both directions and typing the English for a Russian prompt. The score and the wrong answers show at the end and are not saved.',
+      'Input 9, amended by 0336: 10 questions (fewer if the learner has fewer words) mixing three kinds: pick the translation (both directions), fill the gap in the word\'s saved sentence, and true or false. The score and the wrong answers show at the end and are not saved. VIS-009\'s updated mockups are the design reference.',
     acceptance: [
       'lib/vocabulary/test.ts builds a test from the learner\'s words: wrong options come from their other words in the same filter, never from an author list, and never share the right answer\'s translation; it is deterministic for a seed (0007) and tested.',
-      'Typed answers are checked with the slots normalisation (0014, 0015) against the phrase; Russian is never typed (input 9).',
+      'The mix (0336): n = min(10, the words VOC-007 counts). k = floor(n / 3); true or false gets k, typing gets k, pick the translation gets the rest (n - 2k), so 10 is 4 / 3 / 3, 5 is 2 / 2 / 1 and 4 is 2 / 1 / 1. Pick questions split both directions as evenly as the count allows (seeded). No word appears twice in one test. The questions are shown in a seeded order. Tested for n = 4, 5 and 10, and for no repeated word.',
+      'Fill the gap: the word\'s saved context sentence with its phrase replaced by one gap; the learner types the English; the Russian translation shows as a hint. A word is eligible only when the folded sentence (lowercase, curly apostrophes straightened, as _vocab_fold) contains the phrase_key exactly once with a word boundary on each side (the character before and after is not a letter, digit or apostrophe). Typing slots go to eligible words first, in seeded order. A word with no sentence (a moved own note, a typed word), a phrase not found at word boundaries ("art" in "start"), a phrase inflected in the sentence ("get rid of" saved, "got rid of" in the sentence) or a phrase found twice falls back to "type the English for this Russian". No inflection or lemmatising. Each rule has a test.',
+      'Typed answers (gap and fallback) are checked with the slots normalisation (0014, 0015) against the phrase; Russian is never typed (input 9).',
+      'True or false: "<phrase> = <translation>". Of the k statements, half are false (floor or ceil of k / 2, decided by the seed; which ones, seeded). A false statement uses a translation from another of the learner\'s words in the filter, never one equal to the right translation after normalizeSlotAnswer on both sides. The feedback names the right translation. Tested: the false count, and no false statement equal to the truth after normalisation.',
       'Test answers never change a word\'s box (input 10). Nothing about the test is stored.',
       'Measured at 360px, EN and RU, light and dark; keyboard-only run; the route\'s `npm run budget:local` figure within VOC-007\'s budget; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
     ],
@@ -7985,12 +7990,14 @@ export const CARDS = [
     rank: 4650,
     dependsOn: ['VOC-007'],
     goal:
-      'Input 9: 6 English–Russian pairs on a grid; the learner taps one side, then its match. The timer runs, a wrong tap adds a second, and the personal best per course filter is kept in browser storage (0331). No leaderboards.',
+      'Input 9, amended by 0336: 6 English–Russian pairs in two columns, English words on the left and their Russian translations on the right; the learner taps a word on the left, then its translation on the right. The timer runs, a wrong tap adds a second, and the personal best per course filter is kept in browser storage (0331). No leaderboards. VIS-009\'s updated mockups are the design reference.',
     acceptance: [
       'Pairs are picked from the learner\'s words in the filter with a seeded shuffle (0007); two words with the same translation never share a round.',
-      'A tap-tap game grid built for this card; MatchingRenderer is not reused (it is drag-and-submit, and imports the whole lesson copy module), only lib/items/shuffle.ts is (0331).',
+      'Two columns (0336): English on the left, Russian on the right, each column shuffled on its own from the one seed, so a word\'s row never tells its translation\'s row; tested for determinism and for both columns holding the same pairs. A tap on the left selects that word (a second left tap moves the selection, no penalty); a tap on the right with a word selected either matches (the pair leaves play) or is wrong (+1 s, the selection clears). A right tap with nothing selected does nothing and costs nothing.',
+      'Keyboard order: the left column top to bottom, then the right column top to bottom; matched tiles leave the tab order. Enter or Space taps.',
+      'A tap-tap two-column game built for this card; MatchingRenderer is not reused (it is drag-and-submit, and imports the whole lesson copy module), only lib/items/shuffle.ts is (0331).',
       'Match never changes a word\'s box (input 10). The best-time store is versioned and never throws (the ANON-002 pattern), with a test.',
-      'Measured at 360px (`npm run viewport360`) with 6 pairs, EN and RU, light and dark; keyboard-only run; the route\'s `npm run budget:local` figure within VOC-007\'s budget; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
+      'Measured at 360px (`npm run viewport360`) with 6 pairs, among them a 40-character phrase and a 100-character translation, EN and RU, light and dark; keyboard-only run; the route\'s `npm run budget:local` figure within VOC-007\'s budget; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
     ],
     notes: '',
   },
