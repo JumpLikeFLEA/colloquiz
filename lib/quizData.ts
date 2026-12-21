@@ -87,24 +87,27 @@ export async function getStudyData(rawCourse: unknown): Promise<StudyData | null
 
 export type TestData = {
   courseId: string | null;
-  /** The words the Test draws from, under the filter: a translation, in the rule, newest first. */
+  /** The words the Test and Match draw from, under the filter: a translation, in the rule, newest first. */
   words: { id: string; phrase: string; translation: string; context: string | null }[];
-  /** Distinct translations under the filter, for the Test's minimum. */
+  /** Distinct translations under the filter, for the mode's minimum. */
   distinct: number;
 };
 
+/** Match reads what the Test reads: the same words under the same filter (VOC-010, docs/decisions/0344). */
+export type MatchData = TestData;
+
 /**
- * VOC-009 (docs/decisions/0343) — the Test's read: `my_vocabulary(p_quiz => true)` under the
- * learner's session, the same call as Study, filtered here by the allow-listed `?course=`. Null when
- * nobody is signed in. Nothing the Test does is written back.
+ * The Test's and Match's read (VOC-009, VOC-010; docs/decisions/0343, 0344): `my_vocabulary(p_quiz
+ * => true)` under the learner's session, the same call as Study, filtered here by the allow-listed
+ * `?course=`. Null when nobody is signed in. Nothing either mode does is written back.
  */
-export async function getTestData(rawCourse: unknown): Promise<TestData | null> {
+async function getPlayableWords(route: string, rawCourse: unknown): Promise<TestData | null> {
   const supabase = await createClient();
   const user = await authUserFrom(supabase);
   if (!user) return null;
   const { data, error } = await supabase.rpc("my_vocabulary", { p_quiz: true, p_limit: 1000 });
   if (error) throw new Error(error.message);
-  const page = parseVocabularyPage(data, () => console.error("/my/quiz/test: a my_vocabulary row does not read"));
+  const page = parseVocabularyPage(data, () => console.error(`${route}: a my_vocabulary row does not read`));
   if (!page?.courses) throw new Error("my_vocabulary returned an unexpected shape");
   if (page.next) throw new Error("my_vocabulary returned more than the 1,000-word cap");
   const courseId = parseCourse(rawCourse, page.courses);
@@ -116,3 +119,6 @@ export async function getTestData(rawCourse: unknown): Promise<TestData | null> 
     distinct: usableWordCount(quizWords, null),
   };
 }
+
+export const getTestData = (rawCourse: unknown): Promise<TestData | null> => getPlayableWords("/my/quiz/test", rawCourse);
+export const getMatchData = (rawCourse: unknown): Promise<MatchData | null> => getPlayableWords("/my/quiz/match", rawCourse);

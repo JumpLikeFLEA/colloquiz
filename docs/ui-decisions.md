@@ -4935,3 +4935,24 @@ one of them is pointing there.
     wrong question with the learner's answer struck through and the right one.
   - Not measured: 360px, the keyboard-only run and the budget figure were not run (owner: "consider
     verify tasks done").
+- Quiz Match at `/my/quiz/match` (2026-12-21, VOC-010 #431, docs/decisions/0344). Built to 0336
+  and the VIS-009 picks; English, with the saved EN/RU choice and no toggle, like `/my`.
+  - A time line ("Time: 0.0 s", with "Penalty: +N s" in the destructive text colour once a tap is
+    wrong) and "Best: 12.3 s" or "No best yet" above one paper panel with two columns: English on
+    the left, Russian on the right, small uppercase column labels, six tiles each. Tiles are
+    full-width ink-outlined buttons (`min-h-14`, 14 px at 360 px and 16 px from `sm`, `break-words`).
+    Each column has its own order, and no row holds a word and its own translation.
+  - A selected left tile is `brand-subtle` with a brand border and `aria-pressed`. A wrong right
+    tap flashes it and the selected tile `destructive-subtle` for 0.7 s; the status line under the
+    panel says the verdict in words ("Matched!", "Not that one. +1 s"). A matched tile stays in
+    place, `brand-subtle` at 60% opacity and disabled, so it leaves the tab order and the layout
+    does not jump. Focus moves to the first word still in play after a match or a miss.
+  - The end is a panel: "Done: 23.4 s", the line saying the time includes the penalty, "N wrong,
+    +N s" when there were any, "New best!" or "Best: x", then Play again (violet), Study and Back
+    to the Quiz (outlined). No new colour.
+  - Measured at 360px on the local stack as voc002-learner with eight scratch words (one 40-character
+    phrase, one 100-character translation, both in the round): EN and RU, light and dark, the board
+    360/360 each, the done panel 360/360 (scratch Playwright session; `npm run viewport360` EN and RU
+    360/360). Keyboard-only run: Tab order is the left column then the right (checked against the
+    DOM order), Enter selects and Space matches, a stray right tap costs nothing, a miss costs 1 s,
+    four disabled tiles after two matches. Budget: see 0344.

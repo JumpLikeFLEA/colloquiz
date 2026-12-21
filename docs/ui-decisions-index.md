@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-254 entries.
+255 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -263,3 +263,4 @@ behaves, find its entries here, then read each one in full in
 - The Quiz entry on `/my` and the hub at `/my/quiz` (2026-12-21, VOC-007 #428, docs/decisions/0341)
 - Quiz Study at `/my/quiz/study` (2026-12-21, VOC-008 #429, docs/decisions/0342)
 - Quiz Test at `/my/quiz/test` (2026-12-21, VOC-009 #430, docs/decisions/0343)
+- Quiz Match at `/my/quiz/match` (2026-12-21, VOC-010 #431, docs/decisions/0344)

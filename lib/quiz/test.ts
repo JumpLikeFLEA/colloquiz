@@ -1,4 +1,4 @@
-import { normalizeSlotAnswer } from "../items/slots";
+import { normalizeSlotAnswer } from "../items/normalizeSlotAnswer";
 import { seedHash, seededOrder } from "./study";
 
 /**

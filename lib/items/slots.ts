@@ -2,6 +2,8 @@ import { z } from "zod";
 import { authoredString } from "../authoredString";
 import { checkExplanationCoverage, ExplanationsSchema, FallbackExplanationSchema } from "./explanations";
 import { ItemResponseError } from "./errors";
+import { normalizeSlotAnswer } from "./normalizeSlotAnswer";
+
 import {
   ItemEnvelopeSchema,
   type ItemScoreResult,
@@ -10,6 +12,8 @@ import {
   type ParseResult,
   type SlotsItem,
 } from "./types";
+// The comparison key lives in its own module, free of zod, so the Quiz's client code can use it (VOC-010, docs/decisions/0344).
+export { normalizeSlotAnswer };
 
 /**
  * `slots` — N gaps, each with a list of accepted answers (cloze, word
@@ -98,24 +102,6 @@ function toParseErrors(error: z.ZodError, prefix: string): ParseError[] {
     field: formatPath(issue.path, prefix),
     message: issue.message,
   }));
-}
-
-// U+2018/U+2019/U+02BC — the "smart quote" substitutions an autocorrect
-// keyboard (English or Russian layout) makes for a straight apostrophe. See
-// docs/decisions/0014-slots-normalization.md for why only these three.
-const CURLY_APOSTROPHES = /[‘’ʼ]/g;
-const TRAILING_PUNCTUATION = /[.,!?;:]+$/;
-
-/** The comparison key for a typed answer — see docs/decisions/0014. Applied
- * to both the learner's response and every authored accepted answer. */
-export function normalizeSlotAnswer(raw: string): string {
-  return raw
-    .trim()
-    .replace(/\s+/g, " ")
-    .replace(CURLY_APOSTROPHES, "'")
-    .replace(TRAILING_PUNCTUATION, "")
-    .trim()
-    .toLowerCase();
 }
 
 function parse(input: unknown): ParseResult<SlotsItem> {

@@ -61,3 +61,10 @@ the keyboard-only run, and `npm run budget:local` for `/my/quiz/test` (a `budget
 - The owner meant 2 / 2 / 1 for 5 (decision 1).
 - Most of a learner's typing questions fall back to "type the English" (0336's revisit trigger).
 - VOC-004 gives words a clip: a play button on a question.
+
+## Update (VOC-010, 2026-12-21)
+
+`npm run budget:local` later printed `/my/quiz/test` at 235.4 KB against its 174 KB: the player's
+import of `normalizeSlotAnswer` from `lib/items/slots` pulled zod into the client. The function now
+lives in `lib/items/normalizeSlotAnswer.ts` and the route prints 169.6 KB (docs/decisions/0344,
+decision 3). The 360px and keyboard runs for the Test are still not done.

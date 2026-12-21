@@ -290,6 +290,8 @@ const ROUTES: RouteBudget[] = [
   { path: "/my/quiz/study", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc002-learner@example.com" },
   // VOC-009 (docs/decisions/0343): the Test, held to the hub's budget (0341).
   { path: "/my/quiz/test", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc002-learner@example.com" },
+  // VOC-010 (docs/decisions/0344): Match, held to the hub's budget (0341).
+  { path: "/my/quiz/match", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc002-learner@example.com" },
   // PROG-007 (docs/decisions/0191): the before/after screen SIGNED IN, as the fixture learner of
   // a run that started 23 days ago (scripts/seed-local-fixtures.ts): both takes recorded and
   // analysed, a published final comment. With VOICE_ANALYSIS_MODE=on it draws the final AI

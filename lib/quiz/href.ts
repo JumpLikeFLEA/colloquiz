@@ -29,3 +29,12 @@ export function testHref(courseId: string | null, attempt = 0): string {
   const s = q.toString();
   return s === "" ? `${QUIZ_PATH}/test` : `${QUIZ_PATH}/test?${s}`;
 }
+
+/** Match's route. `t` is the attempt: another number is another seeded round of the same words. */
+export function matchHref(courseId: string | null, attempt = 0): string {
+  const q = new URLSearchParams();
+  if (courseId !== null) q.set("course", courseId);
+  if (attempt > 0) q.set("t", String(attempt));
+  const s = q.toString();
+  return s === "" ? `${QUIZ_PATH}/match` : `${QUIZ_PATH}/match?${s}`;
+}
