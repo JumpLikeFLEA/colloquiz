@@ -26,6 +26,8 @@ export type VocabWord = {
   lessonTitle: string | null;
   /** 136's stored `fits_rule`: false only for an imported own note over 5 words or 40 characters. */
   fitsRule: boolean;
+  /** 136's Study box, 0–5: 0 is still learning, 1 and up is known (0331 ruling 10, VOC-008). */
+  box: number;
   createdAt: string;
 };
 
@@ -56,7 +58,9 @@ function toWord(raw: unknown): VocabWord | null {
   const phrase = str(r?.phrase);
   const createdAt = time(r?.created_at);
   const origin = ORIGINS.find((o) => o === r?.origin);
+  const box = r?.box;
   if (!r || !id || phrase === null || !createdAt || !origin || typeof r.fits_rule !== "boolean") return null;
+  if (typeof box !== "number" || !Number.isInteger(box) || box < 0 || box > 5) return null;
   const translation = filled(r.translation);
   return {
     id,
@@ -71,6 +75,7 @@ function toWord(raw: unknown): VocabWord | null {
     lessonId: str(r.lesson_id),
     lessonTitle: str(r.lesson_title),
     fitsRule: r.fits_rule,
+    box,
     createdAt,
   };
 }

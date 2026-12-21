@@ -4900,3 +4900,20 @@ one of them is pointing there.
   rendered); `/my/quiz` 170,556 B (166.6 KB), budget 174 KB. Not measured: dark theme, a real phone,
   a hub with enough words to enable Test or Match (the fixture learner has 2 playable words; the
   minimums are covered by lib/quiz/modes.test.ts), 360px with a 40-character course title.
+
+- Quiz Study at `/my/quiz/study` (2026-12-21, VOC-008 #429, docs/decisions/0342). Built to the
+  VIS-009 picks; English, with the saved EN/RU choice and no toggle, like `/my`.
+  - A paper panel card, centred, `min-h-56`: a small uppercase side label ("English" /
+    "Russian"), the phrase or its translation in the display face. The whole card is the flip
+    button. Under it, before the flip, a muted hint; after it, two buttons side by side:
+    "Still learning" outlined on the left, "Know it" violet on the right (`OUTLINE_CTA_CLASS`,
+    `OFFSET_CTA_CLASS`). No flip animation, so nothing to reduce.
+  - Above the card, a quiet line: "Round N" and "n of m". Under it, on `sm` and wider, the keys
+    (Space, 1, 2); phones do not show them.
+  - The end is a panel: "N words known", one sentence saying Study again resets nothing, then
+    Study again (violet), the Test (outlined, only while the Test route exists and its minimum
+    is met) and Back to the Quiz (outlined).
+  - The ▶ the design draws on the front is not there yet: no word has a clip until VOC-004.
+  - Measured at 360px on the local stack as voc002-learner: EN front, back and done panel
+    360/360 each; RU front 360/360 by `npm run viewport360`; RU dark 360/360 (a scratch
+    Playwright session). Light and dark were looked at in screenshots of the front only.

@@ -49,3 +49,38 @@ export async function getQuizHub(rawCourse: unknown): Promise<QuizHub | null> {
   const words: QuizWord[] = page.words.map((w) => ({ translation: w.translation, fitsRule: w.fitsRule, courseId: w.courseId }));
   return { total: page.total, chips: page.courses, courseId, count: usableWordCount(words, courseId) };
 }
+
+export type StudyData = {
+  courseId: string | null;
+  /** The learner's words under the filter, with their boxes, newest first. */
+  words: { id: string; phrase: string; translation: string | null; box: number }[];
+  /** Words under the filter (the "N of N known" the end screen states). */
+  total: number;
+  /** Distinct translations under the filter, for the Test link's minimum. */
+  distinct: number;
+};
+
+/**
+ * VOC-008 (docs/decisions/0342) — Study's read: the same `my_vocabulary(p_quiz => true)` call as the
+ * hub, the whole set in one page (the cap and the clamp are 1,000), filtered here by the
+ * allow-listed `?course=`. Null when nobody is signed in.
+ */
+export async function getStudyData(rawCourse: unknown): Promise<StudyData | null> {
+  const supabase = await createClient();
+  const user = await authUserFrom(supabase);
+  if (!user) return null;
+  const { data, error } = await supabase.rpc("my_vocabulary", { p_quiz: true, p_limit: 1000 });
+  if (error) throw new Error(error.message);
+  const page = parseVocabularyPage(data, () => console.error("/my/quiz/study: a my_vocabulary row does not read"));
+  if (!page?.courses) throw new Error("my_vocabulary returned an unexpected shape");
+  if (page.next) throw new Error("my_vocabulary returned more than the 1,000-word cap");
+  const courseId = parseCourse(rawCourse, page.courses);
+  const words = page.words.filter((w) => courseId === null || w.courseId === courseId);
+  const quizWords: QuizWord[] = words.map((w) => ({ translation: w.translation, fitsRule: w.fitsRule, courseId: w.courseId }));
+  return {
+    courseId,
+    words: words.map((w) => ({ id: w.id, phrase: w.phrase, translation: w.translation, box: w.box })),
+    total: words.length,
+    distinct: usableWordCount(quizWords, null),
+  };
+}

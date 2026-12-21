@@ -45,6 +45,7 @@ describe("parseVocabularyPage", () => {
           lessonId: "l1",
           lessonTitle: "Lesson one",
           fitsRule: true,
+          box: 0,
           createdAt: "2026-12-20T10:00:00.123456+00:00",
         },
       ],
@@ -68,6 +69,13 @@ describe("parseVocabularyPage", () => {
     const onInvalid = vi.fn();
     const page = parseVocabularyPage({ words: [word(), word({ origin: "said" }), word({ fits_rule: null }), { id: "x" }], next: null, total: 4 }, onInvalid);
     expect(page?.words).toHaveLength(1);
+    expect(onInvalid).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads the Study box, 0 to 5, and drops a word whose box is not one", () => {
+    const onInvalid = vi.fn();
+    const page = parseVocabularyPage({ words: [word({ box: 0 }), word({ box: 5 }), word({ box: 6 }), word({ box: "1" }), word({ box: null })], next: null, total: 5 }, onInvalid);
+    expect(page?.words.map((w) => w.box)).toEqual([0, 5]);
     expect(onInvalid).toHaveBeenCalledTimes(3);
   });
 

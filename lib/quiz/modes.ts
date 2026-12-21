@@ -20,7 +20,7 @@ export const QUIZ_MIN: Record<QuizMode, number> = { study: 1, test: 4, match: 6 
  * Whether a mode's route exists. A disabled mode says "Coming soon" instead of linking to a 404;
  * VOC-008, VOC-009 and VOC-010 each flip their own entry in the commit that builds the route.
  */
-export const QUIZ_MODE_BUILT: Record<QuizMode, boolean> = { study: false, test: false, match: false };
+export const QUIZ_MODE_BUILT: Record<QuizMode, boolean> = { study: true, test: false, match: false };
 
 export type QuizWord = { translation: string | null; fitsRule: boolean; courseId: string | null };
 

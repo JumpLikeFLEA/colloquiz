@@ -11,3 +11,12 @@ export function quizHref(courseId: string | null): string {
 export function quizModeHref(mode: QuizMode, courseId: string | null): string {
   return courseId === null ? `${QUIZ_PATH}/${mode}` : `${QUIZ_PATH}/${mode}?${new URLSearchParams({ course: courseId }).toString()}`;
 }
+
+/** Study's route. `again` plays every word in the filter, not only the ones still being learned (0331 section 14). */
+export function studyHref(courseId: string | null, again = false): string {
+  const q = new URLSearchParams();
+  if (courseId !== null) q.set("course", courseId);
+  if (again) q.set("again", "1");
+  const s = q.toString();
+  return s === "" ? `${QUIZ_PATH}/study` : `${QUIZ_PATH}/study?${s}`;
+}
