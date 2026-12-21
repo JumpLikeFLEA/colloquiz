@@ -4880,3 +4880,23 @@ one of them is pointing there.
   169.9 KB (173,929 B) before, 173.3 KB (177,472 B) after, budget 180 KB. Not measured: a real phone,
   a real long-press, the highlight's Save tapped in a browser (the "+" path and the action's test cover
   the same call), the .txt download in a browser.
+- The Quiz entry on `/my` and the hub at `/my/quiz` (2026-12-21, VOC-007 #428, docs/decisions/0341).
+  Built to the VIS-009 design picks above; no new colour, no client JS.
+  - `/my`: a card after the courses, beside the notebook link, not a notebook tab. With playable
+    words: `PAPER_PANEL_CLASS`, the title "Quiz" / «Квиз» with the word count, a lead, three
+    `PAPER_PILL_CLASS` pills (Study, Test, Match) and an `OFFSET_CTA_CLASS` "Open the Quiz". With
+    none: a dashed `PAPER_EMPTY_BOX_CLASS` invitation to highlight words, no Quiz.
+  - `/my/quiz`: back link to My learning, the notebook's course chips (`?course=`, one at a time,
+    highlight when on), then three mode cards, one column on a phone and three from `md`. A mode is a
+    panel with a "Start" button, or a dashed box with the reason: "Needs 4 words: save 1 more". Minimums
+    Study 1, Test 4, Match 6, on distinct translations. Until VOC-008 to VOC-010 build their routes
+    the card also says "Coming soon" and has no button.
+  - Match's meta says the best is kept in this browser, in place of the canvas's "Your best: 0:41",
+    which a Server Component cannot know.
+  Measured (local stack, `npm run dev` on the local keys, `npm run viewport360`): `/my` as the
+  vocabulary learner 360/360 EN and RU, 1280/1280; `/my` as a learner with no words (the invitation)
+  360/360 EN and RU; `/my/quiz` 360/360 EN and RU, 1280/1280. `npm run budget:local` (Supabase
+  http://127.0.0.1:54321): `/my` 174,504 B before and 174,504 B after (+0 B; the entry is server
+  rendered); `/my/quiz` 170,556 B (166.6 KB), budget 174 KB. Not measured: dark theme, a real phone,
+  a hub with enough words to enable Test or Match (the fixture learner has 2 playable words; the
+  minimums are covered by lib/quiz/modes.test.ts), 360px with a 40-character course title.

@@ -108,7 +108,7 @@ const TRAILING_PUNCTUATION = /[.,!?;:]+$/;
 
 /** The comparison key for a typed answer — see docs/decisions/0014. Applied
  * to both the learner's response and every authored accepted answer. */
-function normalizeSlotAnswer(raw: string): string {
+export function normalizeSlotAnswer(raw: string): string {
   return raw
     .trim()
     .replace(/\s+/g, " ")

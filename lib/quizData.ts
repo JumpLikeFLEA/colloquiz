@@ -1,0 +1,51 @@
+import "server-only";
+import { authUserFrom } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { parseVocabularyPage, type VocabCourse } from "@/lib/notebook/vocabulary";
+import { parseCourse } from "@/lib/notebook/courseChips";
+import { usableWordCount, type QuizWord } from "@/lib/quiz/modes";
+
+/**
+ * VOC-007 (docs/decisions/0341) — the Quiz's reads, every one `my_vocabulary(p_quiz => true)`
+ * under the learner's own session (136): the words the Quiz can play, never the author's list.
+ * The service role is not used.
+ */
+
+/** /my's entry: how many words the Quiz can play, in one call (`p_limit => 1`, so `total` is the count). */
+export async function getQuizWordTotal(): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_vocabulary", { p_quiz: true, p_limit: 1 });
+  if (error) throw new Error(error.message);
+  const page = parseVocabularyPage(data, () => console.error("/my: a my_vocabulary row does not read"));
+  if (!page) throw new Error("my_vocabulary returned an unexpected shape");
+  return page.total;
+}
+
+export type QuizHub = {
+  /** The words the Quiz can play, all courses (up to the 1,000-word cap, one call). */
+  total: number;
+  chips: VocabCourse[];
+  /** The chosen course, allow-listed against `chips`; null is All courses. */
+  courseId: string | null;
+  /** Words under the filter, counted by distinct translation (lib/quiz/modes). */
+  count: number;
+};
+
+/** /my/quiz's read. Null when nobody is signed in; the page redirects then. */
+export async function getQuizHub(rawCourse: unknown): Promise<QuizHub | null> {
+  const supabase = await createClient();
+  const user = await authUserFrom(supabase);
+  if (!user) return null;
+
+  // p_limit is clamped to 1,000 and so is the cap: the page is the learner's whole Quiz set, so the
+  // distinct-translation count under a chip is exact, never a page's worth.
+  const { data, error } = await supabase.rpc("my_vocabulary", { p_quiz: true, p_limit: 1000 });
+  if (error) throw new Error(error.message);
+  const page = parseVocabularyPage(data, () => console.error("/my/quiz: a my_vocabulary row does not read"));
+  if (!page?.courses) throw new Error("my_vocabulary returned an unexpected shape");
+  if (page.next) throw new Error("my_vocabulary returned more than the 1,000-word cap");
+
+  const courseId = parseCourse(rawCourse, page.courses);
+  const words: QuizWord[] = page.words.map((w) => ({ translation: w.translation, fitsRule: w.fitsRule, courseId: w.courseId }));
+  return { total: page.total, chips: page.courses, courseId, count: usableWordCount(words, courseId) };
+}

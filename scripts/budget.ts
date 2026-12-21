@@ -281,6 +281,11 @@ const ROUTES: RouteBudget[] = [
   // docs/decisions/0242); the entry stays as /my for a learner with a notebook. It measured 174.4 KB
   // before and after PROG-007. budgetKB is that plus ~4.5% headroom (the PLAY-012 precedent, 0057).
   { path: "/my", budgetKB: 182, guardForbiddenSignatures: true, signInAs: "prog007-learner@example.com" },
+  // VOC-007 (docs/decisions/0341): /my with the Quiz entry drawn (the vocabulary fixture learner has
+  // words), and the hub itself, a new English route. budgetKB is the measured figure plus ~4.5%
+  // headroom (the PLAY-012 precedent, 0057); both are Server Components, so neither adds client JS.
+  { path: "/my", budgetKB: 182, guardForbiddenSignatures: true, signInAs: "voc002-learner@example.com" },
+  { path: "/my/quiz", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc002-learner@example.com" },
   // PROG-007 (docs/decisions/0191): the before/after screen SIGNED IN, as the fixture learner of
   // a run that started 23 days ago (scripts/seed-local-fixtures.ts): both takes recorded and
   // analysed, a published final comment. With VOICE_ANALYSIS_MODE=on it draws the final AI

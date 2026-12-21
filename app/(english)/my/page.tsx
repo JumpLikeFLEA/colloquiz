@@ -33,8 +33,12 @@ import { BandTopBar } from "../BandTopBar";
 import { MyTabs } from "./MyTabs";
 import { LocalDateTime } from "../LocalDateTime";
 import { SectionHeading } from "../SectionHeading";
-import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_CARD_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../surfaceClasses";
+import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_CARD_CLASS, PAPER_EMPTY_BOX_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../surfaceClasses";
+import { QUIZ_MODES } from "@/lib/quiz/modes";
+import { QUIZ_PATH } from "@/lib/quiz/href";
+import { getQuizWordTotal } from "@/lib/quizData";
 import { myCopy } from "./myCopy";
+import { quizCopy } from "./quiz/quizCopy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
@@ -77,7 +81,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
   // error): /my renders without that section. /studio/calendar and
   // /my/messages read strictly.
   const month = typeof rawMonth === "string" ? rawMonth : undefined;
-  const [home, teachers, threads, homework, calendar, feed, telegramLinked, signedIn] = await Promise.all([
+  const [home, teachers, threads, homework, calendar, feed, telegramLinked, signedIn, quizWords] = await Promise.all([
     getLearnerHome(new Date()),
     getMyTeachers(),
     failSoft("/my: message_threads failed", () => getThreads("student"), [] as Thread[]),
@@ -86,6 +90,8 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
     failSoft("/my: calendar_feed_status failed", () => getCalendarFeedStatus(), null as CalendarFeedStatus | null),
     getMyTelegramLinked(),
     getSignedInAccount(),
+    // VOC-007 (0341): the Quiz entry's one call. A courtesy: a failure leaves the entry out.
+    failSoft("/my: my_vocabulary failed", () => getQuizWordTotal(), null as number | null),
   ]);
   if (!home) redirect(`/login?${new URLSearchParams({ next: "/my" }).toString()}`);
 
@@ -198,6 +204,8 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
           )}
         </section>
 
+        {quizWords !== null && <QuizEntry lang={lang} words={quizWords} />}
+
         {homework.length > 0 && (
           <section className="flex flex-col gap-6" data-my="homework">
             <SectionHeading display title={m.homeworkTitle} />
@@ -299,6 +307,40 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
         )}
       </div>
     </main>
+  );
+}
+
+// VOC-007 (docs/decisions/0341, design VIS-009): a card under the courses, beside the notebook link
+// and not a third notebook tab. With no playable words there is no Quiz, only an invitation to
+// highlight words; with words it opens the hub.
+function QuizEntry({ lang, words }: { lang: SurfaceLang; words: number }) {
+  const q = quizCopy[lang];
+  if (words === 0) {
+    return (
+      <section data-my="quiz" data-quiz-entry="empty" className={`${PAPER_EMPTY_BOX_CLASS} flex flex-col gap-2 p-4 sm:p-5`}>
+        <h2 className="text-base font-bold text-foreground">{q.emptyTitle}</h2>
+        <p className="text-sm text-muted-foreground">{q.emptyBody}</p>
+      </section>
+    );
+  }
+  return (
+    <section data-my="quiz" data-quiz-entry="words" className={`${PAPER_PANEL_CLASS} flex flex-col gap-3 p-4 sm:p-5`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="font-display text-xl font-extrabold text-foreground">{q.title}</h2>
+        <span className="text-sm font-semibold text-muted-foreground">{q.wordsCount(words)}</span>
+      </div>
+      <p className="text-sm text-foreground">{q.entryLead}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {QUIZ_MODES.map((mode) => (
+          <li key={mode} className={PAPER_PILL_CLASS}>
+            {q.modes[mode].title}
+          </li>
+        ))}
+      </ul>
+      <Link href={QUIZ_PATH} prefetch={false} className={`${OFFSET_CTA_CLASS} self-start`}>
+        {q.openQuiz}
+      </Link>
+    </section>
   );
 }
 
