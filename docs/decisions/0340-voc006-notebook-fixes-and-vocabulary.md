@@ -86,11 +86,25 @@ and the VIS-009 canvas (docs/ui-decisions.md, "Vocabulary and Quiz design picks"
 
 ## Not done here
 
-- **Hosted:** 142 is applied locally only. It must reach hosted together with this card's push.
-  Applied earlier, the live page's own-note form (`notebook_add_note`) breaks. Applied later,
-  nothing breaks: the new page never calls the revoked functions. Then the owner runs
-  `_vocab_import_own_notes()` (VOC-002).
+- **The own-note import:** the owner runs `_vocab_import_own_notes()` (VOC-002) on hosted.
 - ▶ and "No sound yet": VOC-004. The Quiz link: VOC-007.
+
+## Hosted (2026-12-21)
+
+Applied after the push deployed b43dbe2 (applied earlier, the live page's own-note form would
+have failed), through the gate:
+- Local: 142 applied twice, exit 0 both times. Verify PASS: 142 (14 asserted cells), 112 (115),
+  115 (12), 136 (105 cells), 141 (13), 119. `npm run check` exit 0; `npm test` 320 files, 3820
+  tests passed.
+- Print rule: latest before 142 is 141; `delete_my_account` latest in 136, not re-emitted.
+- Hosted before: migration list ends at 141 with 142 local only; `notebook_add_note` and
+  `notebook_edit_note` exist, EXECUTE authenticated true, anon false, service_role true.
+- Applied with `db query --linked -f`, recorded with `migration repair --status applied 142`.
+- Hosted after: 142 recorded; both functions authenticated false, anon false, service_role
+  true; `vocab_add`, `vocab_edit`, `notebook_delete_entry`, `my_notebook` unchanged (true).
+- Verify 142 on hosted: the unmodified script exits 0; the raising copy (the 140 precedent)
+  prints `VOC-006 PASS: 142 full protocol (14 asserted cells)`. Afterwards 0 v142 users, 0
+  seeded words, 0 seeded entries.
 
 ## Revisit when
 
