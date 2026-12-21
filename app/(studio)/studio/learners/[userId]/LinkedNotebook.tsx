@@ -7,7 +7,8 @@ import type { SummaryKind } from "@/lib/notebook/types";
 // which returns only lessons the teacher can read (_teacher_readable_lessons), only copied rows
 // (never the student's own notes), and a compared summary only when its first recording's lesson
 // is readable too. A summary it leaves out leaves no placeholder (0236 "What each card takes").
-// Native <details>: no client JS.
+// Native <details>: no client JS. Said phrases are retired (VOC-012, 141 returns none; VOC-006
+// took their branch out of here and teacherView.ts).
 
 const KIND: Record<SummaryKind, string> = { first: "First recording", final: "Final recording", interim: "End-of-lesson recording" };
 
@@ -41,7 +42,6 @@ export function LinkedNotebook({ courses }: { courses: TeacherNotebookCourse[] |
                       <span className="text-sm font-medium text-foreground min-w-0 break-words">{l.lessonTitle ?? "Lesson"}</span>
                       <span className="text-xs px-2 py-0.5 rounded-full shrink-0 bg-muted text-muted-foreground">
                         {[
-                          l.said.length > 0 && `${l.said.length} ${l.said.length === 1 ? "phrase" : "phrases"}`,
                           l.fixes.length > 0 && `${l.fixes.length} ${l.fixes.length === 1 ? "fix" : "fixes"}`,
                           l.summaries.length > 0 && `${l.summaries.length} ${l.summaries.length === 1 ? "summary" : "summaries"}`,
                         ]
@@ -68,22 +68,6 @@ export function LinkedNotebook({ courses }: { courses: TeacherNotebookCourse[] |
                           )}
                         </div>
                       ))}
-                      {l.said.length > 0 && (
-                        <ul className="space-y-2" aria-label="Phrases said">
-                          {l.said.map((p) => (
-                            <li key={p.id} className="rounded-xl border border-border p-3 space-y-1">
-                              <p lang="en" className="text-sm font-semibold text-foreground break-words">
-                                {p.phrase}
-                                {p.times > 1 && <span className="ml-2 text-xs font-normal text-muted-foreground">× {p.times}</span>}
-                              </p>
-                              <p className="text-xs text-muted-foreground break-words">
-                                Said: <span lang="en">&ldquo;{p.quote}&rdquo;</span>
-                                {!p.exact && " (close)"}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
                       {l.fixes.length > 0 && (
                         <ul className="space-y-2" aria-label="Fixes">
                           {l.fixes.map((f) => (

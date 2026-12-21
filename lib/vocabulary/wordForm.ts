@@ -16,6 +16,7 @@ export type WordError =
   | "not_found"
   | "not_readable"
   | "duplicate"
+  | "phrase_not_in_fix"
   | "unauthenticated"
   | "not_allowed"
   | "failed";
@@ -42,6 +43,7 @@ const KNOWN = new Set<WordError>([
   "not_found",
   "not_readable",
   "duplicate",
+  "phrase_not_in_fix",
   "unauthenticated",
   "not_allowed",
 ]);

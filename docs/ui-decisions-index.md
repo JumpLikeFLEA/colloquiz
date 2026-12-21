@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-250 entries.
+251 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -259,3 +259,4 @@ behaves, find its entries here, then read each one in full in
 - Studio course editor, Words: "Mark this page checked" (2026-12-20, AUTH-031 follow-up #423, owner, docs/decisions/0337 item 13, migration 140)
 - Lesson Save chip and "Add a phrase" save to Vocabulary (2026-12-20, VOC-005 #426, docs/decisions/0338)
 - A linked student's notebook in Studio: fixes and summaries only (2026-12-20, VOC-012 #420, docs/decisions/0339, migration 141)
+- Notebook: two parts, Fixes and Vocabulary (2026-12-21, VOC-006 #427, docs/decisions/0340, migration 142)

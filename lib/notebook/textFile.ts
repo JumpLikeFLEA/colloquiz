@@ -1,17 +1,18 @@
-import { phraseRows, type PhraseRow } from "./phrases";
 import { toCard } from "./summaryCard";
 import { newestFirst } from "./newest";
 import type { FixEntry, NotebookEntry, NotebookSummary } from "./types";
+import type { VocabWord } from "./vocabulary";
 
 /**
  * PROG-019 (docs/decisions/0236 section 8, 0243) — the notebook as one text file, built from the
  * learner's own `my_notebook()` rows. UTF-8 with a BOM (older Windows Notepad needs it for
  * Cyrillic), LF line ends, headings in the saved language, a section with no rows left out, the
  * oldest course first and, inside a course, the oldest row first. AI text is copied as stored,
- * never re-worded. To try is not in the file: it is derived, not the learner's record.
+ * never re-worded.
  *
- * Phrases are merged as the page merges them (`phraseRows`: one row per course and phrase key,
- * the newest take's quote), so the file and the Phrases tab list the same rows.
+ * VOC-006 (docs/decisions/0340): the two parts are Vocabulary (the learner's words from
+ * `my_vocabulary`, every one: phrase, translation, note and the sentence it came from) and Fixes.
+ * Said phrases are retired (141) and own notes are not listed: they move into Vocabulary (0332 4.2).
  */
 
 const BOM = "﻿";
@@ -23,13 +24,13 @@ const strings = {
   en: {
     title: "ALINA CHER · NOTEBOOK",
     summaries: "SUMMARIES",
-    phrases: "PHRASES",
+    vocabulary: "VOCABULARY",
     fixes: "FIXES",
     youSaid: "You said",
-    close: "(close)",
+    note: "Note",
+    outside: "(not in the Quiz: over 5 words)",
     better: "Better",
     why: "Why",
-    myNote: "[my note]",
     goal: "Goal",
     nextStep: "Next step",
     disclaimer: "AI feedback can be wrong. It is not a grade.",
@@ -40,13 +41,13 @@ const strings = {
   ru: {
     title: "ALINA CHER · БЛОКНОТ",
     summaries: "РАЗБОРЫ",
-    phrases: "ФРАЗЫ",
+    vocabulary: "СЛОВАРЬ",
     fixes: "ИСПРАВЛЕНИЯ",
     youSaid: "Вы сказали",
-    close: "(почти так)",
+    note: "Заметка",
+    outside: "(не в квизе: больше 5 слов)",
     better: "Лучше",
     why: "Почему",
-    myNote: "[моя заметка]",
     goal: "Цель",
     nextStep: "Следующий шаг",
     disclaimer: "ИИ-разбор может ошибаться и не является оценкой.",
@@ -75,7 +76,7 @@ type Row = { courseId: string | null; courseTitle: string | null; createdAt: str
 
 /**
  * Rows grouped by course, the oldest course first (by its oldest row), rows oldest first; rows
- * with no course (own notes added on the page) come last. A course's heading is its newest row's
+ * with no course (words typed on the page) come last. A course's heading is its newest row's
  * title snapshot, so a renamed course is one group under its later name.
  */
 function byCourse<T extends Row>(rows: readonly T[], s: (typeof strings)[SurfaceLang]): { heading: string; rows: T[] }[] {
@@ -96,13 +97,16 @@ function byCourse<T extends Row>(rows: readonly T[], s: (typeof strings)[Surface
   }));
 }
 
-function phraseLines(row: PhraseRow, s: (typeof strings)[SurfaceLang]): string[] {
-  if (row.kind === "own") {
-    const lines = [`- ${s.myNote} ${row.phrase}`];
-    if (row.note !== null && row.note.trim() !== "") lines.push(...indent(row.note));
-    return lines;
+function wordLines(w: VocabWord, s: (typeof strings)[SurfaceLang]): string[] {
+  const head = `- ${w.phrase}${w.translation !== null ? ` — ${w.translation}` : ""}${w.fitsRule ? "" : ` ${s.outside}`}`;
+  const lines = [head];
+  if (w.context !== null) lines.push(`  "${w.context}"`);
+  if (w.note !== null) {
+    // A multi-line note keeps its own line breaks, each indented under its label.
+    const [first, ...rest] = indent(w.note);
+    lines.push(`  ${s.note}: ${first.trimStart()}`, ...rest);
   }
-  return [`- ${row.phrase}`, `  ${s.youSaid}: "${row.quote}"${row.close ? ` ${s.close}` : ""}`];
+  return lines;
 }
 
 function fixLines(row: FixEntry, s: (typeof strings)[SurfaceLang]): string[] {
@@ -136,6 +140,8 @@ function summaryLines(summary: NotebookSummary, s: (typeof strings)[SurfaceLang]
 export function notebookTextFile(input: {
   entries: readonly NotebookEntry[];
   summaries: readonly NotebookSummary[];
+  /** Every word (`my_vocabulary(p_limit => 1000)`, one page: the cap and the clamp are both 1,000). */
+  words: readonly VocabWord[];
   lang: SurfaceLang;
   now: Date;
 }): string {
@@ -155,10 +161,7 @@ export function notebookTextFile(input: {
   }
 
   const sections: [string, { heading: string; lines: string[] }[]][] = [
-    [
-      s.phrases,
-      byCourse(phraseRows(input.entries), s).map((g) => ({ heading: g.heading, lines: g.rows.flatMap((r) => phraseLines(r, s)) })),
-    ],
+    [s.vocabulary, byCourse(input.words, s).map((g) => ({ heading: g.heading, lines: g.rows.flatMap((w) => wordLines(w, s)) }))],
     [
       s.fixes,
       byCourse(

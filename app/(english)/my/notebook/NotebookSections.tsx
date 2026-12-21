@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Download, Mic, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, ChevronDown, Download, Mic, Plus, Sparkles } from "lucide-react";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { notebookHref } from "@/lib/notebook/href";
 import type { NotebookView } from "@/lib/notebook/notebookView";
@@ -8,24 +8,33 @@ import type { RecordingRow } from "@/lib/notebook/recordings";
 import { openLessonHref, rowSource, type SourceRow } from "@/lib/notebook/source";
 import type { SummaryCard as Card } from "@/lib/notebook/summaryCard";
 import { NOTEBOOK_TABS } from "@/lib/notebook/tabs";
-import type { SummaryKind } from "@/lib/notebook/types";
+import type { FixEntry, SummaryKind } from "@/lib/notebook/types";
+import { cursorParam, translationState, type VocabWord } from "@/lib/notebook/vocabulary";
+import { phraseError, vocabPhrase } from "@/lib/vocabulary/phrase";
 import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { recordingFormat } from "@/lib/voice/download";
 import { LocalDateTime } from "../../LocalDateTime";
-import { OFFSET_CTA_CLASS, PAPER_EMPTY_BOX_CLASS, PAPER_LINK_INLINE_CLASS, PAPER_PANEL_CLASS } from "../../surfaceClasses";
+import { OFFSET_CTA_CLASS, PAPER_EMPTY_BOX_CLASS, PAPER_LINK_CLASS, PAPER_LINK_INLINE_CLASS, PAPER_PANEL_CLASS } from "../../surfaceClasses";
 import { myCopy } from "../myCopy";
+import { AddWord } from "./AddWord";
 import { EntryActions } from "./EntryActions";
-import { NoteForm } from "./NoteForm";
+import { FixToVocabulary } from "./FixToVocabulary";
 import { notebookCopy } from "./notebookCopy";
 import { noteFormCopy, type NoteFormStrings } from "./noteFormCopy";
+import { TypeTranslation } from "./TypeTranslation";
+import { WordActions } from "./WordActions";
+import { wordCopy } from "./wordCopy";
 
 /**
  * The notebook page's sections (PROG-014, docs/decisions/0240). Server Components: the tabs and the
  * course chips are links, the recordings fold in a native `<details>`. Nothing is filtered or
  * decided here; `notebookView` (lib/notebook) already did. No audio player (0120 Decision 3).
  *
- * Copied text is the learner's English or the model's, so it carries `lang="en"`; an own note can
- * be in any language and does not.
+ * Copied text is the learner's English or the model's, so it carries `lang="en"`; a word's phrase
+ * and sentence are English too; a translation and a note can be in any language and do not.
+ *
+ * VOC-006 (docs/decisions/0340): two parts, Fixes and Vocabulary (the VIS-009 canvas). Said
+ * phrases, To try and own notes are gone from the page.
  */
 type Props = { lang: SurfaceLang; view: NotebookView };
 
@@ -36,7 +45,6 @@ function formStrings(lang: SurfaceLang): NoteFormStrings {
 }
 
 const SMALL_PILL_CLASS = "inline-flex w-fit items-center rounded-full bg-brand-subtle px-2 py-0.5 text-xs font-medium text-brand-text";
-const MUTED_PILL_CLASS = "inline-flex w-fit items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground";
 const FOCUS_CLASS = "outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 const localeFor = (lang: SurfaceLang) => (lang === "ru" ? "ru-RU" : "en-GB");
@@ -102,17 +110,16 @@ export function SummarySection({ lang, view, card }: Props & { card: Card }) {
   );
 }
 
-/** The four numbers, in one row at every width (0235). */
+/** The three numbers, in one row at every width (0235; VOC-006: words saved, no phrases said). */
 export function RecordRow({ lang, view }: Props) {
   const m = notebookCopy[lang];
   const cells = [
     [view.record.lessonsCompleted, m.lessonsCompleted],
     [view.record.recordingsSent, m.recordingsSent],
-    [view.record.phrasesSaid, m.phrasesSaid],
-    [view.record.notesSaved, m.notesSaved],
+    [view.record.wordsSaved, m.wordsSaved],
   ] as const;
   return (
-    <dl aria-label={m.recordLabel} className={`${PAPER_PANEL_CLASS} grid grid-cols-4 divide-x divide-border`} data-notebook="record">
+    <dl aria-label={m.recordLabel} className={`${PAPER_PANEL_CLASS} grid grid-cols-3 divide-x divide-border`} data-notebook="record">
       {cells.map(([value, label]) => (
         <div key={label} className="flex min-w-0 flex-col-reverse justify-end gap-0.5 px-0.5 py-3 text-center sm:px-2">
           <dt className="text-[11px] leading-tight text-muted-foreground sm:text-xs">{label}</dt>
@@ -201,123 +208,189 @@ function Correction({ quote, correction }: { quote: string; correction: string }
   );
 }
 
-function ListRows({ lang, view }: Props) {
+/** The Better line, with "+" or the highlight hint (VOC-006) when it can go into Vocabulary. */
+function BetterLine({ lang, view, fix }: Props & { fix: FixEntry }) {
   const m = notebookCopy[lang];
-  if (view.tab === "phrases") {
-    return view.phrases.map((p) => (
-      <Row key={p.id} id={p.id}>
-        {p.kind === "said" ? (
-          <Mic className="mt-0.5 size-4 flex-none text-brand-text" role="img" aria-label={m.saidIcon} />
-        ) : (
-          <Pencil className="mt-0.5 size-4 flex-none text-muted-foreground" role="img" aria-label={m.ownIcon} />
-        )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p lang={p.kind === "said" ? "en" : undefined} className="break-words text-sm font-semibold text-foreground sm:text-base">
-            {p.phrase}
-          </p>
-          {p.kind === "said" ? (
-            <p className="break-words text-sm text-muted-foreground">
-              {m.youSaid}: <q lang="en">{p.quote}</q>
-              {p.close && <span className={`${MUTED_PILL_CLASS} ml-1.5`}>{m.close}</span>}
-            </p>
-          ) : (
-            p.note && <p className="whitespace-pre-line break-words text-sm text-muted-foreground">{p.note}</p>
-          )}
-          <EntryActions
-            lead={<Source row={p} view={view} />}
-            strings={formStrings(lang)}
-            kind="entry"
-            id={p.id}
-            label={p.phrase}
-            confirm={p.kind === "said" ? noteFormCopy[lang].confirm.said(p.phrase, p.takes) : noteFormCopy[lang].confirm.own(p.phrase)}
-            edit={p.kind === "own" ? { phrase: p.phrase, note: p.note } : undefined}
-          />
-        </div>
-      </Row>
-    ));
-  }
-  if (view.tab === "fixes") {
-    return view.fixes.map((f) => (
-      <Row key={f.id} id={f.id}>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className={f.explanation ? "grid gap-x-6 gap-y-1 lg:grid-cols-2 lg:items-start" : undefined}>
-            <div className="flex min-w-0 flex-col gap-1">
-              <p className="break-words text-sm text-muted-foreground">
-                {m.youSaid}:{" "}
-                <del>
-                  <q lang="en">{f.quote}</q>
-                </del>
-              </p>
-              <p className="break-words text-base font-semibold leading-7 text-foreground">
-                <span className="font-medium text-brand-text">{m.better}:</span> <Correction quote={f.quote} correction={f.correction} />
-              </p>
-            </div>
-            {f.explanation && (
-              <>
-                {/* PROG-025 (0300): why it was a mistake, in a native fold like the lesson's "Why?"
-                    (no client JS). Model text, so lang="en" on the panel. From `lg` the row has an
-                    empty right half, so the same text stands open there instead (0309); display:none
-                    keeps the other copy from a screen reader. */}
-                <details className="group/why min-w-0 lg:hidden" data-notebook="why">
-                  <summary
-                    className={`-ml-2 inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
-                  >
-                    <span className="group-open/why:hidden">{m.why}</span>
-                    <span className="hidden group-open/why:inline">{m.hideWhy}</span>
-                  </summary>
-                  <p lang="en" className="mb-1 whitespace-pre-line break-words rounded-xl bg-muted px-3 py-2 text-sm text-foreground">
-                    {f.explanation}
-                  </p>
-                </details>
-                <div className="hidden min-w-0 rounded-xl bg-muted px-3 py-2 text-sm text-foreground lg:block" data-notebook="why-open">
-                  <span className="font-semibold">{m.why}</span>{" "}
-                  <span lang="en" className="whitespace-pre-line break-words">
-                    {f.explanation}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-          <EntryActions
-            lead={<Source row={f} view={view} />}
-            strings={formStrings(lang)}
-            kind="entry"
-            id={f.id}
-            label={f.correction}
-            confirm={noteFormCopy[lang].confirm.fix(f.quote, f.correction)}
-          />
-        </div>
-      </Row>
-    ));
-  }
-  return view.toTry.map((t) => (
-    <Row key={`${t.lessonId}/${t.phrase}`} id={t.phrase}>
+  const line = (
+    <p className="break-words text-base font-semibold leading-7 text-foreground">
+      <span className="font-medium text-brand-text">{m.better}:</span> <Correction quote={fix.quote} correction={fix.correction} />
+    </p>
+  );
+  // "+" adds the whole line when it fits the word rule (0332 section 3); otherwise the learner
+  // highlights part of it. vocab_add_from_fix checks the same rule and that the phrase is in the line.
+  const whole = vocabPhrase(fix.correction);
+  const fits = phraseError(whole) === null;
+  return (
+    <FixToVocabulary
+      strings={wordCopy[lang]}
+      entryId={fix.id}
+      mode={fits ? { kind: "plus", phrase: whole, label: m.addsHint.replace("{phrase}", whole) } : { kind: "highlight", hint: m.highlightHint }}
+      vocabularyHref={notebookHref("vocabulary", view.courseId)}
+    >
+      {line}
+    </FixToVocabulary>
+  );
+}
+
+function FixRows({ lang, view }: Props) {
+  const m = notebookCopy[lang];
+  return view.fixes.map((f) => (
+    <Row key={f.id} id={f.id}>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p lang="en" className="break-words text-sm font-semibold text-foreground sm:text-base">
-          {t.phrase}
-        </p>
-        <Source row={{ courseId: t.courseId, lessonId: t.lessonId, courseTitle: null, lessonTitle: null }} view={view} />
+        <div className={f.explanation ? "grid gap-x-6 gap-y-1 lg:grid-cols-2 lg:items-start" : undefined}>
+          <div className="flex min-w-0 flex-col gap-1">
+            <p className="break-words text-sm text-muted-foreground">
+              {m.youSaid}:{" "}
+              <del>
+                <q lang="en">{f.quote}</q>
+              </del>
+            </p>
+            <BetterLine lang={lang} view={view} fix={f} />
+          </div>
+          {f.explanation && (
+            <>
+              {/* PROG-025 (0300): why it was a mistake, in a native fold like the lesson's "Why?"
+                  (no client JS). Model text, so lang="en" on the panel. From `lg` the row has an
+                  empty right half, so the same text stands open there instead (0309); display:none
+                  keeps the other copy from a screen reader. */}
+              <details className="group/why min-w-0 lg:hidden" data-notebook="why">
+                <summary
+                  className={`-ml-2 inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-2 text-sm font-medium text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
+                >
+                  <span className="group-open/why:hidden">{m.why}</span>
+                  <span className="hidden group-open/why:inline">{m.hideWhy}</span>
+                </summary>
+                <p lang="en" className="mb-1 whitespace-pre-line break-words rounded-xl bg-muted px-3 py-2 text-sm text-foreground">
+                  {f.explanation}
+                </p>
+              </details>
+              <div className="hidden min-w-0 rounded-xl bg-muted px-3 py-2 text-sm text-foreground lg:block" data-notebook="why-open">
+                <span className="font-semibold">{m.why}</span>{" "}
+                <span lang="en" className="whitespace-pre-line break-words">
+                  {f.explanation}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+        <EntryActions
+          lead={<Source row={f} view={view} />}
+          strings={formStrings(lang)}
+          kind="entry"
+          id={f.id}
+          label={f.correction}
+          confirm={noteFormCopy[lang].confirm.fix(f.quote, f.correction)}
+        />
       </div>
     </Row>
   ));
 }
 
+const NOT_IN_QUIZ_CLASS =
+  "inline-flex w-fit items-center rounded-full border-2 border-dashed border-ink/40 px-2.5 py-0.5 text-xs font-semibold text-muted-foreground";
+
 /**
- * To try's rows are one short phrase each, so from `lg` they stand two to a line (0309). `divide-y`
- * rules every row but the last one; with an even count the last line's left cell loses its rule too.
+ * One word (the VIS-009 canvas's row): the phrase and its translation on the left, from `sm` a
+ * column of its own; the sentence it came from, the note, the source and the actions on the right.
+ * No ▶ until VOC-004 (0338 item 1).
  */
-const TO_TRY_GRID_CLASS = "lg:grid lg:grid-cols-2 lg:[&>li:nth-child(odd)]:border-r lg:[&>li:nth-child(odd):nth-last-child(2)]:border-b-0";
+function WordRow({ lang, view, word }: Props & { word: VocabWord }) {
+  const m = notebookCopy[lang];
+  const state = translationState(word);
+  return (
+    <Row id={word.id}>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-6">
+        <div className="flex min-w-0 flex-col gap-0.5 sm:w-64 sm:flex-none">
+          <p lang="en" className={`break-words text-base font-bold leading-snug ${word.fitsRule ? "text-brand-text" : "text-foreground"}`}>
+            {word.phrase}
+          </p>
+          {state === "ready" && <p className="break-words text-base text-foreground">{word.translation}</p>}
+          {state === "pending" && <p className="text-sm text-muted-foreground">{m.trPending}</p>}
+          {state === "none" && <p className="text-sm text-muted-foreground">{m.trNone}</p>}
+          {state === "outside" && <span className={`${NOT_IN_QUIZ_CLASS} mt-1`}>{m.notInQuiz}</span>}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {(state === "pending" || state === "none") && <TypeTranslation strings={wordCopy[lang]} word={word} />}
+          {word.context && (
+            <p lang="en" className="break-words text-sm italic leading-relaxed text-foreground">
+              {word.context}
+            </p>
+          )}
+          {word.note && (
+            <p className="whitespace-pre-line break-words rounded-lg bg-muted px-2.5 py-1.5 text-sm text-foreground">
+              <span className="font-semibold">{m.note}</span> {word.note}
+            </p>
+          )}
+          <WordActions strings={wordCopy[lang]} word={word} lead={<Source row={word} view={view} />} />
+        </div>
+      </div>
+    </Row>
+  );
+}
+
+/** Older and newer pages, as links (the filters' rule: no client JS). Keyset paged, so no page numbers. */
+function Pager({ lang, view }: Props) {
+  const m = notebookCopy[lang];
+  if (!view.laterPage && view.next === null) return null;
+  return (
+    <nav aria-label={m.pagerLabel} className="flex flex-wrap items-center justify-between gap-2" data-notebook="pager">
+      {view.laterPage ? (
+        <Link href={notebookHref("vocabulary", view.courseId)} scroll={false} prefetch={false} className={PAPER_LINK_CLASS}>
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          {m.newestWords}
+        </Link>
+      ) : (
+        <span />
+      )}
+      {view.next && (
+        <Link href={notebookHref("vocabulary", view.courseId, cursorParam(view.next))} scroll={false} prefetch={false} className={PAPER_LINK_CLASS}>
+          {m.olderWords}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+/** Vocabulary with no word at all: the canvas's invitation (no Quiz link until VOC-007). */
+function EmptyVocabulary({ lang }: { lang: SurfaceLang }) {
+  const m = notebookCopy[lang];
+  return (
+    <section className={`${PAPER_EMPTY_BOX_CLASS} flex flex-col items-start gap-3 px-5 py-6`} data-notebook="empty-vocabulary">
+      <Bookmark className="size-8 text-brand-text" aria-hidden="true" />
+      <h2 className="text-lg font-bold text-foreground">{m.vocabEmptyTitle}</h2>
+      <p className="max-w-xl text-sm text-foreground sm:text-base">{m.vocabEmptyBody}</p>
+      <Link href="/courses" className={OFFSET_CTA_CLASS}>
+        {m.chooseCourse}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
 
 export function ListSection({ lang, view }: Props) {
   const m = notebookCopy[lang];
+  const vocabulary = view.tab === "vocabulary";
   return (
     <section className="flex flex-col gap-4" aria-label={m.tabs[view.tab]}>
       <CourseChips lang={lang} view={view} />
       <Tabs lang={lang} view={view} />
       {view.empty === null ? (
-        <ul className={`${PAPER_PANEL_CLASS} divide-y divide-border ${view.tab === "to-try" ? TO_TRY_GRID_CLASS : ""}`} data-notebook="list">
-          <ListRows lang={lang} view={view} />
-        </ul>
+        <>
+          {vocabulary && view.words.length === 0 ? (
+            // A stale cursor (words deleted since the link was made) past the last word.
+            <p className={`${PAPER_EMPTY_BOX_CLASS} p-6 text-center text-sm text-muted-foreground`} data-notebook="no-older">
+              {m.noOlder}
+            </p>
+          ) : (
+            <ul className={`${PAPER_PANEL_CLASS} divide-y divide-border`} data-notebook="list">
+              {vocabulary ? view.words.map((w) => <WordRow key={w.id} lang={lang} view={view} word={w} />) : <FixRows lang={lang} view={view} />}
+            </ul>
+          )}
+          {vocabulary && <Pager lang={lang} view={view} />}
+        </>
+      ) : vocabulary && view.empty === "tab" ? (
+        <EmptyVocabulary lang={lang} />
       ) : (
         <p className={`${PAPER_EMPTY_BOX_CLASS} p-6 text-center text-sm text-muted-foreground`} data-notebook={`empty-${view.empty}`}>
           {view.empty === "course" ? m.emptyCourse : m.emptyTab[view.tab]}
@@ -431,21 +504,36 @@ export function EmptyNotebook({ lang }: { lang: SurfaceLang }) {
   );
 }
 
-/** PROG-016 — "Add a phrase": a native `<details>`, closed on every load. A new note has no lesson. */
+/**
+ * PROG-016 — "Add a phrase": a native `<details>`, closed on every load. VOC-006: it saves to
+ * Vocabulary (`vocab_add` with no lesson), through the lesson dialog's WordForm.
+ */
 export function AddNote({ lang }: { lang: SurfaceLang }) {
-  const f = noteFormCopy[lang];
+  const w = wordCopy[lang];
   return (
     <details className={`${PAPER_PANEL_CLASS} group`} data-notebook="add">
       <summary
         className={`flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-foreground sm:text-base ${FOCUS_CLASS} [&::-webkit-details-marker]:hidden`}
       >
         <Plus className="size-4 flex-none text-brand-text" aria-hidden="true" />
-        {f.addTitle}
+        {w.addTitle}
         <ChevronDown className="ml-auto size-4 flex-none transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
       </summary>
       <div className="flex flex-col gap-3 border-t border-border p-4">
-        <p className="text-sm text-muted-foreground">{f.addLead}</p>
-        <NoteForm strings={formStrings(lang)} />
+        <p className="text-sm text-muted-foreground">{w.addLead}</p>
+        <AddWord
+          strings={{
+            phraseLabel: w.phraseLabel,
+            phraseHint: w.addPhraseHint,
+            noteLabel: w.noteLabel,
+            noteHint: w.addNoteHint,
+            save: w.save,
+            saving: w.saving,
+            errors: w.errors,
+          }}
+          added={w.added}
+          already={w.already}
+        />
       </div>
     </details>
   );

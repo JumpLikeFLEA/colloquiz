@@ -14,16 +14,6 @@ type EntryBase = {
   createdAt: string;
 };
 
-export type SaidEntry = EntryBase & {
-  kind: "said";
-  submissionId: string;
-  phrase: string;
-  /** 112's generated key: what notebook_delete_entry matches on, so what rows are merged by. */
-  phraseKey: string;
-  quote: string;
-  /** False is shown as "close". */
-  exact: boolean;
-};
 export type FixEntry = EntryBase & {
   kind: "fix";
   submissionId: string;
@@ -32,8 +22,14 @@ export type FixEntry = EntryBase & {
   /** Why it was a mistake (PROG-025, migration 123); null for a fix copied before 123 unless 124 filled it. */
   explanation: string | null;
 };
+/**
+ * An own note (PROG-016). Since VOC-006 none can be written (migration 142) and the page shows none:
+ * `_vocab_import_own_notes()` moves them into Vocabulary (0332 4.2). Parsed still, so a take's
+ * titles and the record never depend on whether the import has run.
+ */
 export type OwnEntry = EntryBase & { kind: "own"; phrase: string; note: string | null };
-export type NotebookEntry = SaidEntry | FixEntry | OwnEntry;
+/** Said phrases are retired (VOC-012, migration 141): none is copied and none is read. */
+export type NotebookEntry = FixEntry | OwnEntry;
 
 export type SummaryKind = "first" | "final" | "interim";
 
@@ -77,8 +73,8 @@ export type ReadableLesson = {
   title: string;
   ordinal: number;
   archived: boolean;
-  /** The published document, or null when it was not read. */
-  document: readonly unknown[] | null;
+  /** Whether the published version read under the caller's session (`can_read_lesson`). */
+  readable: boolean;
 };
 
 /** One `notebook_try_gate()` row (112, 0236 section 6): the caller's own started courses only. */

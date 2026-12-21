@@ -24,8 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * PROG-014 (docs/decisions/0235, 0240) — the learner notebook: what they can say and what they have
- * saved. `?tab=` and `?course=` are allow-listed in lib/notebook, so the filters cost no client JS.
+ * PROG-014 (docs/decisions/0235, 0240) — the learner notebook. Since VOC-006 (0340) two parts,
+ * Fixes and Vocabulary. `?tab=`, `?course=` and Vocabulary's `?before=` page cursor are
+ * allow-listed in lib/notebook, so the filters and the paging cost no client JS.
  *
  * Signed out: proxy.ts sends `/my/*` to /login?next=...; the redirect below is the same rule for a
  * session that lapses between the proxy and the page.
@@ -35,10 +36,10 @@ export default async function NotebookPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { tab, course } = await searchParams;
+  const { tab, course, before } = await searchParams;
   // SHELL-039 (0251): the thread read only decides the Messages tab; a failure hides it.
   const [view, signedIn, cookieStore, threads] = await Promise.all([
-    getNotebookView({ tab, course }),
+    getNotebookView({ tab, course, before }),
     getSignedInAccount(),
     cookies(),
     failSoft("/my/notebook: message_threads failed", () => getThreads("student"), [] as Thread[]),
@@ -84,7 +85,7 @@ export default async function NotebookPage({
       <div className={`${LESSON_HEADER_COLUMN_CLASS} flex w-full flex-col gap-6 pb-12 pt-4 sm:pb-16`}>
         {view.summary && <SummarySection lang={lang} view={view} card={view.summary} />}
         {(view.empty !== "notebook" || hasRecord) && <RecordRow lang={lang} view={view} />}
-        {/* PROG-016 (0241): an own note can be added from an empty notebook too. */}
+        {/* PROG-016 (0241): a phrase can be added from an empty notebook too (to Vocabulary, VOC-006). */}
         <AddNote lang={lang} />
         {view.empty === "notebook" ? <EmptyNotebook lang={lang} /> : <ListSection lang={lang} view={view} />}
         <RecordingsSection lang={lang} view={view} now={new Date()} />

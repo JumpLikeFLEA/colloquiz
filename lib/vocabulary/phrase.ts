@@ -37,10 +37,15 @@ function countsAsWord(token: string): boolean {
   return false;
 }
 
+/** How many words the rule counts in this text (VOC-006: the edit form's counter). */
+export function phraseWordCount(phrase: string): number {
+  return trimNote(phrase).split(SEPARATORS).filter((t) => t !== "" && countsAsWord(t)).length;
+}
+
 /** The error `vocab_phrase_error` returns for this text, or null when it is a word. */
 export function phraseError(phrase: string): VocabPhraseError | null {
   const s = trimNote(phrase);
-  const words = s.split(SEPARATORS).filter((t) => t !== "" && countsAsWord(t)).length;
+  const words = phraseWordCount(s);
   if (words === 0) return "empty";
   if ([...s].length > VOCAB_PHRASE_MAX_CHARS) return "too_long";
   if (words > VOCAB_PHRASE_MAX_WORDS) return "too_many_words";

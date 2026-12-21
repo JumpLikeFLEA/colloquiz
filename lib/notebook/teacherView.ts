@@ -9,12 +9,11 @@ import type { SummaryKind } from "./types";
  *
  * The JSON has no `submission_id` and no `note`, so `parseNotebook` (the learner's reader) refuses
  * it by design (0239). An `own` row is dropped here as well, so a future change to the function
- * that let one through would still not draw it.
+ * that let one through would still not draw it. A `said` row is dropped too: 141 (VOC-012) copies
+ * none and returns none, and VOC-006 (0340) took the kind out of this reader.
  */
 
-export type TeacherEntry =
-  | { kind: "said"; id: string; phrase: string; phraseKey: string; quote: string; exact: boolean; createdAt: string }
-  | { kind: "fix"; id: string; quote: string; correction: string; explanation: string | null; createdAt: string };
+export type TeacherEntry = { kind: "fix"; id: string; quote: string; correction: string; explanation: string | null; createdAt: string };
 
 export type TeacherSummary = {
   kind: SummaryKind;
@@ -29,9 +28,7 @@ export type TeacherNotebookLesson = {
   lessonTitle: string | null;
   /** Newest first. */
   summaries: TeacherSummary[];
-  /** Said phrases merged by key inside the lesson, newest quote; newest first. */
-  said: (Extract<TeacherEntry, { kind: "said" }> & { times: number })[];
-  fixes: Extract<TeacherEntry, { kind: "fix" }>[];
+  fixes: TeacherEntry[];
   /** The newest row's time: what lessons are ordered by. */
   latest: string;
 };
@@ -59,18 +56,12 @@ function toEntry(r: Raw): (TeacherEntry & Located) | null {
   const createdAt = time(r.created_at);
   const quote = str(r.quote);
   if (!at || !id || !createdAt || quote === null) return null;
-  if (r.kind === "said") {
-    const phrase = str(r.phrase);
-    const phraseKey = str(r.phrase_key);
-    if (phrase === null || phraseKey === null || typeof r.exact !== "boolean") return null;
-    return { ...at, kind: "said", id, phrase, phraseKey, quote, exact: r.exact, createdAt };
-  }
   const correction = str(r.correction);
   if (r.kind === "fix" && correction !== null) {
     // PROG-025 (0300 Decision 2): the linked teacher sees why it was a mistake too.
     return { ...at, kind: "fix", id, quote, correction, explanation: filled(str(r.explanation)), createdAt };
   }
-  return null; // `own`, or anything else: never drawn.
+  return null; // `own`, `said`, or anything else: never drawn.
 }
 
 function toSummary(r: Raw): (TeacherSummary & Located) | null {
@@ -104,7 +95,7 @@ export function teacherNotebook(raw: unknown): TeacherNotebookCourse[] | null {
   const lessonFor = (at: Located, when: string) => {
     let l = lessons.get(at.lessonId);
     if (!l) {
-      l = { ...at, summaries: [], said: [], fixes: [], latest: when };
+      l = { ...at, summaries: [], fixes: [], latest: when };
       lessons.set(at.lessonId, l);
     }
     if (Date.parse(when) > Date.parse(l.latest)) l.latest = when;
@@ -115,14 +106,14 @@ export function teacherNotebook(raw: unknown): TeacherNotebookCourse[] | null {
     .map((e) => (typeof e === "object" && e !== null ? toEntry(e as Raw) : null))
     .filter((e): e is TeacherEntry & Located => e !== null);
   for (const e of newestFirst(parsedEntries, (x) => x.createdAt)) {
-    const l = lessonFor(e, e.createdAt);
-    if (e.kind === "fix") {
-      l.fixes.push({ kind: "fix", id: e.id, quote: e.quote, correction: e.correction, explanation: e.explanation, createdAt: e.createdAt });
-      continue;
-    }
-    const shown = l.said.find((s) => s.phraseKey === e.phraseKey);
-    if (shown) shown.times += 1;
-    else l.said.push({ kind: "said", id: e.id, phrase: e.phrase, phraseKey: e.phraseKey, quote: e.quote, exact: e.exact, createdAt: e.createdAt, times: 1 });
+    lessonFor(e, e.createdAt).fixes.push({
+      kind: "fix",
+      id: e.id,
+      quote: e.quote,
+      correction: e.correction,
+      explanation: e.explanation,
+      createdAt: e.createdAt,
+    });
   }
   const parsedSummaries = summaries
     .map((s) => (typeof s === "object" && s !== null ? toSummary(s as Raw) : null))

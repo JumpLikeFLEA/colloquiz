@@ -12,13 +12,11 @@ const said = (id: string, phrase: string, at: string, lesson = "l1", over = {}) 
 });
 
 describe("teacherNotebook", () => {
-  it("groups by course and lesson, newest first, merging a phrase said twice", () => {
+  it("groups by course and lesson, newest first", () => {
     const out = teacherNotebook({
       entries: [
-        said("a", "be about to", "2026-11-01T10:00:00Z"),
-        said("b", "Be about to", "2026-11-03T10:00:00Z", "l1", { quote: "newer" }),
         { id: "f", kind: "fix", quote: "I have went", correction: "I went", created_at: "2026-11-02T10:00:00Z", ...loc("l1") },
-        said("c", "on the other hand", "2026-11-05T10:00:00Z", "l2"),
+        { id: "g", kind: "fix", quote: "He go", correction: "He goes", created_at: "2026-11-05T10:00:00Z", ...loc("l2") },
       ],
       summaries: [
         { kind: "first", summary: "Clear.", goal: "Use linkers.", next_step: null, taken_at: "2026-11-01T10:00:00Z", ...loc("l1") },
@@ -29,8 +27,6 @@ describe("teacherNotebook", () => {
     expect(out!.map((c) => c.courseId)).toEqual(["c1"]);
     const [l2, l1] = out![0].lessons;
     expect([l2.lessonId, l1.lessonId]).toEqual(["l2", "l1"]);
-    expect(l1.said).toHaveLength(1);
-    expect(l1.said[0]).toMatchObject({ quote: "newer", times: 2 });
     expect(l1.fixes.map((f) => f.correction)).toEqual(["I went"]);
     expect(l1.summaries[0].follow).toEqual({ label: "goal", text: "Use linkers." });
     expect(l2.summaries[0].follow).toEqual({ label: "next_step", text: "Try more." });
@@ -48,16 +44,19 @@ describe("teacherNotebook", () => {
     expect(out![0].lessons[0].fixes.map((f) => f.explanation)).toEqual(["Past simple.", null, null]);
   });
 
-  it("never draws an own note, even if one were returned", () => {
+  it("never draws an own note or a said phrase, even if one were returned (VOC-006)", () => {
     const out = teacherNotebook({
       entries: [
         { id: "o", kind: "own", phrase: "private", note: "mine", created_at: "2026-11-01T10:00:00Z", ...loc("l1") },
-        said("a", "kept", "2026-11-01T10:00:00Z"),
+        said("s", "said aloud", "2026-11-01T10:00:00Z"),
+        { id: "f", kind: "fix", quote: "I have went", correction: "kept", created_at: "2026-11-01T10:00:00Z", ...loc("l1") },
       ],
       summaries: [],
     });
     expect(JSON.stringify(out)).not.toContain("private");
-    expect(out![0].lessons[0].said.map((s) => s.phrase)).toEqual(["kept"]);
+    expect(JSON.stringify(out)).not.toContain("said aloud");
+    // The positive control: the fix beside them is drawn.
+    expect(out![0].lessons[0].fixes.map((f) => f.correction)).toEqual(["kept"]);
   });
 
   it("is empty for empty lists and null for an unexpected shape", () => {

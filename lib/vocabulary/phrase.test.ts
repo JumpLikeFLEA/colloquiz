@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseCaseBlock } from "./caseBlock";
-import { phraseError, vocabContext, vocabPhrase } from "./phrase";
+import { phraseError, phraseWordCount, vocabContext, vocabPhrase } from "./phrase";
 
 // VOC-002 (docs/decisions/0332 section 3, "Parity, proved once"): the cases live once, in the
 // verify script, which asserts them against vocab_phrase_error and _vocab_space. These read the
@@ -51,5 +51,18 @@ describe("vocabPhrase", () => {
     const long = "a".repeat(250);
     expect(vocabPhrase(long)).toBe(long);
     expect(phraseError(long)).toBe("too_long");
+  });
+});
+
+describe("phraseWordCount", () => {
+  it("counts what the rule counts: punctuation-only tokens are not words, hyphens do not split", () => {
+    expect(["get rid of", "well-known", "well — known", "—", "", "  I'd   rather not ", "a b c d e f"].map(phraseWordCount)).toEqual([
+      3, 1, 2, 0, 0, 3, 6,
+    ]);
+  });
+
+  it("agrees with phraseError at the five-word line", () => {
+    expect([phraseWordCount("a b c d e"), phraseError("a b c d e")]).toEqual([5, null]);
+    expect([phraseWordCount("a b c d e f"), phraseError("a b c d e f")]).toEqual([6, "too_many_words"]);
   });
 });

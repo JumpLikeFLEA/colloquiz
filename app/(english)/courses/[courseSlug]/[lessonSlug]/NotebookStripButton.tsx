@@ -49,7 +49,7 @@ export function NotebookDialogHost({ target, children }: { target: LessonNoteTar
       setOpen(true);
     },
     stripButtonRef,
-    notebookHref: notebookHref("phrases", target.courseId),
+    notebookHref: notebookHref("vocabulary", target.courseId),
   };
 
   return (

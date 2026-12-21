@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fix, own, said, summary, take } from "./fixtures";
+import { fix, own, summary, take } from "./fixtures";
 import { keptUntil, plusSixMonths } from "./keptUntil";
 import { recordingRows } from "./recordings";
 
@@ -49,9 +49,8 @@ describe("recordingRows", () => {
       const [r] = recordingRows(gone, entries, summaries);
       return [r.audio.state, r.hasNotes];
     };
-    expect(state([said("a")], [])).toEqual(["deleted", true]);
     expect(state([fix()], [])).toEqual(["deleted", true]);
     expect(state([], [summary()])).toEqual(["deleted", true]);
-    expect(state([own("a"), said("b", { submissionId: "t2" })], [])).toEqual(["deleted", false]);
+    expect(state([own("a"), fix({ submissionId: "t2" })], [])).toEqual(["deleted", false]);
   });
 });

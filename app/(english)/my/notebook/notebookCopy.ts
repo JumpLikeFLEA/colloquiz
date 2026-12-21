@@ -7,6 +7,10 @@ import type { NotebookTab } from "@/lib/notebook/tabs";
  * Server Components; keep it out of Client Components (docs/decisions/0079, "Budget"). The AI
  * disclaimer and the recording kinds are `/my`'s own strings (myCopy), not repeated here.
  *
+ * VOC-006 (docs/decisions/0340): two parts, Fixes and Vocabulary. Vocabulary's strings start from
+ * the VIS-009 canvas (docs/ui-decisions.md, "Vocabulary and Quiz design picks"), less its promises
+ * that are not built yet (the sound, the Quiz).
+ *
  * New copy, pending owner/partner review.
  */
 type NotebookStrings = {
@@ -21,22 +25,31 @@ type NotebookStrings = {
   recordLabel: string;
   lessonsCompleted: string;
   recordingsSent: string;
-  phrasesSaid: string;
-  notesSaved: string;
+  wordsSaved: string;
   coursesLabel: string;
   allCourses: string;
   untitledCourse: string;
   tabsLabel: string;
   tabs: Record<NotebookTab, string>;
-  saidIcon: string;
-  ownIcon: string;
   youSaid: string;
-  close: string;
   better: string;
   /** PROG-025: the fold that opens a fix's explanation, and its label while open. */
   why: string;
   hideWhy: string;
   emptyTab: Record<NotebookTab, string>;
+  /** Vocabulary (VOC-006). */
+  vocabEmptyTitle: string;
+  vocabEmptyBody: string;
+  trPending: string;
+  trNone: string;
+  notInQuiz: string;
+  note: string;
+  olderWords: string;
+  newestWords: string;
+  noOlder: string;
+  pagerLabel: string;
+  addsHint: string;
+  highlightHint: string;
   emptyCourse: string;
   emptyTitle: string;
   emptyBody: string;
@@ -61,7 +74,7 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     metaTitle: "Блокнот",
     eyebrow: "Ваш аккаунт",
     title: "Блокнот",
-    lead: "Что вы уже говорите по-английски и что сохранили.",
+    lead: "Ваши слова и исправления из ваших записей.",
     summaryTitle: "Последний разбор",
     goal: "Цель",
     nextStep: "Следующий шаг",
@@ -69,28 +82,35 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     recordLabel: "Ваши итоги",
     lessonsCompleted: "пройдено уроков",
     recordingsSent: "отправлено записей",
-    phrasesSaid: "сказано фраз",
-    notesSaved: "сохранено заметок",
+    wordsSaved: "сохранено слов",
     coursesLabel: "Курс",
     allCourses: "Все курсы",
     untitledCourse: "Курс",
     tabsLabel: "Разделы блокнота",
-    tabs: { phrases: "Фразы", fixes: "Исправления", "to-try": "Попробовать" },
-    saidIcon: "Сказано вслух",
-    ownIcon: "Ваша заметка",
+    tabs: { fixes: "Ошибки", vocabulary: "Словарь" },
     youSaid: "Вы сказали",
-    close: "почти так",
     better: "Лучше",
     why: "Почему?",
     hideWhy: "Скрыть",
     emptyTab: {
-      phrases: "Фраз пока нет. Они появятся здесь после разбора вашей записи.",
       fixes: "Исправлений пока нет. Они появятся здесь после разбора вашей записи.",
-      "to-try": "Сейчас здесь нет фраз.",
+      vocabulary: "Словарь пока пуст.",
     },
+    vocabEmptyTitle: "Словарь пока пуст",
+    vocabEmptyBody: "Выделите слово или короткую фразу в любом уроке и нажмите Save to Vocabulary. Оно появится здесь с переводом.",
+    trPending: "Перевод скоро появится",
+    trNone: "Перевода пока нет",
+    notInQuiz: "Не в квизе: больше 5 слов",
+    note: "Заметка:",
+    olderWords: "Более старые слова",
+    newestWords: "К новым словам",
+    noOlder: "Более старых слов нет.",
+    pagerLabel: "Страницы словаря",
+    addsHint: "Добавит «{phrase}» в Словарь",
+    highlightHint: "Больше 5 слов: выделите нужную часть и нажмите «В словарь».",
     emptyCourse: "В этом курсе здесь пока ничего нет.",
     emptyTitle: "Блокнот пока пуст",
-    emptyBody: "Пройдите урок и запишите голосовое задание: фразы, которые вы скажете, и их разбор сохранятся здесь.",
+    emptyBody: "Выделяйте слова в уроках, чтобы сохранить их здесь, и запишите голосовое задание: исправления из разбора тоже появятся здесь.",
     chooseCourse: "Выбрать курс",
     recordingsTitle: "Записи",
     recording: "Запись",
@@ -108,7 +128,7 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     metaTitle: "Notebook",
     eyebrow: "Your account",
     title: "Notebook",
-    lead: "What you can already say in English, and what you have saved.",
+    lead: "Your words, and the fixes from your recordings.",
     summaryTitle: "Latest summary",
     goal: "Goal",
     nextStep: "Next step",
@@ -116,28 +136,35 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     recordLabel: "Your record",
     lessonsCompleted: "lessons completed",
     recordingsSent: "recordings sent",
-    phrasesSaid: "phrases said",
-    notesSaved: "notes saved",
+    wordsSaved: "words saved",
     coursesLabel: "Course",
     allCourses: "All courses",
     untitledCourse: "Course",
     tabsLabel: "Notebook sections",
-    tabs: { phrases: "Phrases", fixes: "Fixes", "to-try": "To try" },
-    saidIcon: "Said out loud",
-    ownIcon: "Your note",
+    tabs: { fixes: "Fixes", vocabulary: "Vocabulary" },
     youSaid: "You said",
-    close: "close",
     better: "Better",
     why: "Why?",
     hideWhy: "Hide",
     emptyTab: {
-      phrases: "No phrases yet. They appear here after feedback on your recording.",
       fixes: "No fixes yet. They appear here after feedback on your recording.",
-      "to-try": "No phrases here right now.",
+      vocabulary: "Your Vocabulary is empty.",
     },
+    vocabEmptyTitle: "Your Vocabulary is empty",
+    vocabEmptyBody: "Highlight a word or a short phrase in any lesson and tap Save to Vocabulary. It lands here with a translation.",
+    trPending: "Translation on its way",
+    trNone: "No translation yet",
+    notInQuiz: "Not in the Quiz: over 5 words",
+    note: "Note:",
+    olderWords: "Older words",
+    newestWords: "Newest words",
+    noOlder: "No older words.",
+    pagerLabel: "Vocabulary pages",
+    addsHint: "Adds “{phrase}” to Vocabulary",
+    highlightHint: "Over 5 words: highlight the part you want, then tap Save to Vocabulary.",
     emptyCourse: "Nothing here from this course yet.",
     emptyTitle: "Your notebook is empty",
-    emptyBody: "Take a lesson and record its voice task: the phrases you say and the feedback on them are kept here.",
+    emptyBody: "Highlight words in a lesson to save them here, and record a voice task: the fixes from its feedback are kept here too.",
     chooseCourse: "Choose a course",
     recordingsTitle: "Recordings",
     recording: "Recording",

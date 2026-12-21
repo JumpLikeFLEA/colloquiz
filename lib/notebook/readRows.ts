@@ -46,7 +46,7 @@ export type LessonRow = {
   ordinal: number;
   archived_at: string | null;
   /** The PUBLISHED version only (the embed is by `published_version_id`); null when RLS hides it. */
-  version: { document: unknown } | null;
+  version: { id: string } | null;
 };
 
 export function toLessons(rows: readonly LessonRow[]): ReadableLesson[] {
@@ -57,7 +57,7 @@ export function toLessons(rows: readonly LessonRow[]): ReadableLesson[] {
     title: r.title,
     ordinal: r.ordinal,
     archived: r.archived_at !== null,
-    document: Array.isArray(r.version?.document) ? r.version.document : null,
+    readable: r.version !== null && r.version !== undefined,
   }));
 }
 

@@ -35,11 +35,12 @@ const summaryRow = {
 };
 
 describe("parseNotebook", () => {
-  it("reads a row of every kind", () => {
-    const n = parseNotebook({ entries: [saidRow, fixRow, ownRow], summaries: [summaryRow] });
+  it("reads a fix and an own note, and skips a said row without reporting it (VOC-006)", () => {
+    const dropped: unknown[] = [];
+    const n = parseNotebook({ entries: [saidRow, fixRow, ownRow], summaries: [summaryRow] }, (r) => dropped.push(r));
     const at = { courseId: "c1", lessonId: "l1", courseTitle: "C", lessonTitle: "L", createdAt: row.created_at };
+    expect(dropped).toEqual([]);
     expect(n?.entries).toEqual([
-      { ...at, id: "e1", kind: "said", submissionId: "t1", phrase: "Be about to", phraseKey: "be about to", quote: "was about to", exact: false },
       { ...at, id: "e2", kind: "fix", submissionId: "t1", quote: "I have went", correction: "I went", explanation: null },
       { ...at, id: "e3", kind: "own", courseId: null, lessonId: null, phrase: "на всякий случай", note: "just in case" },
     ]);
@@ -75,21 +76,20 @@ describe("parseNotebook", () => {
     const bad = [
       null,
       "x",
-      { ...saidRow, exact: "yes" },
-      { ...saidRow, phrase_key: null },
-      { ...saidRow, submission_id: null },
+      { ...fixRow, submission_id: null },
+      { ...fixRow, quote: null },
       { ...fixRow, correction: null },
       { ...ownRow, phrase: null },
-      { ...saidRow, kind: "other" },
-      { ...saidRow, created_at: "never" },
+      { ...fixRow, kind: "other" },
+      { ...fixRow, created_at: "never" },
     ];
     const badSummaries = [{ ...summaryRow, kind: "other" }, { ...summaryRow, summary: null }, { ...summaryRow, taken_at: null }];
     const dropped: unknown[] = [];
     const n = parseNotebook(
-      { entries: [...bad, saidRow], summaries: [...badSummaries, summaryRow] },
+      { entries: [...bad, fixRow], summaries: [...badSummaries, summaryRow] },
       (r) => dropped.push(r),
     );
-    expect(n?.entries.map((e) => e.id)).toEqual(["e1"]);
+    expect(n?.entries.map((e) => e.id)).toEqual(["e2"]);
     expect(n?.summaries).toHaveLength(1);
     expect(dropped).toEqual([...bad, ...badSummaries]);
   });

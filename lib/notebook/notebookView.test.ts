@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fix, lesson, own, said, summary, take, voice } from "./fixtures";
-import { notebookView, type NotebookInput } from "./notebookView";
+import { fix, lesson, own, summary, take } from "./fixtures";
+import { chosenCourse, notebookView, type NotebookInput } from "./notebookView";
 import { rowSource } from "./source";
-import { parseTab } from "./tabs";
+import type { VocabWord } from "./vocabulary";
 
 const day = (d: number) => `2026-11-${String(d).padStart(2, "0")}T10:00:00+00:00`;
 const empty: NotebookInput = {
@@ -11,74 +11,90 @@ const empty: NotebookInput = {
   summaries: [],
   takes: [],
   completion: [],
-  gate: [],
   courses: [],
   lessons: [],
+  vocabAll: { total: 0, courses: [] },
+  vocabPage: null,
+  laterPage: false,
   tab: undefined,
   course: undefined,
 };
 
-/** c1: two said, one fix. c2: one own note. c3: to try only. One note with no course. */
+const word = (id: string, courseId: string | null): VocabWord => ({
+  id,
+  phrase: `phrase ${id}`,
+  translation: null,
+  translationSource: null,
+  note: null,
+  context: null,
+  origin: "typed",
+  courseId,
+  courseTitle: courseId ? `Title ${courseId} (then)` : null,
+  lessonId: null,
+  lessonTitle: null,
+  fitsRule: true,
+  createdAt: day(9),
+});
+
+/** c1: two fixes. c2: Vocabulary only (3 words). One word with no course. An own note (not shown). */
 const full: NotebookInput = {
   ...empty,
   entries: [
-    said("a", { createdAt: day(1) }),
-    said("b", { createdAt: day(2), exact: false }),
-    said("a", { createdAt: day(4), submissionId: "t2" }),
     fix({ createdAt: day(2) }),
-    own("c", { courseId: "c2", courseTitle: "Course two (then)", createdAt: day(5) }),
-    own("d", { courseId: null, lessonId: null, courseTitle: null, lessonTitle: null, createdAt: day(6) }),
+    fix({ createdAt: day(3), correction: "I go" }),
+    own("c", { courseId: "c3", courseTitle: "Course three (then)", createdAt: day(5) }),
   ],
   summaries: [summary()],
   takes: [take(), take({ id: "t2" })],
-  gate: [{ courseId: "c3", hasBefore: false, beforeTaken: false }],
   courses: [
     { id: "c1", slug: "one", title: "Course one" },
-    { id: "c3", slug: "three", title: "Course three" },
+    { id: "c2", slug: "two", title: "Course two" },
   ],
-  lessons: [
-    lesson({ slug: "first", title: "Lesson one" }),
-    lesson({ id: "l3", courseId: "c3", document: [voice("w", ["e"])] }),
-  ],
+  lessons: [lesson({ slug: "first", title: "Lesson one" })],
+  vocabAll: { total: 4, courses: [{ courseId: "c2", title: "Course two (then)", count: 3 }] },
+  vocabPage: { words: [word("w1", "c2"), word("w2", null)], next: null },
 };
 
 describe("tabs and the course filter", () => {
-  it("the tab is allow-listed", () => {
-    expect(["fixes", "to-try", "phrases", "x", undefined, ["fixes"], null].map(parseTab)).toEqual([
-      "fixes", "to-try", "phrases", "phrases", "phrases", "phrases", "phrases",
-    ]);
-  });
-
-  it("All courses: every row, counted per tab, with one chip per course that has rows", () => {
+  it("All courses: counts per part, one chip per course with a fix or a word, own notes ignored", () => {
     const v = notebookView(full);
+    expect(v.tab).toBe("vocabulary");
     expect(v.courseId).toBeNull();
-    expect(v.counts).toEqual({ phrases: 4, fixes: 1, "to-try": 1 });
-    expect(v.phrases.map((p) => p.phrase)).toEqual(["d", "c", "a", "b"]);
+    expect(v.counts).toEqual({ fixes: 2, vocabulary: 4 });
+    expect(v.words.map((w) => w.id)).toEqual(["w1", "w2"]);
     expect(v.chips).toEqual([
-      { courseId: "c2", title: "Course two (then)" },
       { courseId: "c1", title: "Course one" },
-      { courseId: "c3", title: "Course three" },
+      { courseId: "c2", title: "Course two" },
     ]);
   });
 
-  it("a course: its rows and its counts; a row with no course is under All only", () => {
-    const v = notebookView({ ...full, course: "c1" });
-    expect(v.courseId).toBe("c1");
-    expect(v.counts).toEqual({ phrases: 2, fixes: 1, "to-try": 0 });
-    expect(notebookView({ ...full, course: "c2" }).phrases.map((p) => p.phrase)).toEqual(["c"]);
-    expect(notebookView({ ...full, course: "c3" }).toTry.map((t) => t.phrase)).toEqual(["e"]);
+  it("a course: the fixes filtered here, Vocabulary's count from SQL's courses", () => {
+    expect(notebookView({ ...full, course: "c1", tab: "fixes" }).counts).toEqual({ fixes: 2, vocabulary: 0 });
+    expect(notebookView({ ...full, course: "c2" }).counts).toEqual({ fixes: 0, vocabulary: 3 });
   });
 
-  it("a course with no chip is All courses", () => {
-    for (const course of ["c9", "", null, ["c1"], undefined]) {
+  it("a course with no chip is All courses; an own note's course gives no chip", () => {
+    for (const course of ["c3", "c9", "", null, ["c1"], undefined]) {
       expect(notebookView({ ...full, course }).courseId).toBeNull();
     }
   });
 
-  it("the chips' counts add up to All courses, the row with no course aside", () => {
-    const v = notebookView(full);
-    const sum = v.chips.reduce((n, c) => n + notebookView({ ...full, course: c.courseId }).counts.phrases, 0);
-    expect(sum).toBe(v.counts.phrases - 1);
+  it("chosenCourse decides on the ids, as the view does", () => {
+    for (const course of ["c1", "c2", "c3", "c9", undefined]) {
+      expect(chosenCourse(full.entries, full.vocabAll.courses, course)).toBe(notebookView({ ...full, course }).courseId);
+    }
+  });
+
+  it("Fixes shows no words and no page", () => {
+    const v = notebookView({ ...full, tab: "fixes", laterPage: true });
+    expect([v.words, v.next, v.laterPage]).toEqual([[], null, false]);
+    expect(v.fixes).toHaveLength(2);
+  });
+
+  it("carries the next cursor and whether this is a later page", () => {
+    const next = { createdAt: day(1), id: "w9" };
+    const v = notebookView({ ...full, vocabPage: { words: [word("w3", "c2")], next }, laterPage: true });
+    expect([v.next, v.laterPage]).toEqual([next, true]);
   });
 });
 
@@ -91,15 +107,10 @@ describe("the record", () => {
     { courseId: "c9", lessonSlug: "one", complete: true },
   ];
 
-  it("is exactly four numbers, and no filter changes them", () => {
-    const want = { lessonsCompleted: 2, recordingsSent: 2, phrasesSaid: 2, notesSaved: 2 };
+  it("is exactly three numbers, words saved over every course, and no filter changes them", () => {
+    const want = { lessonsCompleted: 2, recordingsSent: 2, wordsSaved: 4 };
     expect(notebookView({ ...full, completion }).record).toEqual(want);
     expect(notebookView({ ...full, completion, course: "c2", tab: "fixes" }).record).toEqual(want);
-  });
-
-  it("phrases said equals the said rows under All courses", () => {
-    const v = notebookView(full);
-    expect(v.record.phrasesSaid).toBe(v.phrases.filter((p) => p.kind === "said").length);
   });
 
   it("a purged take and a take with no analysis still count as sent", () => {
@@ -109,36 +120,24 @@ describe("the record", () => {
 });
 
 describe("empty states", () => {
-  it("the whole notebook, on every tab", () => {
-    for (const tab of ["phrases", "fixes", "to-try"]) expect(notebookView({ ...empty, tab }).empty).toBe("notebook");
-    // Completed lessons alone put nothing in the notebook.
+  it("the whole notebook, on both parts; completed lessons and own notes alone put nothing in it", () => {
+    for (const tab of ["fixes", "vocabulary"]) expect(notebookView({ ...empty, tab }).empty).toBe("notebook");
     const completion = [{ courseId: "c1", lessonSlug: "one", complete: true }];
-    expect(notebookView({ ...empty, completion }).empty).toBe("notebook");
+    expect(notebookView({ ...empty, completion, entries: [own("x")] }).empty).toBe("notebook");
   });
 
   it("anything at all ends the whole-notebook state", () => {
     expect(notebookView({ ...empty, takes: [take()] }).empty).toBe("tab");
     expect(notebookView({ ...empty, summaries: [summary()] }).empty).toBe("tab");
-    expect(notebookView({ ...full, entries: [], summaries: [], takes: [] }).empty).toBe("tab");
+    expect(notebookView({ ...empty, entries: [fix()], tab: "vocabulary" }).empty).toBe("tab");
+    expect(notebookView({ ...empty, vocabAll: { total: 1, courses: [] }, tab: "fixes" }).empty).toBe("tab");
   });
 
-  it.each([
-    ["phrases", { ...full, entries: [fix()] }],
-    ["fixes", { ...full, entries: [said("a")] }],
-    ["to-try", { ...full, gate: [] }],
-  ] as const)("the %s tab on its own", (tab, input) => {
-    expect(notebookView({ ...input, tab }).empty).toBe("tab");
-    // Filtered to a course, a tab empty everywhere is still the tab's own state.
-    expect(notebookView({ ...input, tab, course: "c1" }).empty).toBe("tab");
-  });
-
-  it.each([
-    ["phrases", "c3"],
-    ["fixes", "c2"],
-    ["to-try", "c1"],
-  ])("a course filter that leaves %s empty", (tab, course) => {
-    expect(notebookView({ ...full, tab, course }).empty).toBe("course");
-    expect(notebookView({ ...full, tab }).empty).toBeNull();
+  it("a course filter that leaves a part empty", () => {
+    expect(notebookView({ ...full, tab: "fixes", course: "c2" }).empty).toBe("course");
+    expect(notebookView({ ...full, tab: "vocabulary", course: "c1" }).empty).toBe("course");
+    expect(notebookView({ ...full, tab: "fixes" }).empty).toBeNull();
+    expect(notebookView(full).empty).toBeNull();
   });
 });
 
@@ -166,7 +165,7 @@ describe("rowSource", () => {
 });
 
 describe("the folder", () => {
-  it("imports only its own modules and the task-block schema", () => {
+  it("imports only its own modules", () => {
     const dir = new URL(".", import.meta.url);
     const files = readdirSync(dir).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"));
     const imports = files.flatMap((f) =>
@@ -174,6 +173,6 @@ describe("the folder", () => {
     );
     expect(files.length).toBeGreaterThan(10);
     expect(imports.length).toBeGreaterThan(10);
-    expect(imports.filter((i) => !i.startsWith("./") && i !== "../lessons/taskBlocks")).toEqual([]);
+    expect(imports.filter((i) => !i.startsWith("./"))).toEqual([]);
   });
 });

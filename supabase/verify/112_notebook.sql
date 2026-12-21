@@ -9,6 +9,11 @@
 -- and one summary (1/1, was 2/1) and a linked teacher reads fixes only. The said rows that
 -- notebook_delete_entry's merge still needs are seeded directly (section 2).
 --
+-- Adapted for 142 (VOC-006, 0332 section 4.1): EXECUTE on notebook_add_note and notebook_edit_note
+-- is revoked from authenticated. This script still proves their bodies (the 112 contract the
+-- service role and _vocab_import_own_notes rely on), so it grants EXECUTE back to authenticated
+-- INSIDE its own transaction, which ends in ROLLBACK; 142's own script proves the revoke.
+--
 -- Learners: a (teacher matrix), b (another learner), m (merged phrase, own notes), f (forced
 -- failure), p (purge), r (replace), h (hide), e (cohort enrolee, capped send), d (erased),
 -- g (to try), n (signed in, nothing).
@@ -17,6 +22,10 @@
 -- neither an editor nor seated).
 -- ============================================================
 BEGIN;
+
+-- 142 revoked these from authenticated; granted back for this transaction only (see the header).
+GRANT EXECUTE ON FUNCTION notebook_add_note(TEXT, TEXT, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION notebook_edit_note(UUID, TEXT, TEXT) TO authenticated;
 
 CREATE FUNCTION pg_temp.as_role(p_role TEXT, p_user UUID, p_sql TEXT)
 RETURNS TEXT LANGUAGE plpgsql AS $$

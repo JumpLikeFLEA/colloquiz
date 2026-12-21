@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lesson, own, said, summary, take } from "./fixtures";
+import { fix, lesson, own, summary, take } from "./fixtures";
 import { courseIds, toLessons, toTakes, type LessonRow, type TakeRow } from "./readRows";
 import { openLessonHref, rowSource, sourceIndex } from "./source";
 
@@ -19,7 +19,7 @@ describe("toTakes", () => {
   it("takes titles from its own copied rows only", () => {
     const [a, b, c] = toTakes(
       [takeRow(), takeRow({ id: "t2" }), takeRow({ id: "t3" })],
-      [said("x", { submissionId: "t2", lessonTitle: "From the entry" }), own("note", { lessonTitle: "Never" })],
+      [fix({ submissionId: "t2", lessonTitle: "From the entry" }), own("note", { lessonTitle: "Never" })],
       [summary({ lessonTitle: "From the summary" })],
     );
     expect([a.lessonTitle, b.lessonTitle, c.lessonTitle]).toEqual(["From the summary", "From the entry", null]);
@@ -46,14 +46,13 @@ const lessonRow = (over: Partial<LessonRow> = {}): LessonRow => ({
   title: "One",
   ordinal: 1,
   archived_at: null,
-  version: { document: [] },
+  version: { id: "v1" },
   ...over,
 });
 
 describe("toLessons", () => {
-  it("keeps an empty document apart from an unreadable one", () => {
-    const docs = toLessons([lessonRow(), lessonRow({ version: null }), lessonRow({ version: { document: "x" } })]);
-    expect(docs.map((l) => l.document)).toEqual([[], null, null]);
+  it("a lesson is readable when its published version read under the session", () => {
+    expect(toLessons([lessonRow(), lessonRow({ version: null })]).map((l) => l.readable)).toEqual([true, false]);
   });
 });
 
@@ -61,7 +60,7 @@ describe("openLessonHref", () => {
   const courses = [{ id: "c1", slug: "course", title: "Course" }];
   it("links only a lesson whose content was read; rowSource still links the listed one", () => {
     const read = sourceIndex(courses, [lesson()]);
-    const listed = sourceIndex(courses, [lesson({ document: null })]);
+    const listed = sourceIndex(courses, [lesson({ readable: false })]);
     const archived = sourceIndex(courses, [lesson({ archived: true })]);
     expect(openLessonHref(take(), read)).toBe("/courses/course/one");
     expect(openLessonHref(take(), listed)).toBeNull();

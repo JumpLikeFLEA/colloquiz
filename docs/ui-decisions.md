@@ -4830,3 +4830,53 @@ one of them is pointing there.
   `npm run viewport360`): `/studio/learners/<staff-student-purchased>` as staff-teacher, expecting "The
   fixes and AI summaries", 360/360; the learner's `/my/notebook?tab=fixes` (RU) and `?tab=phrases` (RU
   and EN) with no said rows, 360/360. Not measured: `/join` and `/invite` with the shorter bullet.
+- Notebook: two parts, Fixes and Vocabulary (2026-12-21, VOC-006 #427, docs/decisions/0340, migration
+  142). `/my/notebook`; SUPERSEDES the Phrases and To try tabs of the PROG-014 "Notebook at
+  `/my/notebook`" entry, its own-note rows and edit (PROG-016), and the four-number record. Builds on
+  the VIS-009 canvas entry above (its `Vocabulary` board).
+  - Tabs: "Fixes | Vocabulary" (RU «Ошибки | Словарь», the canvas's names), the same tab strip;
+    Vocabulary is the default (no `?tab=`), and `?tab=phrases` / `?tab=to-try` land on it. The course
+    chips stay above the tabs, as before, shared by both parts, no counts (0340 item 2).
+  - The record: three cells (`grid-cols-3`): lessons completed, recordings sent, words saved.
+  - A Vocabulary row, in the same `PAPER_PANEL_CLASS` `divide-y` list: the phrase `font-bold
+    text-brand-text` (a long note over the rule in `text-foreground`), then the translation; or
+    "Translation on its way" / "No translation yet" (muted) with the always-open "Or type your own
+    translation" `paper-input` field and the Save chip's violet Save once something is typed; or the
+    dashed pill "Not in the Quiz: over 5 words". From `sm` the phrase column is `w-64`. Right of it
+    (under it on a phone): the sentence in italics (`lang="en"`), the note in a `bg-muted` box with a
+    bold "Note:", and the source line sharing its line with Edit and Delete (the EntryActions layout,
+    0309). A long note has "Shorten it" (`text-brand-text`, scissors icon) in place of Edit. No ▶ (0338
+    item 1).
+  - Edit and Shorten it open the form in place (bordered `bg-card` box): "Word or phrase" with "n
+    words of 5 · n / 40" (destructive text when over), "Translation" with "Clear it to get a new one.",
+    "Note (optional)" with "n / 500", Cancel and the violet Save. Shorten it adds "Your note, saved
+    before Vocabulary" with the old text and the canvas's help line, and has no translation field.
+    Delete opens the destructive confirmation in place ("Delete “phrase” from Vocabulary?").
+  - Paging: 50 words a page; under the list, "← Newest words" on the left (on a later page) and
+    "Older words →" on the right (`PAPER_LINK_CLASS`); a stale cursor shows the dashed box "No older
+    words.".
+  - Empty Vocabulary: the canvas's dashed box with the bookmark icon, "Your Vocabulary is empty", the
+    shortened body (no sound, no Quiz: 0340 item 7) and the "Choose a course" `OFFSET_CTA_CLASS`.
+  - Fixes: beside a Better line that fits the word rule, the canvas's pill "+ Vocabulary" (RU «В
+    словарь»; `rounded-full border-2 border-ink bg-card text-brand-text`); its accessible name is "Adds
+    “…” to Vocabulary". A longer line shows the canvas's muted hint instead; highlighting part of it
+    shows the same pill as "Save “…” to Vocabulary" under the line. After either: a green tick, "Added
+    to Vocabulary" or "Already in your Vocabulary", and an "Open Vocabulary" link.
+  - "Add a phrase" keeps its `<details>` panel; its form is the lesson dialog's WordForm (5 words, 40
+    characters), saving to Vocabulary with no lesson.
+  - Lead: "Your words, and the fixes from your recordings." (also `/my`'s notebook link line).
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, `npm run dev` on the seeded fixtures; a long-Better-line fix seeded for
+  prog007-learner for the run and deleted after): a Playwright drive at 360 and 1280, light and dark,
+  EN and RU, scrollWidth/innerWidth equal to the width in every state: the Vocabulary list (4 rows: a
+  long imported note, no translation, a note), the edit form open, Shorten it open, the delete
+  confirmation, typing a translation (Save shown), "Add a phrase" open, 1,000 words page 1 and page 2
+  (50 rows each, page 2 starting at "word 950"), Fixes with one "+" and one hint, after "+" ("Added to
+  Vocabulary", then "Already in your Vocabulary"), a highlight offering "Save “I need” to Vocabulary"
+  (RU «В словарь: «I need»»), and a learner's Vocabulary with one word. `npm run viewport360`: an empty
+  Vocabulary (prog002-learner) EN and RU 360/360; `/studio/learners/<staff-student-purchased>` as
+  staff-teacher 360/360. `npm run budget:local` (Supabase http://127.0.0.1:54321): `/my/notebook`
+  169.9 KB (173,929 B) before, 173.3 KB (177,472 B) after, budget 180 KB. Not measured: a real phone,
+  a real long-press, the highlight's Save tapped in a browser (the "+" path and the action's test cover
+  the same call), the .txt download in a browser.

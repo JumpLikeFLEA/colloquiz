@@ -41,13 +41,14 @@ recording compares with the first. Feedback, never a grade, never scored. On a c
 sits beside the partner's written feedback. Built and live.
 
 **The notebook (owner, 2026-11-24, docs/decisions/0235).** `/my/notebook` keeps a signed-in
-learner's phrases, fixes, AI summaries and own notes. Its text outlives the 6-month audio purge;
+learner's fixes, AI summaries and words. Its text outlives the 6-month audio purge;
 the audio and the analysis do not. A record, not a retention mechanic: no streaks, goals,
 reminders, resurfacing or scheduling. Built (PROG-012..025); saving a phrase while signed out
-was dropped (0246). **Planned (owner, 2026-12-18, docs/decisions/0331):** the notebook becomes
-Fixes and Vocabulary (highlighted words with a translation and a voice), and a Quiz under My
-learning drills the learner's own words (Study, Test, Match). Vocabulary and the Quiz are
-practice the learner chooses; no streaks, XP, reminders or leaderboards.
+was dropped (0246). **Two parts (owner, 2026-12-18, docs/decisions/0331; built by VOC-005,
+VOC-006, 0338, 0340):** Fixes and Vocabulary (highlighted words with a translation; the voice is
+VOC-004). Said phrases are retired (0339) and own notes move into Vocabulary. **Planned:** a Quiz
+under My learning drills the learner's own words (Study, Test, Match). Vocabulary and the Quiz
+are practice the learner chooses; no streaks, XP, reminders or leaderboards.
 
 **Teachers on manual seats (owner, 2026-10-15, docs/decisions/0141).** A teacher pays outside
 the app for a seat with an expiry, then builds courses in Studio, links students, groups them,

@@ -1,5 +1,5 @@
-import { phraseKey } from "./phraseKey";
-import type { FixEntry, NotebookSummary, NotebookTake, OwnEntry, ReadableLesson, SaidEntry } from "./types";
+import type { FixEntry, NotebookSummary, NotebookTake, OwnEntry, ReadableLesson } from "./types";
+import type { VocabWord } from "./vocabulary";
 
 /** Row builders for this folder's tests. Nothing outside a test imports it. */
 let n = 0;
@@ -10,17 +10,6 @@ const base = () => ({
   courseTitle: "Course one (then)" as string | null,
   lessonTitle: "Lesson one (then)" as string | null,
   createdAt: "2026-11-01T10:00:00+00:00",
-});
-
-export const said = (phrase: string, over: Partial<SaidEntry> = {}): SaidEntry => ({
-  ...base(),
-  kind: "said",
-  submissionId: "t1",
-  phrase,
-  phraseKey: phraseKey(phrase),
-  quote: `I said ${phrase}`,
-  exact: true,
-  ...over,
 });
 
 export const fix = (over: Partial<FixEntry> = {}): FixEntry => ({
@@ -69,16 +58,6 @@ export const take = (over: Partial<NotebookTake> = {}): NotebookTake => ({
   ...over,
 });
 
-export const voice = (id: string, listenFor: string[], compare?: "before" | "interim" | "after") => ({
-  id,
-  kind: "task",
-  type: "voice",
-  prompt: [{ text: "Say something." }],
-  maxSeconds: 60,
-  listenFor,
-  ...(compare ? { compare } : {}),
-});
-
 export const lesson = (over: Partial<ReadableLesson> = {}): ReadableLesson => ({
   id: "l1",
   courseId: "c1",
@@ -86,6 +65,23 @@ export const lesson = (over: Partial<ReadableLesson> = {}): ReadableLesson => ({
   title: "Lesson one",
   ordinal: 1,
   archived: false,
-  document: [],
+  readable: true,
+  ...over,
+});
+
+export const word = (phrase: string, over: Partial<VocabWord> = {}): VocabWord => ({
+  id: `w${++n}`,
+  phrase,
+  translation: null,
+  translationSource: null,
+  note: null,
+  context: null,
+  origin: "typed",
+  courseId: "c1",
+  courseTitle: "Course one (then)",
+  lessonId: "l1",
+  lessonTitle: "Lesson one (then)",
+  fitsRule: true,
+  createdAt: "2026-11-01T10:00:00+00:00",
   ...over,
 });

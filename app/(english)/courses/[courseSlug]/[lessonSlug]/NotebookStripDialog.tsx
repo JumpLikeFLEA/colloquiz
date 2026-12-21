@@ -84,7 +84,7 @@ export function NotebookStripDialog({
               <CheckCircle2 className="size-5 flex-none text-success" aria-hidden="true" />
               {added === "existing" ? t.alreadySaved : t.added}
             </div>
-            <Link href={notebookHref("phrases", target.courseId)} className={PAPER_LINK_CLASS}>
+            <Link href={notebookHref("vocabulary", target.courseId)} className={PAPER_LINK_CLASS}>
               {t.openNotebook}
             </Link>
             <div className="flex flex-wrap gap-3">

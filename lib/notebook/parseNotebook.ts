@@ -31,11 +31,6 @@ function toEntry(raw: unknown): NotebookEntry | null {
   const submissionId = str(r.submission_id);
   if (r.kind === "own") return phrase === null ? null : { ...base, kind: "own", phrase, note: str(r.note) };
   if (submissionId === null || quote === null) return null;
-  if (r.kind === "said") {
-    const key = str(r.phrase_key);
-    if (phrase === null || key === null || typeof r.exact !== "boolean") return null;
-    return { ...base, kind: "said", submissionId, phrase, phraseKey: key, quote, exact: r.exact };
-  }
   const correction = str(r.correction);
   if (r.kind !== "fix" || correction === null) return null;
   // PROG-025: a blank explanation reads as none, so the page never draws an empty "Why?".
@@ -78,5 +73,8 @@ export function parseNotebook(
       if (parsed === null) onInvalid(row);
       return parsed === null ? [] : [parsed];
     });
-  return { entries: keep(r.entries, toEntry), summaries: keep(r.summaries, toSummary) };
+  // A said row (VOC-012: 141 deleted them and copies none) is skipped, not reported: it is a kind
+  // the page no longer has, not stored data that disagrees with the code.
+  const entries = r.entries.filter((e) => obj(e)?.kind !== "said");
+  return { entries: keep(entries, toEntry), summaries: keep(r.summaries, toSummary) };
 }

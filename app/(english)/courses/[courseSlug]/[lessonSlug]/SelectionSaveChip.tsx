@@ -250,7 +250,7 @@ export function SelectionSaveChip({
     setEditing(false);
     setState({ s: "hidden" });
   };
-  const vocabularyHref = notebookHref("phrases", target.courseId);
+  const vocabularyHref = notebookHref("vocabulary", target.courseId);
   const signIn = `/login?next=${encodeURIComponent(target.lessonPath)}`;
 
   const closeButton = (
