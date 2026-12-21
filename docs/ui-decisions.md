@@ -4917,3 +4917,21 @@ one of them is pointing there.
   - Measured at 360px on the local stack as voc002-learner: EN front, back and done panel
     360/360 each; RU front 360/360 by `npm run viewport360`; RU dark 360/360 (a scratch
     Playwright session). Light and dark were looked at in screenshots of the front only.
+- Quiz Test at `/my/quiz/test` (2026-12-21, VOC-009 #430, docs/decisions/0343). Built to the
+  VIS-009 picks and 0336; English, with the saved EN/RU choice and no toggle, like `/my`.
+  - One paper panel per question under a quiet "Question n of m" line: a small uppercase kind
+    label, the prompt in the display face, then the answer. Pick the translation: four full-width
+    option buttons (`min-h-12`, ink outline). True or false: "phrase = translation" and True /
+    False side by side. Fill the gap: the saved sentence with one underlined gap, the Russian
+    as a "Hint" line, a text input and Check; no sentence, or a phrase that cannot take a gap,
+    shows the Russian alone as "Type the English for this Russian".
+  - After an answer the choice is checked at once: the right option is `brand-subtle`, a wrong
+    choice `destructive-subtle`, and a feedback box says "Correct!" or "Not quite. The answer is
+    X" (true or false: "Not quite. phrase means X"); a wrong typed answer is shown struck through
+    first, then the full sentence. Colour never carries it alone. Then Next ("See the score" on the
+    last question). No new colour.
+  - The end is a panel with "N of M correct", one line saying the score is not saved, Test again
+    (violet), Study and Back to the Quiz (outlined), and a "What to review" panel listing each
+    wrong question with the learner's answer struck through and the right one.
+  - Not measured: 360px, the keyboard-only run and the budget figure were not run (owner: "consider
+    verify tasks done").

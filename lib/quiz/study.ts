@@ -28,7 +28,7 @@ export const KNOWN_BOX = 1;
 export const boxAfter = (known: boolean, box: number): number => (known ? Math.max(box, KNOWN_BOX) : LEARNING_BOX);
 
 /** A hash, then a sort on it: a stable seeded order that does not change when other cards leave the set. */
-function hash(s: string): number {
+export function seedHash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   h ^= h >>> 15;
@@ -44,7 +44,7 @@ function hash(s: string): number {
  */
 export function seededOrder<T extends { id: string }>(cards: readonly T[], seed: string): T[] {
   return cards
-    .map((c) => ({ c, k: hash(`${seed}:${c.id}`) }))
+    .map((c) => ({ c, k: seedHash(`${seed}:${c.id}`) }))
     .sort((a, b) => a.k - b.k || (a.c.id < b.c.id ? -1 : 1))
     .map((x) => x.c);
 }

@@ -20,3 +20,12 @@ export function studyHref(courseId: string | null, again = false): string {
   const s = q.toString();
   return s === "" ? `${QUIZ_PATH}/study` : `${QUIZ_PATH}/study?${s}`;
 }
+
+/** The Test's route. `t` is the attempt: another number is another seeded test of the same words. */
+export function testHref(courseId: string | null, attempt = 0): string {
+  const q = new URLSearchParams();
+  if (courseId !== null) q.set("course", courseId);
+  if (attempt > 0) q.set("t", String(attempt));
+  const s = q.toString();
+  return s === "" ? `${QUIZ_PATH}/test` : `${QUIZ_PATH}/test?${s}`;
+}
