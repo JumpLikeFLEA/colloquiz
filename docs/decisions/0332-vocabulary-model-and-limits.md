@@ -373,6 +373,29 @@ kind it is) at their plans, and privacy policy 1.19 sections 5 and 7 are what th
   same lesson"; keying by sentence shares less than that, never more, so the policy needs no
   change.
 
+**Settled at VOC-004's plan (owner, 2026-12-19 and 2026-12-22; migration 144, docs/decisions/0350).**
+
+- **One public bucket, `vocab-audio`, with two kinds of path.** Only the service role writes it.
+  There is no `storage.objects` policy for anon or authenticated, so nobody can list it, and a
+  clip is served by its URL alone.
+- **A `lesson_text` word's clip is shared** at `shared/<sha256(phrase_key || ':' || voice)>.mp3`,
+  with one `vocab_audio` row per `(phrase_key, voice)`. A phrase already voiced there costs
+  nothing and claims nothing (section 5.4).
+- **A `typed` or `fix` word's clip is private** at `private/<random uuid>.mp3`. An `import` word
+  is voiced only once the learner edits it, and then the same way. Only that word's `audio_key`
+  references a private clip: it has no `vocab_audio` row, and `shared/` is neither read nor
+  written for it, even when the same phrase is already voiced there.
+- **A private clip is deleted with its word or the account.**
+  - `vocab_delete`, `vocab_edit` (on a phrase change) and `delete_my_account` return the private
+    path they orphan, and the server removes the object through the Storage API (SQL cannot delete
+    a storage object).
+  - The nightly speech sweep removes any `private/` object that no word references, as the
+    backstop for a removal that failed.
+- **The word records which kind its clip is** by the path prefix; no new column.
+- **Policy 1.19 matches:** sections 5 and 7 (the retention rows "reused for every learner who
+  saves the same word" and "stored with your word only; deleted when you delete the word or
+  close your account") need no change.
+
 ## 5. The caps
 
 1. **1,000 words per learner** (`vocab_word_limit()`), the own-note cap today (112:108, 0331
