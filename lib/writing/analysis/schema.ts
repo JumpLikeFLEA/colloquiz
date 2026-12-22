@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../../zod";
 import { ANALYSIS_LEVELS, type AnalysisLevel } from "../../voice/analysis/level";
 import { ERROR_CATEGORIES, TASK_FITS, type TaskFit } from "../../voice/analysis/schema";
 

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { cohortRpcResponse, INVALID_INPUT, parseBody } from "../../../../cohortRpc";
 
 // POST { tier } → set_enrolment_tier (066, docs/decisions/0122). Changes one

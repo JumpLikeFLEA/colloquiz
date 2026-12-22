@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { extractClientIp } from "@/lib/pendingClaims";
 

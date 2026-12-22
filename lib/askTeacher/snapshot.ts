@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { parseItem } from "../items";
 import { answerText } from "../learners/answerText";
 import { exerciseAnchorId } from "../lessonPlayer/anchors";

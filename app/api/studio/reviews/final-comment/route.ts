@@ -1,5 +1,5 @@
 import { after, NextRequest } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { FeedbackContentSchema } from "@/lib/feedback/content";
 import { pingForFeedback } from "@/lib/telegram/feedbackPings";
 import { INVALID_INPUT, cohortRpcResponse, parseBody } from "@/app/api/admin/courses/cohortRpc";

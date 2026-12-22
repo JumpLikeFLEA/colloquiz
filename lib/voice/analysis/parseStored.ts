@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../../zod";
 import { ERROR_CATEGORIES, GOAL_REACHED_STATUSES, HIGHLIGHT_KINDS, TASK_FITS, type Span } from "./schema";
 import type { ViewAnalysis } from "./view";
 

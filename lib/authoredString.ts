@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "./zod";
 
 /**
  * `authoredString` — a shared zod string validator used across every authored

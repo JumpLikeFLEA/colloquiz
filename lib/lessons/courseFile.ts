@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { authoredString } from "../authoredString";
 import { CEFR_LEVELS } from "../courseLevels";
 import { LESSON_SLUG_RE } from "../lessonSlug";

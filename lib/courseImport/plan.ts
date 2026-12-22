@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { authoredString } from "../authoredString";
 import { slugField } from "../lessons/courseFile";
 import { COURSE_SUBTITLE_MAX_LENGTH } from "../courseCatalogue";

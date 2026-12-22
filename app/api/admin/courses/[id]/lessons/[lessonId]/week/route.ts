@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { cohortRpcResponse, INVALID_INPUT, parseBody } from "../../../../cohortRpc";
 
 const Schema = z.object({ week: z.number().int().min(1).max(32767).nullable() });

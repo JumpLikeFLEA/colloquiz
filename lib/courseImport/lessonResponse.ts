@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { LessonFileSchema, type LessonFile } from "../lessons/courseFile";
 import { parseLessonDocument } from "../lessons";
 import { matchingPresentationWarning } from "../items/matching";

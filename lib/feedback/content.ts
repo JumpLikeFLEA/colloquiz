@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 
 /**
  * FeedbackContent — the partner's written answer to a voice task, and

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 
 /**
  * A course's signature phrases (docs/decisions/0277, 0279; migrations 117, 118): short

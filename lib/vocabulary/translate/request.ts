@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../../zod";
 import { VOCAB_TRANSLATION_MAX } from "../phrase";
 import { promptSafeText } from "../../voice/analysis/request";
 

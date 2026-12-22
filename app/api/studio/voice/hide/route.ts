@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { INVALID_INPUT, cohortRpcResponse, parseBody } from "@/app/api/admin/courses/cohortRpc";
 
 // POST → hide_voice_analysis (096, VOICE-015, docs/decisions/0190). The RPC checks

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { authoredString } from "../authoredString";
 import { checkExplanationCoverage, ExplanationsSchema, FallbackExplanationSchema } from "./explanations";
 import { ItemResponseError } from "./errors";

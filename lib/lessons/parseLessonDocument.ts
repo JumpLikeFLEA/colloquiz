@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { parseItem, type Item } from "../items";
 import { TaskBlockSchema, type TaskBlock } from "./taskBlocks";
 import { TheoryBlockSchema, type TheoryBlock } from "./theoryBlocks";

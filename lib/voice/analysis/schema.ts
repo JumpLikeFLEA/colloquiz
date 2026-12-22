@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../../zod";
 
 /**
  * The shape Claude is asked to return, and the shape we store (VOICE-012,

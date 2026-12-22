@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { callCohortRpc, InstantSchema, INVALID_INPUT, parseBody } from "@/app/api/admin/courses/cohortRpc";
 import { courseAuthoringErrorResponse } from "@/lib/courseAuthoringErrors";
 

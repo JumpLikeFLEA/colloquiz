@@ -178,7 +178,9 @@ const ROUTES: RouteBudget[] = [
   // its chunk at desktop width, measured 267,853 -> 273,186 B.
   // Raised 268 -> 269 by the owner (2026-12-11, docs/decisions/0312): audio clips count toward done
   // (PLAY-027), measured 273,900 -> 274,683 B.
-  { path: "/courses/future-imperfect/true-or-false", budgetKB: 269, guardForbiddenSignatures: true, seeded: true },
+  // Lowered 269 -> 239 by the owner (2026-12-22, docs/decisions/0349): zod's translations left the
+  // bundle (lib/zod.ts), measured 275,302 -> 234,128 B; the limit is that plus ~4.5%, rounded up.
+  { path: "/courses/future-imperfect/true-or-false", budgetKB: 239, guardForbiddenSignatures: true, seeded: true },
   // VOC-005 (docs/decisions/0338): the same lesson signed in, where the notebook strip button and
   // the Save chip load (0246: signed-in only). First measured before VOC-005's change: 344.7 KB
   // (352,951 B, local stack); the limit is that figure, so the card could not grow it.
@@ -187,9 +189,11 @@ const ROUTES: RouteBudget[] = [
   // before-run already found "@supabase/ssr" in one of its chunks. The handoff's rule is about the
   // signed-out path, which the entry above still guards (with Recharts and KaTeX). A guard with an
   // allow-list for this entry was not built here (proposed as its own card, 0338).
+  // Lowered 345 -> 319 by the owner (2026-12-22, docs/decisions/0349): zod's translations left the
+  // bundle, measured 352,965 -> 311,791 B; the limit is that plus ~4.5%, rounded up.
   {
     path: "/courses/future-imperfect/true-or-false",
-    budgetKB: 345,
+    budgetKB: 319,
     guardForbiddenSignatures: false,
     seeded: true,
     signInAs: "prog002-learner@example.com",
@@ -206,7 +210,9 @@ const ROUTES: RouteBudget[] = [
   // never guess.
   // Raised 290 -> 296 by the owner with it (0265): 296,466 -> 301,799 B.
   // Raised 296 -> 297 by the owner with it (0312): 302,657 -> 303,440 B.
-  { path: "/courses/future-imperfect/applied-practice", budgetKB: 297, guardForbiddenSignatures: true, seeded: true },
+  // Lowered 297 -> 269 by the owner (2026-12-22, docs/decisions/0349): zod's translations left the
+  // bundle, measured 304,128 -> 262,954 B; the limit is that plus ~4.5%, rounded up.
+  { path: "/courses/future-imperfect/applied-practice", budgetKB: 269, guardForbiddenSignatures: true, seeded: true },
   // SHELL-008: the course page itself — `future-imperfect`'s catalogue-card
   // target. Same local-seed dependency as the two routes above (requires
   // `npm run seed:local`). Measured 173.3 KB after fixing a barrel-import
@@ -371,7 +377,11 @@ const LOCAL_PORT = 4173; // arbitrary, unlikely to collide with `next dev`'s 300
 // decision 0046's addendum used to isolate Sentry's chunk
 // (`grep -l -i sentry .next/static/chunks/*.js`), rather than inferring a leak
 // from a KB delta.
-const FORBIDDEN_SIGNATURES = ["recharts", "katex", "framer-motion", "@supabase/ssr"];
+//
+// "Неверный ввод" is in zod's Russian messages only (zod/v4/locales/ru.js), so it stands for all
+// of `z.locales`: a value import of `z` straight from "zod" ships every locale to the lesson page
+// (docs/decisions/0349; lib/zod.ts is the import that does not).
+const FORBIDDEN_SIGNATURES = ["recharts", "katex", "framer-motion", "@supabase/ssr", "Неверный ввод"];
 
 // ── Per-route cold-load measurement ─────────────────────────────────────
 type RouteResult =

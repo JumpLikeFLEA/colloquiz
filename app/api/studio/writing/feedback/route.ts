@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "@/lib/zod";
 import { NextRequest } from "next/server";
 import { FeedbackContentSchema } from "@/lib/feedback/content";
 import { INVALID_INPUT, cohortRpcResponse, parseBody } from "@/app/api/admin/courses/cohortRpc";

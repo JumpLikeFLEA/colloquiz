@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import { phraseKey } from "../notebook/phraseKey";
 import { trimNote } from "../notebook/noteForm";
 import { VOCAB_EXAMPLE_MAX, VOCAB_MEANING_MAX } from "../vocabulary/extras";

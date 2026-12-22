@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "../zod";
 import type { MatchingPayload } from "./matching";
 import type { OrderingPayload } from "./ordering";
 import type { SelectionPayload } from "./selection";
