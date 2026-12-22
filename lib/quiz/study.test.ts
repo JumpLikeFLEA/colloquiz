@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { answer, boxAfter, flip, seededOrder, startStudy, studyDeck, type StudyCard, type StudyState } from "./study";
+import { answer, boxAfter, flip, nextRound, seededOrder, startStudy, studyDeck, type StudyCard, type StudyState } from "./study";
 
-const w = (id: string, box = 0, translation: string | null = `t-${id}`) => ({ id, phrase: `p-${id}`, translation, box });
+const extras = { sentence: null, source: null, meaning: null, example: null };
+const w = (id: string, box = 0, translation: string | null = `t-${id}`) => ({ id, phrase: `p-${id}`, translation, box, ...extras });
 const ids = (cs: readonly StudyCard[]) => cs.map((c) => c.id);
-const play = (s: StudyState, known: boolean) => answer(flip(s), known, "seed");
+const play = (s: StudyState, known: boolean) => answer(flip(s), known);
 
 describe("studyDeck", () => {
   it("plays the words still being learned, and not the known ones", () => {
@@ -43,11 +44,11 @@ describe("boxAfter", () => {
 });
 
 describe("the round machine", () => {
-  const deck = (...xs: string[]) => xs.map((id) => ({ id, phrase: `p-${id}`, translation: `t-${id}`, box: 0 }));
+  const deck = (...xs: string[]): StudyCard[] => xs.map((id) => ({ id, phrase: `p-${id}`, translation: `t-${id}`, box: 0, ...extras }));
 
   it("only answers after the card is flipped", () => {
     const s = startStudy(deck("a", "b"));
-    expect(answer(s, true, "seed")).toBe(s);
+    expect(answer(s, true)).toBe(s);
     expect(flip(s).flipped).toBe(true);
   });
 
@@ -66,12 +67,20 @@ describe("the round machine", () => {
     s = play(s, false); // a
     s = play(s, true); // b
     s = play(s, false); // c
+    expect(s.roundOver).toBe(true);
+    expect(s.results).toEqual([false, true, false]);
+    expect(ids(s.retry)).toEqual(["a", "c"]);
+    expect(s.round).toBe(1);
+    expect(flip(s)).toBe(s);
+    s = nextRound(s, "seed");
+    expect(s.roundOver).toBe(false);
+    expect(s.results).toEqual([]);
     expect(s.round).toBe(2);
     expect(s.roundSize).toBe(2);
     expect(ids(s.queue).sort()).toEqual(["a", "c"]);
     expect(s.done).toBe(false);
     s = play(s, true);
-    s = play(s, false);
+    s = nextRound(play(s, false), "seed");
     expect(s.round).toBe(3);
     expect(s.queue).toHaveLength(1);
     s = play(s, true);
@@ -87,6 +96,35 @@ describe("the round machine", () => {
   it("does nothing once done", () => {
     const s = play(startStudy(deck("a")), true);
     expect(flip(s)).toBe(s);
-    expect(answer(s, true, "seed")).toBe(s);
+    expect(answer(s, true)).toBe(s);
+    expect(nextRound(s, "seed")).toBe(s);
+  });
+
+  it("the card flips back to the front, and answers only from the back", () => {
+    const s = startStudy(deck("a", "b"));
+    expect(flip(flip(s)).flipped).toBe(false);
+    expect(answer(flip(flip(s)), true)).toEqual(flip(flip(s)));
+  });
+
+  it("records each answer of the round in order, for the dots", () => {
+    let s = startStudy(deck("a", "b", "c"));
+    s = play(s, true);
+    s = play(s, false);
+    expect(s.results).toEqual([true, false]);
+    expect(s.queue).toHaveLength(1);
+  });
+
+  it("nextRound does nothing mid-round, and a round with every card known ends the session with no pause", () => {
+    const s = startStudy(deck("a", "b"));
+    expect(nextRound(s, "seed")).toBe(s);
+    const end = play(play(s, true), true);
+    expect([end.done, end.roundOver]).toEqual([true, false]);
+  });
+
+  it("keeps the card's front and back fields through the deck and into the next round", () => {
+    const card: StudyCard = { ...deck("a")[0], sentence: { before: "x ", hit: "p-a", after: "." }, source: "One Star", meaning: "m", example: "e" };
+    expect(studyDeck([card], { again: false, seed: "s" })).toEqual([card]);
+    const s = nextRound(answer(flip(startStudy([{ ...card, box: 2 }])), false), "seed");
+    expect(s.queue[0]).toEqual({ ...card, box: 0 });
   });
 });

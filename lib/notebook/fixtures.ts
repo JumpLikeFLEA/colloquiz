@@ -82,6 +82,8 @@ export const word = (phrase: string, over: Partial<VocabWord> = {}): VocabWord =
   lessonId: "l1",
   lessonTitle: "Lesson one (then)",
   fitsRule: true,
+  meaning: null,
+  example: null,
   box: 0,
   createdAt: "2026-11-01T10:00:00+00:00",
   ...over,

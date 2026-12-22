@@ -18,6 +18,10 @@ const word = (over: Record<string, unknown> = {}) => ({
   box_changed_at: null,
   audio_key: null,
   fits_rule: true,
+  meaning: "Now that I think again.",
+  meaning_source: "ai",
+  example: "On second thought, let's walk.",
+  example_source: "ai",
   created_at: "2026-12-20T10:00:00.123456+00:00",
   ...over,
 });
@@ -45,6 +49,8 @@ describe("parseVocabularyPage", () => {
           lessonId: "l1",
           lessonTitle: "Lesson one",
           fitsRule: true,
+          meaning: "Now that I think again.",
+          example: "On second thought, let's walk.",
           box: 0,
           createdAt: "2026-12-20T10:00:00.123456+00:00",
         },
@@ -82,6 +88,11 @@ describe("parseVocabularyPage", () => {
   it("a blank translation or note reads as none, and a source without a translation as none", () => {
     const w = parseVocabularyPage({ words: [word({ translation: " ", note: "", translation_source: "ai" })], next: null, total: 1 })!.words[0];
     expect([w.translation, w.note, w.translationSource]).toEqual([null, null, null]);
+  });
+
+  it("a missing or blank meaning and example read as none (a word from before migration 143)", () => {
+    const [a, b] = parseVocabularyPage({ words: [word({ meaning: undefined, example: undefined }), word({ meaning: " ", example: "" })], next: null, total: 2 })!.words;
+    expect([a.meaning, a.example, b.meaning, b.example]).toEqual([null, null, null, null]);
   });
 });
 

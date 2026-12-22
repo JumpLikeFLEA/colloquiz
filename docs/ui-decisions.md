@@ -5031,3 +5031,48 @@ one of them is pointing there.
   `/my/quiz/match` 170.5 KB (174,570 B), budget 174 KB (0344: 173,277 B). Not measured: a real phone,
   a touch screen's tap timing, dark theme through `viewport360` (it has no theme option; the drive
   covers dark).
+- Quiz Study redesigned: a card with the lesson sentence (2026-12-22, VIS-011 #437,
+  docs/decisions/0348, the owner's canvas of 0345). SUPERSEDES the Study bullet of "Vocabulary and
+  Quiz design picks" (VIS-009) and the "Quiz Study at `/my/quiz/study`" entry (VOC-008, 0342): no
+  side label, no keys line, a 3D flip. The round rules and the box writes are unchanged.
+  - Above the card, one row: "Round N" left, the dots centred (one per card of the round, 12px,
+    ink outline; the current one 32px wide; known `--brand`, still learning `--highlight`, to come
+    `--card`; they wrap in a long round), "n of m" right.
+  - The card: `rounded-2xl`, a 2px ink border, at least 288px tall (320px from `sm`) and as tall as
+    its taller face. Front `bg-card`: the phrase in the display face (30/48/60px, one size down
+    over 24 characters) and, under it, the lesson sentence (18px, 20px from `sm`, muted) with the
+    phrase in a `<mark>`: `bg-brand-subtle`, a 3px `--brand` underline, semibold. A sentence the
+    gap rule cannot mark shows unmarked; no sentence, the phrase alone. Back `bg-brand-subtle`:
+    the translation in the display face (24/30/36px, one size down over 40 characters), the
+    meaning (muted), and the second example in a `bg-card` box with a 2px ink border. The phrase is
+    not repeated on the back; a missing meaning or example leaves no box.
+  - The source pill, top left over the card: the lesson title, else the course name, `bg-ink`
+    `text-paper`, truncated. No pill when neither exists. The ▶ is not drawn until VOC-004.
+  - Behind the card while more remain, a stack: a `--highlight` card turned 1.5° (two or more
+    left) and a violet card turned −1.2° (one or more), `--brand` mixed 35% into `--card`.
+  - Under the card, the hint "Tap the card or press Space to flip", then after the flip "Still
+    learning" (outlined) and "Know it" (violet), side by side, each with its key (1, 2) in a badge
+    from `sm`. The flip turns 0.5 s on the Y axis; a tap on the back turns it back. A new card
+    starts on its front with no turn.
+  - Round pause and end: the yellow panel of Match's end card (`bg-highlight`, ink border,
+    `shadow-offset`). Pause: "Round N is done", "Still learning: a, b", "Start round N+1" (violet).
+    End: "You know them all", "N words marked known. Study again plays every word and resets
+    nothing: …", then Study again (violet), the Test (when open) and Back to the Quiz (outlined).
+    RU: «Круг N пройден», «Ещё учу: …», «Начать круг N+1», «Вы знаете их все». Focus goes to the
+    panel's heading; after an answer or a new round it returns to the card.
+  - Reduced motion: no turn (the side swaps at once). Existing tokens only, no new colour.
+
+  Measured (local stack at migration 143, `npm run dev`, voc010-quiz with four words carrying a
+  meaning and three an example, `?again=1` so all eight play; boxes reset to 0 after): a Playwright
+  drive in system Edge, 588 checks, 0 failed: at 360 and 1280, light and dark, EN and RU,
+  scrollWidth/innerWidth 360/360 and 1280/1280 on every front, every back, the round pause and the
+  end; every face's text inside its face; no empty box on a back; the stack 2, 2, …, 1, 0; 1 before
+  the flip ignored; Space and Enter flip; the status region announces the back; focus on the card
+  after each answer and on the heading at the pause; round 2 has the two cards marked Still
+  learning. Transition 0.5s with motion and 0s under reduced motion; a second tap turns the card
+  back. After an answer the next card's turn is the identity on every sample for 300 ms (7 answers,
+  0 turned; control: 120 ms into a flip the turn is mid-rotation). `npm run viewport360`:
+  `/my/quiz/study?again=1` 360/360 and 1280/1280, EN and RU. `npm run budget:local` (Supabase
+  http://127.0.0.1:54321): `/my/quiz/study` 170.2 KB (174,271 B), budget 174 KB (0342: 172,965 B).
+  Not measured: a real phone, WebKit's 3D flip, dark theme through `viewport360` (no theme
+  option; the drive covers dark).

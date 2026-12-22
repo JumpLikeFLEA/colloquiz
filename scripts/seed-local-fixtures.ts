@@ -1053,11 +1053,18 @@ async function seedVocabularyFixture(playCourseId: string, learnerId: string, ca
 // hold: a 40-character phrase (the word rule's limit) and a 100-character translation (the column's
 // limit). A round of six leaves two words out, so a seed can miss both (1 pair of the 28); find a
 // `?t=` that shows them before measuring the long tiles. Ids in vocabId's range, 20 to 27.
-const QUIZ_WORDS: { phrase: string; translation: string; context?: string }[] = [
-  { phrase: "extraordinarily uncomfortable situations", translation: "крайне неудобные ситуации" },
-  { phrase: "to look forward to", translation: "с нетерпением ждать чего-то приятного, что обязательно случится в ближайшем будущем, и радоваться ей" },
-  { phrase: "a shame", translation: "жаль", context: "It is a shame that you missed the party." },
-  { phrase: "check in", translation: "заселиться", context: "We can check in after two o'clock." },
+// VIS-011 (docs/decisions/0348): four carry VOC-013's meaning and second example (migration 143), so
+// Study's back is measured with both, with one, and with neither; the 40-character phrase and the
+// 100-character translation are its longest front and back.
+const QUIZ_WORDS: { phrase: string; translation: string; context?: string; meaning?: string; example?: string }[] = [
+  { phrase: "extraordinarily uncomfortable situations", translation: "крайне неудобные ситуации",
+    meaning: "Moments that feel very awkward.", example: "We laughed later about those extraordinarily uncomfortable situations." },
+  { phrase: "to look forward to", translation: "с нетерпением ждать чего-то приятного, что обязательно случится в ближайшем будущем, и радоваться ей",
+    meaning: "To feel happy about something that is going to happen.",
+    example: "It is so nice to look forward to a long summer holiday by the sea with all of my friends and family." },
+  { phrase: "a shame", translation: "жаль", context: "It is a shame that you missed the party.",
+    meaning: "Something sad, but not a big problem.", example: "It's a shame the café is closed today." },
+  { phrase: "check in", translation: "заселиться", context: "We can check in after two o'clock.", meaning: "To arrive at a hotel and get your key." },
   { phrase: "No way!", translation: "Да ладно!" },
   { phrase: "towel", translation: "полотенце", context: "Could I have a clean towel, please?" },
   { phrase: "different", translation: "другой" },
@@ -1074,6 +1081,17 @@ async function seedQuizFixture(playCourseId: string, learnerId: string): Promise
       context: w.context ?? null, translation: w.translation, translation_source: "learner", created_at: at(80 - i),
     })),
   );
+  // Set on every run, not only on insert, so a stack seeded before VIS-011 gets them too.
+  for (const [i, w] of QUIZ_WORDS.entries()) {
+    const { error } = await supabase
+      .from("vocab_words")
+      .update({
+        meaning: w.meaning ?? null, meaning_source: w.meaning ? "ai" : null,
+        example: w.example ?? null, example_source: w.example ? "ai" : null,
+      })
+      .eq("id", vocabId(20 + i));
+    if (error) throw new Error(`vocab_words meaning/example update failed: ${error.message}`);
+  }
   console.log("Quiz fixture:", USERS.quizLearner, `${QUIZ_WORDS.length} words`);
 }
 

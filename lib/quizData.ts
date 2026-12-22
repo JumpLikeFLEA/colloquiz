@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { parseVocabularyPage, type VocabCourse } from "@/lib/notebook/vocabulary";
 import { parseCourse } from "@/lib/notebook/courseChips";
 import { usableWordCount, type QuizWord } from "@/lib/quiz/modes";
+import type { StudyWord } from "@/lib/quiz/study";
+import { studySentence, studySource } from "@/lib/quiz/studyFront";
 
 /**
  * VOC-007 (docs/decisions/0341) — the Quiz's reads, every one `my_vocabulary(p_quiz => true)`
@@ -52,8 +54,8 @@ export async function getQuizHub(rawCourse: unknown): Promise<QuizHub | null> {
 
 export type StudyData = {
   courseId: string | null;
-  /** The learner's words under the filter, with their boxes, newest first. */
-  words: { id: string; phrase: string; translation: string | null; box: number }[];
+  /** The learner's words under the filter, with their boxes and the card's front and back, newest first. */
+  words: StudyWord[];
   /** Words under the filter (the "N of N known" the end screen states). */
   total: number;
   /** Distinct translations under the filter, for the Test link's minimum. */
@@ -63,7 +65,8 @@ export type StudyData = {
 /**
  * VOC-008 (docs/decisions/0342) — Study's read: the same `my_vocabulary(p_quiz => true)` call as the
  * hub, the whole set in one page (the cap and the clamp are 1,000), filtered here by the
- * allow-listed `?course=`. Null when nobody is signed in.
+ * allow-listed `?course=`. Null when nobody is signed in. VIS-011 (0348): each word carries its
+ * marked lesson sentence, the source pill, and VOC-013's meaning and example.
  */
 export async function getStudyData(rawCourse: unknown): Promise<StudyData | null> {
   const supabase = await createClient();
@@ -79,7 +82,16 @@ export async function getStudyData(rawCourse: unknown): Promise<StudyData | null
   const quizWords: QuizWord[] = words.map((w) => ({ translation: w.translation, fitsRule: w.fitsRule, courseId: w.courseId }));
   return {
     courseId,
-    words: words.map((w) => ({ id: w.id, phrase: w.phrase, translation: w.translation, box: w.box })),
+    words: words.map((w) => ({
+      id: w.id,
+      phrase: w.phrase,
+      translation: w.translation,
+      box: w.box,
+      sentence: studySentence(w.context, w.phrase),
+      source: studySource(w),
+      meaning: w.meaning,
+      example: w.example,
+    })),
     total: words.length,
     distinct: usableWordCount(quizWords, null),
   };

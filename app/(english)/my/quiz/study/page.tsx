@@ -22,7 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * VOC-008 (docs/decisions/0342) — Study, flip cards in rounds. The deck is the learner's words under
+ * VOC-008 (docs/decisions/0342), redesigned by VIS-011 (0348) — Study, flip cards in rounds: the
+ * phrase with its lesson sentence, then the translation, a meaning and an example. The deck is the learner's words under
  * `?course=` that are still being learned (box 0), or every word with `?again=1`; its order is a
  * seeded shuffle keyed on the filter and the UTC day, so a reload carries on in the same sequence.
  * Signed out goes to /login?next=/my/quiz/study (proxy.ts covers `/my/*`; the redirect is the same
@@ -40,7 +41,6 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
   const seed = `study:${data.courseId ?? "all"}:${new Date().toISOString().slice(0, 10)}`;
   const deck = studyDeck(data.words, { again: again === "1", seed });
   const test = modeState("test", data.distinct);
-  const done = studyCopy[lang].doneTitle(data.total);
 
   return (
     <main className="grid-paper flex-1">
@@ -63,19 +63,21 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
           seed={seed}
           text={{
             flipHint: m.flipHint,
-            sideFront: m.sideFront,
+            flipLabel: m.flipLabel,
             sideBack: m.sideBack,
             learning: m.learning,
             know: m.know,
             round: m.round,
             position: m.position,
-            keys: m.keys,
             saveFailed: m.saveFailed,
+            roundDone: m.roundDone,
+            stillLearning: m.stillLearning,
+            startRound: m.startRound,
+            doneTitle: m.doneTitle,
+            doneLead: m.doneLead(data.total),
             studyAgain: m.studyAgain,
             takeTest: m.takeTest,
             backToQuiz: m.backToQuiz,
-            doneLead: m.doneLead,
-            doneTitle: done,
             progressLabel: m.progressLabel,
           }}
           hubHref={quizHref(data.courseId)}

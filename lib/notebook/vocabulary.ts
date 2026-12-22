@@ -26,6 +26,9 @@ export type VocabWord = {
   lessonTitle: string | null;
   /** 136's stored `fits_rule`: false only for an imported own note over 5 words or 40 characters. */
   fitsRule: boolean;
+  /** VOC-013 (migration 143): a short English meaning and a second example sentence, or null. */
+  meaning: string | null;
+  example: string | null;
   /** 136's Study box, 0–5: 0 is still learning, 1 and up is known (0331 ruling 10, VOC-008). */
   box: number;
   createdAt: string;
@@ -75,6 +78,8 @@ function toWord(raw: unknown): VocabWord | null {
     lessonId: str(r.lesson_id),
     lessonTitle: str(r.lesson_title),
     fitsRule: r.fits_rule,
+    meaning: filled(r.meaning),
+    example: filled(r.example),
     box,
     createdAt,
   };
