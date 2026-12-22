@@ -95,3 +95,24 @@ largest size measured, not one call's figure.
 - Google withdraws Leda or the EU endpoint, or moves Chirp 3 HD's price.
 - The Supabase Free plan's 1 GB storage comes within reach (the projection is printed at VOC-004's
   go-live).
+
+## Built: migration 144 (decided while writing it)
+
+- **`vocab_delete`, `vocab_edit` and `delete_my_account` are not re-emitted**, a change from plan v2
+  step 3. The plan had them return the private path they orphan. Instead, the server reads the
+  word's `audio_key` under the learner's own session before the call (RLS shows only their own
+  words; verify 144 section 8), and removes a `private/` object after the call succeeds. The
+  account-delete route does the same before `delete_my_account`. Why: account deletion is
+  full-protocol code, and re-emitting its 150-line body (136) to return a list the route can read
+  itself adds risk for no gain. A removal that fails is caught by the nightly orphan sweep either
+  way.
+- **SQL cannot delete a storage object, measured:** a delete on `storage.objects` raises "Direct
+  deletion from storage tables is not allowed. Use the Storage API instead." (Supabase's
+  `storage.protect_delete` trigger, local stack 2026-12-22; verify 144 section 1). That is why
+  every removal goes through the Storage API.
+- **A Cyrillic phrase is never voiced** (`vocab_pending_audio`, and the request path's same
+  test): an English voice is not given Russian. Such a word shows no ▶ and no "No sound yet".
+- **A shared upload whose word went stale is left unrecorded.** It is overwritten by the next
+  generation of that phrase at the same path. Only a `lesson_text` word can write `shared/`, which
+  `vocab_fill_audio` checks before writing anything.
+- Verify: `supabase/verify/144_vocab_speech.sql`, PASS-144 with 69 cells on the local stack.
