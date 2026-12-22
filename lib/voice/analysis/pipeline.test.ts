@@ -461,6 +461,7 @@ describe("runVoiceAnalysis: the usage ledger (OPS-031, 0207)", () => {
         step: "transcript",
         tokens: null,
         audioSeconds: 61.4,
+        characters: null,
         outcome: "ok",
       },
       {
@@ -470,6 +471,7 @@ describe("runVoiceAnalysis: the usage ledger (OPS-031, 0207)", () => {
         step: "first",
         tokens: TOKENS,
         audioSeconds: null,
+        characters: null,
         outcome: "ok",
       },
     ]);

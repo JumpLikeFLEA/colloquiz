@@ -30,6 +30,7 @@ const usage = (over: Partial<UsageRow>): UsageRow => ({
   cacheWriteTokens: 0,
   cacheReadTokens: 0,
   audioSeconds: 0,
+  characters: 0,
   ...over,
 });
 

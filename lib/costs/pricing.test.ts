@@ -16,6 +16,7 @@ const row = (over: Partial<UsageRow>): UsageRow => ({
   cacheWriteTokens: 0,
   cacheReadTokens: 0,
   audioSeconds: 0,
+  characters: 0,
   ...over,
 });
 
@@ -79,5 +80,27 @@ describe("priceRow", () => {
 
   it("a row with no tokens is a real $0, not null", () => {
     expect(priceRow(row({}))).toBe(0);
+  });
+});
+
+describe("Google Text-to-Speech (VOC-004, 0350)", () => {
+  const leda = { provider: "google" as const, feature: "vocab_speech" as const, model: "en-US-Chirp3-HD-Leda", day: "2026-12-22" };
+
+  it("Chirp 3 HD Leda is US$30 per million characters, as read on 2026-12-22", () => {
+    expect(rateFor("google", "en-US-Chirp3-HD-Leda", "2026-12-22")).toEqual({ kind: "characters", effectiveFrom: "2026-12-22", perMillion: 30 });
+  });
+
+  it("prices a row by its characters: 1,000,000 is $30, the probe's 39 is $0.00117", () => {
+    expect(priceRow(row({ ...leda, characters: 1_000_000 }))).toBeCloseTo(30, 10);
+    expect(priceRow(row({ ...leda, characters: 39 }))).toBeCloseTo(0.00117, 10);
+  });
+
+  it("a google row ignores tokens and audio, and an unknown voice is unpriced, never $0", () => {
+    expect(priceRow(row({ ...leda, characters: 0, inputTokens: 1_000_000, audioSeconds: 3600 }))).toBe(0);
+    expect(priceRow(row({ ...leda, model: "en-US-Neural2-F", characters: 100 }))).toBeNull();
+  });
+
+  it("a character rate under another provider prices nothing", () => {
+    expect(rateFor("anthropic", "en-US-Chirp3-HD-Leda", "2026-12-22")).toBeNull();
   });
 });

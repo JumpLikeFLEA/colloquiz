@@ -20,6 +20,8 @@ export type UsageRow = {
   cacheWriteTokens: number;
   cacheReadTokens: number;
   audioSeconds: number;
+  /** Google Text-to-Speech: characters sent (migration 144). */
+  characters: number;
 };
 
 export const EXPENSE_CATEGORIES = ["hosting", "database", "ai", "speech", "domain", "other"] as const;
@@ -29,7 +31,7 @@ export const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   hosting: "Hosting",
   database: "Database",
   ai: "AI (Claude)",
-  speech: "Speech to text",
+  speech: "Speech",
   domain: "Domain",
   other: "Other",
 };
@@ -73,10 +75,15 @@ export type ResourceUsage = {
   buckets: { bucket: string; objects: number; bytes: number }[];
 };
 
-export const PROVIDER_LABELS: Record<UsageProvider, string> = { anthropic: "Anthropic (Claude)", assemblyai: "AssemblyAI" };
+export const PROVIDER_LABELS: Record<UsageProvider, string> = {
+  anthropic: "Anthropic (Claude)",
+  assemblyai: "AssemblyAI",
+  google: "Google (Text-to-Speech)",
+};
 export const FEATURE_LABELS: Record<UsageFeature, string> = {
   voice_analysis: "Voice feedback",
   course_import: "Course import",
   writing_analysis: "Writing feedback",
   vocab_translation: "Vocabulary translations",
+  vocab_speech: "Vocabulary pronunciation",
 };

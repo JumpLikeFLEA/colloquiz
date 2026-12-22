@@ -416,6 +416,7 @@ describe("runCourseImport: the usage ledger (OPS-031, 0207)", () => {
         step,
         tokens: TOKENS,
         audioSeconds: null,
+        characters: null,
         outcome: "ok",
       })),
     );

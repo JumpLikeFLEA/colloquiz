@@ -29,6 +29,8 @@ export function estimateCredit(input: {
   /** First day the ledger holds (admin_usage_ledger_start), or null when it is empty. */
   ledgerStart: string | null;
 }): CreditEstimate[] {
+  // Google Text-to-Speech is billed monthly in arrears, not from prepaid credit (0350), so it
+  // has no top-up to subtract from.
   const providers: UsageProvider[] = ["anthropic", "assemblyai"];
   const out: CreditEstimate[] = [];
 

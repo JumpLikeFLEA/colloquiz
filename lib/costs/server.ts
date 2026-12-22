@@ -22,6 +22,7 @@ type UsageRpcRow = {
   cache_write_tokens: number | string;
   cache_read_tokens: number | string;
   audio_seconds: number | string;
+  characters: number | string;
 };
 
 type ExpenseRpcRow = {
@@ -78,6 +79,7 @@ export async function getUsage(period: Period): Promise<UsageRow[]> {
     cacheWriteTokens: num(r.cache_write_tokens),
     cacheReadTokens: num(r.cache_read_tokens),
     audioSeconds: num(r.audio_seconds),
+    characters: num(r.characters),
   }));
 }
 

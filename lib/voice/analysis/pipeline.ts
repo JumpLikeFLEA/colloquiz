@@ -190,6 +190,7 @@ export async function runVoiceAnalysis(submissionId: string, deps: PipelineDeps)
         step: "transcript",
         tokens: null,
         audioSeconds: result.audioSeconds,
+        characters: null,
         outcome: "ok",
       } as const;
       if (result.text.trim().length === 0) {

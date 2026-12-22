@@ -8,7 +8,7 @@ import type { Expense, UsageRow } from "./types";
 
 const usage = (over: Partial<UsageRow>): UsageRow => ({
   day: "2026-10-05", provider: "anthropic", feature: "voice_analysis", model: "claude-sonnet-5-5", outcome: "ok",
-  calls: 2, unknownCalls: 0, inputTokens: 1_000_000, outputTokens: 100_000, cacheWriteTokens: 0, cacheReadTokens: 0, audioSeconds: 0, ...over,
+  calls: 2, unknownCalls: 0, inputTokens: 1_000_000, outputTokens: 100_000, cacheWriteTokens: 0, cacheReadTokens: 0, audioSeconds: 0, characters: 0, ...over,
 });
 const expense = (over: Partial<Expense>): Expense => ({
   id: "e", incurredOn: "2026-10-03", vendor: "Vendor", category: "hosting", kind: "bill", creditProvider: null,
@@ -47,6 +47,16 @@ describe("buildReportModel", () => {
   it("lists an unpriced model apart and names rates only for models used", () => {
     expect(model.summary.usage.unpriced).toEqual([{ provider: "anthropic", model: "mystery-1", calls: 3 }]);
     expect(model.rates.map((r) => r.model)).toEqual(["claude-sonnet-5-5"]);
+  });
+
+  it("names a Google voice's rate per million characters (VOC-004)", () => {
+    const leda = usage({ provider: "google", feature: "vocab_speech", model: "en-US-Chirp3-HD-Leda", inputTokens: 0, outputTokens: 0, characters: 39 });
+    const withSpeech = buildReportModel({ ...inputs, usage: [...inputs.usage, leda] });
+    expect(withSpeech.rates.find((r) => r.provider === "google")).toEqual({
+      provider: "google",
+      model: "en-US-Chirp3-HD-Leda",
+      text: "$30 per million characters",
+    });
   });
 });
 

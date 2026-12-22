@@ -11,6 +11,9 @@ export function priceRow(row: UsageRow): number | null {
   if (rate.kind === "audio") {
     return row.provider === "assemblyai" ? (row.audioSeconds / 3600) * rate.perHour : null;
   }
+  if (rate.kind === "characters") {
+    return row.provider === "google" ? (row.characters * rate.perMillion) / 1_000_000 : null;
+  }
   return (
     (row.inputTokens * rate.input +
       row.cacheWriteTokens * rate.cacheWrite +

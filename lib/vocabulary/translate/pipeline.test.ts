@@ -180,7 +180,7 @@ describe("translateWord", () => {
       tuning: TRANSLATION_TUNING,
     });
     expect(events).toEqual([
-      { provider: "anthropic", feature: "vocab_translation", model: "claude-haiku-5-5", step: "translate", tokens: usage, audioSeconds: null, outcome: "ok" },
+      { provider: "anthropic", feature: "vocab_translation", model: "claude-haiku-5-5", step: "translate", tokens: usage, audioSeconds: null, characters: null, outcome: "ok" },
     ]);
   });
 

@@ -88,7 +88,7 @@ describe("runWritingCheck (WRITE-008)", () => {
     expect(h.calls[0].user).toContain("<answer>I work as a engineer.</answer>");
     expect(h.calls[0].user).toContain("<course_level>A2</course_level>");
     expect(h.events).toEqual([
-      { provider: "anthropic", feature: "writing_analysis", model: "claude-sonnet-5-5", step: "check", tokens: { inputTokens: 10, outputTokens: 20, cacheWriteTokens: 0, cacheReadTokens: 5 }, audioSeconds: null, outcome: "ok" },
+      { provider: "anthropic", feature: "writing_analysis", model: "claude-sonnet-5-5", step: "check", tokens: { inputTokens: 10, outputTokens: 20, cacheWriteTokens: 0, cacheReadTokens: 5 }, audioSeconds: null, characters: null, outcome: "ok" },
     ]);
     expect(h.finished!.promptVersion).toBe("check-v3");
     expect(h.finished!.result.errors[0]).toMatchObject({ quote: "a engineer", span: { start: 10, end: 20 } });

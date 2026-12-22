@@ -6,8 +6,8 @@
  * the failure paths are tested with fakes; lib/costs/ledgerServer.ts is the real one.
  */
 
-export type UsageProvider = "anthropic" | "assemblyai";
-export type UsageFeature = "voice_analysis" | "course_import" | "writing_analysis" | "vocab_translation";
+export type UsageProvider = "anthropic" | "assemblyai" | "google";
+export type UsageFeature = "voice_analysis" | "course_import" | "writing_analysis" | "vocab_translation" | "vocab_speech";
 
 /** What the provider's `usage` reported, in the shape both Claude callers already store. */
 export type TokenUsage = {
@@ -33,6 +33,8 @@ export type UsageEvent = {
   tokens: TokenUsage | null;
   /** AssemblyAI only; null when the provider did not report a duration. */
   audioSeconds: number | null;
+  /** Google Text-to-Speech only (migration 144): the characters sent, which is what it bills. */
+  characters: number | null;
   outcome: "ok" | "failed";
 };
 
@@ -44,7 +46,15 @@ export function claudeEvent(
   call: { model: string; tokens: TokenUsage | null },
   outcome: UsageEvent["outcome"],
 ): UsageEvent {
-  return { provider: "anthropic", feature, model: call.model, step, tokens: call.tokens, audioSeconds: null, outcome };
+  return { provider: "anthropic", feature, model: call.model, step, tokens: call.tokens, audioSeconds: null, characters: null, outcome };
+}
+
+/**
+ * One Google Text-to-Speech call (VOC-004, docs/decisions/0350): Google bills the characters of
+ * the input string, spaces included, so `characters` is the length of the text sent.
+ */
+export function googleSpeechEvent(model: string, characters: number, outcome: UsageEvent["outcome"]): UsageEvent {
+  return { provider: "google", feature: "vocab_speech", model, step: "synthesize", tokens: null, audioSeconds: null, characters, outcome };
 }
 
 export function tokensOf(usage: TokenUsage): TokenUsage {

@@ -58,7 +58,9 @@ export function buildReportModel(input: {
         .map((r) =>
           r.kind === "audio"
             ? `$${r.perHour} per audio hour`
-            : `$${r.input} input, $${r.cacheWrite} cache write, $${r.cacheRead} cache read, $${r.output} output per million tokens`,
+            : r.kind === "characters"
+              ? `$${r.perMillion} per million characters`
+              : `$${r.input} input, $${r.cacheWrite} cache write, $${r.cacheRead} cache read, $${r.output} output per million tokens`,
         )
         .join("; ");
       rates.push({ provider, model, text });

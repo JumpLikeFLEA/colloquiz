@@ -13,6 +13,11 @@ import type { UsageProvider } from "./usageEvent";
  * claude-haiku-5-5 (VOC-003, docs/decisions/0335) was read on 2026-12-19 from the same page, the
  * row "for prompts up to 100,000 tokens"; a Vocabulary translation is under 1,000.
  *
+ * en-US-Chirp3-HD-Leda (VOC-004, docs/decisions/0350) was read on 2026-12-22 from
+ * https://cloud.google.com/text-to-speech/pricing: Chirp 3: HD, "US$30 per 1 million characters".
+ * The first 1 million characters a month are free; that is not subtracted here, so the Costs page
+ * shows Google speech at list price, an upper bound (0207 Decision 6 prices at list).
+ *
  * Every Claude pipeline caches with the default 5-minute TTL, so a cache write is priced at the
  * 5-minute rate. A model missing from this table is unpriced, never $0 (Decision 6).
  */
@@ -29,7 +34,10 @@ export type TokenRate = {
 
 export type AudioRate = { kind: "audio"; effectiveFrom: string; perHour: number };
 
-export type Rate = TokenRate | AudioRate;
+/** USD per million characters (Google Text-to-Speech). */
+export type CharacterRate = { kind: "characters"; effectiveFrom: string; perMillion: number };
+
+export type Rate = TokenRate | AudioRate | CharacterRate;
 
 export const PRICES_READ_ON = "2026-10-24";
 
@@ -47,6 +55,9 @@ export const PRICES: Record<UsageProvider, Record<string, Rate[]>> = {
   },
   assemblyai: {
     "universal-3-5-pro": [{ kind: "audio", effectiveFrom: "2026-10-24", perHour: 0.21 }],
+  },
+  google: {
+    "en-US-Chirp3-HD-Leda": [{ kind: "characters", effectiveFrom: "2026-12-22", perMillion: 30 }],
   },
 };
 
