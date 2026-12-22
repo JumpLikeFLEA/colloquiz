@@ -2,14 +2,25 @@ import { describe, expect, it, vi } from "vitest";
 import type { StructuredCaller } from "../../claude/structuredCall";
 import type { UsageEvent } from "../../costs/usageEvent";
 import { AnalysisStepError } from "../../voice/analysis/errors";
-import { runTranslationSweep, translateWord, TRANSLATION_TUNING, type TranslationDeps, type TranslationStore } from "./pipeline";
+import { enrichWord, runTranslationSweep, translateWord, TRANSLATION_TUNING, type TranslationDeps, type TranslationStore } from "./pipeline";
 
 /**
- * A store with migration 138's rules in memory: claim refuses a word that has a translation or
- * one in flight, and counts a cap; fill writes only while the word has none, and a call that
- * never answered gives its claim back. The SQL itself is proved by supabase/verify/138.
+ * A store with migration 138's and 143's rules in memory: claim refuses a word that has a
+ * translation or one in flight, and counts a cap shared by both kinds; fill writes only while the
+ * word has none, a meaning or example only into an empty field, and a call that never answered
+ * gives its claim back. The SQL itself is proved by supabase/verify/138 and 143.
  */
-type Word = { phrase: string; context: string | null; translation: string | null; source: string | null; attempts: number };
+type Word = {
+  phrase: string;
+  context: string | null;
+  translation: string | null;
+  source: string | null;
+  attempts: number;
+  meaning?: string | null;
+  example?: string | null;
+  extraAttempts?: number;
+  listMeaning?: string | null;
+};
 
 function fakeStore(words: Record<string, Word>, options: { capAfter?: number } = {}) {
   const claims = new Map<number, string>();
@@ -28,7 +39,7 @@ function fakeStore(words: Record<string, Word>, options: { capAfter?: number } =
       claims.set(claimId, id);
       return { ok: true, claimId, phrase: w.phrase, phraseKey: w.phrase.toLowerCase(), context: w.context };
     },
-    async fill(id, claimId, _key, translation, model) {
+    async fill(id, claimId, _key, translation, model, meaning, example) {
       const w = words[id];
       if (model === null) {
         const released = claims.delete(claimId);
@@ -43,6 +54,8 @@ function fakeStore(words: Record<string, Word>, options: { capAfter?: number } =
       if (w.translation !== null) return { filled: false, cached: false, released: false };
       w.translation = translation;
       w.source = "ai";
+      if (!w.meaning && meaning) w.meaning = meaning;
+      if (!w.example && example) w.example = example;
       return { filled: true, cached: w.context !== null, released: false };
     },
     async pending(limit) {
@@ -53,6 +66,60 @@ function fakeStore(words: Record<string, Word>, options: { capAfter?: number } =
     },
     async purgeClaims() {
       return 0;
+    },
+    async claimExtras(id) {
+      const w = words[id];
+      if (!w) return { ok: false, error: "not_found" };
+      if (w.translation === null || w.meaning || w.example || (w.extraAttempts ?? 0) >= 3) return { ok: false, error: "not_needed" };
+      if ([...claims.values()].includes(id)) return { ok: false, error: "in_flight" };
+      if (options.capAfter !== undefined && claims.size >= options.capAfter) {
+        return { ok: false, error: "daily_cap", retryAt: "2026-12-20T10:00:00Z" };
+      }
+      const claimId = next++;
+      claims.set(claimId, id);
+      return {
+        ok: true,
+        claimId,
+        phrase: w.phrase,
+        phraseKey: w.phrase.toLowerCase(),
+        context: w.context,
+        translation: w.translation,
+        translationSource: (w.source ?? "ai") as "author" | "ai" | "learner",
+      };
+    },
+    async fillExtras(id, claimId, _key, meaning, example, model) {
+      const w = words[id];
+      if (model === null) {
+        const released = claims.delete(claimId);
+        w.extraAttempts = Math.min((w.extraAttempts ?? 0) + 1, 3);
+        return { meaning: false, example: false, released };
+      }
+      claims.delete(claimId);
+      const m = !w.meaning && meaning !== null;
+      const e = !w.example && example !== null;
+      if (m) w.meaning = meaning;
+      if (e) w.example = example;
+      w.extraAttempts = 3;
+      return { meaning: m, example: e, released: false };
+    },
+    async pendingExtras(limit) {
+      return Object.entries(words)
+        .filter(([, w]) => w.translation !== null && !w.meaning && !w.example && (w.extraAttempts ?? 0) < 3)
+        .slice(0, limit)
+        .map(([id]) => id);
+    },
+    async extrasFromLists() {
+      let n = 0;
+      for (const w of Object.values(words)) {
+        if (w.listMeaning && w.meaning !== w.listMeaning) {
+          w.meaning = w.listMeaning;
+          n++;
+        }
+      }
+      return n;
+    },
+    async countWithoutExtras() {
+      return Object.values(words).filter((w) => w.translation !== null && !w.meaning && !w.example).length;
     },
   };
   return store;
@@ -68,11 +135,13 @@ const word = (phrase: string, context: string | null = null, translation: string
 
 const usage = { inputTokens: 46, outputTokens: 14, cacheWriteTokens: 0, cacheReadTokens: 696 };
 
-function caller(answer: string | null | Error) {
+type Extras = { meaning?: string | null; example?: string | null };
+
+function caller(answer: string | null | Error, extras: Extras = {}) {
   const fn = vi.fn(async () => {
     if (answer instanceof Error) throw answer;
     return {
-      parsed: { translation: answer },
+      parsed: { translation: answer, meaning: extras.meaning ?? null, example: extras.example ?? null },
       model: "claude-haiku-5-5",
       usage: { ...usage, effort: "low" as const, stopReason: "end_turn", fallbackRan: false },
     };
@@ -80,10 +149,11 @@ function caller(answer: string | null | Error) {
   return fn as unknown as StructuredCaller & typeof fn;
 }
 
-function deps(store: TranslationStore, call: StructuredCaller, mode: "on" | "off" = "on") {
+function deps(store: TranslationStore, call: StructuredCaller, mode: "on" | "off" = "on", extrasMode: "on" | "off" = "on") {
   const events: UsageEvent[] = [];
   const d: TranslationDeps = {
     mode,
+    extrasMode,
     store,
     call,
     model: "claude-haiku-5-5",
@@ -199,16 +269,103 @@ describe("translateWord", () => {
     expect(store.claims.size).toBe(0);
   });
 
+  it("the same call stores the meaning and the example, each only when it passes its rule (VOC-013)", async () => {
+    const words = { a: word("run", "I run every day."), b: word("pick up") };
+    const { d } = deps(fakeStore(words), caller("бегать", { meaning: " to move fast on foot ", example: "I run to work." }));
+    await translateWord("a", d);
+    expect(words.a).toMatchObject({ translation: "бегать", meaning: "to move fast on foot", example: "I run to work." });
+    const bad = deps(fakeStore(words), caller("забрать", { meaning: "a".repeat(61), example: "I'll pick up you." }));
+    await translateWord("b", bad.d);
+    // "pick up you" contains the phrase: the grammar is the instruction's job (0346), the rule only checks the phrase.
+    expect(words.b).toMatchObject({ translation: "забрать", example: "I'll pick up you." });
+    expect(words.b.meaning).toBeUndefined();
+  });
+
+  it("an inflected example or the saved sentence is dropped, never stored", async () => {
+    const words = { a: word("work out", "It didn't work out."), b: word("run", "I run every day.") };
+    await translateWord("a", deps(fakeStore(words), caller("получиться", { example: "It worked out well." })).d);
+    await translateWord("b", deps(fakeStore(words), caller("бегать", { example: "I run every day." })).d);
+    expect(words.a.example).toBeUndefined();
+    expect(words.b.example).toBeUndefined();
+  });
+
   it("a learner who typed their own while the call ran keeps it", async () => {
     const words = { w: word("run") };
     const call = vi.fn(async () => {
       words.w.translation = "бегаю";
       words.w.source = "learner";
-      return { parsed: { translation: "бегать" }, model: "claude-haiku-5-5", usage: { ...usage, effort: "low", stopReason: "end_turn", fallbackRan: false } };
+      return { parsed: { translation: "бегать", meaning: null, example: null }, model: "claude-haiku-5-5", usage: { ...usage, effort: "low", stopReason: "end_turn", fallbackRan: false } };
     }) as unknown as StructuredCaller;
     const { d } = deps(fakeStore(words), call);
     expect(await translateWord("w", d)).toEqual({ kind: "done", translation: "бегать", filled: false });
     expect(words.w).toMatchObject({ translation: "бегаю", source: "learner" });
+  });
+});
+
+describe("enrichWord (VOC-013)", () => {
+  it("a word from the course list: one call with its translation, both extras stored, the call in the ledger as extras", async () => {
+    const words = { w: word("over the moon", "I'm over the moon.", "на седьмом небе") };
+    const call = caller("на седьмом небе", { meaning: "extremely happy", example: "She was over the moon about it." });
+    const { d, events } = deps(fakeStore(words), call);
+    expect(await enrichWord("w", d)).toEqual({ kind: "done", meaning: true, example: true });
+    expect(words.w).toMatchObject({ translation: "на седьмом небе", meaning: "extremely happy", example: "She was over the moon about it." });
+    const sent = call.mock.calls[0] as unknown as [{ user: string }];
+    expect(sent[0].user).toBe("<phrase>over the moon</phrase>\n<sentence>I'm over the moon.</sentence>\n<translation>на седьмом небе</translation>");
+    expect(events).toEqual([expect.objectContaining({ feature: "vocab_translation", step: "extras", outcome: "ok" })]);
+  });
+
+  it("a learner's own translation never leaves: phrase and sentence only", async () => {
+    const words = { w: { ...word("get rid of", null, "избавиться"), source: "learner" } };
+    const call = caller("избавиться", { meaning: "to remove something you do not want" });
+    await enrichWord("w", deps(fakeStore(words), call).d);
+    const sent = call.mock.calls[0] as unknown as [{ user: string }];
+    expect(sent[0].user).toBe("<phrase>get rid of</phrase>");
+  });
+
+  it("the answer's translation is discarded: the word keeps its own", async () => {
+    const words = { w: word("fair", "That's not fair.", "честно") };
+    await enrichWord("w", deps(fakeStore(words), caller("справедливо", { meaning: "right and equal" })).d);
+    expect(words.w).toMatchObject({ translation: "честно", meaning: "right and equal" });
+  });
+
+  it("either switch off: no claim, no call", async () => {
+    const words = { w: word("run", null, "бежать") };
+    for (const [m, e] of [["off", "on"], ["on", "off"]] as const) {
+      const store = fakeStore(words);
+      const claim = vi.spyOn(store, "claimExtras");
+      const call = caller("x");
+      expect(await enrichWord("w", deps(store, call, m, e).d)).toEqual({ kind: "off" });
+      expect(claim).not.toHaveBeenCalled();
+      expect(call).not.toHaveBeenCalled();
+    }
+  });
+
+  it("a word with no translation, or with a meaning, is not_needed", async () => {
+    const words = { a: word("run"), b: { ...word("walk", null, "идти"), meaning: "to move on foot" } };
+    const call = caller("x");
+    const { d } = deps(fakeStore(words), call);
+    expect(await enrichWord("a", d)).toEqual({ kind: "skipped", reason: "not_needed" });
+    expect(await enrichWord("b", d)).toEqual({ kind: "skipped", reason: "not_needed" });
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it("the cap, a failure and Cyrillic: no extras stored, the failure gives its claim back", async () => {
+    const words = { a: word("run", null, "бежать"), b: word("walk", null, "идти"), c: word("скучать", null, "to miss") };
+    expect(await enrichWord("a", deps(fakeStore(words, { capAfter: 0 }), caller("x")).d)).toEqual({ kind: "capped", retryAt: "2026-12-20T10:00:00Z" });
+    const store = fakeStore(words);
+    expect(await enrichWord("b", deps(store, caller(new AnalysisStepError("x", "llm_http_503", true))).d)).toEqual({ kind: "failed", code: "llm_http_503" });
+    expect(store.claims.size).toBe(0);
+    expect(words.b.extraAttempts).toBe(1);
+    const call = caller("x");
+    expect(await enrichWord("c", deps(fakeStore(words), call).d)).toEqual({ kind: "not_sent", reason: "cyrillic" });
+    expect(call).not.toHaveBeenCalled();
+  });
+
+  it("nothing usable: not retried", async () => {
+    const words = { w: word("recieve", null, "получать") };
+    expect(await enrichWord("w", deps(fakeStore(words), caller("получать", { example: "I receive mail." })).d)).toEqual({ kind: "no_answer" });
+    expect(words.w).toMatchObject({ extraAttempts: 3 });
+    expect(words.w.example).toBeUndefined();
   });
 });
 
@@ -218,7 +375,7 @@ describe("runTranslationSweep", () => {
   it("fills every pending word once; a second run finds nothing to do", async () => {
     const words = { a: word("run"), b: word("break the ice"), c: word("fair", null, "честный") };
     const call = caller("перевод");
-    const { d } = deps(fakeStore(words), call);
+    const { d } = deps(fakeStore(words), call, "on", "off");
     const first = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
     expect(first).toMatchObject({ listed: 2, outcomes: { done: 2 }, stoppedEarly: false });
     const second = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
@@ -229,7 +386,7 @@ describe("runTranslationSweep", () => {
   it("a learner's own translation survives a later sweep", async () => {
     const words = { w: word("run") };
     const call = caller("бегать");
-    const { d } = deps(fakeStore(words, { capAfter: 0 }), call);
+    const { d } = deps(fakeStore(words, { capAfter: 0 }), call, "on", "off");
     await runTranslationSweep(d, { budgetMs: 1000, now: clock }); // capped: still pending
     words.w.translation = "бегаю";
     words.w.source = "learner";
@@ -274,5 +431,42 @@ describe("runTranslationSweep", () => {
     await runTranslationSweep(d, { budgetMs: 1000, now: clock });
     await runTranslationSweep(d, { limit: 5, budgetMs: 1000, now: clock });
     expect(pending.mock.calls).toEqual([[200], [5]]);
+  });
+
+  it("the extras pass: copies list values, fills the rest, prints before and after; a second run calls nothing (VOC-013)", async () => {
+    const words = {
+      listed: { ...word("break the ice", null, "растопить лёд"), listMeaning: "to make people relax" },
+      a: word("run", null, "бежать"),
+      b: word("walk", null, "идти"),
+    };
+    const call = caller("x", { meaning: "a meaning", example: null });
+    const { d } = deps(fakeStore(words), call);
+    const first = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
+    expect(first.extras).toMatchObject({ mode: "on", withoutBefore: 3, copiedFromLists: 1, listed: 2, withoutAfter: 0, outcomes: { done: 2 } });
+    expect(words.listed.meaning).toBe("to make people relax");
+    const second = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
+    expect(second.extras).toMatchObject({ withoutBefore: 0, copiedFromLists: 0, listed: 0, withoutAfter: 0 });
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
+  it("VOCAB_EXTRAS_MODE off: the translations run, the extras pass does nothing", async () => {
+    const store = fakeStore({ a: word("run"), b: word("walk", null, "идти") });
+    const pendingExtras = vi.spyOn(store, "pendingExtras");
+    const copy = vi.spyOn(store, "extrasFromLists");
+    const { d } = deps(store, caller("бегать"), "on", "off");
+    const out = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
+    expect(out).toMatchObject({ listed: 1, outcomes: { done: 1 }, extras: { mode: "off", withoutBefore: null, listed: 0 } });
+    expect(pendingExtras).not.toHaveBeenCalled();
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it("asks for at most its extras limit, and stops the extras pass when time runs out", async () => {
+    const store = fakeStore({ a: word("run", null, "бежать"), b: word("walk", null, "идти"), c: word("jump", null, "прыгать") });
+    const pendingExtras = vi.spyOn(store, "pendingExtras");
+    let t = 0;
+    const out = await runTranslationSweep(deps(store, caller("x", { meaning: "m" })).d, { extrasLimit: 7, budgetMs: 25, now: () => (t += 10) });
+    expect(pendingExtras.mock.calls).toEqual([[7]]);
+    expect(out.stoppedEarly).toBe(true);
+    expect(out.extras.outcomes.done).toBeLessThan(3);
   });
 });

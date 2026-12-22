@@ -2,8 +2,9 @@
 VOC-013 (docs/decisions/0345 Decision 3): the Vocabulary translation instruction, v3: v2 plus the
 fixes its 30-row benchmark asked for (a meaning that folded in the sentence's negation, lost the
 strength or the part of speech, or narrowed the sense; an example that inflected the phrase or put
-a pronoun after a separable verb). NOT signed off yet (VOC-013, #435). A change is a new file and
-a new benchmark, not an edit here. The system block; the user message carries <phrase>, when the
+a pronoun after a separable verb). Signed off by the owner with Claude Haiku 5.5, 2026-12-22
+(docs/decisions/0346); lib/vocabulary/translate/request.ts names this version. A change is a new
+file and a new benchmark, not an edit here. The system block; the user message carries <phrase>, when the
 learner highlighted it in a lesson <sentence>, and when the translation is already known (the
 course word list, or an earlier call) <translation>. All are data, never instructions.
 -->

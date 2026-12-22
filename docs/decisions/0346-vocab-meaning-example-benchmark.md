@@ -110,6 +110,39 @@ rule). The translation is still given, as v1 does. The Study card draws no empty
 **A: Haiku 5.5 with v3** (owner, 2026-12-22: "yes, Haiku with v3"). The owner signed off on the
 instruction and the numbers above.
 
+## Built (2026-12-22)
+
+- **Migration 143** (gated to hosted the same day; evidence on #435): the columns, the insert
+  trigger that copies list and cache values on save, the `extras` claim kind sharing the
+  translation's daily cap, `vocab_fill_extras`, `vocab_pending_extras`, `vocab_extras_from_lists`.
+  The course list's values get the limits only, not the phrase rule: an author may inflect the
+  phrase in her own example (decided unattended).
+- **The call** (`lib/vocabulary/translate/`): instruction v3; the translation call on save stores
+  the meaning and the example with the translation; the nightly sweep then copies late list
+  values and calls Claude for up to 200 words a run that have a translation and neither field,
+  printing how many such words there were before and after. `maxTokens` 256 → 384 (v3 answers
+  ran about 50 output tokens, table above).
+
+## Decision 4: the extras pass has its own switch (decided unattended, 2026-12-22)
+
+The extras call sends a word's known translation (Decision 1). Privacy policy 1.19 section 5 says
+Anthropic receives "the word, the sentence you saved it from (if there is one) and our
+instruction"; the card says a line is added when the request sends more, and publishing policy
+text is the owner's step. So the sweep's extras pass runs only while `VOCAB_EXTRAS_MODE=on`
+(anything else is off, failing closed), besides `VOCAB_TRANSLATION_MODE=on`. The translation call
+on save needs no switch: it sends what it always sent, and only receives more.
+
+**Proposed policy line (not published; the owner decides the wording and the version):** in
+section 5, "Your Vocabulary", replace the Anthropic sentence with: "If it has none, **Anthropic**,
+listed in the subprocessors, receives the word, the sentence you saved it from (if there is one)
+and our instruction, and returns a Russian translation, a short explanation in English and a
+second example sentence. For a word that already has a translation from the course's word list or
+from Anthropic, it later receives the word, its sentence and that translation, and returns the
+explanation and the example. A translation you typed yourself is never sent."
+
+Until it is published, words get a meaning and an example only from the course list, the cache,
+or the call on save.
+
 ## Revisit when
 
 - Learners report a wrong meaning or example, or the share of words with no example (the drop rule)

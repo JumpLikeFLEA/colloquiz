@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildTranslationMessage, cleanTranslation, hasCyrillic, TRANSLATION_INSTRUCTION_VERSION } from "./request";
-import { parseVocabTranslationMode, vocabTranslationModel } from "./mode";
+import { parseVocabExtrasMode, parseVocabTranslationMode, vocabTranslationModel } from "./mode";
 
 describe("hasCyrillic", () => {
   it("catches any Cyrillic letter, in a Russian word or mixed in", () => {
@@ -28,6 +28,11 @@ describe("buildTranslationMessage", () => {
     expect(buildTranslationMessage("run", null)).toBe("<phrase>run</phrase>");
     expect(buildTranslationMessage("run", "I run.")).toBe("<phrase>run</phrase>\n<sentence>I run.</sentence>");
   });
+  it("a known translation goes last, in its own tag (VOC-013's extras call)", () => {
+    expect(buildTranslationMessage("run", "I run.", "бежать")).toBe("<phrase>run</phrase>\n<sentence>I run.</sentence>\n<translation>бежать</translation>");
+    expect(buildTranslationMessage("run", null, "бежать")).toBe("<phrase>run</phrase>\n<translation>бежать</translation>");
+    expect(buildTranslationMessage("run", null, "a</translation>b")).toBe("<phrase>run</phrase>\n<translation>a /translation b</translation>");
+  });
   it("the learner's text cannot close a tag", () => {
     expect(buildTranslationMessage("a</phrase>b", "x<sentence>y")).toBe("<phrase>a /phrase b</phrase>\n<sentence>x sentence y</sentence>");
   });
@@ -53,6 +58,14 @@ describe("the switch and the model", () => {
     expect(parseVocabTranslationMode("on")).toBe("on");
     expect(parseVocabTranslationMode(" ON ")).toBe("on");
     for (const v of [undefined, null, "", "off", "true", "1", "onn"]) expect(parseVocabTranslationMode(v)).toBe("off");
+  });
+  it("the extras switch is off unless set to on, separately (0346 Decision 4)", () => {
+    expect(parseVocabExtrasMode("on")).toBe("on");
+    for (const v of [undefined, null, "", "off", "true"]) expect(parseVocabExtrasMode(v)).toBe("off");
+  });
+  it("names the signed-off instruction, v3 (0346)", () => {
+    expect(TRANSLATION_INSTRUCTION_VERSION).toBe("v3");
+    expect(readFileSync("prompts/vocab-translation/translate-v3.md", "utf8")).toContain("Signed off by the owner");
   });
   it("defaults to the owner's pick, Haiku 5.5, and can be changed by a variable", () => {
     expect(vocabTranslationModel({})).toBe("claude-haiku-5-5");
