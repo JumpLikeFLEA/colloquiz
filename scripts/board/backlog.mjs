@@ -8003,6 +8003,72 @@ export const CARDS = [
     notes: '',
   },
   {
+    key: 'VOC-013',
+    title: 'Vocabulary: an English meaning and a second example per word',
+    milestone: 'M4',
+    epic: 'VOC',
+    type: 'task',
+    rank: 4651,
+    dependsOn: ['VOC-003', 'CNT-022', 'AUTH-031'],
+    goal:
+      'The redesigned Study card (VIS-011, 0345) shows, on its back, a short English meaning and a second example sentence beside the translation. Neither exists today. This card adds them as two nullable fields per word, written by the VOC-003 call, and as optional columns in the course word list, so the card never invents them on the client.',
+    acceptance: [
+      'A migration (next free number, re-derived) adds a nullable meaning (at most 60 characters) and a nullable example (at most 120 characters) to vocab_words, with a source for each (the call, the course list, or the learner), and to the translation cache and course_words. The CHECKs and a SQL function carry the limits; lib/vocabulary mirrors them with a parity test. Owner-only RLS and the column GRANT rules are unchanged: no new write path from a user session. Schema change: stop and ask at the plan.',
+      'The VOC-003 call returns the meaning and the example with the translation, in the same request (no second call per word), still behind VOCAB_TRANSLATION_MODE. The example is a new sentence, not the learner\'s saved one, uses the phrase at word boundaries and is at most 120 characters; a meaning or example that fails the rule is dropped (null), never stored truncated. A failed call still leaves the word with its translation or "translation pending" exactly as VOC-003 does.',
+      'Benchmark first: a slice of 30 phrases from the authored courses (idioms, phrasal verbs, a word with several meanings, a typo, an offensive word), run on the model VOC-003 chose. A table of wrong, too-long or off-level meanings and examples, the extra tokens per word and the cost per 1,000 words against VOC-003\'s figure. The owner signs off on the instruction and the numbers before it goes live (the 0261 and VOC-003 precedent).',
+      'A capped, idempotent backfill (the 0319 pattern, a cron sweep) fills meaning and example for existing words that have a translation and neither field, oldest first, a fixed number per run. Every call is a provider_usage_events row and counts against the daily cap from VOC-001. Re-running it changes nothing for a word already filled, and a learner\'s own edit is never overwritten. Counts before and after are printed.',
+      'The course word list (CNT-022) gains two optional columns, meaning and example, in the course file format, in replace_course_words, in the AUTH-031 Words section and in its CSV import and export; lib/courseWords/words.ts mirrors the limits so a course file fails offline. A list value wins over the AI one. The Studio Guide article for the Words section changes in the same commit.',
+      'my_vocabulary returns the two fields; the learner-facing surfaces that do not show them (the notebook, the export) are unchanged except that the .txt and data export include them, with a test. The privacy policy lines for VOC-003 still describe what is sent to Anthropic (phrase and sentence); a line is added only if the request now sends something more.',
+      'Applied to hosted only through the gate; verify script with a positive control beside every denial; `npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'Gleb picked this on 2026-12-22 (0345). Schema change, a model-call change and a cost: stop and ask at the plan. VIS-011 depends on it; until it lands the Study card draws no meaning and no second example (a missing field leaves no empty box).',
+  },
+  {
+    key: 'VIS-010',
+    title: 'Quiz: Match redesign, tiles that snap together',
+    milestone: 'M4',
+    epic: 'VIS',
+    type: 'task',
+    rank: 4652,
+    dependsOn: [],
+    goal:
+      'Gleb redesigned Match on 2026-12-22 (canvas page "Игра Match", 0345). One shuffled grid of 12 tiles (6 pairs); English and Russian tiles told apart by colour; a right pair snaps together and drops into a tray; a wrong pair shakes; the end card counts first-try pairs and lists the ones to look at again. Supersedes the two-column, timed Match of VOC-010 (0344). VOC-010 stays closed.',
+    acceptance: [
+      'Grid of 4 columns at 760px and wider, 2 below; English tiles violet, Russian tiles yellow (the token mapping, from --brand/--primary and --highlight, is written in the ui-decisions entry; no new colour). Pairs and order are seeded (0007); two words with the same translation never share a round (the VOC-010 rule is kept).',
+      'Tap rules: either side first; tapping the same side moves the selection; tapping the selected tile clears it; tiles are disabled while a pair animates.',
+      'Right pair: join, snap, burst, then the pair moves to the tray; the status line says "Yes! en = ru" and is announced in a live region. Wrong pair: red (the destructive token) with a shake and a ✕ for 0.9 s and "Not a pair. Try another one"; the English word counts as missed once, however many wrong taps follow.',
+      'End card: "Everything fits!", "K of 6 on the first try", and "Look again at: …" when any were missed; Play again reshuffles. Match never moves a box.',
+      'Timer and personal best are removed: the best-time store (lib/quiz/matchBest.ts), its tests and its copy on the hub ("Your best is kept in this browser", and its figure) go; the stored key alliengll.quiz.matchBest.v1 is cleared once on load, guarded, and nothing replaces it.',
+      'Keyboard: Tab order follows the grid; Enter or Space picks; matched tiles leave the tab order. All animation is off under prefers-reduced-motion and the state changes stay visible (colour, ✕, tray).',
+      'Measured at 360px and 1280px, light and dark, EN and RU, with `npm run viewport360` (the printed scrollWidth/innerWidth in the evidence); a 40-character phrase and a 100-character translation each fit a tile. `npm run budget:local` for /my/quiz/match within the hub\'s budget (0341), with the Supabase URL the run prints. A docs/ui-decisions.md entry supersedes VIS-009\'s Match entry and the 0344 entry, with the index regenerated; the tests of the removed store are deleted, not skipped; `npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'The design reference is the owner\'s canvas, pages "В стиле Floyd" and "Игра Match" (0345): its look is a reference, not a source of colours; the canvas hexes are not copied, tokens are used. Ranked after VOC-010 and before VOC-004.',
+  },
+  {
+    key: 'VIS-011',
+    title: 'Quiz: Study redesign, a card with the lesson sentence',
+    milestone: 'M4',
+    epic: 'VIS',
+    type: 'task',
+    rank: 4653,
+    dependsOn: ['VOC-013'],
+    goal:
+      'Gleb redesigned Study on 2026-12-22 (canvas page "В стиле Floyd", 0345). The shipped flip card shows the word alone and then the translation alone, so the learner loses the original. The new card shows the word with its lesson sentence on the front, and the translation, the meaning and a second example on the back. VOC-008 stays closed; this supersedes its card (0342).',
+    acceptance: [
+      'Front: the phrase; the saved context sentence with the phrase marked (the 0336 gap rule: an exact match at word boundaries; otherwise the sentence shows unmarked; no sentence: the front shows the phrase alone); the source pill (the lesson title, or the course name for an own note with no lesson); the ▶ button, hidden while VOC-004 is deferred and no clip exists, and never blocking the card.',
+      'Back, exactly as the canvas draws it (the phrase itself is not repeated there): the translation, the meaning and the second example (from VOC-013). A missing field leaves no empty box.',
+      'A stack of two cards behind while more remain; the round label, the dots (know it / still learning / to come) and "N of M"; the end-of-round and the all-known states with the canvas copy, EN and RU.',
+      'Keys: Space or Enter flips; 1 is Still learning and 2 is Know it, only after the flip; focus returns to the card after an answer. The flip animation is off under prefers-reduced-motion. A screen reader announces the back side.',
+      'Box rules are unchanged from VOC-008 and 0331 ("Study again" never resets boxes; Still learning sets 0, Know it sets max(box, 1)); answers still go through vocab_set_box.',
+      'Colours: red is the existing destructive token; green is the existing success token pair (--success, --success-subtle, in :root and .dark, app/globals.css), which already has a dark value, so no token is added; no other new colour.',
+      'Measured at 360px and 1280px, light and dark, EN and RU, with `npm run viewport360` (the printed scrollWidth/innerWidth in the evidence); `npm run budget:local` for /my/quiz/study within the hub\'s budget (0341). A docs/ui-decisions.md entry supersedes the VIS-009 Study entry and the 0342 entry, with the index regenerated; `npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'Depends on VOC-013 for the meaning and the second example; the front and the flip can ship earlier only if the owner says so. The design reference is the owner\'s canvas (0345). Ranked after VOC-010 and before VOC-004.',
+  },
+  {
     key: 'VOC-011',
     title: 'Quiz: Leitner boxes in Study (after the MVP)',
     milestone: 'M4',
