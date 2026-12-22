@@ -3,6 +3,7 @@ import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { shouldReclaim } from "@/lib/voice/analysis/staging";
 import { parseWritingAnalysisMode } from "@/lib/writing/analysis/mode";
+import { withHeadline } from "@/lib/writing/analysis/headlineText";
 import { runCheckInBackground } from "@/lib/writing/analysis/server";
 import { CHECK_VIEW_COLUMNS, toCheckView } from "@/lib/writing/analysis/view";
 
@@ -29,8 +30,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     console.error("writing check status read:", error.code, error.message);
     return NextResponse.json({ ok: false, error: "internal" }, { status: 500, headers });
   }
-  const check = toCheckView(data);
-  if (!check) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404, headers });
+  const view = toCheckView(data);
+  if (!view) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404, headers });
+  const check = withHeadline(view);
 
   const updatedAt = (data as { updated_at?: string } | null)?.updated_at ?? "";
   if (

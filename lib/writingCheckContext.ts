@@ -1,5 +1,6 @@
 import { failSoft } from "@/lib/failSoft";
 import { createClient } from "@/lib/supabase/server";
+import { withHeadline } from "@/lib/writing/analysis/headlineText";
 import { parseWritingAnalysisMode } from "@/lib/writing/analysis/mode";
 import { CHECK_VIEW_COLUMNS, checkForBlock, type WritingCheckContext, type WritingCheckView } from "@/lib/writing/analysis/view";
 
@@ -40,7 +41,7 @@ export async function getWritingCheckContext(
   const blockIds = new Set(rows.map((r) => (r as { block_id?: unknown }).block_id).filter((x): x is string => typeof x === "string"));
   for (const id of blockIds) {
     const view = checkForBlock(rows, id);
-    if (view) checks[id] = view;
+    if (view) checks[id] = withHeadline(view);
   }
   return { lessonId, signInNext: lessonPath, checks };
 }

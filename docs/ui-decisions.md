@@ -5076,3 +5076,42 @@ one of them is pointing there.
   http://127.0.0.1:54321): `/my/quiz/study` 170.2 KB (174,271 B), budget 174 KB (0342: 172,965 B).
   Not measured: a real phone, WebKit's 3D flip, dark theme through `viewport360` (no theme
   option; the drive covers dark).
+- Writing check: honest headlines, fifteen of them, in two parts (2026-12-22, ad hoc, owner,
+  WRITE-012, docs/decisions/0313 Decisions 20-23, check-v3), SUPERSEDING the WRITE-010 and
+  check-v2 entries' headlines ("Nice work!" / "Good start! Now finish the task", «Отличная
+  работа!» / «Хорошее начало! …») and the off-task card's "This text doesn't answer the task" /
+  «Этот текст не отвечает на задание». Everything else in those entries stands.
+  - Five results, three lines each, the variant fixed by the check id (same after a reload and in
+    Studio): no errors, one error, has errors (chosen from the stored errors and `improved`,
+    `lib/writing/analysis/headline.ts`), partly, off task. English is the owner's wording; the
+    Russian, for a result checked at A2, is a draft for the partner's review and never says the
+    text has no mistakes (A2 leaves small errors out on purpose):
+    - No errors: «Отличная работа! Всё, что нужно, в тексте есть.» · «В точку! Всё понятно, и
+      всё задание раскрыто.» · «Блестяще! Именно это и нужно было в задании.»
+    - One error: «Отлично! Осталось исправить одну мелочь.» · «Почти идеально! Осталось поправить
+      одну деталь.» · «Очень хорошо! Исправь одну мелочь, и будет идеально.»
+    - Has errors: «Здорово, в тексте есть всё, что нужно! Теперь поработаем над языком.» ·
+      «Хорошая работа! Все мысли на месте. Вот что исправить.» · «Задание получилось! Давай
+      посмотрим на детали.»
+    - Partly: «Хорошо получается! Вот чего ещё не хватает.» · «Ты на верном пути! Осталось
+      кое-что добавить.» · «Эта часть получилась! Теперь добавим остальное.»
+    - Off task: «Спасибо за ответ! Но давай вернёмся к заданию. Вот что в нём нужно.» ·
+      «Спасибо, что делишься! Это немного не по теме, поэтому давай ещё раз посмотрим на
+      задание.» · «Спасибо за текст! Он ушёл в другую сторону, поэтому давай попробуем задание
+      ещё раз.»
+  - On task and partly: the round icon as before; the headline is one h4 in two lines, the first
+    sentence `block text-lg font-bold`, the rest `block text-base font-medium`, then the summary.
+    Off task: the muted card keeps one `text-sm font-semibold` line, the whole headline.
+  - The lines are worded and split on the server and sent with the check; the card holds none of
+    them (`lib/alliengll/writingHeadlineCopy.ts`, server code only).
+  Existing classes and tokens; no new colours. Measured (`WRITING_LOCAL_RUN_HEADLINES=1
+  scripts/writing-check-local-run.ts`: local stack, `next build` + `start`, Edge, rows written
+  with the service role, nothing analysed; each result's longest line, A2 and B1, the theme set
+  in the profile): `scrollWidth/innerWidth` 360/360 in light and dark, html.dark true in dark;
+  the lead 1-2 lines at 18px/700, the rest 1-3 at 16px/500, the off-task line 3-4 at 14px/600;
+  `npm run viewport360` 360/360 for both learners. Unsplit at `text-lg font-bold` the longest
+  lines took 4 lines in the 212px column. `npm run budget:local`: applied-practice 304,129 ->
+  304,128 B of 304,128 (0 B left), true-or-false 275,303 -> 275,302 B, every other route
+  unchanged. Eight real check-v3 results drew their headlines at 360/360. Not measured: 1280px,
+  a phone, Studio's detail page in a browser. Do not put the headline strings back in the
+  client copy, and do not split a headline in the browser.

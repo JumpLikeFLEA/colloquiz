@@ -16,10 +16,25 @@
  * with Try again; the daily cap. Prints, per state, whether the expected text is shown, whether
  * the example is drawn, and scrollWidth/innerWidth. Then `npm run viewport360` on the visitor and
  * the done states. Deletes every row and user it made and prints the counts.
+ *
+ * WRITING_LOCAL_RUN_HEADLINES=1 measures the headlines instead (WRITE-012, check-v3): one lesson
+ * with five writing tasks, and per level (A2, Russian; B1, English) a learner with one done check
+ * per result (no errors, one error, has errors, partly, off task), each written with an id whose
+ * hash picks that result's LONGEST line. At 360px, with the learner's theme set to light and then
+ * dark in their profile: per headline, the line drawn, its box (width, height, lines at its
+ * line-height) and scrollWidth/innerWidth, and an element screenshot into
+ * WRITING_LOCAL_RUN_SHOTS (default out/write-012/headlines). Then `npm run viewport360` on each
+ * learner, light.
  */
 import { spawnSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
+import { mkdirSync } from "node:fs";
 import { chromium, type Browser, type Page } from "@playwright/test";
+import { headlineLines, splitHeadline } from "../lib/alliengll/writingHeadlineCopy";
+import { HEADLINE_KINDS, variantOf, writingHeadline, type HeadlineKind } from "../lib/writing/analysis/headline";
+import { checkHeadline } from "../lib/writing/analysis/headlineText";
+import type { StoredWritingCheck } from "../lib/writing/analysis/schema";
 import { applyLocalStackEnv, killProcessTree, startLocalServer } from "./localServer";
 
 const PORT = 4183;
@@ -97,14 +112,15 @@ async function addUser(admin: SupabaseClient, users: string[], name: string): Pr
   return { id: created.data.user.id, email };
 }
 
-async function addCheck(admin: SupabaseClient, s: Seed, uid: string, blockId: string, status: string, result: unknown) {
-  must(
+async function addCheck(admin: SupabaseClient, s: Seed, uid: string, blockId: string, status: string, result: unknown, body = BODY, id?: string): Promise<string> {
+  const rows = must(
     await admin
       .from("writing_checks")
-      .insert({ user_id: uid, course_id: s.courseId, lesson_id: s.lessonId, block_id: blockId, lesson_version_id: s.versionId, body: BODY, status, result })
+      .insert({ ...(id ? { id } : {}), user_id: uid, course_id: s.courseId, lesson_id: s.lessonId, block_id: blockId, lesson_version_id: s.versionId, body, status, result })
       .select("id"),
     `check ${blockId} ${status}`,
   );
+  return (rows as { id: string }[])[0].id;
 }
 
 async function cleanup(admin: SupabaseClient, s: Seed, users: string[]): Promise<void> {
@@ -175,13 +191,14 @@ async function run(browser: Browser, admin: SupabaseClient, origin: string, s: S
 
   const b = await addUser(admin, users, `b${width}`);
   await addCheck(admin, s, b.id, "w-1", "done", DONE);
-  await addCheck(admin, s, b.id, "w-2", "done", OFF_TASK);
+  const offId = await addCheck(admin, s, b.id, "w-2", "done", OFF_TASK);
   ({ ctx, page } = await fresh());
   await signIn(page, origin, s.path, b.email);
   await report(page, "done", "One thing to fix");
   await openAll(page);
   await report(page, "done, disclosures open", "We swam");
-  await report(page, "off task (second task)", "This text doesn't answer the task");
+  const off = checkHeadline(offId, BODY, OFF_TASK as unknown as StoredWritingCheck);
+  await report(page, "off task (second task)", `${off.lead} ${off.rest}`);
   await ctx.close();
 
   const c = await addUser(admin, users, `c${width}`);
@@ -202,6 +219,110 @@ async function run(browser: Browser, admin: SupabaseClient, origin: string, s: S
   return b;
 }
 
+// WRITE-012: one text per result. The id is picked so its hash lands on the result's longest line.
+const H_ONE = "Yesterday I go to the sea with my friends.";
+const H_MANY = "Yesterday I go to the sea and we swim a lot.";
+const hAt = (body: string, q: string) => ({ start: body.indexOf(q), end: body.indexOf(q) + q.length });
+const hErr = (body: string, quote: string, correction: string) => ({ quote, span: hAt(body, quote), correction, category: "grammar", explanation: "Use the past here." });
+function headlineCase(kind: HeadlineKind, level: "A2" | "B1"): { body: string; result: Record<string, unknown> } {
+  const base = { v: 1, strengths: [], mainError: null, expressions: [], upgrades: [], goal: "Use the past simple for yesterday.", level };
+  const summary = "A short summary under the headline, as the model writes it.";
+  switch (kind) {
+    case "noErrors":
+      return { body: "Yesterday I went to the sea.", result: { ...base, taskFit: "on_task", summary, errors: [], improved: "Yesterday I went to the sea." } };
+    case "oneError":
+      return { body: H_ONE, result: { ...base, taskFit: "on_task", summary, errors: [hErr(H_ONE, "I go", "I went")], mainError: 0, improved: "Yesterday I went to the sea with my friends." } };
+    case "hasErrors":
+      return {
+        body: H_MANY,
+        result: { ...base, taskFit: "on_task", summary, errors: [hErr(H_MANY, "I go", "I went"), hErr(H_MANY, "we swim", "we swam")], mainError: 0, improved: "Yesterday I went to the sea and we swam a lot." },
+      };
+    case "partly":
+      return { body: "I stayed at home.", result: { ...base, taskFit: "partly", summary, errors: [], improved: "I stayed at home." } };
+    case "offTask":
+      return { body: "My cat is grey.", result: { ...base, taskFit: "off_task", summary, errors: [], improved: "" } };
+  }
+}
+
+async function measureHeadlines(): Promise<void> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+  const shots = process.env.WRITING_LOCAL_RUN_SHOTS ?? "out/write-012/headlines";
+  mkdirSync(shots, { recursive: true });
+  const users: string[] = [];
+  let s: Seed | null = null;
+  const { origin, proc } = await startLocalServer(PORT, url);
+  try {
+    s = await seed(admin);
+    // Five writing tasks in place of the default lesson's two.
+    const hdoc = HEADLINE_KINDS.map((k) => ({ id: `h-${k}`, kind: "task", type: "writing", prompt: [{ text: `Task for ${k}.` }], sendToTeacher: false }));
+    must(await admin.from("lesson_versions").update({ document: hdoc }).eq("id", s.versionId).select("id"), "headline doc");
+    console.log(`Supabase ${url}; lesson ${s.path}`);
+    const browser = await chromium.launch({ channel: "msedge", headless: true });
+    const learners: { level: string; email: string; expect: string }[] = [];
+    for (const level of ["A2", "B1"] as const) {
+      const u = await addUser(admin, users, `h${level.toLowerCase()}`);
+      const lines = headlineLines(level);
+      const expected: { kind: HeadlineKind; line: string }[] = [];
+      for (const kind of HEADLINE_KINDS) {
+        const longest = lines[kind].reduce((best, line, i) => (line.length > lines[kind][best].length ? i : best), 0);
+        let id = randomUUID();
+        while (variantOf(id) !== longest) id = randomUUID();
+        const c = headlineCase(kind, level);
+        const h = writingHeadline(c.body, c.result as unknown as StoredWritingCheck, id);
+        if (h.kind !== kind || h.variant !== longest) throw new Error(`case ${kind} chose ${h.kind}/${h.variant}, not ${kind}/${longest}`);
+        await addCheck(admin, s, u.id, `h-${kind}`, "done", c.result, c.body, id);
+        expected.push({ kind, line: lines[kind][longest] });
+      }
+      // viewport360 matches innerText, which breaks the h4 between its two block spans: the lead only.
+      learners.push({ level, email: u.email, expect: splitHeadline(expected[0].line).lead });
+      for (const theme of ["light", "dark"] as const) {
+        must(await admin.from("profiles").update({ theme_preference: theme }).eq("id", u.id).select("id"), "theme");
+        const ctx = await browser.newContext({ viewport: { width: 360, height: 900 } });
+        await ctx.addInitScript(NAME_SHIM);
+        const page = await ctx.newPage();
+        await signIn(page, origin, s.path, u.email);
+        await page.reload({ waitUntil: "networkidle" });
+        const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
+        const w = await page.evaluate(() => `${document.documentElement.scrollWidth}/${innerWidth}`);
+        console.log(`\n${level} ${theme} (html.dark ${dark}) at 360px: scrollWidth/innerWidth ${w}`);
+        for (const { kind, line } of expected) {
+          const card = page.locator(`#writing-card-h-${kind}`);
+          const el = card.locator("[data-testid=writing-check-headline] h4, [data-testid=writing-check-off-task] > div > p:first-child").first();
+          const text = ((await el.textContent().catch(() => null)) ?? "").trim();
+          // Each part on its own: the h4's spans (on task, partly), or the off-task line itself.
+          const m = await el.evaluate((e) => {
+            const parts = e.tagName === "H4" ? Array.from(e.querySelectorAll(":scope > span")) : [e];
+            const r = e.getBoundingClientRect();
+            return {
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+              parts: parts.map((p) => {
+                const cs = getComputedStyle(p);
+                return `${Math.round(p.getBoundingClientRect().height / parseFloat(cs.lineHeight))} lines at ${cs.fontSize}/${cs.fontWeight}`;
+              }),
+            };
+          });
+          console.log(
+            `  ${kind.padEnd(9)} ${text === line ? "as expected" : `MISMATCH: "${text}"`}; ${line.length} chars; box ${m.w}x${m.h}; ${m.parts.join(" + ")}`,
+          );
+          await card.locator("[data-testid=writing-check-headline], [data-testid=writing-check-off-task] > div").first().screenshot({ path: `${shots}/${level}-${theme}-${kind}.png` });
+        }
+        await ctx.close();
+      }
+      must(await admin.from("profiles").update({ theme_preference: "light" }).eq("id", u.id).select("id"), "theme back");
+    }
+    await browser.close();
+    for (const l of learners) {
+      console.log(`\nnpm run viewport360, ${l.level} learner, light:`);
+      spawnSync("npm", ["run", "viewport360", "--", `--base=${origin}`, `--as=${l.email}:${PASSWORD}`, `--expect="${l.expect}"`, s.path], { stdio: "inherit", shell: true });
+    }
+  } finally {
+    killProcessTree(proc);
+    if (s) await cleanup(admin, s, users);
+  }
+}
+
 async function main(): Promise<void> {
   applyLocalStackEnv("writing-check-local-run");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -210,6 +331,7 @@ async function main(): Promise<void> {
   // empty string, which @next/env may fill from .env.local (an assumption, not tested here).
   process.env.WRITING_ANALYSIS_MODE = "on";
   process.env.ANTHROPIC_API_KEY = "invalid-local-key";
+  if (process.env.WRITING_LOCAL_RUN_HEADLINES === "1") return measureHeadlines();
   const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
   const users: string[] = [];
   let s: Seed | null = null;

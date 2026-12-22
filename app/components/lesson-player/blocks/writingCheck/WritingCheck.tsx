@@ -108,7 +108,7 @@ export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fet
         body: JSON.stringify({ lessonId, blockId, body }),
       });
       const outcome = readCheckPost(await res.json().catch(() => null));
-      if (outcome.kind === "started") setCheck({ id: outcome.checkId, initial: { id: outcome.checkId, status: "pending", body, result: null } });
+      if (outcome.kind === "started") setCheck({ id: outcome.checkId, initial: { id: outcome.checkId, status: "pending", body, result: null, headline: null } });
       else if (outcome.kind === "existing") setCheck({ id: outcome.checkId, initial: null });
       else {
         setCheck(null);
@@ -172,7 +172,7 @@ function CheckView({
   if (view?.status === "done" && view.result) {
     content = (
       <>
-        <WritingCheckResult body={view.body} result={view.result} />
+        <WritingCheckResult body={view.body} result={view.result} headline={view.headline} />
         <p className="mt-4 border-t border-border pt-2 text-xs text-muted-foreground">{box.disclaimer}</p>
       </>
     );

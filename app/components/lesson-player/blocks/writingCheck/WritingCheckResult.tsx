@@ -5,6 +5,7 @@ import { checkResultCopy, type CheckResultCopy } from "@/lib/alliengll/writingCo
 import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { markRuns } from "@/lib/writing/analysis/marks";
 import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
+import type { HeadlineParts } from "@/lib/writing/analysis/view";
 
 /**
  * A finished AI check on a writing task (WRITE-010, docs/decisions/0313 Decision 8), in the voice
@@ -17,7 +18,12 @@ import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
  *
  * Feedback, never a grade (Decision 5): no score, no count tiles, nothing coloured by how good it
  * is. Every string is a React text child; nothing here sets HTML. An off-task text gets one muted
- * card instead, as an off-task voice take does (0262 Decision 1): no praise, marks or fixes.
+ * card instead, as an off-task voice take does (0262 Decision 1): no marks, strengths or fixes.
+ *
+ * The headline (WRITE-012, check-v3) is chosen from the stored fields and the check id, worded and
+ * split on the server (lib/writing/analysis/headlineText.ts); this view only draws the parts it is
+ * handed, so the thirty lines never ship to the browser. On-task and partly: the first sentence
+ * large and bold, the rest smaller on the next line, one h4. Off task: one muted line.
  */
 
 const SECTION_HEADING = "text-xs font-semibold uppercase tracking-wide text-muted-foreground";
@@ -29,13 +35,17 @@ const MARK_CLASS = {
   strength: "rounded bg-success-subtle px-0.5 py-0.5 text-success underline decoration-solid decoration-2 underline-offset-4",
 } as const;
 
-export function WritingCheckResult({ body, result: r }: { body: string; result: StoredWritingCheck }) {
+export function WritingCheckResult({ body, result: r, headline: h }: { body: string; result: StoredWritingCheck; headline: HeadlineParts | null }) {
   const copy = checkResultCopy(r.level);
   if (r.taskFit === "off_task") {
     return (
       <div className="flex flex-col gap-4" data-testid="writing-check-off-task">
         <div className={CARD}>
-          <p className="text-sm font-semibold text-foreground">{copy.offTaskHeading}</p>
+          {h && (
+            <p className="text-sm font-semibold text-foreground">
+              {h.lead} {h.rest}
+            </p>
+          )}
           {r.summary && <p className="mt-1 break-words text-sm text-foreground">{r.summary}</p>}
         </div>
         <section className="flex flex-col gap-1.5">
@@ -61,9 +71,12 @@ export function WritingCheckResult({ body, result: r }: { body: string; result: 
           {r.taskFit === "partly" ? <ArrowRight className="size-5" aria-hidden="true" /> : <Pencil className="size-5" aria-hidden="true" />}
         </span>
         <div className="min-w-0">
-          <h4 className="break-words text-lg font-bold leading-snug text-foreground">
-            {r.taskFit === "partly" ? copy.headlines.partly : copy.headlines.onTask}
-          </h4>
+          {h && (
+            <h4 className="break-words leading-snug text-foreground">
+              <span className="block text-lg font-bold">{h.lead}</span>{" "}
+              <span className="block text-base font-medium">{h.rest}</span>
+            </h4>
+          )}
           {r.summary && <p className="mt-1 break-words text-sm text-muted-foreground">{r.summary}</p>}
         </div>
       </div>

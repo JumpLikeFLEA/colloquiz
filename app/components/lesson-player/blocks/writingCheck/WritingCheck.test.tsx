@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WritingTaskBlock } from "@/lib/lessons";
 import type { WritingCheckContext, WritingCheckView } from "@/lib/writing/analysis/view";
+import { checkHeadline } from "@/lib/writing/analysis/headlineText";
 import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
 import type { WritingTaskState } from "@/lib/writing/state";
 import { WritingTaskBlockView } from "../WritingTaskBlock";
@@ -35,12 +36,18 @@ const RESULT: StoredWritingCheck = {
   goal: "Use the past simple for yesterday.",
   level: "B1",
 };
+// The headline as the server words it (headlineText.ts): the card only draws the string it is sent.
 const view = (status: WritingCheckView["status"], result: StoredWritingCheck | null = null): WritingCheckView => ({
   id: "c1",
   status,
   body: BODY,
   result,
+  headline: result ? checkHeadline("c1", BODY, result) : null,
 });
+// RESULT lists two errors: a "has errors" line, its variant from the id. The card draws the first
+// sentence in its own span, so a text query finds HEADLINE.lead.
+const HEADLINE = checkHeadline("c1", BODY, RESULT);
+const joined = (h: { lead: string; rest: string }) => (h.rest ? `${h.lead} ${h.rest}` : h.lead);
 const signedIn = (checks: Record<string, WritingCheckView> = {}): WritingCheckContext => ({ lessonId: "lesson-1", signInNext: PATH, checks });
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
@@ -113,7 +120,7 @@ describe("WritingCheck — on the card", () => {
   it("shows a stored check after a reload, with no button and no request", async () => {
     const fetch = mockFetch(() => json(500, {}));
     renderCard(signedIn({ w1: view("done", RESULT) }));
-    expect(await screen.findByText("Nice work!")).toBeTruthy();
+    expect(await screen.findByText(HEADLINE.lead)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Check with AI" })).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -159,7 +166,7 @@ describe("WritingCheck — on the card", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
-    expect(await screen.findByText("Nice work!")).toBeTruthy();
+    expect(await screen.findByText(HEADLINE.lead)).toBeTruthy();
   });
 
   it("sits beside Send and under the teacher's feedback on a ticked task", async () => {
@@ -198,7 +205,7 @@ describe("WritingCheck — polling and the result", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5000);
     });
-    expect(screen.getByText("Nice work!")).toBeTruthy();
+    expect(screen.getByText(HEADLINE.lead)).toBeTruthy();
     expect(fetchStatus).toHaveBeenCalledWith("c1");
   });
 
@@ -215,6 +222,12 @@ describe("WritingCheck — polling and the result", () => {
   it("draws the result: headline, one fix with the rest folded, marks, what worked, the corrected text, phrases, goal and disclaimer", () => {
     render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", RESULT)} text="" fetchStatus={vi.fn()} />);
     expect(screen.getByRole("region", { name: "AI feedback" })).toBeTruthy();
+    // One h4: the first sentence bold and large, the rest on its own line, smaller (WRITE-012).
+    const h4 = screen.getByTestId("writing-check-headline").querySelector("h4")!;
+    expect(h4.textContent).toBe(joined(HEADLINE));
+    const [lead, rest] = Array.from(h4.querySelectorAll("span"));
+    expect([lead.textContent, lead.className]).toEqual([HEADLINE.lead, "block text-lg font-bold"]);
+    expect([rest.textContent, rest.className]).toEqual([HEADLINE.rest, "block text-base font-medium"]);
     expect(screen.getByText("A clear little story.")).toBeTruthy();
     expect(screen.getByText("One thing to fix")).toBeTruthy();
     expect(screen.getByText("It happened yesterday.")).toBeTruthy();
@@ -234,8 +247,10 @@ describe("WritingCheck — polling and the result", () => {
     const off = { ...RESULT, taskFit: "off_task" as const, summary: "This is about the sea, not your day." };
     render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", off)} text="" fetchStatus={vi.fn()} />);
     expect(screen.getByTestId("writing-check-off-task")).toBeTruthy();
-    expect(screen.getByText("This text doesn't answer the task")).toBeTruthy();
-    expect(screen.queryByText("Nice work!")).toBeNull();
+    // Off task: one muted line, not split.
+    expect(screen.getByText(joined(checkHeadline("c1", BODY, off)))).toBeTruthy();
+    expect(screen.queryByText(HEADLINE.lead)).toBeNull();
+    expect(screen.queryByTestId("writing-check-headline")).toBeNull();
     expect(screen.queryByText("One thing to fix")).toBeNull();
     expect(document.querySelectorAll("mark")).toHaveLength(0);
   });
@@ -256,6 +271,13 @@ describe("WritingCheck — polling and the result", () => {
     expect(Array.from(document.querySelectorAll("mark")).map((m) => m.textContent)).not.toContain("to the sea");
   });
 
+  it("draws no headline line when the view carries none, and the rest as before", () => {
+    const bare = { ...view("done", RESULT), headline: null };
+    render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={bare} text="" fetchStatus={vi.fn()} />);
+    expect(screen.getByTestId("writing-check-headline").querySelector("h4")).toBeNull();
+    expect(screen.getByText("A clear little story.")).toBeTruthy();
+  });
+
   it("has no upgrades section when there are none", () => {
     render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", RESULT)} text="" fetchStatus={vi.fn()} />);
     expect(screen.queryByTestId("writing-check-upgrades")).toBeNull();
@@ -265,7 +287,7 @@ describe("WritingCheck — polling and the result", () => {
     const a2 = { ...RESULT, level: "A2" as const, upgrades: [] };
     render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", a2)} text="" fetchStatus={vi.fn()} />);
     expect(screen.getByRole("region", { name: "Отзыв ИИ" })).toBeTruthy();
-    for (const t of ["Отличная работа!", "Что исправить", "Твой текст", "Что получилось", "Твой текст с исправлениями", "Цель на следующий текст", "Ещё исправления: 1"]) {
+    for (const t of [checkHeadline("c1", BODY, a2).lead, "Что исправить", "Твой текст", "Что получилось", "Твой текст с исправлениями", "Цель на следующий текст", "Ещё исправления: 1"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
     expect(screen.getByText(/Это не оценка\./)).toBeTruthy();

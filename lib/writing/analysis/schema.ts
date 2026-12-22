@@ -19,8 +19,11 @@ import { ERROR_CATEGORIES, TASK_FITS, type TaskFit } from "../../voice/analysis/
 export { ERROR_CATEGORIES, TASK_FITS, type TaskFit };
 export type ErrorCategory = (typeof ERROR_CATEGORIES)[number];
 
-/** The live instruction file: prompts/writing-analysis/check-<version>.md. */
-export const CHECK_INSTRUCTION_VERSION = "v2";
+/**
+ * The live instruction file: prompts/writing-analysis/check-<version>.md. check-v3 (WRITE-012,
+ * owner 2026-12-22): honest feedback; its output fields are v2's, unchanged.
+ */
+export const CHECK_INSTRUCTION_VERSION = "v3";
 export const checkPromptVersion = (version: string = CHECK_INSTRUCTION_VERSION) => `check-${version}`;
 
 const Quote = z.string().describe("Copied character for character from <answer>");

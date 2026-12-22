@@ -170,9 +170,102 @@ Third A2 run, after «» and «был(а)»: every explanation whole, every Engl
 gendered form ("В тексте понятно, как прошли выходные…"), `improved` with its full stop, 360/360.
 Observed, not fixed: its goal asked for two things ("…и добавь «It was fun»").
 
+## Changed (owner, 2026-12-22): honest feedback, check-v3 (WRITE-012, ad hoc)
+
+The owner: the feedback is "very positive and texts back 'Good job' even if the answer was totally
+off. It still has to be motivating, but without lying." The bar: a text that misses the task is
+told so in the headline and the first line of the summary, no result opens with praise the text
+did not earn, a good text still hears that it is good, and every result ends with one doable next
+step. Brief: `prompts/writing-analysis/write-012-honest-feedback.prompts.md`.
+
+Where the praise came from (re-checked against 0a3d306): the headline is not the model's.
+`WritingCheckResult` showed "Nice work!" / «Отличная работа!» for every `on_task` result and "Good
+start! Now finish the task" for every `partly` one, however many errors; check-v2 asked the
+summary to "say what came across well" and for "usually one to three" strengths.
+
+20. **check-v3** (`prompts/writing-analysis/check-v3.md`, the owner's text; check-v2 unchanged).
+    An "Honest and motivating" block (no general praise in any field, motivate with facts);
+    `task_fit` judged on content only, with a rule for each doubtful case (a shared theme is
+    `off_task`; one answering sentence is `partly`; never a better value to be kind); a summary
+    per `task_fit` that opens with what the text does or does not do; `strengths` may be empty,
+    each passing three checks; the goal of a `partly` text is the missing part. Output schema,
+    stored shape and `validate.ts` unchanged: no migration. Edited twice after the first runs,
+    before any row recorded check-v3 (the runs' rows were deleted, hosted never touched), with
+    the owner's wording each time: (a) no past-tense verb about the learner in Russian, in a
+    retelling or in advice; two A2 summary examples; the summary never says the text is correct
+    or counts errors; the goal asks for one thing, about the next text; (b) quote the learner's
+    English in «» instead of retelling it in Russian; a goal about length asks only for the
+    length. From the first kept row on, a change is check-v4.
+21. **Fifteen fixed headlines** (the owner's English, a Russian draft at A2 for the partner):
+    no errors, one error, has errors, partly, off task, three variants each. The off-task line
+    replaces "This text doesn't answer the task" inside the muted card. Chosen by
+    `lib/writing/analysis/headline.ts` from stored fields only, so old results get them too:
+    - `partly` and `off_task` from `taskFit`;
+    - "no errors" (0 listed) and "one error" (1 listed) only when the listed corrections,
+      applied to the checked text by their spans, give `improved`. Compared ignoring case,
+      whitespace and punctuation (punctuation becomes a space, so "icecream" and "ice cream"
+      differ), apostrophes kept with curly and straight alike ("dont" and "don't" differ)
+      (owner). Otherwise, an empty `improved` or overlapping spans: "has errors". This catches
+      a spelling fix made only in `improved` and an error `validate.ts` dropped;
+    - two or more listed errors: "has errors";
+    - the variant is FNV-1a of the check id mod 3, so a reload and Studio draw the same line;
+      "has errors" with fewer than two listed errors is always variant 0, "Well done, you've
+      covered everything! Now let's polish the language.", the one line that promises no list
+      (owner).
+22. **The headline is worded on the server.** `npm run budget:local` before the change:
+    `/courses/future-imperfect/applied-practice` 304,129 B of 297 KB (304,128 B), already 1 B
+    over at 0a3d306. Thirty lines in the writing card's chunk would not fit, so (owner's
+    fallback, approved in advance) `lib/alliengll/writingHeadlineCopy.ts` holds them,
+    `lib/writing/analysis/headlineText.ts` adds the chosen headline to the view on the lesson
+    page, `GET /api/writing/checks/<id>` and Studio's detail page, and the card draws what it is
+    sent. `.next/static` holds none of the new lines (grep, 0 files each).
+23. **The headline in two parts** (owner): on-task and partly draw the first sentence at
+    `text-lg font-bold` and the rest at `text-base font-medium` on the next line, in one h4; the
+    server sends `{ lead, rest }`, never split in the browser; every one of the 30 lines splits
+    into a sentence and a non-empty rest that join back (tested). The off-task card keeps one
+    `text-sm font-semibold` line.
+
+Figures, all local stack, `scripts/writing-check-real-run.ts`, claude-sonnet-5-5, every call `ok`,
+cleanup 0 courses, checks and users left:
+- check-v2 baseline, 8 cases: `task_fit` as expected 8 of 8; the A2 summaries used a masculine
+  past about the learner in 4 of 4 («ты делал», «что ты делал дома», «куда ты ходил» twice);
+  v2's own notes and summaries carried praise ("Good use…", "Nice contrast…", "Good
+  sentence:…", "It is a nice text"). Instruction 4,504 tokens, cached once.
+- check-v3 as given, 8 cases: `task_fit` 8 of 8; no general praise; gendered 2 of 4 A2 results
+  («куда ты ходил… что чувствовал и что делал», «ты пишешь, что остался дома»); `good`'s
+  summary said "Your text has no clear errors" under "Spot on! … correct.". 5,693 tokens.
+- After edit (a), good, missing-part, many-errors ×3, too-short ×3: `task_fit` 8 of 8; no
+  praise (37 fields); many-errors 3 of 3 clean; too-short «ты остался дома» in 2 of 3, and two
+  asks joined with «и» in 2 of 3 goals. 6,051 tokens.
+- After edit (b), too-short ×3, too-short-2 ("I visited my grandmother.") ×3, many-errors,
+  missing-part: `task_fit` 8 of 8; no praise (29 fields); no Russian sentence with «ты» and a
+  past-tense verb (the script's flag, then read in full); every too-short summary quotes the
+  learner («I stayed at home.», «I visited my grandmother.»); every goal one ask («В следующем
+  тексте напиши не меньше трёх предложений.» ×6). 6,181 tokens.
+- The silent-fix rule fired once in the 20 on-task and partly v3 results: a many-errors run
+  listed three errors and `improved` also fixed "we go home and watch film" (has errors either
+  way; whether the model left it out or `validate.ts` dropped it, the row cannot tell).
+- 360px (`WRITING_LOCAL_RUN_HEADLINES=1 scripts/writing-check-local-run.ts`, the longest line of
+  each result, A2 and B1, light and dark): `scrollWidth/innerWidth` 360/360 everywhere; the lead
+  1-2 lines, the rest 1-3; `npm run viewport360` 360/360 for both learners. Unsplit, the longest
+  lines took 4 lines at `text-lg font-bold` in the 212px column, taller than the summary.
+- `npm run budget:local` (Supabase http://127.0.0.1:54321), applied-practice: 304,129 B before,
+  304,127 B with the server headline, 304,129 B with the first split, 304,128 B of 304,128 after
+  trimming the card's code (both spans always drawn, the off-task line joined in JSX). 0 B left.
+  true-or-false 275,303 -> 275,302 B, every other route unchanged. One run's `/courses` timeout
+  and `/purchase` 500 did not repeat on the same build; the log holds no error behind the 500.
+
+The Russian headlines await the partner's review (listed in the WRITE-012 commit message and the
+ui-decisions entry).
+
 ## Revisit when
 
 - A plans or subscription decision exists: `writing_ai_allowance` reads it.
 - Learners ask to check again after fixing their text (Decision 2).
 - A teacher wants the AI check beside a sent answer in Studio (Decision 6).
 - The notebook should keep fixes from writing checks (its FKs are voice-only, migration 112).
+- A lesson route needs a byte: applied-practice has 0 B of its budget left (Decision 22).
+- A Russian summary again uses a past-tense verb about the learner. The owner ruled out another
+  wording round for it (2026-12-22); the option named is a check in code: find «ты» with a
+  past-tense verb in an A2 result and ask the model once more.
+- The partner rewords the Russian headlines (Decision 21).

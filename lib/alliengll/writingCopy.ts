@@ -48,13 +48,12 @@ export const writingCopy = {
  * the model writes its feedback in Russian, and the box it sits in follows it (owner, 2026-12-12):
  * the label, the headings and the disclaimer are Russian for a result stored with level A2, an
  * exception to the English lesson chrome of 0080 Decision 5 inside that one box. The button and
- * the states before a result stay English: the level is not known until the check is done.
+ * the states before a result stay English: the level is not known until the check is done. The
+ * result's headline is not here: it is worded on the server (writingHeadlineCopy.ts, WRITE-012).
  */
 export type CheckResultCopy = {
   label: string;
   disclaimer: string;
-  headlines: { onTask: string; partly: string };
-  offTaskHeading: string;
   mainErrorHeading: string;
   youWrote: string;
   better: string;
@@ -75,8 +74,6 @@ export type CheckResultCopy = {
 const RESULT_EN: CheckResultCopy = {
   label: "AI feedback",
   disclaimer: "This feedback is made by AI from your text. It can make mistakes. It is not a grade.",
-  headlines: { onTask: "Nice work!", partly: "Good start! Now finish the task" },
-  offTaskHeading: "This text doesn't answer the task",
   mainErrorHeading: "One thing to fix",
   youWrote: "You wrote",
   better: "Better",
@@ -97,8 +94,6 @@ const RESULT_EN: CheckResultCopy = {
 const RESULT_RU: CheckResultCopy = {
   label: "Отзыв ИИ",
   disclaimer: "Этот отзыв написал ИИ по твоему тексту. Он может ошибаться. Это не оценка.",
-  headlines: { onTask: "Отличная работа!", partly: "Хорошее начало! Теперь доделай задание" },
-  offTaskHeading: "Этот текст не отвечает на задание",
   mainErrorHeading: "Что исправить",
   youWrote: "У тебя",
   better: "Лучше",

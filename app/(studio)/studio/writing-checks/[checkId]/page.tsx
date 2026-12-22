@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { canEnterStudio, canEditCourse, getCourseAccess } from "@/lib/courseAccess";
 import { createClient } from "@/lib/supabase/server";
 import { contactLabels } from "@/lib/voice/analysis/studioRead";
+import { checkHeadline } from "@/lib/writing/analysis/headlineText";
 import { isCheckId } from "@/lib/writing/analysis/studioList";
 import { readWritingCheck } from "@/lib/writing/analysis/studioRead";
 import { WritingCheckResult } from "@/app/components/lesson-player/blocks/writingCheck/WritingCheckResult";
@@ -58,7 +59,7 @@ export default async function WritingCheckDetailPage({ params }: { params: Promi
       )}
 
       <section className="rounded-2xl border border-border bg-card px-4 py-4 space-y-3">
-        <WritingCheckResult body={check.body} result={check.result} />
+        <WritingCheckResult body={check.body} result={check.result} headline={checkHeadline(checkId, check.body, check.result)} />
         {(check.model || check.promptVersion) && (
           <p className="text-xs text-muted-foreground break-words">
             {[check.model, check.promptVersion].filter(Boolean).join(" · ")}

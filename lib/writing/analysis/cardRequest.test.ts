@@ -42,8 +42,14 @@ describe("readCheckStatus", () => {
   };
 
   it("reads the route's view back, the stored result parsing as itself", () => {
-    const view = readCheckStatus({ ok: true, check: { id: "c1", status: "done", body, result: stored } });
-    expect(view).toEqual({ id: "c1", status: "done", body, result: stored });
+    const view = readCheckStatus({ ok: true, check: { id: "c1", status: "done", body, result: stored, headline: { lead: "Good job!", rest: "More." } } });
+    expect(view).toEqual({ id: "c1", status: "done", body, result: stored, headline: { lead: "Good job!", rest: "More." } });
+  });
+
+  it("keeps the server's headline only beside a result that reads (WRITE-012)", () => {
+    expect(readCheckStatus({ ok: true, check: { id: "c1", status: "done", body, result: stored } })!.headline).toBeNull();
+    expect(readCheckStatus({ ok: true, check: { id: "c1", status: "pending", body, headline: { lead: "x", rest: "" } } })!.headline).toBeNull();
+    expect(readCheckStatus({ ok: true, check: { id: "c1", status: "done", body, result: stored, headline: 7 } })!.headline).toBeNull();
   });
 
   it("is null for a refusal or a check that does not read", () => {
@@ -53,7 +59,7 @@ describe("readCheckStatus", () => {
   });
 
   it("says which statuses are still in progress", () => {
-    const v = (status: "pending" | "analysing" | "done" | "failed") => ({ id: "c", status, body, result: null });
+    const v = (status: "pending" | "analysing" | "done" | "failed") => ({ id: "c", status, body, result: null, headline: null });
     expect([v("pending"), v("analysing"), v("done"), v("failed")].map(isCheckInProgress)).toEqual([true, true, false, false]);
   });
 });

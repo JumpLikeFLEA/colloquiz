@@ -67,7 +67,7 @@ describe("toCheckView and checkForBlock", () => {
 
   it("gives a result only for a done row", () => {
     expect(toCheckView(row({}))!.result).not.toBeNull();
-    expect(toCheckView(row({ status: "pending" }))).toEqual({ id: "c1", status: "pending", body, result: null });
+    expect(toCheckView(row({ status: "pending" }))).toEqual({ id: "c1", status: "pending", body, result: null, headline: null });
     expect(toCheckView(row({ status: "weird" }))).toBeNull();
     expect(toCheckView(null)).toBeNull();
   });

@@ -19,7 +19,20 @@ export type WritingCheckView = {
   body: string;
   /** Only when `status` is done and the stored result reads. */
   result: StoredWritingCheck | null;
+  /**
+   * The result's opening line (WRITE-012), worded and split on the server by headlineText.ts so its
+   * strings never reach the browser. Null with no result, and on a view read straight from a row.
+   */
+  headline: HeadlineParts | null;
 };
+
+/** A headline as sent to the card: its first sentence, and the rest ("" when there is none). */
+export type HeadlineParts = { lead: string; rest: string };
+
+function headlinePartsOf(v: unknown): HeadlineParts | null {
+  const o = obj(v);
+  return o && str(o.lead) && str(o.rest) !== null ? { lead: o.lead as string, rest: o.rest as string } : null;
+}
 
 /**
  * What the lesson page hands the writing cards while WRITING_ANALYSIS_MODE is on (WRITE-010). Its
@@ -120,14 +133,19 @@ export function parseStoredWritingCheck(raw: unknown, body: string): StoredWriti
   };
 }
 
-/** One writing_checks row (CHECK_VIEW_COLUMNS) to the view; null for a row that does not read. */
+/**
+ * One writing_checks row (CHECK_VIEW_COLUMNS) to the view; null for a row that does not read. A row
+ * has no headline: the server adds it (headlineText.ts withHeadline). The card reads the status
+ * route's view back through here too, and keeps the headline the server sent.
+ */
 export function toCheckView(row: unknown): WritingCheckView | null {
   const r = obj(row);
   const id = str(r?.id);
   const status = oneOf(CHECK_STATUSES, r?.status);
   const body = str(r?.body);
   if (!r || !id || !status || body === null) return null;
-  return { id, status, body, result: status === "done" ? parseStoredWritingCheck(r.result, body) : null };
+  const result = status === "done" ? parseStoredWritingCheck(r.result, body) : null;
+  return { id, status, body, result, headline: result ? headlinePartsOf(r.headline) : null };
 }
 
 /**
