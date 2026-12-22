@@ -7667,6 +7667,39 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  // Owner, 2026-12-22 (project thread): inspect the payment pages for real production failures.
+  {
+    key: 'PAY-014',
+    title: 'Payment pages inspection: every way a real buyer can fail, from the buy page to an open course',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4505,
+    dependsOn: ['PAY-006', 'PAY-007'],
+    goal:
+      'Owner, 2026-12-22: a card dedicated to inspecting the payment pages, "not only for the errors, but real production fails". ' +
+      'It started from an unexplained failure: the return page (/courses/[courseSlug]/purchase) answered 500 in 2 of about 9 local budget runs, always loading on a re-run. ' +
+      'Find every way a buyer can lose money, access or the sale between the buy page and an open course, with what they see, what we can see, and whether it repairs itself. The result is a ranked list of findings and cards to fix them. ' +
+      'Found by reading the code at 3587c9b, each to be confirmed or refuted here: ' +
+      '(a) A buyer whose course is unpublished after the purchase gets a 404 on the return page: getPublicCourse has no bypass for buyers (the note in lib/coursePage.ts). ' +
+      '(b) If the webhook is lost, a paid course opens only at the next daily reconcile. The return page reloads every 5 seconds with no end, no other message and no way to contact us. ' +
+      '(c) A failed read on the return page throws to the English error page, which tells someone who has just paid only that something went wrong, always in Russian. ' +
+      '(d) Nobody is told about a failure. The routes write outcome codes to the log and nothing else, and a mismatch is answered 200.',
+    acceptance: [
+      'Read-only and local first: no product code changes in this card except what the 500 needs (next line). No real payment, refund, or write to hosted data or to lava.',
+      'The 500 is captured, not guessed. scripts/localServer.ts keeps the server\'s output in memory and does not print it after a successful start, so the budget log cannot show the error: make it print the server output when a route fails. Then load the return page signed in as the budget\'s buyer at least 50 times on a built local server, some of them right after a cold start and some in parallel, and print the count of 500s and the stack trace. If it is our code, fix it with a test. If it is the local stack, show the evidence. If it never fails again, say so and leave it open; do not close it by assumption.',
+      'Production, read-only, printed as counts with no email, user id or payload: payment_orders by status and age; pending orders older than 1 hour and older than 24 hours; paid orders with no active entitlement and purchase entitlements with no paid order (0 rows needs a positive control); payment_events by type and outcome, and those not processed; time from order to paid. Next to each count, how many are the owner\'s own tests, as the owner says.',
+      'Production logs for the buy page, the return page, the checkout and webhook routes and the reconcile: every 4xx and 5xx and every outcome code, for as far back as the Vercel plan keeps them (state the period). If the session has no access, give the owner the exact filters to run and wait for the output.',
+      'A failure table, one row per case, each run against scripts/lavaStub.ts or marked "not reproduced": what the buyer sees (EN and RU), what the log or Studio Sales shows, whether it repairs itself and how fast, and whether money or access can be lost. Cases: (a) to (d) above; lava slow, down, or answering with an unreadable invoice; the browser closed on lava\'s page, then a second try (its fix is separate, see the notes: here only check what the code does today); the back button after paying; a double click on Pay; the return opened in another browser where the buyer is signed out (an in-app browser hands over to a bank app or Safari); a session that expired while paying; the webhook before the return, after it, twice, and never; an amount or currency mismatch; payment.failed and then a successful retry on the same invoice; a refund while the return page is open; a deleted account (PAY-013); PAYMENTS_MODE switched off mid-payment; the price changed or selling stopped mid-payment.',
+      'About 70% of buyers come from Instagram or Telegram (owner, 2026-12-16): the main path and the signed-out return are walked at 390x844 with an in-app user agent, and what an emulated user agent cannot show is written down as a list for the owner to try on a real phone.',
+      'How the owner learns of a failure today is written down, with one recommended alert (what triggers it, where it goes, what it never contains) and its cost.',
+      'A decision file (next free number) records the table, the production counts, and the findings ranked by harm: money taken without access, then lost sales, then confusing messages. Each finding above "confusing" gets a proposed card with its acceptance lines. The owner picks which to file. No card is filed without his word.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes:
+      'Out of this card (owner, 2026-12-22): the abandoned checkout, where a buyer who leaves lava\'s page unpaid is blocked for up to 48 hours. It is fixed separately, ad hoc, by sending the buyer back to the same invoice. ' +
+      'PAY-013 (the checkout names why it refused) stays its own card. The plan stops for the owner before any production read.',
+  },
   // Owner, 2026-12-16 (in chat): the buy page redesign, option A from the mockup canvas.
   {
     key: 'VIS-008',
