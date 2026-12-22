@@ -70,8 +70,9 @@ async function main() {
 
   const users: string[] = [];
   for (const tag of ["a", "b"]) {
-    const u = must(await admin.auth.admin.createUser({ email: `v004-${tag}-${Date.now()}@verify.test`, email_confirm: true }), "createUser");
-    users.push(u.user!.id);
+    const { data, error } = await admin.auth.admin.createUser({ email: `v004-${tag}-${Date.now()}@verify.test`, email_confirm: true });
+    if (error || !data.user) throw new Error(`createUser: ${error?.message ?? "no user"}`);
+    users.push(data.user.id);
   }
   const [a, b] = users;
   const course = must(
