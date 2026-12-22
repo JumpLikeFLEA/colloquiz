@@ -150,6 +150,14 @@ them, and the CSV/TSV import reads them as the fourth and fifth columns (a three
 reads). There is no CSV export of the word list (AUTH-031 built only the import), so the card's
 "CSV import and export" is half met here; the export is proposed as its own card.
 
+## VOC-013 closed with a remainder (owner, 2026-12-22)
+
+"Move the remainders to a new card, finish VOC-013." VOC-014 (#438) carries what was not built:
+the meaning and example in the learner's .txt and data export (acceptance line 6), the word-list
+CSV download (line 5's "export", which never existed), a run of the course-file importer with the
+two fields on a real file, and the owner's privacy-line decision before `VOCAB_EXTRAS_MODE` is
+turned on. VOC-013's lines 5 and 6 stay unticked on #435; their built parts are in its evidence.
+
 ## Revisit when
 
 - Learners report a wrong meaning or example, or the share of words with no example (the drop rule)

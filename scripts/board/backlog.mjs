@@ -8025,6 +8025,25 @@ export const CARDS = [
       'Gleb picked this on 2026-12-22 (0345). Schema change, a model-call change and a cost: stop and ask at the plan. VIS-011 depends on it; until it lands the Study card draws no meaning and no second example (a missing field leaves no empty box).',
   },
   {
+    key: 'VOC-014',
+    title: 'Vocabulary: the meaning and example in the exports, the word-list CSV, and the extras switch',
+    milestone: 'M4',
+    epic: 'VOC',
+    type: 'task',
+    rank: 4654,
+    dependsOn: ['VOC-013'],
+    goal:
+      'The remainder of VOC-013 (owner, 2026-12-22: "move the remainders to a new card", docs/decisions/0346). Migration 143, the v3 call, the nightly sweep and the Studio Words section shipped there; these four pieces did not.',
+    acceptance: [
+      'The learner\'s Vocabulary .txt download and the account data export include each word\'s meaning and example (and their sources in the data export), with a test; the notebook\'s on-screen list is unchanged.',
+      'Studio Words gains a CSV download of the course\'s word list with the five columns phrase, translation, note, meaning, example, in the format the import reads (RFC 4180, a header row); downloading and re-importing the same file previews 0 new, 0 changed. Measured at 360 and 1280 with `npm run viewport360`; a docs/ui-decisions.md entry; the Studio Guide article changes in the same commit.',
+      'The course-file importer is run with a course file whose words carry a meaning and an example (scripts/validate-course-file.ts, then scripts/import-lesson.ts on the local stack), and the values are read back from course_words.',
+      'The privacy policy line drafted in 0346 Decision 4 is decided by the owner and, if kept, published with its version; only then is VOCAB_EXTRAS_MODE set to on, and the first sweep\'s printed before/after counts and its cost from provider_usage_events go in the evidence.',
+    ],
+    notes:
+      'The fourth line is the owner\'s: publishing the policy and turning the switch on are outward-facing. The first three can ship without it.',
+  },
+  {
     key: 'VIS-010',
     title: 'Quiz: Match redesign, tiles that snap together',
     milestone: 'M4',
