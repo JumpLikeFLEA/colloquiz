@@ -58,7 +58,7 @@ export type SavedWord = {
 };
 
 export type WordOutcome =
-  | { ok: true; word: SavedWord; existing: boolean; needsTranslation: boolean }
+  | { ok: true; word: SavedWord; existing: boolean; needsTranslation: boolean; needsAudio: boolean }
   | { ok: false; error: WordError };
 
 /**
@@ -79,6 +79,8 @@ export function wordRpcOutcome(data: unknown, error: { code?: string } | null): 
       word: { id, phrase: w.phrase, translation: text(w.translation), note: text(w.note), audioKey: text(w.audio_key) },
       existing: d.existing === true,
       needsTranslation: d.needs_translation === true,
+      // 136's _vocab_result: in the word rule and no clip yet (VOC-004 voices it after the answer).
+      needsAudio: d.needs_audio === true,
     };
   }
   const code = d?.error;

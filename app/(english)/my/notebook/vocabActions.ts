@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { noteLength } from "@/lib/notebook/noteForm";
 import { phraseError, VOCAB_NOTE_MAX, vocabPhrase } from "@/lib/vocabulary/phrase";
 import { deleteOutcome, translationError, wordRpcOutcome, type WordError } from "@/lib/vocabulary/wordForm";
+import { removeClipLater, voiceLater } from "../../vocabSpeechAfter";
 
 /**
  * VOC-006 (docs/decisions/0340) — the notebook's Vocabulary writes, each a migration-136 RPC under
@@ -36,6 +37,12 @@ async function signedIn() {
     data: { user },
   } = await supabase.auth.getUser();
   return user ? supabase : null;
+}
+
+/** The word's clip key, read under the learner's session (RLS: their own words only). */
+async function audioKeyOf(supabase: NonNullable<Awaited<ReturnType<typeof signedIn>>>, id: string): Promise<string | null> {
+  const { data } = await supabase.from("vocab_words").select("audio_key").eq("id", id).maybeSingle();
+  return typeof data?.audio_key === "string" ? data.audio_key : null;
 }
 
 function translateLater(id: string) {
@@ -69,6 +76,9 @@ export async function editWord(prev: WordActionState, form: FormData): Promise<W
 
   const supabase = await signedIn();
   if (!supabase) return { error: "unauthenticated", done: prev.done };
+  // A changed phrase clears the clip (136); a private one goes with it (0332 4.4), so its key is
+  // read first. An unchanged phrase keeps its clip and needs no read.
+  const before = phrase !== original ? await audioKeyOf(supabase, str(form, "id")) : null;
   const { data, error } = await supabase.rpc("vocab_edit", {
     p_word: str(form, "id"),
     p_phrase: phrase,
@@ -81,6 +91,8 @@ export async function editWord(prev: WordActionState, form: FormData): Promise<W
     return { error: outcome.error, done: prev.done };
   }
   if (outcome.needsTranslation) translateLater(outcome.word.id);
+  if (before !== outcome.word.audioKey) removeClipLater(before, "/my/notebook");
+  if (outcome.needsAudio) voiceLater(outcome.word.id, "/my/notebook");
   refresh();
   return { error: null, done: prev.done + 1 };
 }
@@ -88,6 +100,7 @@ export async function editWord(prev: WordActionState, form: FormData): Promise<W
 export async function deleteWord(prev: WordActionState, form: FormData): Promise<WordActionState> {
   const supabase = await signedIn();
   if (!supabase) return { error: "unauthenticated", done: prev.done };
+  const clip = await audioKeyOf(supabase, str(form, "id"));
   const { data, error } = await supabase.rpc("vocab_delete", { p_word: str(form, "id") });
   // Already gone (another tab) is what the learner asked for: refresh and show it gone.
   const outcome = deleteOutcome(data, error);
@@ -95,6 +108,7 @@ export async function deleteWord(prev: WordActionState, form: FormData): Promise
     if (outcome.error === "failed") console.error("/my/notebook: deleting a word failed", error?.message ?? data);
     return { error: outcome.error, done: prev.done };
   }
+  removeClipLater(clip, "/my/notebook");
   refresh();
   return { error: null, done: prev.done + 1 };
 }
@@ -116,6 +130,7 @@ export async function addFixWord(entryId: unknown, phrase: unknown): Promise<Fix
     return outcome;
   }
   if (outcome.needsTranslation) translateLater(outcome.word.id);
+  if (outcome.needsAudio) voiceLater(outcome.word.id, "/my/notebook");
   refresh();
   return { ok: true, existing: outcome.existing };
 }

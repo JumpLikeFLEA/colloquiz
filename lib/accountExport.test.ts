@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildExportPayload, vocabularyExportRows, type ConversationExportRow } from "./accountExport";
 
 const baseSources = {
@@ -492,8 +492,8 @@ describe("buildExportPayload — final_comments (COH-008)", () => {
     expect(payload.final_comments.map((c) => c.enrolment_id)).toEqual(["enr-1"]);
   });
 
-  it("is format version 20 (VOC-002 added vocabulary)", () => {
-    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(20);
+  it("is format version 21 (VOC-004 added each word's pronunciation URL)", () => {
+    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(21);
   });
 });
 
@@ -871,6 +871,8 @@ describe("buildExportPayload — notebook (PROG-012)", () => {
 });
 
 describe("buildExportPayload — vocabulary (VOC-002)", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co"));
+  afterEach(() => vi.unstubAllEnvs());
   const word = {
     id: "w1", phrase: "break the ice", translation: "растопить лёд", translation_source: "ai",
     note: "my note", context: "We had to break the ice.", origin: "lesson_text",
@@ -883,7 +885,7 @@ describe("buildExportPayload — vocabulary (VOC-002)", () => {
     expect(buildExportPayload(baseSources, []).vocabulary).toEqual([]);
   });
 
-  it("carries each word with its note, sentence and box, and not the clip's storage key", () => {
+  it("carries each word with its note, sentence, box and the clip's public URL, never its storage key", () => {
     const longNote = { ...word, id: "w2", phrase: "a long own note over the rule", translation: null, translation_source: null,
       context: null, origin: "import", box: 0, box_changed_at: null, audio_key: null, fits_rule: false };
     const { vocabulary } = buildExportPayload({ ...baseSources, vocabulary: [word, longNote] }, []);
@@ -893,10 +895,12 @@ describe("buildExportPayload — vocabulary (VOC-002)", () => {
         sentence: "We had to break the ice.", origin: "lesson_text", course_id: "c1", course_title: "Course",
         lesson_id: "l1", lesson_title: "Lesson", study_box: 2, study_box_changed_at: "2026-12-18T10:00:00Z",
         in_quiz_rule: true, created_at: "2026-12-18T09:00:00Z",
+        pronunciation_url: "https://p.supabase.co/storage/v1/object/public/vocab-audio/clips/abc.mp3",
       },
-      expect.objectContaining({ word_id: "w2", note: "my note", origin: "import", in_quiz_rule: false, sentence: null }),
+      expect.objectContaining({ word_id: "w2", note: "my note", origin: "import", in_quiz_rule: false, sentence: null, pronunciation_url: null }),
     ]);
-    expect(JSON.stringify(vocabulary)).not.toContain("clips/abc.mp3");
+    expect(JSON.stringify(vocabulary)).not.toContain("audio_key");
+    expect(JSON.stringify(vocabulary)).not.toContain('"clips/abc.mp3"');
   });
 });
 

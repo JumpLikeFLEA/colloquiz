@@ -2,6 +2,9 @@
 //
 // Pure and dependency-free so both the route handler and the client component
 // can import it — the lib/historyFilters.ts split, again.
+// clipUrl.ts is dependency-free too (VOC-004).
+
+import { vocabClipUrl } from "./vocabulary/speech/clipUrl";
 
 export const EXPORT_ENDPOINT = "/api/account/export";
 
@@ -10,7 +13,7 @@ export const EXPORT_ENDPOINT = "/api/account/export";
  * notice. Present in the file so an export can be identified long after it was
  * downloaded.
  */
-export const EXPORT_FORMAT_VERSION = 20;
+export const EXPORT_FORMAT_VERSION = 21;
 
 /** The sections a reader should expect, for the "what's in it" list in the UI. */
 export const EXPORT_CONTENTS = [
@@ -606,7 +609,8 @@ export function buildExportPayload(
 
     // VOC-002 (docs/decisions/0332; privacy-policy.md section 8): the reader's Vocabulary, every
     // word with its note. Where a translation came from is the reader's record; the clip's
-    // storage key is not, and is left out.
+    // storage key is not, and is left out. VOC-004 (0350 Decision 8, format 21): the clip's
+    // public URL, built here by the one helper, so the reader gets something that plays.
     vocabulary: src.vocabulary.map((w) => ({
       word_id: w.id,
       phrase: w.phrase,
@@ -622,6 +626,7 @@ export function buildExportPayload(
       study_box: w.box,
       study_box_changed_at: w.box_changed_at,
       in_quiz_rule: w.fits_rule,
+      pronunciation_url: vocabClipUrl(w.audio_key),
       created_at: w.created_at,
     })),
 

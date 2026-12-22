@@ -6,6 +6,8 @@ import type { DeleteBlockingGroup } from "@/lib/accountDelete";
 import { removeVoiceObjects } from "@/lib/voice/storage";
 import { IMPORT_BUCKET } from "@/lib/courseImport/formats";
 import { claudeFromEnv } from "@/lib/courseImport/server";
+import { isPrivateClipPath } from "@/lib/vocabulary/speech/clipPath";
+import { VOCAB_AUDIO_BUCKET } from "@/lib/vocabulary/speech/clipUrl";
 
 /**
  * POST /api/account/delete — erase the caller's account by anonymisation
@@ -20,6 +22,13 @@ export async function POST() {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // 0) Vocabulary's private clips (VOC-004, docs/decisions/0350): read under the caller's own
+    //    session (RLS: their words only) before the RPC deletes the words, since nothing names a
+    //    clip afterwards. A failed read is logged; the nightly orphan sweep removes the rest.
+    const { data: clipRows, error: clipError } = await supabase.from("vocab_words").select("audio_key").like("audio_key", "private/%");
+    if (clipError) console.error("account delete: reading Vocabulary clips failed, left for the sweep:", clipError.message);
+    const vocabClips = (clipRows ?? []).map((r) => r.audio_key as string | null).filter(isPrivateClipPath);
 
     // 1) Anonymise in one transaction. This also enforces the group-owner block:
     //    it makes no change and reports the blocking groups instead.
@@ -85,6 +94,13 @@ export async function POST() {
       } else {
         console.error("account delete: ANTHROPIC_API_KEY is not set; Anthropic import files were not deleted");
       }
+    }
+
+    // Vocabulary's private clips (step 0): shared clips hold no link to anyone and stay (policy
+    // 1.19 section 7). What is not removed here is an orphan the nightly speech sweep removes.
+    if (vocabClips.length > 0) {
+      const { error: clipRemoveError } = await admin.storage.from(VOCAB_AUDIO_BUCKET).remove(vocabClips);
+      if (clipRemoveError) console.error("account delete: Vocabulary clips left for the sweep:", clipRemoveError.message);
     }
 
     // Ban far into the future. A hard delete of auth.users fails on the six FKs

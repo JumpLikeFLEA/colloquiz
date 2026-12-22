@@ -37,10 +37,11 @@ const row = { id: "w1", phrase: "get rid of", translation: null, note: null, aud
 
 describe("wordRpcOutcome", () => {
   it("reads a new word that still needs a translation", () => {
-    expect(wordRpcOutcome({ ok: true, existing: false, word: row, needs_translation: true }, null)).toEqual({
+    expect(wordRpcOutcome({ ok: true, existing: false, word: row, needs_translation: true, needs_audio: true }, null)).toEqual({
       ok: true,
       existing: false,
       needsTranslation: true,
+      needsAudio: true,
       word: { id: "w1", phrase: "get rid of", translation: null, note: null, audioKey: null },
     });
   });
@@ -50,7 +51,7 @@ describe("wordRpcOutcome", () => {
       { ok: true, existing: true, word: { ...row, translation: "избавиться от", note: "n" }, needs_translation: false },
       null,
     );
-    expect(got).toMatchObject({ ok: true, existing: true, needsTranslation: false, word: { translation: "избавиться от", note: "n" } });
+    expect(got).toMatchObject({ ok: true, existing: true, needsTranslation: false, needsAudio: false, word: { translation: "избавиться от", note: "n" } });
   });
 
   it("is word_cap on the trigger's PT429 and failed on any other error", () => {

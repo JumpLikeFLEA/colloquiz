@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { vocabPhrase } from "@/lib/vocabulary/phrase";
 import { wordFormError, wordRpcOutcome, type WordError } from "@/lib/vocabulary/wordForm";
+import { voiceLater } from "../../../vocabSpeechAfter";
 
 /**
  * VOC-005 (docs/decisions/0338) — the lesson's "Add a phrase" dialog (PROG-022, 0248) saves a typed
@@ -55,6 +56,7 @@ export async function addLessonWord(prev: WordActionState, form: FormData): Prom
     if (outcome.error === "failed") console.error("lesson: adding a Vocabulary word failed", error?.message ?? data);
     return { error: outcome.error, done: prev.done };
   }
+  if (outcome.needsAudio) voiceLater(outcome.word.id, "lesson");
   if (outcome.needsTranslation) {
     const id = outcome.word.id;
     after(async () => {

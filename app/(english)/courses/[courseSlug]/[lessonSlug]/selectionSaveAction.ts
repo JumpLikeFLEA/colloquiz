@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { phraseError, VOCAB_CONTEXT_MAX, vocabContext, vocabPhrase } from "@/lib/vocabulary/phrase";
 import { phraseInSentence } from "@/lib/vocabulary/sentence";
 import { deleteOutcome, translationError, wordRpcOutcome, type WordError, type WordOutcome } from "@/lib/vocabulary/wordForm";
+import { removeClipLater, voiceLater } from "../../../vocabSpeechAfter";
 
 /**
  * VOC-005 (docs/decisions/0338) — the Save chip's writes, each a migration-136 RPC under the
@@ -55,7 +56,21 @@ export async function saveSelectedPhrase(phrase: unknown, sentence: unknown, les
   });
   const outcome = wordRpcOutcome(data, error);
   if (!outcome.ok && outcome.error === "failed") console.error("lesson: saving a selected phrase failed", error?.message ?? data);
+  if (outcome.ok && outcome.needsAudio) voiceLater(outcome.word.id, "lesson");
   return outcome;
+}
+
+/**
+ * VOC-004 (0350 Decision 7): the chip's look for the clip after a save, a read only under the
+ * learner's session (RLS: their own words); it never generates. The chip asks at about 2, 4 and
+ * 8 s and stops as soon as a key arrives.
+ */
+export async function savedWordAudio(id: unknown): Promise<{ audioKey: string | null }> {
+  const supabase = await signedIn();
+  if (!supabase) return { audioKey: null };
+  const { data, error } = await supabase.from("vocab_words").select("audio_key").eq("id", asString(id)).maybeSingle();
+  if (error) console.error("lesson: reading a saved word's clip failed", error.message);
+  return { audioKey: typeof data?.audio_key === "string" ? data.audio_key : null };
 }
 
 /**
@@ -95,9 +110,12 @@ export async function translateSavedWord(id: unknown): Promise<TranslateResult> 
 export async function undoSelectedPhrase(id: unknown): Promise<SelectionUndoResult> {
   const supabase = await signedIn();
   if (!supabase) return { ok: false, error: "unauthenticated" };
+  // A private clip goes with its word (0332 4.4): its key is read before the row is gone.
+  const clip = await supabase.from("vocab_words").select("audio_key").eq("id", asString(id)).maybeSingle();
   const { data, error } = await supabase.rpc("vocab_delete", { p_word: asString(id) });
   const outcome = deleteOutcome(data, error);
   if (!outcome.ok && outcome.error === "failed") console.error("lesson: undoing a selected phrase failed", error?.message ?? data);
+  if (outcome.ok) removeClipLater(typeof clip.data?.audio_key === "string" ? clip.data.audio_key : null, "lesson");
   return outcome;
 }
 
