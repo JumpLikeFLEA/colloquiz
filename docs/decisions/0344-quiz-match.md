@@ -1,5 +1,8 @@
 # 0344 — Quiz Match: six pairs, two columns, a best time kept in the browser
 
+Superseded on 2026-12-22 by docs/decisions/0347 (VIS-010): one tile grid, no clock and no best. The
+store below is deleted; this record stays as history.
+
 2026-12-21, VOC-010 (#431), worked with `--no-approval`. Built to 0331 input 9, amended by 0336 and
 the VIS-009 picks. No schema change and no server write: the read is `my_vocabulary(p_quiz => true)`
 (136), the same call as Study and the Test.

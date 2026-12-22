@@ -4980,3 +4980,54 @@ one of them is pointing there.
     360/360). Keyboard-only run: Tab order is the left column then the right (checked against the
     DOM order), Enter selects and Space matches, a stray right tap costs nothing, a miss costs 1 s,
     four disabled tiles after two matches. Budget: see 0344.
+- Quiz Match redesigned: one tile grid that snaps together (2026-12-22, VIS-010 #436,
+  docs/decisions/0347, the owner's canvas of 0345). SUPERSEDES the Match bullet of "Vocabulary and
+  Quiz design picks" (VIS-009) and the "Quiz Match at `/my/quiz/match`" entry (VOC-010, 0344): no
+  two columns, no clock, no best.
+  - Twelve shuffled tiles in one grid, 2 columns and 4 from 760px (the page column widens to
+    `max-w-5xl` from 760px, header included), every row one height (`auto-rows-fr`). Tiles are
+    `bg-card`, `rounded-2xl`, a 2px border and a 3px lip of the side's colour: English `--brand`,
+    Russian `--highlight`. Text centred, 14px at 360, 16px from `sm`, 18px from `lg`; at least 96px
+    tall, 112px from `sm`.
+  - Selected: lifted 4px with a 7px lip, `bg-brand-subtle` (English) or `bg-highlight/25`
+    (Russian), `aria-pressed`. Either side may come first; the same side moves the selection; the
+    selected tile clears.
+  - Wrong pair: both tiles `bg-destructive-subtle` with a `--destructive-text` border and lip, a
+    shake and a ✕ badge (card fill, destructive-text ring) for 0.9 s; the status line says "Not a
+    pair. Try another one". Only those two ignore taps meanwhile.
+  - Right pair: the two slide together (English left), `--success-subtle` with a `--success`
+    border, snap, and a burst of sparks (`--highlight`, `--brand`, `--success`, `--brand-border`)
+    with a ✓ over the seam; the status line says "Yes! en = ru". The other tiles fade to 45% and
+    every tile is `aria-disabled` until the pair drops (1.5 s) into the tray; the found tiles then
+    stay in their cells `invisible`, out of the tab order.
+  - Above the grid, the status line (polite live region) on the left and "N of 6 pairs" on the
+    right. Under it, the tray: six `min-h-11` slots, dashed `border-ink/20` while empty, a found
+    pair as English | Russian halves in `--success-subtle` with `--success` borders; one column on
+    a phone, 2 from `sm`, 3 from `lg`.
+  - End: the board gives way to a yellow panel (`bg-highlight`, `text-highlight-foreground`, ink
+    border, `shadow-offset`): "Everything fits!", "K of 6 on the first try.", "Look again at: …"
+    when any English word was in a wrong pair, then Play again (violet, a new seed), Study and Back
+    to the Quiz (outlined). Focus goes to its heading. The tray stays under it, full.
+  - Reduced motion: no slide, snap, shake, pop, sparks or transitions; the green tiles show a ✓
+    badge each in place until they join the tray. Colour, ✕, ✓ and the tray carry every change.
+  - The hub's Match card reads "12 tiles, 6 pairs: tap a word, then its translation." and "No
+    clock, nothing saved" (RU «12 плиток, 6 пар: нажмите слово, затем его перевод.», «Без таймера,
+    ничего не сохраняется»); the RU entry lead drops «на время».
+  - Keyframes in `app/globals.css` ("Quiz Match motion"); existing tokens only, no new colour.
+
+  Measured (local stack, `npm run dev`, voc002-learner with seven scratch words, one a 40-character
+  phrase and one a 100-character translation, both in the round at `?t=3`; deleted after, 0 left):
+  a Playwright drive in system Edge, 166 checks, 0 failed: at 360 and 1280, light and dark, EN and
+  RU, scrollWidth/innerWidth 360/360 and 1280/1280 on the board, the wrong pair, the snap and the end
+  card; 2 columns at 759px and 4 at 760px (759/759, 760/760); every tile's text inside its box; the
+  tap rules, the 0.9 s ✕, a tap ignored mid-animation, the tray and count, "4 of 6 on the first
+  try." / «4 из 6 с первой попытки.» with "Look again at" listing the two missed words once each,
+  Play again giving a new grid. Keyboard: DOM order equals the grid's visual order, Tab runs it,
+  Enter selects and clears, Space matches, focus moves to a tile in play after the drop, found tiles
+  leave the tab order. Reduced motion: no animation or translate, ✕ and ✓ shown, no sparks, the tray
+  fills. The old `alliengll.quiz.matchBest.v1` key, set first, was gone after load. `npm run
+  viewport360`: `/my/quiz/match?t=3` 360/360 and 1280/1280 EN and RU; `/my/quiz` 360/360 and
+  1280/1280 EN and RU with the new copy. `npm run budget:local` (Supabase http://127.0.0.1:54321):
+  `/my/quiz/match` 170.5 KB (174,570 B), budget 174 KB (0344: 173,277 B). Not measured: a real phone,
+  a touch screen's tap timing, dark theme through `viewport360` (it has no theme option; the drive
+  covers dark).

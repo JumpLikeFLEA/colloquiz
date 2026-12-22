@@ -821,3 +821,58 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
     transform: translateY(-50px) scale(1.15);
   }
 }
+
+/* Quiz Match motion (VIS-010, docs/decisions/0347): a wrong pair shakes, a right
+   pair snaps and bursts, the ✓, the ✕, the tray's slots and the end card pop in.
+   CSS only, no colours. Every animation sits under no-preference, so under
+   prefers-reduced-motion nothing moves and each element simply shows its final
+   look; the state itself (colour, ✕, the tray) never depends on an animation.
+   `match-snap` animates the `scale` property, not `transform`, so it composes
+   with the `translate` the player sets on a joined tile. */
+@media (prefers-reduced-motion: no-preference) {
+  .match-shake {
+    animation: match-shake 0.5s;
+  }
+  .match-snap {
+    animation: match-snap 0.42s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .match-pop {
+    animation: match-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .match-spark {
+    animation: match-spark 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) both;
+  }
+}
+
+@keyframes match-shake {
+  15% {
+    transform: translateX(-10px) rotate(-1.5deg);
+  }
+  35% {
+    transform: translateX(9px) rotate(1.5deg);
+  }
+  55% {
+    transform: translateX(-7px) rotate(-1deg);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes match-snap {
+  40% {
+    scale: 1.09;
+  }
+}
+
+@keyframes match-pop {
+  from {
+    scale: 0.8;
+  }
+}
+
+@keyframes match-spark {
+  from {
+    transform: translate(0, 0) scale(0);
+  }
+}

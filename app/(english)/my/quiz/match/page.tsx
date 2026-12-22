@@ -7,8 +7,6 @@ import { buildMatch } from "@/lib/quiz/match";
 import { QUIZ_MIN } from "@/lib/quiz/modes";
 import { getMatchData } from "@/lib/quizData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-// Direct path, not the lesson-player barrel (docs/decisions/0059).
-import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../../surfaceClasses";
@@ -22,11 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * VOC-010 (docs/decisions/0344) — Match: six pairs from the learner's words under `?course=`, built
- * by lib/quiz/match.ts from a seed (the filter, the UTC day and the attempt `?t=`, so a reload gives
- * the same round and "Play again" a new one). The best time lives in the browser (matchBest.ts);
- * nothing is stored on the server and no box moves. Signed out goes to /login; under six distinct
- * translations goes back to the hub, which says why.
+ * The page column: the lesson header's, widened from 760px instead of `lg`, where the grid turns to
+ * four columns (VIS-010, docs/decisions/0347): at 760 to 1023px the lesson column's 576px would
+ * leave four tiles about 127px wide.
+ */
+const MATCH_COLUMN_CLASS = "mx-auto max-w-xl min-[760px]:max-w-5xl px-4";
+
+/**
+ * VOC-010 (docs/decisions/0344), redesigned by VIS-010 (0347) — Match: six pairs from the learner's
+ * words under `?course=` as one grid of twelve tiles, built by lib/quiz/match.ts from a seed (the
+ * filter, the UTC day and the attempt `?t=`, so a reload gives the same round and "Play again" a
+ * new one). No clock and no best; nothing is stored and no box moves. Signed out goes to /login;
+ * under six distinct translations goes back to the hub, which says why.
  */
 export default async function MatchPage({ searchParams }: { searchParams: Promise<{ course?: string | string[]; t?: string | string[] }> }) {
   const { course, t } = await searchParams;
@@ -45,7 +50,7 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
   return (
     <main className="grid-paper flex-1">
       <section>
-        <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
+        <div className={`${MATCH_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
           <BandTopBar back={{ href: quizHref(data.courseId), label: q.title }} account={<AccountPill account={signedIn} lang={lang} />} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{q.title}</span>
@@ -55,12 +60,11 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <div className={`${LESSON_HEADER_COLUMN_CLASS} flex w-full flex-col gap-6 pb-12 pt-4 sm:pb-16`}>
+      <div className={`${MATCH_COLUMN_CLASS} flex w-full flex-col gap-6 pb-12 pt-4 sm:pb-16`}>
         <MatchPlayer
           // A new filter or attempt is a new round: its state is the game in progress.
           key={`${data.courseId ?? "all"}:${attempt}`}
           board={board}
-          courseId={data.courseId}
           text={m}
           hubHref={quizHref(data.courseId)}
           againHref={matchHref(data.courseId, attempt + 1)}

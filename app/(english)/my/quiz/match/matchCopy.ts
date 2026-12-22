@@ -1,31 +1,24 @@
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 
 /**
- * Match's strings (VOC-010, docs/decisions/0344). The learner chrome follows the saved EN/RU choice
- * with no toggle of its own, like /my. Imported by the Server Component only: the player gets the
- * resolved strings as props (0079, "Budget"). Templates use `{time}`, `{n}`, `{best}`.
+ * Match's strings (VIS-010, docs/decisions/0347; the canvas's EN text, 0345). The learner chrome
+ * follows the saved EN/RU choice with no toggle of its own, like /my. Imported by the Server
+ * Component only: the player gets the resolved strings as props (0079, "Budget"). Templates use
+ * `{n}`, `{total}`, `{k}`, `{en}`, `{ru}`, `{words}`.
  */
 export type MatchStrings = {
   metaTitle: string;
   title: string;
   lead: string;
-  englishColumn: string;
-  russianColumn: string;
   boardLabel: string;
-  timeLabel: string;
-  penalty: string;
-  best: string;
-  noBest: string;
+  trayLabel: string;
   hint: string;
-  selected: string;
+  count: string;
   matched: string;
   wrong: string;
   doneTitle: string;
-  doneLead: string;
-  penaltyLine: string;
-  newBest: string;
-  notBest: string;
-  bestNotKept: string;
+  firstTry: string;
+  lookAgain: string;
   again: string;
   study: string;
   back: string;
@@ -35,24 +28,16 @@ export const matchCopy: Record<SurfaceLang, MatchStrings> = {
   ru: {
     metaTitle: "Пары — Alina Cher",
     title: "Пары",
-    lead: "Шесть пар из ваших слов. Нажмите слово слева, затем его перевод справа. Ошибка добавляет секунду. Рекорд хранится только в этом браузере.",
-    englishColumn: "English",
-    russianColumn: "Русский",
+    lead: "Нажмите слово, затем его перевод. Если это пара, плитки соединятся.",
     boardLabel: "Слова и переводы",
-    timeLabel: "Время",
-    penalty: "Штраф: +{n} с",
-    best: "Рекорд: {best}",
-    noBest: "Рекорда пока нет",
-    hint: "Выберите слово слева.",
-    selected: "Выбрано: {word}. Теперь выберите перевод справа.",
-    matched: "Верно!",
-    wrong: "Не то. +1 с",
-    doneTitle: "Готово: {time}",
-    doneLead: "Время с учётом штрафа. Отметки в карточках не изменились.",
-    penaltyLine: "Ошибок: {n}, штраф +{n} с",
-    newBest: "Новый рекорд!",
-    notBest: "Рекорд: {best}",
-    bestNotKept: "Рекорд не сохранён: браузер не даёт записать данные.",
+    trayLabel: "Найденные пары",
+    hint: "Найдите две плитки, которые подходят друг к другу",
+    count: "{n} из {total} пар",
+    matched: "Да! {en} = {ru}",
+    wrong: "Не пара. Попробуйте другую",
+    doneTitle: "Всё сошлось!",
+    firstTry: "{k} из {total} с первой попытки.",
+    lookAgain: "Повторите: {words}.",
     again: "Ещё раз",
     study: "Карточки",
     back: "К квизу",
@@ -60,24 +45,16 @@ export const matchCopy: Record<SurfaceLang, MatchStrings> = {
   en: {
     metaTitle: "Match — Alina Cher",
     title: "Match",
-    lead: "Six pairs from your words. Tap a word on the left, then its translation on the right. A wrong tap adds a second. Your best is kept in this browser only.",
-    englishColumn: "English",
-    russianColumn: "Русский",
+    lead: "Tap a word, then its translation. If they are a pair, the tiles snap together.",
     boardLabel: "Words and translations",
-    timeLabel: "Time",
-    penalty: "Penalty: +{n} s",
-    best: "Best: {best}",
-    noBest: "No best yet",
-    hint: "Pick a word on the left.",
-    selected: "Selected: {word}. Now pick its translation on the right.",
-    matched: "Matched!",
-    wrong: "Not that one. +1 s",
-    doneTitle: "Done: {time}",
-    doneLead: "The time includes the penalty. What you marked in Study is unchanged.",
-    penaltyLine: "{n} wrong, +{n} s",
-    newBest: "New best!",
-    notBest: "Best: {best}",
-    bestNotKept: "Your best could not be saved: this browser blocks storage.",
+    trayLabel: "Pairs found",
+    hint: "Pick two tiles that belong together",
+    count: "{n} of {total} pairs",
+    matched: "Yes! {en} = {ru}",
+    wrong: "Not a pair. Try another one",
+    doneTitle: "Everything fits!",
+    firstTry: "{k} of {total} on the first try.",
+    lookAgain: "Look again at: {words}.",
     again: "Play again",
     study: "Study",
     back: "Back to the Quiz",
