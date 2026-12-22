@@ -83,8 +83,8 @@ export function WordsImportDialog({
         <DialogHeader>
           <DialogTitle>Import words from a file</DialogTitle>
           <DialogDescription>
-            A CSV or TSV file, one word per row: phrase, translation, note. A phrase already in the list is updated, never
-            added twice. An empty translation or note keeps the one the word has.
+            A CSV or TSV file, one word per row: phrase, translation, note, meaning, example (the last four may be empty). A
+            phrase already in the list is updated, never added twice. An empty cell keeps what the word has.
           </DialogDescription>
         </DialogHeader>
 
@@ -112,7 +112,7 @@ export function WordsImportDialog({
             {table.extraCells.length > 0 && (
               <p className="break-words text-xs text-muted-foreground">
                 Lines {table.extraCells.slice(0, 10).join(", ")}
-                {table.extraCells.length > 10 ? "…" : ""} have more than three cells; the extra cells are ignored.
+                {table.extraCells.length > 10 ? "…" : ""} have more than five cells; the extra cells are ignored.
               </p>
             )}
             {preview.refused_rows.length > 0 && (

@@ -10,14 +10,18 @@ import { fetchWordsPage } from "@/lib/courseWords/studioWordsServer";
 /**
  * AUTH-031 (docs/decisions/0337) — a course's word list in Studio.
  *   GET    ?courseId&q&filter&page          -> one page of 50 (studio_course_words_page)
- *   POST   { courseId, phrase, translation?, note? }      -> { word, restored }
- *   PATCH  { courseId, wordId, translation, note }        -> { word }
+ *   POST   { courseId, phrase, translation?, note?, meaning?, example? }   -> { word, restored }
+ *   PATCH  { courseId, wordId, translation, note, meaning?, example? }    -> { word }
+ * meaning and example (VOC-013, migration 143): on PATCH an absent one keeps the stored value and
+ * '' clears it.
  *   DELETE ?courseId&wordId                               -> { ok }
  * The RPCs (139) check can_edit_course, and every write _studio_can_write; this route
  * validates the shape and relays the code as a message. It is not the gate.
  */
 
 const str = (v: unknown, max: number) => (v === undefined || v === null ? "" : typeof v === "string" && v.length <= max ? v : null);
+/** undefined when absent (keep), the string when sent, null when it is not a string within max. */
+const optional = (v: unknown, max: number) => (v === undefined || v === null ? undefined : typeof v === "string" && v.length <= max ? v : null);
 
 async function signedIn() {
   const supabase = await createClient();
@@ -59,7 +63,18 @@ export async function POST(request: NextRequest) {
   const phrase = str(b?.phrase, 200);
   const translation = str(b?.translation, 400);
   const note = str(b?.note, 2000);
-  if (!b || typeof b.courseId !== "string" || !UUID_RE.test(b.courseId) || !phrase || translation === null || note === null) {
+  const meaning = str(b?.meaning, 400);
+  const example = str(b?.example, 800);
+  if (
+    !b ||
+    typeof b.courseId !== "string" ||
+    !UUID_RE.test(b.courseId) ||
+    !phrase ||
+    translation === null ||
+    note === null ||
+    meaning === null ||
+    example === null
+  ) {
     return invalid();
   }
   const out = await relayRpc(
@@ -68,6 +83,8 @@ export async function POST(request: NextRequest) {
       p_phrase: vocabPhrase(phrase),
       p_translation: translation,
       p_note: note,
+      p_meaning: meaning,
+      p_example: example,
     }),
     wordsErrorMessage,
   );
@@ -81,6 +98,8 @@ export async function PATCH(request: NextRequest) {
   const b = await readBody(request);
   const translation = str(b?.translation, 400);
   const note = str(b?.note, 2000);
+  const meaning = optional(b?.meaning, 400);
+  const example = optional(b?.example, 800);
   if (
     !b ||
     typeof b.courseId !== "string" ||
@@ -88,7 +107,9 @@ export async function PATCH(request: NextRequest) {
     typeof b.wordId !== "string" ||
     !UUID_RE.test(b.wordId) ||
     translation === null ||
-    note === null
+    note === null ||
+    meaning === null ||
+    example === null
   ) {
     return invalid();
   }
@@ -98,6 +119,9 @@ export async function PATCH(request: NextRequest) {
       p_word_id: b.wordId,
       p_translation: translation,
       p_note: note,
+      // The RPC reads NULL as "keep" (143); supabase-js drops undefined keys, so send null.
+      p_meaning: meaning ?? null,
+      p_example: example ?? null,
     }),
     wordsErrorMessage,
   );

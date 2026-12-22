@@ -141,7 +141,14 @@ from Anthropic, it later receives the word, its sentence and that translation, a
 explanation and the example. A translation you typed yourself is never sent."
 
 Until it is published, words get a meaning and an example only from the course list, the cache,
-or the call on save.
+or the call on save. The copy of course-list values onto words already saved is database only, so
+it runs on every nightly sweep whatever the switches say (corrected the same day: the first commit
+had put it behind `VOCAB_EXTRAS_MODE`).
+
+**Studio** (decided unattended): the Words row shows the two values, the edit and add forms take
+them, and the CSV/TSV import reads them as the fourth and fifth columns (a three-column file still
+reads). There is no CSV export of the word list (AUTH-031 built only the import), so the card's
+"CSV import and export" is half met here; the export is proposed as its own card.
 
 ## Revisit when
 

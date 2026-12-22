@@ -442,22 +442,30 @@ describe("runTranslationSweep", () => {
     const call = caller("x", { meaning: "a meaning", example: null });
     const { d } = deps(fakeStore(words), call);
     const first = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
-    expect(first.extras).toMatchObject({ mode: "on", withoutBefore: 3, copiedFromLists: 1, listed: 2, withoutAfter: 0, outcomes: { done: 2 } });
+    expect(first.extras).toMatchObject({ mode: "on", withoutBefore: 2, copiedFromLists: 1, listed: 2, withoutAfter: 0, outcomes: { done: 2 } });
     expect(words.listed.meaning).toBe("to make people relax");
     const second = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
     expect(second.extras).toMatchObject({ withoutBefore: 0, copiedFromLists: 0, listed: 0, withoutAfter: 0 });
     expect(call).toHaveBeenCalledTimes(2);
   });
 
-  it("VOCAB_EXTRAS_MODE off: the translations run, the extras pass does nothing", async () => {
-    const store = fakeStore({ a: word("run"), b: word("walk", null, "идти") });
+  it("VOCAB_EXTRAS_MODE off: the translations run, no extras call; the list copy still runs (no provider)", async () => {
+    const words = { a: word("run"), b: { ...word("walk", null, "идти"), listMeaning: "to move on foot" } };
+    const store = fakeStore(words);
     const pendingExtras = vi.spyOn(store, "pendingExtras");
-    const copy = vi.spyOn(store, "extrasFromLists");
     const { d } = deps(store, caller("бегать"), "on", "off");
     const out = await runTranslationSweep(d, { budgetMs: 1000, now: clock });
-    expect(out).toMatchObject({ listed: 1, outcomes: { done: 1 }, extras: { mode: "off", withoutBefore: null, listed: 0 } });
+    expect(out).toMatchObject({ listed: 1, outcomes: { done: 1 }, extras: { mode: "off", copiedFromLists: 1, withoutBefore: null, listed: 0 } });
     expect(pendingExtras).not.toHaveBeenCalled();
-    expect(copy).not.toHaveBeenCalled();
+    expect(words.b.meaning).toBe("to move on foot");
+  });
+
+  it("both switches off: claims purged and list values copied, nothing listed or called", async () => {
+    const words = { w: { ...word("walk", null, "идти"), listMeaning: "to move on foot" } };
+    const call = caller("x");
+    const out = await runTranslationSweep(deps(fakeStore(words), call, "off", "off").d, { budgetMs: 1000, now: clock });
+    expect(out).toMatchObject({ mode: "off", listed: 0, extras: { copiedFromLists: 1 } });
+    expect(call).not.toHaveBeenCalled();
   });
 
   it("asks for at most its extras limit, and stops the extras pass when time runs out", async () => {

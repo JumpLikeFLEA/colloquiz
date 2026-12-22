@@ -1,7 +1,8 @@
 /**
- * AUTH-031 (docs/decisions/0337): the shapes the Studio word-list RPCs return (migration 139)
- * and what their refusals say. Studio chrome is English.
+ * AUTH-031 (docs/decisions/0337): the shapes the Studio word-list RPCs return (migration 139;
+ * meaning and example since 143, VOC-013) and what their refusals say. Studio chrome is English.
  */
+import { VOCAB_EXAMPLE_MAX, VOCAB_MEANING_MAX } from "../vocabulary/extras";
 
 export const WORDS_PAGE_SIZE = 50;
 
@@ -17,6 +18,9 @@ export type StudioWord = {
   phrase: string;
   translation: string | null;
   note: string | null;
+  /** A short English meaning and a second example (VOC-013, migration 143); either may be absent. */
+  meaning: string | null;
+  example: string | null;
   /** Written in Studio at least once: the partner has checked it. */
   checked: boolean;
   updated_at: string;
@@ -54,6 +58,8 @@ const MESSAGES: Record<string, string> = {
   too_many_words: "The phrase is longer than 5 words.",
   translation_too_long: "The translation is longer than 100 characters.",
   note_too_long: "The note is longer than 500 characters.",
+  meaning_too_long: `The meaning is longer than ${VOCAB_MEANING_MAX} characters.`,
+  example_too_long: `The example is longer than ${VOCAB_EXAMPLE_MAX} characters.`,
   invalid_shape: "The row has the wrong shape.",
   invalid_filter: "Unknown filter.",
   query_too_long: "The search is longer than 100 characters.",

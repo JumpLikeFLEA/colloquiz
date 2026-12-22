@@ -75,7 +75,8 @@ have to fix.
 ```json
 "words": [
   { "phrase": "break the ice", "translation": "разрядить обстановку" },
-  { "phrase": "get rid of", "translation": "избавиться от", "note": "phrasal verb" }
+  { "phrase": "get rid of", "translation": "избавиться от", "note": "phrasal verb",
+    "meaning": "to remove something you do not want", "example": "I need to get rid of these old shoes." }
 ]
 ```
 
@@ -90,6 +91,12 @@ have to fix.
   characters. Leave a longer expression out rather than shortening it into something else.
 - `note` (optional, at most 500 characters) is the course's own remark: a register, a
   construction, a false friend. Leave it out when there is nothing to say.
+- `meaning` (optional, at most 60 characters) and `example` (optional, at most 120) are the
+  back of a learner's Study card (VOC-013, docs/decisions/0346): a short English definition and
+  a second example sentence. Take them from the course when it has them (a glossary's
+  definition, an example under a word box). Otherwise leave them out: the nightly sweep writes
+  them with the model, and a list value always wins over that one. An author's example may
+  inflect the phrase; a model's may not.
 - No phrase twice, compared as a learner's word is: case, a trailing full stop and curly
   apostrophes aside.
 

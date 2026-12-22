@@ -18,7 +18,7 @@ import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
 import { SECONDARY_BUTTON } from "@/app/(studio)/studio/studioClasses";
 import { markableIds, WORDS_FILTERS, type StudioWord, type WordsFilter, type WordsPage } from "@/lib/courseWords/studioWords";
 import { AddWordForm } from "./AddWordForm";
-import { CourseWordRow } from "./CourseWordRow";
+import { CourseWordRow, type WordValues } from "./CourseWordRow";
 import { WordsImportDialog } from "./WordsImportDialog";
 import { postJson } from "./postJson";
 
@@ -74,10 +74,10 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
     }
   }
 
-  async function save(word: StudioWord, translation: string, note: string): Promise<boolean> {
+  async function save(word: StudioWord, values: WordValues): Promise<boolean> {
     setBusyId(word.id);
     try {
-      const r = await postJson("/api/studio/course-words", { courseId, wordId: word.id, translation, note }, "PATCH");
+      const r = await postJson("/api/studio/course-words", { courseId, wordId: word.id, ...values }, "PATCH");
       setData((d) => ({ ...d, rows: d.rows.map((w) => (w.id === word.id ? (r.word as StudioWord) : w)) }));
       toast.success("Saved.");
       // The counts, and under a filter the page itself, may have changed.
@@ -243,7 +243,7 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
               key={`${w.id}:${w.updated_at}`}
               word={w}
               busy={busyId === w.id}
-              onSave={(t, n) => save(w, t, n)}
+              onSave={(v) => save(w, v)}
               onDelete={() => setConfirm(w)}
             />
           ))}

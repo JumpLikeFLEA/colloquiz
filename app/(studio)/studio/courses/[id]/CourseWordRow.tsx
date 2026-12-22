@@ -5,11 +5,16 @@ import { Check, Pencil, Trash2 } from "lucide-react";
 import { WriteArea } from "@/app/(studio)/studio/StudioWriteLock";
 import { ICON_BUTTON, INPUT, LABEL, PILL, PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/app/(studio)/studio/studioClasses";
 import type { StudioWord } from "@/lib/courseWords/studioWords";
+import { VOCAB_EXAMPLE_MAX, VOCAB_MEANING_MAX } from "@/lib/vocabulary/extras";
+
+/** What Save writes: every field, '' for an empty one (the meaning and example then clear). */
+export type WordValues = { translation: string; note: string; meaning: string; example: string };
 
 // AUTH-031 (docs/decisions/0337) — one word of the course's list. Reading shows the phrase,
-// the translation (or "No translation") and the note; "Not checked" marks a word no one has
-// saved in Studio yet. Edit opens the translation and note in place; Save writes both and marks
-// the word checked. The tick saves it unchanged, which is how a correct draft is checked.
+// the translation (or "No translation"), the note, and since VOC-013 (0346) the English meaning
+// and the second example when the word has them; "Not checked" marks a word no one has saved in
+// Studio yet. Edit opens every field but the phrase in place; Save writes them and marks the word
+// checked. The tick saves it unchanged, which is how a correct draft is checked.
 export function CourseWordRow({
   word,
   busy,
@@ -18,21 +23,31 @@ export function CourseWordRow({
 }: {
   word: StudioWord;
   busy: boolean;
-  onSave: (translation: string, note: string) => Promise<boolean>;
+  onSave: (values: WordValues) => Promise<boolean>;
   onDelete: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [translation, setTranslation] = useState(word.translation ?? "");
   const [note, setNote] = useState(word.note ?? "");
+  const [meaning, setMeaning] = useState(word.meaning ?? "");
+  const [example, setExample] = useState(word.example ?? "");
+  const stored = (): WordValues => ({
+    translation: word.translation ?? "",
+    note: word.note ?? "",
+    meaning: word.meaning ?? "",
+    example: word.example ?? "",
+  });
 
   function open() {
     setTranslation(word.translation ?? "");
     setNote(word.note ?? "");
+    setMeaning(word.meaning ?? "");
+    setExample(word.example ?? "");
     setEditing(true);
   }
 
   async function save() {
-    if (await onSave(translation, note)) setEditing(false);
+    if (await onSave({ translation, note, meaning, example })) setEditing(false);
   }
 
   if (editing) {
@@ -60,6 +75,24 @@ export function CourseWordRow({
             <span className={LABEL}>Note (optional)</span>
             <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} className={`${INPUT} min-h-11`} />
           </label>
+          <label className="block space-y-1">
+            <span className={LABEL}>Meaning in English (optional)</span>
+            <input
+              value={meaning}
+              onChange={(e) => setMeaning(e.target.value)}
+              maxLength={VOCAB_MEANING_MAX}
+              className={`${INPUT} min-h-11`}
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className={LABEL}>Example sentence (optional)</span>
+            <input
+              value={example}
+              onChange={(e) => setExample(e.target.value)}
+              maxLength={VOCAB_EXAMPLE_MAX}
+              className={`${INPUT} min-h-11`}
+            />
+          </label>
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={busy} className={`${PRIMARY_BUTTON} min-h-11`}>
               {busy ? "Saving…" : "Save"}
@@ -83,6 +116,16 @@ export function CourseWordRow({
         <p className={`break-words text-sm ${word.translation ? "text-foreground" : "italic text-muted-foreground"}`}>
           {word.translation ?? "No translation"}
         </p>
+        {word.meaning && (
+          <p className="break-words text-xs text-muted-foreground">
+            <span className="font-medium">Meaning:</span> {word.meaning}
+          </p>
+        )}
+        {word.example && (
+          <p className="break-words text-xs text-muted-foreground">
+            <span className="font-medium">Example:</span> <span className="italic">{word.example}</span>
+          </p>
+        )}
         {word.note && <p className="break-words text-xs text-muted-foreground">{word.note}</p>}
       </div>
       {/* Under the text on a phone (three 44px buttons beside it left ~130px for the phrase at
@@ -93,7 +136,7 @@ export function CourseWordRow({
           {!word.checked && word.translation && (
             <button
               type="button"
-              onClick={() => onSave(word.translation ?? "", word.note ?? "")}
+              onClick={() => onSave(stored())}
               disabled={busy}
               aria-label={`Mark "${word.phrase}" checked`}
               title="The translation is right: mark it checked"

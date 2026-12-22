@@ -8,8 +8,8 @@ describe("parseWordsTable", () => {
     expect(t.delimiter).toBe("\t");
     expect(t.hadHeader).toBe(true);
     expect(t.rows).toEqual([
-      { phrase: "break the ice", translation: "растопить лёд", note: "idiom" },
-      { phrase: "run", translation: "бежать", note: "" },
+      { phrase: "break the ice", translation: "растопить лёд", note: "idiom", meaning: "", example: "" },
+      { phrase: "run", translation: "бежать", note: "", meaning: "", example: "" },
     ]);
     expect(t.lines).toEqual([2, 3]);
   });
@@ -19,8 +19,8 @@ describe("parseWordsTable", () => {
     expect(t.delimiter).toBe(",");
     expect(t.hadHeader).toBe(false);
     expect(t.rows).toEqual([
-      { phrase: "get rid of", translation: "избавиться, отделаться", note: 'say "bye"\nto it' },
-      { phrase: "run", translation: "бежать", note: "" },
+      { phrase: "get rid of", translation: "избавиться, отделаться", note: 'say "bye"\nto it', meaning: "", example: "" },
+      { phrase: "run", translation: "бежать", note: "", meaning: "", example: "" },
     ]);
     // The second record starts after the line break inside the quoted note.
     expect(t.lines).toEqual([1, 3]);
@@ -29,23 +29,33 @@ describe("parseWordsTable", () => {
   it("takes ; when it outnumbers , (Excel in a Russian locale)", () => {
     const t = parseWordsTable("make up;помириться, выдумать;\nrun;бежать;");
     expect(t.delimiter).toBe(";");
-    expect(t.rows[0]).toEqual({ phrase: "make up", translation: "помириться, выдумать", note: "" });
+    expect(t.rows[0]).toEqual({ phrase: "make up", translation: "помириться, выдумать", note: "", meaning: "", example: "" });
   });
 
   it("drops a BOM, skips blank lines, keeps a phrase with no translation", () => {
     const t = parseWordsTable("﻿Phrase,Translation\n\nbare phrase\n  ,  \nrun,бежать");
     expect(t.hadHeader).toBe(true);
     expect(t.rows).toEqual([
-      { phrase: "bare phrase", translation: "", note: "" },
-      { phrase: "run", translation: "бежать", note: "" },
+      { phrase: "bare phrase", translation: "", note: "", meaning: "", example: "" },
+      { phrase: "run", translation: "бежать", note: "", meaning: "", example: "" },
     ]);
     expect(t.lines).toEqual([3, 5]);
   });
 
   it("normalises the phrase as a learner's word is normalised, and flags extra cells", () => {
-    const t = parseWordsTable("  break   the ice  \tx\n run \ty\tz\textra");
+    const t = parseWordsTable("  break   the ice  \tx\n run \ty\tz\tm\te\textra");
     expect(t.rows.map((r) => r.phrase)).toEqual(["break the ice", "run"]);
     expect(t.extraCells).toEqual([2]);
+  });
+
+  it("reads the meaning and the example, the fourth and fifth columns (VOC-013)", () => {
+    const t = parseWordsTable('phrase,translation,note,meaning,example\nrun,бежать,,to move fast on foot,"I run, every day."\nwalk,идти');
+    expect(t.hadHeader).toBe(true);
+    expect(t.rows).toEqual([
+      { phrase: "run", translation: "бежать", note: "", meaning: "to move fast on foot", example: "I run, every day." },
+      { phrase: "walk", translation: "идти", note: "", meaning: "", example: "" },
+    ]);
+    expect(t.extraCells).toEqual([]);
   });
 
   it("reads an empty file as no rows", () => {
@@ -74,6 +84,8 @@ describe("studioWords", () => {
     expect(wordsErrorMessage(undefined)).toBe("Something went wrong.");
     expect(refusedRowMessage("duplicate")).toBe("The same phrase is on an earlier row.");
     expect(refusedRowMessage("note_too_long")).toBe("The note is longer than 500 characters.");
+    expect(wordsErrorMessage("meaning_too_long")).toBe("The meaning is longer than 60 characters.");
+    expect(wordsErrorMessage("example_too_long")).toBe("The example is longer than 120 characters.");
   });
 
   it("marks only unchecked words with a translation", () => {

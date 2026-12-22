@@ -4782,6 +4782,30 @@ one of them is pointing there.
   without a translation. scrollWidth/innerWidth 360/360 and 1280/1280 in all three states. A
   lapsed seat at 360: the button disabled, 360/360. Not measured: a production build (the button
   adds no route; the page's JS was measured for the "Words" entry), a real phone.
+- Studio course editor, Words: a meaning and an example per word (2026-12-22, VOC-013 #435,
+  docs/decisions/0346, migration 143). Studio only. Amends the "Words" entry above.
+  - A row shows, under the translation and before the note, "Meaning: …" and "Example: …" in the
+    note's `text-xs text-muted-foreground`, the label `font-medium` and the example in italic; each
+    line only when the word has it, so a word without them looks as before.
+  - The edit form gains "Meaning in English (optional)" (max 60) and "Example sentence (optional)"
+    (max 120) under the note, the same `INPUT min-h-11` fields. Save sends all four values ('' clears
+    a meaning or example); the tick sends the stored ones.
+  - "Add word" gains the same two fields: the meaning in the third column's row below, the example
+    spanning two columns from `sm`; one column on a phone.
+  - The import dialog's lead names five columns ("phrase, translation, note, meaning, example (the
+    last four may be empty)") and "An empty cell keeps what the word has"; the extra-cells line
+    says "more than five cells". A refused row reads "The meaning is longer than 60 characters." /
+    "The example is longer than 120 characters."
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, `npm run dev`, the teacher on `play-006-smoke` with three seeded words, one
+  with a 60-character meaning and a 119-character example, removed after; a Playwright drive in
+  system Edge): scrollWidth/innerWidth 360/360 at 360 and 1280/1280 at 1280 in every state: the
+  list, the edit form open with a 119-character example typed, the add form filled at 60 and 112–113
+  characters, after Add (read back through the API: meaning 60, example 112 / 113 characters), and
+  the import preview of a five-column file ("0 new, 1 changed, 0 unchanged, 1 refused", "Line 3 ·
+  The meaning is longer than 60 characters."); the list in dark at 360, 360/360. Not measured: a
+  lapsed seat (the fields sit in the existing `WriteArea`s), a production build, a real phone.
 - Lesson Save chip and "Add a phrase" save to Vocabulary (2026-12-20, VOC-005 #426,
   docs/decisions/0338). Builds on the VIS-009 canvas entry above and SUPERSEDES parts of the PROG-024
   "Save chip under the selection" entry: its placement, `<body>` portal, 8 s timer, violet selection

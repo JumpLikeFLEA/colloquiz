@@ -7,7 +7,7 @@ import { wordsErrorMessage } from "@/lib/courseWords/studioWords";
 import { WORDS_IMPORT_MAX_ROWS } from "@/lib/courseWords/wordsTable";
 
 /**
- * AUTH-031 (docs/decisions/0337) — { courseId, words: [{ phrase, translation, note }], dryRun }
+ * AUTH-031 (docs/decisions/0337) — { courseId, words: [{ phrase, translation, note, meaning, example }], dryRun }
  * -> studio_course_words_import's counts and refused rows. The browser parses the file
  * (lib/courseWords/wordsTable.ts) and sends the same rows twice: once as a preview (dryRun),
  * then once to write. The RPC (139) checks the editor and an active seat and decides every

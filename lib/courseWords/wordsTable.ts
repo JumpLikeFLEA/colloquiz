@@ -2,8 +2,10 @@ import { vocabPhrase } from "../vocabulary/phrase";
 
 /**
  * AUTH-031 (docs/decisions/0337): a word list file for the Studio import, read in the browser.
- * Columns: phrase, translation, note (the last two may be empty or absent). One row per line;
- * the SQL (`studio_course_words_import`, migration 139) decides which rows are refused and why,
+ * Columns: phrase, translation, note, meaning, example (VOC-013 added the last two, migration
+ * 143; all but the phrase may be empty or absent, so a three-column file still reads). One row per
+ * line; the SQL (`studio_course_words_import`, migration 139, 143) decides which rows are refused
+ * and why,
  * so this only splits the file into rows and keeps each row's line number for the preview.
  *
  * The delimiter is guessed from the first line: a tab if it has one (a TSV, or cells pasted
@@ -17,7 +19,10 @@ import { vocabPhrase } from "../vocabulary/phrase";
 /** `studio_course_words_import`'s row cap (139). */
 export const WORDS_IMPORT_MAX_ROWS = 10000;
 
-export type WordsTableRow = { phrase: string; translation: string; note: string };
+export type WordsTableRow = { phrase: string; translation: string; note: string; meaning: string; example: string };
+
+/** The columns, in file order. */
+export const WORDS_TABLE_COLUMNS = ["phrase", "translation", "note", "meaning", "example"] as const;
 
 export type WordsTable = {
   delimiter: "\t" | ";" | ",";
@@ -25,7 +30,7 @@ export type WordsTable = {
   rows: WordsTableRow[];
   /** rows[i]'s line number in the file, 1-based (the SQL's `position` i+1 maps to lines[i]). */
   lines: number[];
-  /** Rows with more than three cells: the extra cells are dropped, these line numbers say where. */
+  /** Rows with more than five cells: the extra cells are dropped, these line numbers say where. */
   extraCells: number[];
   hadHeader: boolean;
 };
@@ -108,8 +113,14 @@ export function parseWordsTable(raw: string): WordsTable {
         continue;
       }
     }
-    if (r.cells.length > 3) extraCells.push(r.line);
-    rows.push({ phrase: vocabPhrase(r.cells[0]), translation: r.cells[1] ?? "", note: r.cells[2] ?? "" });
+    if (r.cells.length > WORDS_TABLE_COLUMNS.length) extraCells.push(r.line);
+    rows.push({
+      phrase: vocabPhrase(r.cells[0]),
+      translation: r.cells[1] ?? "",
+      note: r.cells[2] ?? "",
+      meaning: r.cells[3] ?? "",
+      example: r.cells[4] ?? "",
+    });
     lines.push(r.line);
   }
   return { delimiter, rows, lines, extraCells, hadHeader };

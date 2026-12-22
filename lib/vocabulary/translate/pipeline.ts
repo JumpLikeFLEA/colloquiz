@@ -228,10 +228,11 @@ const emptyExtras = (mode: VocabExtrasMode): ExtrasSweepSummary => ({
 });
 
 /**
- * The nightly sweep (the 0319 pattern): purge claims older than 48 hours, translate the oldest
- * waiting words one at a time; then, with VOCAB_EXTRAS_MODE on, copy list values that arrived
- * later and fill the meaning and example of the oldest words that have a translation and neither,
- * until the lists or `budgetMs` run out. Re-running is harmless: a word already filled answers
+ * The nightly sweep (the 0319 pattern): purge claims older than 48 hours and copy course-list
+ * meanings and examples that arrived after a word was saved (database only, no provider: it runs
+ * whatever the switches say); then, with VOCAB_TRANSLATION_MODE on, translate the oldest waiting
+ * words one at a time, and with VOCAB_EXTRAS_MODE on too, fill the meaning and example of the
+ * oldest words that have a translation and neither, until the lists or `budgetMs` run out. Re-running is harmless: a word already filled answers
  * not_needed, one in flight is skipped, and a copied value is not copied again.
  */
 export async function runTranslationSweep(
@@ -242,6 +243,7 @@ export async function runTranslationSweep(
   const purgedClaims = await deps.store.purgeClaims();
   const extrasOn = deps.mode === "on" && deps.extrasMode === "on";
   const extras = emptyExtras(extrasOn ? "on" : "off");
+  extras.copiedFromLists = await deps.store.extrasFromLists(EXTRAS_COPY_LIMIT);
   if (deps.mode !== "on") return { mode: deps.mode, purgedClaims, listed: 0, outcomes, extras, stoppedEarly: false };
 
   const start = options.now();
@@ -260,7 +262,6 @@ export async function runTranslationSweep(
 
   if (extrasOn && !stoppedEarly) {
     extras.withoutBefore = await deps.store.countWithoutExtras();
-    extras.copiedFromLists = await deps.store.extrasFromLists(EXTRAS_COPY_LIMIT);
     const extraIds = await deps.store.pendingExtras(options.extrasLimit ?? EXTRAS_SWEEP_LIMIT);
     extras.listed = extraIds.length;
     for (const id of extraIds) {
