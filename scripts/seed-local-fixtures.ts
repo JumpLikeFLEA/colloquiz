@@ -86,6 +86,10 @@ const USERS = {
   // 1,000-word cap.
   vocabLearner: "voc002-learner@example.com",
   vocabCap: "voc002-cap@example.com",
+  // VIS-010 (docs/decisions/0347): a learner with eight translated words, enough for every Quiz mode,
+  // so /my/quiz/test and /my/quiz/match render on a fresh seed. voc002-learner keeps two playable
+  // words: it is the fixture for the hub's "Needs N words" state.
+  quizLearner: "voc010-quiz@example.com",
   // Staff fixture (PAY-010, docs/decisions/0329): an admin for the admin pages, and a teacher
   // with two linked students for Course access ("Purchased" and "given by an admin").
   admin: "staff-admin@example.com",
@@ -490,6 +494,7 @@ async function main() {
   await seedFinalScreenFixture(finalScreenId);
   await seedNotebookFixture(finalScreenId, editorId);
   await seedVocabularyFixture(courseId, await upsertUser(USERS.vocabLearner), await upsertUser(USERS.vocabCap));
+  await seedQuizFixture(courseId, await upsertUser(USERS.quizLearner));
   await seedOnboardingFixture(editorId);
   await seedCatalogueTopics();
   await seedCoursePhrases();
@@ -1042,6 +1047,35 @@ async function seedVocabularyFixture(playCourseId: string, learnerId: string, ca
   console.log("Vocabulary fixture:", USERS.vocabLearner, "4 words;", USERS.vocabCap, `${count} words`);
 }
 
+// VIS-010 (docs/decisions/0347): eight words with eight distinct translations, so every Quiz mode is
+// open (Match needs 6, the Test 4; lib/quiz/modes.ts). Three carry a lesson sentence the phrase
+// appears in once, so the Test can draw "fill the gap". Two are the long cases a Match tile must
+// hold: a 40-character phrase (the word rule's limit) and a 100-character translation (the column's
+// limit). A round of six leaves two words out, so a seed can miss both (1 pair of the 28); find a
+// `?t=` that shows them before measuring the long tiles. Ids in vocabId's range, 20 to 27.
+const QUIZ_WORDS: { phrase: string; translation: string; context?: string }[] = [
+  { phrase: "extraordinarily uncomfortable situations", translation: "крайне неудобные ситуации" },
+  { phrase: "to look forward to", translation: "с нетерпением ждать чего-то приятного, что обязательно случится в ближайшем будущем, и радоваться ей" },
+  { phrase: "a shame", translation: "жаль", context: "It is a shame that you missed the party." },
+  { phrase: "check in", translation: "заселиться", context: "We can check in after two o'clock." },
+  { phrase: "No way!", translation: "Да ладно!" },
+  { phrase: "towel", translation: "полотенце", context: "Could I have a clean towel, please?" },
+  { phrase: "different", translation: "другой" },
+  { phrase: "went", translation: "поехал" },
+];
+
+async function seedQuizFixture(playCourseId: string, learnerId: string): Promise<void> {
+  const play = { course_id: playCourseId, course_title: "PLAY-006 smoke course", lesson_id: null, lesson_title: null };
+  const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+  await insertMissingWords(
+    learnerId,
+    QUIZ_WORDS.map((w, i) => ({
+      id: vocabId(20 + i), user_id: learnerId, ...play, phrase: w.phrase, origin: w.context ? "lesson_text" : "typed",
+      context: w.context ?? null, translation: w.translation, translation_source: "learner", created_at: at(80 - i),
+    })),
+  );
+  console.log("Quiz fixture:", USERS.quizLearner, `${QUIZ_WORDS.length} words`);
+}
 
 // ONB-002 (docs/decisions/0257): three of the onboarding quiz's route-table courses, LISTED, so the
 // result's live states can be reached on the local stack. `no-way` (p1) is live with a lesson open

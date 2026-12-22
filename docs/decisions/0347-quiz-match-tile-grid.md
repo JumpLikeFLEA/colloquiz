@@ -78,6 +78,23 @@ VOC-010 (0344) on the same route. No schema change and no server write: the read
 See docs/ui-decisions.md ("Quiz Match redesigned: one tile grid") for the 360px, 1280px, keyboard
 and reduced-motion runs, and the budget figure.
 
+## Follow-up: a quiz fixture learner (owner, 2026-12-22, same session)
+
+The card proposed seeding six translated words for `voc002-learner` so `npm run budget:local`
+measures Match and the Test on a fresh seed (first proposed in 0344, decided unattended 6). The
+owner asked for it in this session, without a card.
+
+- **Options.** (a) Add the words to `voc002-learner`: Test and Match open for it, and no seeded
+  account shows the hub's disabled "Needs N words: save M more" state any more. (b) A new account
+  with enough words, `voc002-learner` unchanged.
+- **Decision: (b).** `voc010-quiz@example.com` (`scripts/seed-local-fixtures.ts`, `seedQuizFixture`)
+  has eight words with eight distinct translations, three with a lesson sentence the Test can gap,
+  and the two long cases a Match tile must hold: a 40-character phrase and a 100-character
+  translation. `scripts/budget.ts` signs in as it for `/my/quiz/test` and `/my/quiz/match`; the hub,
+  `/my` and Study stay on `voc002-learner`.
+- **Revisit when** a check needs one account in both states, or the word minimums change past eight
+  (`lib/quiz/modes.ts`).
+
 ## Revisit when
 
 - A learner asks for the time back: 0344's store is in git history (0345, "Revisit when").

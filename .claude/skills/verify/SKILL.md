@@ -35,6 +35,7 @@ Any change that adds or alters UI is measured at 360px before it is called verif
 - States behind a click (an opened dialog, a `<details>`) are not reached by the script; open them in a scratch Playwright session and read `document.documentElement.scrollWidth` yourself.
 - Git Bash rewrites a leading `/path` argument into a Windows path; set `MSYS_NO_PATHCONV=1`.
 - Admin pages and Course access need no hand-made accounts on the local stack: the seed creates `staff-admin@example.com` (admin) and `staff-teacher@example.com` (teacher seat, edits `play-006-smoke`, linked to `staff-student-purchased@` showing "Purchased" and `staff-student-granted@` showing "given by an admin"), password `password123!`. The seed prints both learner-page paths.
+- Vocabulary and Quiz fixtures, same password: `voc002-learner@example.com` has four words, two playable (the hub at `/my/quiz` shows Test and Match disabled, "Needs N words: save M more"); `voc010-quiz@example.com` has eight translated words, so every Quiz mode opens, including a 40-character phrase and a 100-character translation for Match's long tiles (docs/decisions/0347); `voc002-cap@example.com` is at the 1,000-word cap.
 - Test users and fixtures follow the Admin API rules below and are deleted afterwards. Record the printed lines in the decision file or `docs/ui-decisions.md` entry ("Measured at 360px: ...").
 
 ## Test users: prefer the Admin API over the signup form
