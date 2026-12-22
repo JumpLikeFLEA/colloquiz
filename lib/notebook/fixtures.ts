@@ -85,6 +85,7 @@ export const word = (phrase: string, over: Partial<VocabWord> = {}): VocabWord =
   meaning: null,
   example: null,
   box: 0,
+  audioKey: null,
   createdAt: "2026-11-01T10:00:00+00:00",
   ...over,
 });

@@ -10,6 +10,8 @@ import type { SummaryCard as Card } from "@/lib/notebook/summaryCard";
 import { NOTEBOOK_TABS } from "@/lib/notebook/tabs";
 import type { FixEntry, SummaryKind } from "@/lib/notebook/types";
 import { cursorParam, translationState, type VocabWord } from "@/lib/notebook/vocabulary";
+import { soundState } from "@/lib/vocabulary/speech/soundState";
+import { VocabPlayButton } from "@/app/components/VocabPlayButton";
 import { phraseError, vocabPhrase } from "@/lib/vocabulary/phrase";
 import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { recordingFormat } from "@/lib/voice/download";
@@ -292,22 +294,32 @@ const NOT_IN_QUIZ_CLASS =
 /**
  * One word (the VIS-009 canvas's row): the phrase and its translation on the left, from `sm` a
  * column of its own; the sentence it came from, the note, the source and the actions on the right.
- * No ▶ until VOC-004 (0338 item 1).
+ * VOC-004 (0350): ▶ beside the phrase once it has a clip, "No sound yet" while it could have one,
+ * neither for a long own note or a Russian phrase (soundState).
  */
 function WordRow({ lang, view, word }: Props & { word: VocabWord }) {
   const m = notebookCopy[lang];
   const state = translationState(word);
+  const sound = soundState(word);
   return (
     <Row id={word.id}>
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:gap-6">
-        <div className="flex min-w-0 flex-col gap-0.5 sm:w-64 sm:flex-none">
-          <p lang="en" className={`break-words text-base font-bold leading-snug ${word.fitsRule ? "text-brand-text" : "text-foreground"}`}>
-            {word.phrase}
-          </p>
-          {state === "ready" && <p className="break-words text-base text-foreground">{word.translation}</p>}
-          {state === "pending" && <p className="text-sm text-muted-foreground">{m.trPending}</p>}
-          {state === "none" && <p className="text-sm text-muted-foreground">{m.trNone}</p>}
-          {state === "outside" && <span className={`${NOT_IN_QUIZ_CLASS} mt-1`}>{m.notInQuiz}</span>}
+        <div className="flex min-w-0 items-start gap-2.5 sm:w-64 sm:flex-none">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p lang="en" className={`break-words text-base font-bold leading-snug ${word.fitsRule ? "text-brand-text" : "text-foreground"}`}>
+              {word.phrase}
+            </p>
+            {state === "ready" && <p className="break-words text-base text-foreground">{word.translation}</p>}
+            {state === "pending" && <p className="text-sm text-muted-foreground">{m.trPending}</p>}
+            {state === "none" && <p className="text-sm text-muted-foreground">{m.trNone}</p>}
+            {state === "outside" && <span className={`${NOT_IN_QUIZ_CLASS} mt-1`}>{m.notInQuiz}</span>}
+          </div>
+          {sound === "play" && <VocabPlayButton audioKey={word.audioKey} label={`${m.play}: ${word.phrase}`} />}
+          {sound === "none" && (
+            <span className="w-16 flex-none text-right text-xs leading-tight text-muted-foreground" data-notebook="no-sound">
+              {m.noSound}
+            </span>
+          )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {(state === "pending" || state === "none") && <TypeTranslation strings={wordCopy[lang]} word={word} />}

@@ -79,6 +79,7 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
             takeTest: m.takeTest,
             backToQuiz: m.backToQuiz,
             progressLabel: m.progressLabel,
+            play: m.play,
           }}
           hubHref={quizHref(data.courseId)}
           againHref={studyHref(data.courseId, true)}

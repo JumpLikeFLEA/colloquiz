@@ -31,6 +31,8 @@ export type VocabWord = {
   example: string | null;
   /** 136's Study box, 0–5: 0 is still learning, 1 and up is known (0331 ruling 10, VOC-008). */
   box: number;
+  /** VOC-004 (144): the clip's storage key, or null; vocabClipUrl builds its URL. */
+  audioKey: string | null;
   createdAt: string;
 };
 
@@ -81,6 +83,7 @@ function toWord(raw: unknown): VocabWord | null {
     meaning: filled(r.meaning),
     example: filled(r.example),
     box,
+    audioKey: filled(r.audio_key),
     createdAt,
   };
 }

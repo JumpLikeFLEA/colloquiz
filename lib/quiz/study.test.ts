@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answer, boxAfter, flip, nextRound, seededOrder, startStudy, studyDeck, type StudyCard, type StudyState } from "./study";
 
-const extras = { sentence: null, source: null, meaning: null, example: null };
+const extras = { sentence: null, source: null, meaning: null, example: null, audioKey: null };
 const w = (id: string, box = 0, translation: string | null = `t-${id}`) => ({ id, phrase: `p-${id}`, translation, box, ...extras });
 const ids = (cs: readonly StudyCard[]) => cs.map((c) => c.id);
 const play = (s: StudyState, known: boolean) => answer(flip(s), known);

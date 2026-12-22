@@ -52,6 +52,7 @@ describe("parseVocabularyPage", () => {
           meaning: "Now that I think again.",
           example: "On second thought, let's walk.",
           box: 0,
+          audioKey: null,
           createdAt: "2026-12-20T10:00:00.123456+00:00",
         },
       ],
@@ -83,6 +84,11 @@ describe("parseVocabularyPage", () => {
     const page = parseVocabularyPage({ words: [word({ box: 0 }), word({ box: 5 }), word({ box: 6 }), word({ box: "1" }), word({ box: null })], next: null, total: 5 }, onInvalid);
     expect(page?.words.map((w) => w.box)).toEqual([0, 5]);
     expect(onInvalid).toHaveBeenCalledTimes(3);
+  });
+
+  it("reads the clip's key (VOC-004), and a blank or missing one as none", () => {
+    const page = parseVocabularyPage({ words: [word({ audio_key: "shared/a.mp3" }), word({ audio_key: "" }), word({ audio_key: undefined })], next: null, total: 3 });
+    expect(page?.words.map((w) => w.audioKey)).toEqual(["shared/a.mp3", null, null]);
   });
 
   it("a blank translation or note reads as none, and a source without a translation as none", () => {

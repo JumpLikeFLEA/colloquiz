@@ -36,6 +36,7 @@ const word = (id: string, courseId: string | null): VocabWord => ({
   meaning: null,
   example: null,
   box: 0,
+  audioKey: null,
   createdAt: day(9),
 });
 

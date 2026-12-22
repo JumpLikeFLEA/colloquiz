@@ -91,6 +91,7 @@ export async function getStudyData(rawCourse: unknown): Promise<StudyData | null
       source: studySource(w),
       meaning: w.meaning,
       example: w.example,
+      audioKey: w.audioKey,
     })),
     total: words.length,
     distinct: usableWordCount(quizWords, null),

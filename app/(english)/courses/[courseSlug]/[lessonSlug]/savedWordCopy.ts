@@ -26,4 +26,6 @@ export const savedWordCopy = {
   },
   undo: "Undo",
   close: "Close",
+  /** VOC-004: ▶'s name, as the canvas labels it. */
+  play: (phrase: string) => `Play ${phrase}`,
 };

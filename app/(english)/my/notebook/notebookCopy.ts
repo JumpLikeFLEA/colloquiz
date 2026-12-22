@@ -43,6 +43,9 @@ type NotebookStrings = {
   trPending: string;
   trNone: string;
   notInQuiz: string;
+  /** VOC-004: a word that fits the rule and has no clip yet; ▶'s name. */
+  noSound: string;
+  play: string;
   note: string;
   olderWords: string;
   newestWords: string;
@@ -101,6 +104,8 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     trPending: "Перевод скоро появится",
     trNone: "Перевода пока нет",
     notInQuiz: "Не в квизе: больше 5 слов",
+    noSound: "Звука пока нет",
+    play: "Послушать",
     note: "Заметка:",
     olderWords: "Более старые слова",
     newestWords: "К новым словам",
@@ -155,6 +160,8 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
     trPending: "Translation on its way",
     trNone: "No translation yet",
     notInQuiz: "Not in the Quiz: over 5 words",
+    noSound: "No sound yet",
+    play: "Play",
     note: "Note:",
     olderWords: "Older words",
     newestWords: "Newest words",

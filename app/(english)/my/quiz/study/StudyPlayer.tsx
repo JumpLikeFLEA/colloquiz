@@ -5,6 +5,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { answer, boxAfter, flip, nextRound, startStudy, type StudyCard, type StudySentence, type StudyState } from "@/lib/quiz/study";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "../../../surfaceClasses";
 import { saveStudyBox } from "./studyAction";
+import { VocabPlayButton } from "@/app/components/VocabPlayButton";
 
 /** The strings the player shows, already resolved on the server (templates carry `{round}`, `{n}`, `{m}`, `{list}`). */
 export type StudyPlayerText = {
@@ -25,6 +26,8 @@ export type StudyPlayerText = {
   takeTest: string;
   backToQuiz: string;
   progressLabel: string;
+  /** VOC-004: ▶'s name on the front. */
+  play: string;
 };
 
 type Act = { type: "flip" } | { type: "answer"; known: boolean } | { type: "next"; seed: string };
@@ -62,7 +65,9 @@ const KEY_BADGE_CLASS = "hidden size-6 items-center justify-center rounded-md te
  * 1 answers "Still learning" and 2 "Know it", once the card is flipped; focus returns to the card
  * after an answer. The card's name is the side shown, and a polite status region announces the
  * back when it appears. The flip turns in 3D only under `prefers-reduced-motion: no-preference`.
- * The ▶ the canvas draws is not rendered: no word has a clip until VOC-004.
+ * VOC-004 (0350): ▶ sits on the front's top right (0348) while the card shows its front and the
+ * word has a clip; nothing otherwise (0345). It is the card's sibling, not inside it, so a tap
+ * plays and never flips, and Space or Enter on it are its own (the key handler skips buttons).
  */
 export function StudyPlayer({
   deck,
@@ -130,6 +135,7 @@ export function StudyPlayer({
 
   const answered = state.results.length;
   const left = state.queue.length - 1;
+  const showPlay = Boolean(current?.audioKey) && !state.flipped;
 
   return (
     <div className="flex flex-col gap-6" data-study={state.done ? "done" : state.roundOver ? "round-over" : "player"}>
@@ -221,11 +227,16 @@ export function StudyPlayer({
             </button>
             {current.source && (
               <span
-                className="pointer-events-none absolute left-4 top-4 max-w-[calc(100%-2rem)] truncate rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-paper sm:left-5 sm:top-5 sm:text-sm"
+                className={`pointer-events-none absolute left-4 top-4 truncate rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-paper sm:left-5 sm:top-5 sm:text-sm ${
+                  showPlay ? "max-w-[calc(100%-6rem)]" : "max-w-[calc(100%-2rem)]"
+                }`}
                 data-study="source"
               >
                 {current.source}
               </span>
+            )}
+            {showPlay && (
+              <VocabPlayButton audioKey={current.audioKey} label={`${text.play}: ${current.phrase}`} className="absolute right-3 top-3 sm:right-4 sm:top-4" />
             )}
           </div>
           <p className="sr-only" role="status" aria-live="polite">

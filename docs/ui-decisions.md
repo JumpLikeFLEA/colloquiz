@@ -5115,3 +5115,26 @@ one of them is pointing there.
   unchanged. Eight real check-v3 results drew their headlines at 360/360. Not measured: 1280px,
   a phone, Studio's detail page in a browser. Do not put the headline strings back in the
   client copy, and do not split a headline in the browser.
+- Vocabulary ▶: the Save chip, the notebook row and the Study card front (2026-12-23, VOC-004 #425,
+  docs/decisions/0350), SUPERSEDING the "No ▶ (and no "No sound yet") until VOC-004" lines of the
+  VOC-005, VOC-006 and VIS-011 entries (0338 item 1, 0340, 0348 item 10). Everything else in those
+  entries stands.
+  - One button, `app/components/VocabPlayButton.tsx`, the VIS-009 canvas's (0336): 44 px round
+    (`size-11 rounded-full`), `border-2 border-ink bg-card text-foreground`, a filled 16 px
+    triangle, the brand focus ring. A plain audio element on the clip's public URL, made on the
+    first tap; a tap while it plays starts it again. No playing state is drawn.
+  - Save chip: ▶ at the right of the violet word box once the word has a clip; the box becomes a
+    row (`items-center gap-2`, the text column `flex-1`). Name "Play <phrase>". The chip looks for
+    the clip at about 2, 4 and 8 s and shows nothing extra if none arrives: no spinner and NO "No
+    sound yet" (owner, 2026-12-22, over the canvas's pending state).
+  - Notebook row: ▶ to the right of the phrase and translation in the left column
+    (`items-start gap-2.5`); while a word that could be voiced has no clip, "No sound yet" /
+    «Звука пока нет» in its place (`w-16 text-right text-xs leading-tight text-muted-foreground`).
+    A long own note and a Russian phrase show neither (lib/vocabulary/speech/soundState.ts). Name
+    "Play: <phrase>" / «Послушать: <phrase>».
+  - Study: ▶ at the card's top right (`absolute right-3 top-3`, `sm:right-4 sm:top-4`) on the front
+    only, as the card's sibling so a tap never flips it; the source pill's max width becomes
+    `calc(100%-6rem)` beside it. Nothing when the word has no clip (0345). Name "Play: <phrase>" /
+    «Послушать: <phrase>».
+  Existing classes and tokens; no new colour. Measured: not yet at this commit (see the VOC-004
+  measurement commit).

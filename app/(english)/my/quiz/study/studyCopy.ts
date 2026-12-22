@@ -15,6 +15,8 @@ export type StudyStrings = {
   flipHint: string;
   /** The card's accessible name ends with this on the front. */
   flipLabel: string;
+  /** VOC-004: ▶'s name on the front. */
+  play: string;
   /** The announcement's prefix when the back appears. */
   sideBack: string;
   learning: string;
@@ -44,6 +46,7 @@ export const studyCopy: Record<SurfaceLang, StudyStrings> = {
     lead: "Переверните карточку, потом отметьте, знаете ли слово. Те, что ещё учите, вернутся в следующем круге.",
     flipHint: "Нажмите на карточку или пробел, чтобы перевернуть",
     flipLabel: "Перевернуть карточку",
+    play: "Послушать",
     sideBack: "Русский",
     learning: "Ещё учу",
     know: "Знаю",
@@ -66,6 +69,7 @@ export const studyCopy: Record<SurfaceLang, StudyStrings> = {
     lead: "Flip the card, then say whether you know the word. The ones you are still learning come back in the next round.",
     flipHint: "Tap the card or press Space to flip",
     flipLabel: "Flip the card",
+    play: "Play",
     sideBack: "Russian",
     learning: "Still learning",
     know: "Know it",

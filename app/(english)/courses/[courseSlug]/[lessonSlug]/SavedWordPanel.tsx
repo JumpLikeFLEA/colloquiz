@@ -6,9 +6,10 @@ import { CheckCircle2, X } from "lucide-react";
 import { noteLength } from "@/lib/notebook/noteForm";
 import { VOCAB_NOTE_MAX, VOCAB_TRANSLATION_MAX } from "@/lib/vocabulary/phrase";
 import type { SavedWord, WordError } from "@/lib/vocabulary/wordForm";
+import { VocabPlayButton } from "@/app/components/VocabPlayButton";
 import { PAPER_LINK_INLINE_CLASS } from "../../../surfaceClasses";
 import { CHIP_BUTTON } from "./chipClasses";
-import { editSavedWord } from "./selectionSaveAction";
+import { editSavedWord, savedWordAudio } from "./selectionSaveAction";
 import { savedWordCopy as t } from "./savedWordCopy";
 
 /**
@@ -18,7 +19,10 @@ import { savedWordCopy as t } from "./savedWordCopy";
  * type one; then Add a note, Undo and Vocabulary. "Add a note" opens the note in place (the
  * canvas's note state), saved through `vocab_edit`.
  *
- * No ▶ yet: the clip is VOC-004's, deferred by the owner on 2026-12-19 (0338).
+ * ▶ (VOC-004, docs/decisions/0350 Decision 7) sits at the right of the violet box once the word
+ * has a clip. A new word is voiced after the save answers, so the panel looks again at about 2, 4
+ * and 8 s (`savedWordAudio`, a read only), stops as soon as a clip arrives or the chip closes, and
+ * shows nothing extra if none does: no spinner, no "No sound yet" (owner, 2026-12-22).
  *
  * A separate chunk (next/dynamic in SelectionSaveChip), fetched when a selection first becomes
  * saveable, so the signed-in lesson's first load does not carry it (the card's budget, 0338).
@@ -27,6 +31,9 @@ import { savedWordCopy as t } from "./savedWordCopy";
  * your Vocabulary" and no Undo, since Undo would delete a word the learner saved before.
  */
 const FIELD = "paper-input w-full rounded-xl px-3 py-2 text-base";
+/** When the panel looks for a new word's clip, from its opening (owner, 2026-12-22: about 2, 4 and 8 s). */
+const CLIP_LOOKS_MS = [2000, 4000, 8000];
+
 const SMALL_CTA =
   "inline-flex min-h-11 flex-none cursor-pointer items-center rounded-xl border-2 border-ink bg-brand px-4 text-sm font-semibold text-white shadow-offset outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-default disabled:opacity-70";
 
@@ -62,6 +69,33 @@ export function SavedWordPanel({
   useEffect(() => {
     if (noteOpen) noteRef.current?.focus();
   }, [noteOpen]);
+
+  // The clip's three looks; unmounting (the chip closes) cancels the rest.
+  const latest = useRef(word);
+  useEffect(() => {
+    latest.current = word;
+  });
+  const hasClip = word.audioKey !== null;
+  useEffect(() => {
+    if (hasClip) return;
+    let stopped = false;
+    const timers = CLIP_LOOKS_MS.map((ms) =>
+      setTimeout(async () => {
+        if (stopped) return;
+        const { audioKey } = await savedWordAudio(word.id).catch(() => ({ audioKey: null }));
+        if (stopped || !audioKey) return;
+        stopped = true;
+        timers.forEach(clearTimeout);
+        onWordChange({ ...latest.current, audioKey });
+      }, ms),
+    );
+    return () => {
+      stopped = true;
+      timers.forEach(clearTimeout);
+    };
+    // One series per word: a note or translation edit must not restart it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [word.id, hasClip]);
 
   function openNote(open: boolean) {
     setNoteOpen(open);
@@ -101,19 +135,22 @@ export function SavedWordPanel({
         </button>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-brand-subtle px-3 py-2" data-selection-save="word">
-        <span lang="en" className="break-words text-base font-bold text-brand-text">
-          {word.phrase}
-        </span>
-        {pending ? (
-          <span className="text-sm text-muted-foreground" data-selection-save="pending">
-            {t.pending}
+      <div className="flex min-w-0 items-center gap-2 rounded-lg bg-brand-subtle py-2 pr-2 pl-3" data-selection-save="word">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span lang="en" className="break-words text-base font-bold text-brand-text">
+            {word.phrase}
           </span>
-        ) : (
-          <span className="break-words text-sm text-foreground" data-selection-save="translation">
-            {word.translation}
-          </span>
-        )}
+          {pending ? (
+            <span className="text-sm text-muted-foreground" data-selection-save="pending">
+              {t.pending}
+            </span>
+          ) : (
+            <span className="break-words text-sm text-foreground" data-selection-save="translation">
+              {word.translation}
+            </span>
+          )}
+        </div>
+        <VocabPlayButton audioKey={word.audioKey} label={t.play(word.phrase)} />
       </div>
 
       {pending && !noteOpen && (

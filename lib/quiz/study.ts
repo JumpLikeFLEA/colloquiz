@@ -22,6 +22,8 @@ export type StudyCard = {
   /** VOC-013's meaning and second example (migration 143), each null when missing. */
   meaning: string | null;
   example: string | null;
+  /** VOC-004 (144): the clip's storage key; the front shows ▶ only when it is set. */
+  audioKey: string | null;
 };
 
 export type StudyState = {
