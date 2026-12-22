@@ -107,7 +107,8 @@ rule). The translation is still given, as v1 does. The Study card draws no empty
 
 ## Decision
 
-Pending: the owner signs off on the instruction and the numbers.
+**A: Haiku 5.5 with v3** (owner, 2026-12-22: "yes, Haiku with v3"). The owner signed off on the
+instruction and the numbers above.
 
 ## Revisit when
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { phraseKey } from "../notebook/phraseKey";
 import { trimNote } from "../notebook/noteForm";
+import { VOCAB_EXAMPLE_MAX, VOCAB_MEANING_MAX } from "../vocabulary/extras";
 import { phraseError, vocabPhrase, VOCAB_NOTE_MAX, VOCAB_TRANSLATION_MAX, type VocabPhraseError } from "../vocabulary/phrase";
 
 /**
@@ -8,7 +9,9 @@ import { phraseError, vocabPhrase, VOCAB_NOTE_MAX, VOCAB_TRANSLATION_MAX, type V
  * course file, written to `course_words` by `replace_course_words` (migration 137, service role
  * only). SQL decides; this mirrors every rule so a course file fails offline, before any write.
  * The cases both sides assert are the "course word cases" block in
- * supabase/verify/137_course_words.sql.
+ * supabase/verify/137_course_words.sql and, for the optional meaning and example (VOC-013,
+ * migration 143: the limits only, an author may inflect the phrase in her own example), the
+ * "course word extras cases" block in supabase/verify/143_vocab_meaning_example.sql.
  *
  * A phrase goes through `vocabPhrase` first, the same normalisation a learner's highlighted
  * phrase gets, so a list entry and a learner's word meet on one `phrase_key`.
@@ -19,11 +22,14 @@ export type CourseWordError =
   | VocabPhraseError
   | "translation_empty"
   | "translation_too_long"
-  | "note_too_long";
+  | "note_too_long"
+  | "meaning_too_long"
+  | "example_too_long";
 
-export type CourseWord = { phrase: string; translation: string; note?: string };
+export type CourseWord = { phrase: string; translation: string; note?: string; meaning?: string; example?: string };
 
-const KEYS = new Set(["phrase", "translation", "note"]);
+const KEYS = new Set(["phrase", "translation", "note", "meaning", "example"]);
+const OPTIONAL = ["note", "meaning", "example"] as const;
 const chars = (s: string) => [...s].length;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -34,7 +40,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 export function courseWordError(raw: unknown): CourseWordError | null {
   if (!isRecord(raw)) return "invalid_shape";
   if (typeof raw.phrase !== "string" || typeof raw.translation !== "string") return "invalid_shape";
-  if (raw.note !== undefined && raw.note !== null && typeof raw.note !== "string") return "invalid_shape";
+  if (OPTIONAL.some((k) => raw[k] !== undefined && raw[k] !== null && typeof raw[k] !== "string")) return "invalid_shape";
   if (Object.keys(raw).some((k) => !KEYS.has(k))) return "invalid_shape";
   const pe = phraseError(vocabPhrase(raw.phrase));
   if (pe) return pe;
@@ -42,13 +48,30 @@ export function courseWordError(raw: unknown): CourseWordError | null {
   if (translation === "") return "translation_empty";
   if (chars(translation) > VOCAB_TRANSLATION_MAX) return "translation_too_long";
   if (typeof raw.note === "string" && chars(trimNote(raw.note)) > VOCAB_NOTE_MAX) return "note_too_long";
+  if (typeof raw.meaning === "string" && chars(trimNote(raw.meaning)) > VOCAB_MEANING_MAX) return "meaning_too_long";
+  if (typeof raw.example === "string" && chars(trimNote(raw.example)) > VOCAB_EXAMPLE_MAX) return "example_too_long";
   return null;
 }
 
 /** An element that passed `courseWordError`, as it is sent: normalised and trimmed. */
-export function normaliseCourseWord(raw: { phrase: string; translation: string; note?: string | null }): CourseWord {
-  const note = typeof raw.note === "string" ? trimNote(raw.note) : "";
-  return { phrase: trimNote(vocabPhrase(raw.phrase)), translation: trimNote(raw.translation), ...(note ? { note } : {}) };
+export function normaliseCourseWord(raw: {
+  phrase: string;
+  translation: string;
+  note?: string | null;
+  meaning?: string | null;
+  example?: string | null;
+}): CourseWord {
+  const opt = (v: string | null | undefined) => (typeof v === "string" ? trimNote(v) : "");
+  const note = opt(raw.note);
+  const meaning = opt(raw.meaning);
+  const example = opt(raw.example);
+  return {
+    phrase: trimNote(vocabPhrase(raw.phrase)),
+    translation: trimNote(raw.translation),
+    ...(note ? { note } : {}),
+    ...(meaning ? { meaning } : {}),
+    ...(example ? { example } : {}),
+  };
 }
 
 export type CourseWordsListError = { error: CourseWordError | "duplicate" | "not_an_array"; position?: number };
@@ -71,13 +94,15 @@ export function courseWordsListError(list: unknown): CourseWordsListError | null
 export const COURSE_WORD_ERRORS: Record<CourseWordsListError["error"] | "course_not_found", string> = {
   course_not_found: "the course does not exist",
   not_an_array: "`words` is not a list",
-  invalid_shape: "a word is not { phrase, translation, note? }",
+  invalid_shape: "a word is not { phrase, translation, note?, meaning?, example? }",
   empty: "a phrase has no word in it",
   too_long: "a phrase is longer than 40 characters",
   too_many_words: "a phrase has more than 5 words",
   translation_empty: "a translation is empty",
   translation_too_long: `a translation is longer than ${VOCAB_TRANSLATION_MAX} characters`,
   note_too_long: `a note is longer than ${VOCAB_NOTE_MAX} characters`,
+  meaning_too_long: `a meaning is longer than ${VOCAB_MEANING_MAX} characters`,
+  example_too_long: `an example is longer than ${VOCAB_EXAMPLE_MAX} characters`,
   duplicate: "the same phrase twice (compared as the learner's word is: case and apostrophes aside)",
 };
 

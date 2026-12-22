@@ -77,6 +77,33 @@ describe("normaliseCourseWord", () => {
     });
     expect(normaliseCourseWord({ phrase: "run", translation: "бежать", note: null })).toEqual({ phrase: "run", translation: "бежать" });
   });
+
+  it("keeps a meaning and an example, trimmed, and drops empty ones (VOC-013)", () => {
+    expect(normaliseCourseWord({ phrase: "run", translation: "бежать", meaning: " to move fast ", example: " She ran. " })).toEqual({
+      phrase: "run",
+      translation: "бежать",
+      meaning: "to move fast",
+      example: "She ran.",
+    });
+    expect(normaliseCourseWord({ phrase: "run", translation: "бежать", meaning: "  ", example: null })).toEqual({ phrase: "run", translation: "бежать" });
+  });
+});
+
+// VOC-013: the meaning and example cases, asserted against replace_course_words by
+// supabase/verify/143_vocab_meaning_example.sql.
+describe("courseWordError — the cases in supabase/verify/143_vocab_meaning_example.sql", () => {
+  const cases = parseCaseBlock(
+    readFileSync(path.resolve(__dirname, "../../supabase/verify/143_vocab_meaning_example.sql"), "utf8"),
+    "course word extras cases",
+  );
+
+  it("reads the 10 rows the verify script counts", () => {
+    expect(cases.length).toBe(10);
+  });
+
+  it.each(cases)("%s -> %j", (element, want) => {
+    expect(courseWordError(JSON.parse(element ?? "null"))).toBe(want);
+  });
 });
 
 describe("CourseWordsFileSchema", () => {
