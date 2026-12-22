@@ -7869,12 +7869,12 @@ export const CARDS = [
     milestone: 'M4',
     epic: 'VOC',
     type: 'task',
-    rank: 4655,
+    rank: 3735,
     dependsOn: ['VOC-002', 'OPS-063'],
     goal:
       'Input 7: the original phrase, never the translation, is spoken by a young female General American voice (Google Cloud Text-to-Speech, 0331). Audio is generated when a learner first adds a phrase, stored once in Supabase Storage and shared by every learner with that phrase. ▶ plays it with a plain audio element.',
     acceptance: [
-      'Before anything else is built: the owner runs one speech call from a Vercel preview. If it cannot reach Google, the card stops.',
+      'Before anything else is built: the owner runs one speech call on production, through an admin-only probe route removed before the card closes. If it cannot reach Google, the card stops.',
       'At least 3 en-US young female voices are rendered on the same 10 phrases; the owner picks one by ear, and the voice name is recorded in a decision file.',
       'The bucket is decided at the plan (owner\'s lean, 0331: public, paths keyed by a hash of phrase_key and voice, since a clip holds no personal data and is shared); its migration and policies go through the gate.',
       'A migration widens provider_usage_events\' provider CHECK with `google` and its feature CHECK with speech; lib/costs (UsageProvider, balance.ts and the pricing) follows, with tests. The provider secret lives in Vercel\'s environment only.',
@@ -7882,7 +7882,7 @@ export const CARDS = [
       'A failed generation leaves the word without ▶, and a retry sweep fills it in. Playback works on iOS Safari and Android Chrome (owner, on real phones; cells not run read "not tested").',
       '`npm run check && npm test` exit 0.',
     ],
-    notes: 'A new provider and a secret: stop and ask at the plan. Deferred by the owner on 2026-12-19 until the speech provider is settled (Azure AI Speech is now the lead option beside Google): ranked after the Quiz cards and no longer a dependency of VOC-005 or VOC-006, which ship with no ▶ until this card lands. The plan posted on this issue is re-done for the chosen provider at pickup.',
+    notes: 'A new provider and a secret: stop and ask at the plan. Settled by the owner on 2026-12-22 (plan v2 on #425): Google Cloud Text-to-Speech on the EU endpoint eu-texttospeech.googleapis.com, an API key restricted to Cloud TTS (GOOGLE_TTS_API_KEY in Vercel), no npm package; voice en-US-Chirp3-HD-Leda, picked by ear from four en-US female voices the owner auditioned (acceptance line 2). No preview stage: the probe is an admin-only route on main, called on production. Ranked 3735 on 2026-12-22, the next pick after PLAY-024 and PAY-011. VOC-005, VOC-006 and VOC-008 shipped with no ▶; this card places it on the Save chip, the notebook row and the Study card.',
   },
   {
     key: 'VOC-005',
