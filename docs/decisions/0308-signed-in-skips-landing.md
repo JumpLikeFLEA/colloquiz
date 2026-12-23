@@ -4,6 +4,9 @@ Status: built, 2026-12-11, ad hoc (owner). No migration, no new dependency, no a
 Extends 0117: its rule (an editor's `/` is `/studio` after a sign-in) now covers learners and later
 visits too. 0117 Decisions 2, 4 and 5 stand.
 
+**Changed by 0353 (2026-12-23):** owner call 2 is reversed. A learner with no course yet stays on the
+landing; `/my` is for a learner who has one.
+
 ## Context
 
 Owner, 2026-12-11: a learner who signs in still sees the landing. Show them their personal account

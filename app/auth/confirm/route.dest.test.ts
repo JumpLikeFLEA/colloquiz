@@ -33,15 +33,15 @@ async function location(query: string) {
 }
 
 describe("GET /auth/confirm — where a confirmed learner lands", () => {
-  it.each([["next=%2F"], [""]])("token_hash, %s → /my, and the signup is recorded at /", async (next) => {
+  it.each([["next=%2F"], [""]])("token_hash, %s → / (the landing decides, 0353), and the signup is recorded at /", async (next) => {
     verifyOtp.mockResolvedValue({ error: null });
-    expect(await location(`token_hash=abc&type=email&${next}`)).toBe("http://localhost:3000/my");
+    expect(await location(`token_hash=abc&type=email&${next}`)).toBe("http://localhost:3000/");
     expect(recordServerFunnelEvent).toHaveBeenCalledWith("signup", expect.objectContaining({ path: "/" }));
   });
 
-  it("code, next=/ → /my", async () => {
+  it("code, next=/ → / (0353)", async () => {
     exchangeCodeForSession.mockResolvedValue({ error: null });
-    expect(await location("code=xyz&next=%2F")).toBe("http://localhost:3000/my");
+    expect(await location("code=xyz&next=%2F")).toBe("http://localhost:3000/");
   });
 
   it("a deeper next wins on both branches", async () => {

@@ -53,12 +53,12 @@ describe("GET /auth/callback — post-sign-in landing", () => {
     );
   });
 
-  it("a learner with next=/ lands on /my (0308)", async () => {
+  it("a learner with next=/ lands on /, where the landing decides (0353)", async () => {
     exchangeCodeForSession.mockResolvedValue({ error: null });
     getUser.mockResolvedValue(OLD_ACCOUNT);
     isStudioEditor.mockResolvedValue(false);
 
-    expect(await location("http://localhost:3000/auth/callback?code=xyz&next=%2F")).toBe("http://localhost:3000/my");
+    expect(await location("http://localhost:3000/auth/callback?code=xyz&next=%2F")).toBe("http://localhost:3000/");
   });
 
   it("an editor with a lesson next lands on the lesson, with no editor check", async () => {

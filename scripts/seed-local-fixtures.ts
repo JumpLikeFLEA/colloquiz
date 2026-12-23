@@ -96,6 +96,9 @@ const USERS = {
   teacher: "staff-teacher@example.com",
   purchasedStudent: "staff-student-purchased@example.com",
   grantedStudent: "staff-student-granted@example.com",
+  // docs/decisions/0353: a learner with no course, kept that way (no spec plays a lesson as it), so
+  // their `/` stays the landing. e2e/signedInHome.spec.ts signs in as it.
+  newLearner: "onb-new-learner@example.com",
 } as const;
 
 const VALID_DOCUMENT = [
@@ -279,7 +282,8 @@ async function main() {
   const signedInId = await upsertUser(USERS.signedIn);
   const entitledId = await upsertUser(USERS.entitled);
   const editorId = await upsertUser(USERS.editor);
-  console.log("Users:", { signedInId, entitledId, editorId });
+  const newLearnerId = await upsertUser(USERS.newLearner);
+  console.log("Users:", { signedInId, entitledId, editorId, newLearnerId });
 
   const { data: course, error: courseErr } = await supabase
     .from("courses")

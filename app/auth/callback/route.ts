@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         }
       }
       // SHELL-021 (docs/decisions/0109 Decision 4) and 0308: with no deeper
-      // `next` an editor lands on /studio, a learner on /my. Asked only when it can matter, so a
+      // `next` an editor lands on /studio, a learner on / and from there /my if they have a course (0353). Asked only when it can matter, so a
       // sign-in with a lesson or invite `next` pays no extra read. The
       // funnel event and acquisition above keep the original `next`.
       const dest =

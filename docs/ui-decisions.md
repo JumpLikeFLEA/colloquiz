@@ -5181,3 +5181,11 @@ one of them is pointing there.
   188.6 KB of 202. Not measured: a real phone, Safari, Firefox.
   Do not inline the dinosaur, do not drop the `aria-label`, and do not grow the compact phone
   size without re-measuring the signed-out course page.
+- A learner with no course yet sees the landing (2026-12-23, ad hoc, owner, docs/decisions/0353),
+  CHANGING "Someone signed in skips the landing" (0308) for that learner. Their `/`, and a sign-in
+  with no deeper `next`, show the landing, with the "My learning" / «Кабинет» pill in the header
+  instead of "Log in"; a learner with a course still goes to `/my`, an editor to `/studio`. `/my` is
+  unchanged, its empty courses box included. No new markup: the landing already rendered the pill at
+  `/?view=landing`. Measured on the local stack, WebKit and Chromium phones: `scrollWidth/innerWidth`
+  360/360 on `/` signed in with no course, EN and RU. Not measured: dark theme, a real phone. Do not
+  send a courseless learner back to `/my`.

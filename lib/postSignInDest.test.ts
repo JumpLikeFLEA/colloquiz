@@ -8,8 +8,8 @@ describe("postSignInDest", () => {
     expect(STUDIO_HOME).toBe("/studio");
   });
 
-  it("sends a learner with next=/ to /my (0308)", () => {
-    expect(postSignInDest("/", false)).toBe(LEARNER_HOME);
+  it("leaves a learner's next=/ on / for the landing to decide (0353)", () => {
+    expect(postSignInDest("/", false)).toBe("/");
     expect(LEARNER_HOME).toBe("/my");
   });
 
@@ -44,9 +44,19 @@ describe("signInDestDependsOnRole", () => {
 });
 
 describe("landingRedirect", () => {
-  it("sends a signed-in learner to /my and an editor to /studio", () => {
-    expect(landingRedirect(undefined, { isEditor: false })).toBe("/my");
-    expect(landingRedirect(undefined, { isEditor: true })).toBe("/studio");
+  const learner = { isEditor: false, hasCourse: true };
+  const newLearner = { isEditor: false, hasCourse: false };
+  const editor = { isEditor: true, hasCourse: false };
+
+  it("sends a learner with a course to /my and an editor to /studio", () => {
+    expect(landingRedirect(undefined, learner)).toBe("/my");
+    expect(landingRedirect(undefined, editor)).toBe("/studio");
+    expect(landingRedirect(undefined, { isEditor: true, hasCourse: true })).toBe("/studio");
+  });
+
+  it("shows the landing to a learner with no course yet (0353)", () => {
+    expect(landingRedirect(undefined, newLearner)).toBeNull();
+    expect(landingRedirect("other", newLearner)).toBeNull();
   });
 
   it("shows the landing to a visitor, whatever the view", () => {
@@ -57,12 +67,12 @@ describe("landingRedirect", () => {
   it("shows the landing to a signed-in person who follows LANDING_VIEW_HREF", () => {
     const view = new URL(LANDING_VIEW_HREF, "https://example.invalid").searchParams.get("view") ?? undefined;
     expect(view).toBeDefined();
-    expect(landingRedirect(view, { isEditor: false })).toBeNull();
-    expect(landingRedirect(view, { isEditor: true })).toBeNull();
+    expect(landingRedirect(view, learner)).toBeNull();
+    expect(landingRedirect(view, editor)).toBeNull();
   });
 
   it("an unknown or repeated view is not the landing view", () => {
-    expect(landingRedirect("other", { isEditor: false })).toBe("/my");
-    expect(landingRedirect(["landing", "landing"], { isEditor: false })).toBe("/my");
+    expect(landingRedirect("other", learner)).toBe("/my");
+    expect(landingRedirect(["landing", "landing"], learner)).toBe("/my");
   });
 });

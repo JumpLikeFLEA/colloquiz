@@ -34,12 +34,12 @@ describe("GET /auth/after-sign-in", () => {
     expect(isStudioEditor).toHaveBeenCalledWith(expect.anything(), "u1");
   });
 
-  it("a learner with next=/ goes to /my (0308)", async () => {
+  it("a learner with next=/ goes to /, where the landing decides (0353)", async () => {
     authUserFrom.mockResolvedValue({ id: "u2", email: null });
     isStudioEditor.mockResolvedValue(false);
 
     const response = await get("http://localhost:3000/auth/after-sign-in?next=%2F");
-    expect(response.headers.get("location")).toBe("http://localhost:3000/my");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/");
   });
 
   it("a signed-out request goes to / (not /my, which would bounce to /login) with no editor check", async () => {

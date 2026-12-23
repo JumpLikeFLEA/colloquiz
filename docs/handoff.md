@@ -91,7 +91,8 @@ fixes only; nothing new may depend on its code or tables; its rules are in
 project, one account per person. `/` is the English landing; Colloquiz lives under `/app`
 (SHELL-001, 0005). The landing is for visitors: someone signed in who opens `/`, or signs in with
 `next` absent or `/`, lands on `/my`, or on `/studio` if they edit at least one course; an explicit
-deeper `next` wins, and `/?view=landing` still shows them the landing (0117, 0308).
+deeper `next` wins, and `/?view=landing` still shows them the landing (0117, 0308). A learner with
+no course yet stays on the landing, where "Start for free" and the course stage come first (0353).
 **Planned (owner, 2026-12-18, docs/decisions/0333, changing 0226):** the English product moves
 to its own domain on this same repo, Supabase project and Vercel project (Vercel Pro),
 with colloquiz.app redirecting; there is no move to a new organisation or project. The quiz

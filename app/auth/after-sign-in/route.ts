@@ -11,7 +11,7 @@ import { isStudioEditor } from '@/lib/studioEditor'
 // postSignInDest could change (the root) it navigates here instead, and this
 // applies the same rule /auth/callback applies to an OAuth sign-in: one
 // server-side check (lib/studioEditor.ts), one pure rule (lib/
-// postSignInDest.ts): an editor to /studio, a learner to /my (0308). A deeper
+// postSignInDest.ts): an editor to /studio, a learner to / (0353), where the landing sends one with a course on to /my (0308). A deeper
 // `next` never comes through here. The finished password reset comes through
 // here too (ResetPasswordScreen).
 //

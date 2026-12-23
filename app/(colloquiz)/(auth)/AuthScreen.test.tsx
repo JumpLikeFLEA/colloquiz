@@ -169,11 +169,11 @@ describe("AuthScreen — panel by entry (ANON-017)", () => {
   });
 });
 
-describe("AuthScreen — a signup that gets a session at once (0308)", () => {
+describe("AuthScreen — a signup that gets a session at once (0308; 0353: the landing decides)", () => {
   afterEach(cleanup);
 
   it.each([
-    ["/", "/my"],
+    ["/", "/"],
     ["/courses/c/l", "/courses/c/l"],
   ])("next=%s lands on %s", async (next, landsOn) => {
     push.mockClear();

@@ -84,7 +84,7 @@ export async function GET(request: NextRequest) {
   // next="@evil.com" makes `${origin}${next}` parse as host "evil.com" (the
   // WHATWG URL parser reads it as userinfo before the @) — see lib/safeNext.ts.
   const next = safeNext(unwrapped.next, origin)
-  // Where a confirmed learner lands: /my when `next` is the root (0308). No
+  // Where a confirmed learner lands: `/` when `next` is the root, where the landing sends one with a course on to /my (0308, 0353). No
   // editor check: this confirms a new signup, who holds no grant yet (0117
   // Decision 4). Everything recorded below keeps the original `next`.
   const dest = postSignInDest(next, false)

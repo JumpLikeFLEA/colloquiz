@@ -1,7 +1,7 @@
 /**
  * docs/decisions/0308: the landing is for visitors. A signed-in learner who opens `/` goes to /my and
  * an editor to /studio, right after sign-in and on a later visit; `/?view=landing` still shows the
- * landing. Both phone engines at 360px with touch, local stack fixtures (play006-*).
+ * landing. A learner with no course yet stays on the landing instead (0353). Both phone engines at 360px with touch, local stack fixtures (play006-*).
  *
  * Signs in through the real form from `/login?next=/`, the landing's own "Log in" link, in this spec's
  * own context. play006-entitled and play006-editor, not play006-signedin: accountPill.spec.ts signs that
@@ -15,6 +15,8 @@ import { FIXTURE_PASSWORD } from "../scripts/fixtureSignIn";
 
 const LEARNER = "play006-entitled@example.com";
 const EDITOR = "play006-editor@example.com";
+/** docs/decisions/0353: no course, so their `/` is the landing (scripts/seed-local-fixtures.ts). */
+const NEW_LEARNER = "onb-new-learner@example.com";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -105,4 +107,34 @@ test("editor: sign-in and later visits land on /studio; View site shows the land
     expect(m.sw).toBeLessThanOrEqual(PHONE_WIDTH);
     await courses.screenshot({ path: test.info().outputPath(`my-empty-${lang}.png`) });
   }
+});
+
+test("new learner with no course: sign-in and later visits stay on the landing, which leads to the quiz (0353)", async ({ page, baseURL }) => {
+  await logInFromLanding(page, NEW_LEARNER, "/");
+  await expectLanding(page);
+  await expect(page.getByRole("link", { name: "My learning" }).first()).toBeVisible();
+
+  expect(await hops(page, "/")).toEqual([]);
+  expect(await hops(page, "/?fbclid=abc&utm_source=instagram")).toEqual([]);
+  expect(await hops(page, "/login")).toEqual(["307 /"]);
+  expect(await hops(page, "/?level=B1")).toEqual(["307 /courses?level=B1"]);
+  expect(await hops(page, LANDING_VIEW_HREF)).toEqual([]);
+
+  for (const [lang, quiz, pill] of [
+    ["en", "Start for free", "My learning"],
+    ["ru", "Начать бесплатно", "Кабинет"],
+  ]) {
+    await page.context().addCookies([{ name: "colloquiz_landing_lang", value: lang, url: baseURL ?? "" }]);
+    await page.goto("/", { waitUntil: "networkidle" });
+    expect(new URL(page.url()).pathname).toBe("/");
+    await expect(page.getByRole("link", { name: pill }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: quiz }).first()).toBeVisible();
+    const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+    console.log(`[${test.info().project.name}] / signed in with no course, ${lang}: scrollWidth/innerWidth ${m.sw}/${m.iw}`);
+    expect(m.sw).toBeLessThanOrEqual(PHONE_WIDTH);
+    await page.screenshot({ path: test.info().outputPath(`landing-new-learner-${lang}.png`) });
+  }
+
+  await page.getByRole("link", { name: "Начать бесплатно" }).first().tap();
+  await page.waitForURL((u) => u.pathname === "/start");
 });

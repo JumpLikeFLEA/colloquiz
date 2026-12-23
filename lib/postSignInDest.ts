@@ -3,8 +3,15 @@ import { LANDING_VIEW } from "./landingView";
 /**
  * Where a signed-in person's `/` is: Studio for someone who can edit at least
  * one course (SHELL-021, docs/decisions/0109 Decision 4, 0117), the learner
- * home for everyone else (docs/decisions/0308). One rule for both moments:
- * right after a sign-in, and on a later visit while still signed in.
+ * home for a learner who has a course (docs/decisions/0308), and the landing
+ * itself for a learner who has none yet (docs/decisions/0353): its "Start for
+ * free" and course stage are what a new account needs, not an empty /my.
+ *
+ * Two moments, one rule. Right after a sign-in, `postSignInDest` decides only
+ * editor vs learner: a learner's `/` stays `/`, because whether they have a
+ * course takes a database read that the browser-side password sign-in
+ * (AuthScreen) cannot make. The landing then applies `landingRedirect`, which
+ * has that answer, on that request and on every later visit.
  *
  * "/" is also what an absent `next` becomes on every sign-in path, and what
  * the landing header's "Log in" sends (app/(english)/LandingHeader.tsx). Any
@@ -14,16 +21,17 @@ import { LANDING_VIEW } from "./landingView";
  * applies `landingRedirect`, which reads only `view`, so it ends in the same
  * place.
  *
- * Pure: the caller resolves `next` (authDest / safeNext) and `isEditor`
- * (lib/studioEditor.ts) and passes both in. Only for a request that HAS a
- * user: a signed-out one sent to /my would bounce to /login.
+ * Pure: the caller resolves `next` (authDest / safeNext), `isEditor`
+ * (lib/studioEditor.ts) and `hasCourse` (lib/learnerHasCourse.ts) and passes
+ * them in. Only for a request that HAS a user: a signed-out one sent to /my
+ * would bounce to /login.
  */
 export const STUDIO_HOME = "/studio";
 export const LEARNER_HOME = "/my";
 
 export function postSignInDest(next: string, isEditor: boolean): string {
   if (next !== "/") return next;
-  return isEditor ? STUDIO_HOME : LEARNER_HOME;
+  return isEditor ? STUDIO_HOME : "/";
 }
 
 /** True when the destination depends on whether the user is an editor, i.e.
@@ -35,14 +43,18 @@ export function signInDestDependsOnRole(next: string): boolean {
 
 /**
  * Where the landing sends whoever asked for it, or null to show it: to a
- * visitor, and to a signed-in person who asked for it by name
- * (`LANDING_VIEW_HREF`). Other parameters don't count: a bio link opened in an
- * in-app browser can carry `fbclid` or `utm_*`.
+ * visitor, to a learner with no course yet (0353), and to a signed-in person
+ * who asked for it by name (`LANDING_VIEW_HREF`). Other parameters don't
+ * count: a bio link opened in an in-app browser can carry `fbclid` or `utm_*`.
+ *
+ * `hasCourse` is read only for a non-editor, non-`view=landing` request
+ * (app/(english)/page.tsx); an editor's is ignored.
  */
 export function landingRedirect(
   view: string | string[] | undefined,
-  account: { isEditor: boolean } | null,
+  account: { isEditor: boolean; hasCourse: boolean } | null,
 ): string | null {
   if (!account || view === LANDING_VIEW) return null;
-  return postSignInDest("/", account.isEditor);
+  if (account.isEditor) return STUDIO_HOME;
+  return account.hasCourse ? LEARNER_HOME : null;
 }

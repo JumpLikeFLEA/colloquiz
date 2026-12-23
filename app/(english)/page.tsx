@@ -5,6 +5,8 @@ import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { daySeed, phraseRotation } from "@/lib/coursePhrases/pool";
 import { LEARNER_HOME, landingRedirect } from "@/lib/postSignInDest";
 import { getSignedInAccount } from "@/lib/signedInAccount";
+import { getLearnerHasCourse } from "@/lib/learnerHasCourseServer";
+import { LANDING_VIEW } from "@/lib/landingView";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
 import { ComicPanel } from "./ComicPanel";
@@ -58,8 +60,13 @@ export default async function EnglishLandingPage({
   // place (/my, or /studio for an editor), before any catalogue read. Asked here and not in
   // proxy.ts because it needs the editor check (0117 Decision 2). Anonymous: no network call.
   // SHELL-019 (docs/decisions/0086): server-side, so `/` ships no session-reading JS.
+  // 0353: a learner with no course yet stays here, on "Start for free" and the course stage, not
+  // an empty /my. The course read is made only for a signed-in non-editor who didn't ask for the
+  // landing by name; a failed read sends them to /my (lib/learnerHasCourse.ts).
   const signedIn = await getSignedInAccount();
-  const home = landingRedirect(params.view, signedIn);
+  const hasCourse =
+    signedIn && !signedIn.isEditor && params.view !== LANDING_VIEW ? ((await getLearnerHasCourse()) ?? true) : false;
+  const home = landingRedirect(params.view, signedIn && { isEditor: signedIn.isEditor, hasCourse });
   if (home) redirect(home);
 
   // The courses block's "All N courses" link counts the listed courses (0277).
@@ -78,7 +85,7 @@ export default async function EnglishLandingPage({
   // defaults to "en" (2026-09-28 owner call) for a first-time visitor.
   const initialLang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
 
-  // Only under `?view=landing` (0308). Both languages are rendered so the
+  // Under `?view=landing` (0308), and for a learner with no course yet (0353). Both languages are rendered so the
   // landing's client-side toggle can switch the pill with the rest of the
   // page.
   const account = signedIn

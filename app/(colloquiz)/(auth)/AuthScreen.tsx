@@ -310,7 +310,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
       }
 
       // SHELL-021 (docs/decisions/0109 Decision 4): an editor signing in
-      // with no deeper `next` lands on /studio, a learner on /my (0308). Only
+      // with no deeper `next` lands on /studio, a learner on / (0353), which sends one with a course on to /my (0308). Only
       // the server can tell them apart, so that one case takes a full
       // navigation through /auth/after-sign-in (app/auth/after-sign-in/
       // route.ts); a deeper `next`, and a new signup (who holds no grant yet,
