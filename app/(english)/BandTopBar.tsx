@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { LEARNER_HOME } from "@/lib/postSignInDest";
+import { wordmarkHref } from "@/lib/postSignInDest";
+import { getSignedInAccount } from "@/lib/signedInAccount";
 import { FloydLogo } from "./FloydLogo";
 
 /**
  * The header row inside the course and lesson pages' gradient bands
- * (docs/decisions/0079 D9): the Floyd logo, compact (VIS-012, docs/decisions/0352), linking home (`/my` when
- * signed in, an editor too, so they stay on this surface; 0308), then on
+ * (docs/decisions/0079 D9): the Floyd logo, compact (VIS-012, docs/decisions/0352), linking home
+ * (`wordmarkHref`: `/` signed out; `/` for a learner, where the landing sends one with a course on to
+ * `/my` and keeps one with none, 0353; `/my` for an editor, so they stay on this surface, 0308), then on
  * the right an optional `toggle` (the course page's EN/RU `LanguageToggle`,
  * docs/decisions/0080; lesson pages pass none) and an optional back link
  * (to the catalogue, or to the course).
@@ -34,7 +36,7 @@ import { FloydLogo } from "./FloydLogo";
  * by page.tsx and handed to the client `LessonPageClient` as a node, so the
  * icon costs no client JS.
  */
-export function BandTopBar({
+export async function BandTopBar({
   back,
   toggle,
   action,
@@ -48,7 +50,12 @@ export function BandTopBar({
 }) {
   const backClass =
     "min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand";
-  const wordmark = <FloydLogo variant="compact" href={account ? LEARNER_HOME : "/"} className="sm:mr-auto" />;
+  // Asked only when a pill is shown, so a signed-out page pays nothing; every caller that passes
+  // `account` has already called getSignedInAccount, whose cache() makes this read free. This makes
+  // the component async: a test that renders a page with renderToStaticMarkup mocks it
+  // (app/(english)/start/page.test.tsx).
+  const signedIn = account ? await getSignedInAccount() : null;
+  const wordmark = <FloydLogo variant="compact" href={wordmarkHref(signedIn)} className="sm:mr-auto" />;
 
   // Two rows below `sm`: the pill shares the bar with a toggle or an action.
   if (account && (toggle || action)) {

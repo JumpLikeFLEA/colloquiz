@@ -5189,3 +5189,11 @@ one of them is pointing there.
   `/?view=landing`. Measured on the local stack, WebKit and Chromium phones: `scrollWidth/innerWidth`
   360/360 on `/` signed in with no course, EN and RU. Not measured: dark theme, a real phone. Do not
   send a courseless learner back to `/my`.
+- The Floyd logo takes a learner to `/` (2026-12-23, ad hoc, owner, docs/decisions/0353 Decision 5),
+  CHANGING where the logo links in "Someone signed in skips the landing" (0308 Decision 5) and "The
+  Floyd logo in every English header" (0352) for a signed-in learner. In `BandTopBar` and the landing
+  header it links to `/`, and the landing sends a learner with a course on to `/my`; a learner with
+  none stays on the landing. Signed out it is still `/`; an editor's is still `/my`. No visual change.
+  Measured on the local stack, WebKit and Chromium phones (`e2e/signedInHome.spec.ts`): the logo's
+  `href` on a course page is `/` for both learners and `/my` for the editor; the new learner lands on
+  `/`, the learner with a course on `/my`. Do not point a learner's logo straight at `/my`.

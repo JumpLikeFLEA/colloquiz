@@ -70,7 +70,9 @@ test("learner: sign-in and every later visit land on /my; the landing is still t
   expect(await hops(page, "/?level=B1")).toEqual(["307 /courses?level=B1"]);
   expect(await hops(page, LANDING_VIEW_HREF)).toEqual([]);
 
+  // The wordmark links to `/` for a learner (0353); with a course, `/` goes on to /my.
   await page.goto("/courses/future-imperfect");
+  await expect(page.getByRole("link", { name: "Floyd", exact: true })).toHaveAttribute("href", "/");
   await page.getByRole("link", { name: "Floyd", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my");
 
@@ -88,7 +90,9 @@ test("editor: sign-in and later visits land on /studio; View site shows the land
   await page.waitForURL((u) => u.pathname === "/" && u.search === "?view=landing");
   await expectLanding(page);
 
+  // An editor's wordmark still links to /my (0308 Decision 5), even with no course.
   await page.goto("/courses/future-imperfect");
+  await expect(page.getByRole("link", { name: "Floyd", exact: true })).toHaveAttribute("href", "/my");
   await page.getByRole("link", { name: "Floyd", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my");
 
@@ -137,4 +141,12 @@ test("new learner with no course: sign-in and later visits stay on the landing, 
 
   await page.getByRole("link", { name: "Начать бесплатно" }).first().tap();
   await page.waitForURL((u) => u.pathname === "/start");
+
+  // The wordmark on a course page links to `/`, which keeps this learner on the landing (0353).
+  await page.goto("/courses/future-imperfect", { waitUntil: "networkidle" });
+  const wordmark = page.getByRole("link", { name: "Floyd", exact: true });
+  await expect(wordmark).toHaveAttribute("href", "/");
+  await wordmark.tap();
+  await page.waitForURL((u) => u.pathname === "/" && u.search === "");
+  await expect(page.getByRole("link", { name: "Кабинет" }).first()).toBeVisible();
 });

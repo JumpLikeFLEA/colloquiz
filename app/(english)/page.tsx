@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { daySeed, phraseRotation } from "@/lib/coursePhrases/pool";
-import { LEARNER_HOME, landingRedirect } from "@/lib/postSignInDest";
+import { landingRedirect, wordmarkHref } from "@/lib/postSignInDest";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { getLearnerHasCourse } from "@/lib/learnerHasCourseServer";
 import { LANDING_VIEW } from "@/lib/landingView";
@@ -110,7 +110,7 @@ export default async function EnglishLandingPage({
     // forcing a scrollbar.
     <main className="flex flex-1 flex-col">
       <LandingContent
-        logo={<FloydLogo variant="full" href={signedIn ? LEARNER_HOME : "/"} />}
+        logo={<FloydLogo variant="full" href={wordmarkHref(signedIn)} />}
         courseCount={courses.length}
         initialLang={initialLang}
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}

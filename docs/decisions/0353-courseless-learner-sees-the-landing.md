@@ -35,8 +35,17 @@ The landing leads with "Start for free" and has the dino course stage.
 4. **A failed read sends to `/my`**, the behaviour before this change. It decides where to send,
    never what anyone may open.
 
+5. **The wordmark follows the same rule** (owner, 2026-12-23, a second commit in the same session).
+   `wordmarkHref` (`lib/postSignInDest.ts`): signed out `/`; a learner `/`, so the landing sends one
+   with a course on to `/my` and keeps one with none; an editor still `/my` (0308 Decision 5 stands
+   for editors). Used by `BandTopBar` and the landing header. `BandTopBar` asks
+   `getSignedInAccount()` only when it shows a pill; every such caller has already called it, and
+   `cache()` makes the second call free.
+
 ## Accepted
 
+- A learner with a course who taps the wordmark takes one 307 (`/` → `/my`); before, the link was
+  `/my` itself.
 - A learner with a course who signs in from the landing takes one more 307: `/auth/after-sign-in`
   → `/` → `/my` (before: straight to `/my`). The e2e still lands them on `/my` in both engines.
 - A lesson with no exercise or clip that was only opened counts on `/my` but not here: that learner
@@ -45,9 +54,6 @@ The landing leads with "Start for free" and has the dino course stage.
   sees an empty `/my`, as everyone did before.
 - A learner linked to a teacher who has homework but no started course sees the landing; their
   `/my` is one tap away on the pill.
-- The wordmark on a course or lesson page still goes to `/my` when signed in (0308 Decision 5), so a
-  courseless learner who taps it there reaches the empty `/my`. Proposed as its own card, not done
-  here.
 
 ## Measured
 
@@ -67,6 +73,25 @@ The new learner signs in from the landing's "Log in" and lands on `/`; «Нач�
 `/start`. `/` signed in with no course: `scrollWidth/innerWidth` 360/360, EN and RU, both engines.
 `npm run budget:local` (same stack): all routes within budget; `/` 188.6 KB (193,116 B) of 202 KB,
 the same as 0352's figure; `/my` 170.4 KB (174,504 B).
+
+Wordmark (decision 5), the same spec after the change, both engines: 10 passed. Its `href` is `/` on
+`/courses/future-imperfect` for the new learner, who lands on `/` with no query and the pill, and for
+the learner with a course, who lands on `/my`; it is `/my` for the editor. The first run failed in
+the suite's sign-in setup with `fetch failed` to `127.0.0.1:54321` (the local-gateway drop recorded
+in 0308 "Local runs"); the gateway's health check then answered 200 five times out of five and the
+rerun passed.
+
+Full `npm run e2e` after decision 5 (fresh build, local stack, both engines): 105 passed, 24 failed,
+3 skipped; `signedInHome` passed. The 24 are three specs, none touched here:
+- `catalogueFilters` (14) and `dinoGame` (8) expect seven listed courses including `cal-demo`; this
+  local database has no `cal-demo` and lists three (`no-way`, `tricky-pairs`,
+  `songs-enjoy-the-silence`; `select slug, listed from courses`), so the landing has no phrase of a
+  listed course. Local data, not code: nothing in this change reads or writes `listed`.
+- `accountPill` (2): the landing header at `/?view=landing` signed in, EN, row 1 has slack -2 against
+  a minimum of 8 (the full logo and "My learning" 136 px in a 135 px box). This change alters only
+  the logo's `href`, no markup or class, so the shortfall is inferred to date from VIS-012
+  (`d4cd97f`); not run on that commit. It matters more now: this header is what a new learner sees
+  (decision 2). Owner to decide; not fixed here.
 
 Not driven end to end: Google and Telegram sign-in and the emailed confirmation (their route tests
 now expect `/`). Not measured: a real phone, an in-app browser, dark theme.

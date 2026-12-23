@@ -58,3 +58,15 @@ export function landingRedirect(
   if (account.isEditor) return STUDIO_HOME;
   return account.hasCourse ? LEARNER_HOME : null;
 }
+
+/**
+ * Where the Floyd logo in an English header links (BandTopBar, the landing header). Signed out:
+ * the landing. An editor: `/my`, not `/studio`, because they are looking at the learner's side and
+ * `/my` carries the Studio row (0308 Decision 5). A learner: `/`, so the landing decides as it does
+ * for a visit (0353): `/my` for a learner with a course, the landing itself for one with none, who
+ * would otherwise reach an empty `/my` from a lesson page. A learner with a course takes one 307.
+ */
+export function wordmarkHref(account: { isEditor: boolean } | null): string {
+  if (!account) return "/";
+  return account.isEditor ? LEARNER_HOME : "/";
+}

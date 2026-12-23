@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LANDING_VIEW_HREF } from "./landingView";
-import { landingRedirect, LEARNER_HOME, postSignInDest, signInDestDependsOnRole, STUDIO_HOME } from "./postSignInDest";
+import { landingRedirect, LEARNER_HOME, postSignInDest, signInDestDependsOnRole, STUDIO_HOME, wordmarkHref } from "./postSignInDest";
 
 describe("postSignInDest", () => {
   it("sends an editor with next=/ to /studio", () => {
@@ -74,5 +74,21 @@ describe("landingRedirect", () => {
   it("an unknown or repeated view is not the landing view", () => {
     expect(landingRedirect("other", learner)).toBe("/my");
     expect(landingRedirect(["landing", "landing"], learner)).toBe("/my");
+  });
+});
+
+describe("wordmarkHref", () => {
+  it("links a visitor to the landing", () => {
+    expect(wordmarkHref(null)).toBe("/");
+  });
+
+  it("links an editor to /my, not /studio (0308 Decision 5)", () => {
+    expect(wordmarkHref({ isEditor: true })).toBe(LEARNER_HOME);
+  });
+
+  it("links a learner to /, where the landing sends one with a course on to /my (0353)", () => {
+    expect(wordmarkHref({ isEditor: false })).toBe("/");
+    expect(landingRedirect(undefined, { isEditor: false, hasCourse: true })).toBe(LEARNER_HOME);
+    expect(landingRedirect(undefined, { isEditor: false, hasCourse: false })).toBeNull();
   });
 });

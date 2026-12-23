@@ -14,6 +14,11 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/signedInAccount", () => ({ getSignedInAccount: async () => null }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
+// BandTopBar is an async Server Component (0353: it asks getSignedInAccount for the logo's link),
+// which renderToStaticMarkup cannot render. A sync stand-in keeps the back link.
+vi.mock("../BandTopBar", () => ({
+  BandTopBar: ({ back }: { back?: { href: string; label: string } }) => (back ? <a href={back.href}>{back.label}</a> : null),
+}));
 vi.mock("@/lib/onboarding/liveRead", () => ({
   readQuizLiveState: async () => ({ live: state.live, catalogue: state.catalogue }),
 }));
