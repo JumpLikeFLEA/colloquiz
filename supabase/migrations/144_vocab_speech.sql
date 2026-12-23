@@ -311,6 +311,11 @@ GRANT EXECUTE ON FUNCTION vocab_fill_audio(UUID, BIGINT, TEXT, TEXT, TEXT, INTEG
 -- failed attempts, older than 10 minutes (the request path's turn first), never an imported own
 -- note (0332 section 4.2), and no Cyrillic in the phrase (an English voice is never given
 -- Russian; lib/vocabulary/speech/request.ts holds the same test).
+-- Each learner is listed at most as many words as their speech cap still allows (the speech
+-- claims of the last 24 hours, counted as vocab_claim counts them), so a learner at the cap is
+-- not listed at all and one learner's backlog cannot fill the batch. Measured locally before this
+-- rule: the first sweep listed 200 words, 50 voiced and 150 refused 'daily_cap', all from one
+-- learner with 1,000 pending words, and no other learner was reached (VOC-004 handoff, 2026-12-23).
 CREATE OR REPLACE FUNCTION vocab_pending_audio(p_limit INTEGER)
 RETURNS SETOF UUID
 LANGUAGE sql
@@ -318,15 +323,29 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-  SELECT id FROM vocab_words
-  WHERE audio_key IS NULL
-    AND fits_rule
-    AND origin <> 'import'
-    AND speech_attempts < 3
-    -- U+0400 to U+04FF (Cyrillic), written as the characters themselves.
-    AND phrase !~ '[Ѐ-ӿ]'
-    AND created_at < now() - interval '10 minutes'
-  ORDER BY created_at, id
+  WITH pending AS (
+    SELECT id, user_id, created_at,
+           row_number() OVER (PARTITION BY user_id ORDER BY created_at, id) AS n
+    FROM vocab_words
+    WHERE audio_key IS NULL
+      AND fits_rule
+      AND origin <> 'import'
+      AND speech_attempts < 3
+      -- U+0400 to U+04FF (Cyrillic), written as the characters themselves.
+      AND phrase !~ '[Ѐ-ӿ]'
+      AND created_at < now() - interval '10 minutes'
+  ), used AS (
+    SELECT c.user_id, count(*) AS n
+    FROM vocab_ai_claims c
+    WHERE c.kind = 'speech'
+      AND c.claimed_at > now() - interval '24 hours'
+      AND c.user_id IN (SELECT user_id FROM pending)
+    GROUP BY c.user_id
+  )
+  SELECT p.id FROM pending p
+  LEFT JOIN used u ON u.user_id = p.user_id
+  WHERE p.n <= vocab_ai_daily_limit() - COALESCE(u.n, 0)
+  ORDER BY p.created_at, p.id
   LIMIT LEAST(GREATEST(COALESCE(p_limit, 1), 1), 500)
 $$;
 REVOKE ALL ON FUNCTION vocab_pending_audio(INTEGER) FROM PUBLIC, anon, authenticated;

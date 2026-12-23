@@ -74,6 +74,7 @@ DECLARE
   a   UUID := gen_random_uuid();  -- a learner
   b   UUID := gen_random_uuid();  -- another learner
   adm UUID := gen_random_uuid();  -- an admin
+  cap UUID := gen_random_uuid();  -- a learner near the speech cap (section 6b)
   crs UUID; l1 UUID;
   w_a UUID; w_b UUID; w_late UUID; w_typed UUID; w_fix UUID; w_stale UUID; w_fail UUID;
   w_imp UUID; w_ru UUID; w_new UUID; w_edit UUID;
@@ -82,13 +83,14 @@ DECLARE
   p2 TEXT := 'private/' || gen_random_uuid() || '.mp3';
   p_orphan TEXT := 'private/' || gen_random_uuid() || '.mp3';
   p_young TEXT := 'private/' || gen_random_uuid() || '.mp3';
-  c1 BIGINT; r TEXT; ids UUID[]; names TEXT[];
+  c1 BIGINT; r TEXT; ids UUID[]; names TEXT[]; cap_words UUID[];
+  base_rows TEXT; base_sum TEXT;  -- the ledger before this run (the local run leaves real rows)
   doc JSONB := '[{"id":"t1","kind":"theory","type":"paragraph"}]';
   sent TEXT := 'I run every day.';
 BEGIN
   INSERT INTO auth.users (id, aud, role, email)
   SELECT u, 'authenticated', 'authenticated', 'v144-' || tag || '-' || u || '@verify.test'
-  FROM (VALUES (a, 'a'), (b, 'b'), (adm, 'adm')) x(u, tag);
+  FROM (VALUES (a, 'a'), (b, 'b'), (adm, 'adm'), (cap, 'cap')) x(u, tag);
   UPDATE profiles SET role = 'admin' WHERE id = adm;
 
   INSERT INTO courses (slug, title, level, status, format, subtitle, cover_image_url, listed)
@@ -127,8 +129,10 @@ BEGIN
     ('vocab-audio', p_orphan, '2000-01-01'),
     ('vocab-audio', p_young, now()),
     ('vocab-audio', 'shared/' || repeat('0', 64) || '.mp3', '2000-01-01');
+  -- Counted by name: the local bucket also holds real clips from the pipeline's local run.
   PERFORM pg_temp.check_eq('storage: postgres sees the 4 seeded objects [positive control]',
-    (SELECT count(*) FROM storage.objects WHERE bucket_id = 'vocab-audio')::text, '4');
+    (SELECT count(*) FROM storage.objects WHERE bucket_id = 'vocab-audio'
+       AND name IN (p1, p_orphan, p_young, 'shared/' || repeat('0', 64) || '.mp3'))::text, '4');
   PERFORM pg_temp.check_eq('storage: a learner lists none of them',
     pg_temp.as_role('authenticated', a, 'SELECT count(*)::text FROM storage.objects WHERE bucket_id = ''vocab-audio'''), '0');
   PERFORM pg_temp.check_eq('storage: anon lists none of them',
@@ -153,11 +157,15 @@ BEGIN
     (SELECT count(*) FROM storage.objects WHERE bucket_id = 'vocab-audio' AND name = p_orphan)::text, '1');
 
   -- ── 2. The ledger ─────────────────────────────────────────────────────
+  -- Measured as a difference from what is already there: the local stack keeps the google rows
+  -- of the pipeline's real local run.
+  base_rows := (SELECT count(*) FROM provider_usage_events WHERE provider = 'google' AND feature = 'vocab_speech')::text;
+  base_sum := COALESCE(pg_temp.as_role('authenticated', adm, 'SELECT sum(characters)::text FROM public.admin_usage_summary(now() - interval ''1 day'', now() + interval ''1 day'') WHERE provider = ''google'''), '0');
   PERFORM pg_temp.check_eq('ledger: a google speech row with characters [positive control]',
     COALESCE(pg_temp.as_role('service_role', NULL, 'SELECT public.record_provider_usage(p_provider => ''google'', p_feature => ''vocab_speech'', p_model => ''en-US-Chirp3-HD-Leda'', p_step => NULL, p_input_tokens => NULL, p_output_tokens => NULL, p_cache_write_tokens => NULL, p_cache_read_tokens => NULL, p_audio_seconds => NULL, p_outcome => ''ok'', p_characters => 39)::text'), 'ok'),
     'ok');
   PERFORM pg_temp.check_eq('ledger: ... and it is stored with its characters',
-    (SELECT count(*) || '/' || max(characters) FROM provider_usage_events WHERE provider = 'google' AND feature = 'vocab_speech')::text, '1/39');
+    (SELECT (count(*) - base_rows::bigint) || '/' || (array_agg(characters ORDER BY id DESC))[1] FROM provider_usage_events WHERE provider = 'google' AND feature = 'vocab_speech')::text, '1/39');
   PERFORM pg_temp.check_eq('ledger: a google row with tokens is refused',
     pg_temp.as_role('service_role', NULL, 'SELECT public.record_provider_usage(''google'', ''vocab_speech'', ''m'', NULL, 5, NULL, NULL, NULL, NULL, ''ok'', 39)::text'),
     'ERR:23514');
@@ -174,7 +182,7 @@ BEGIN
     pg_temp.as_role('authenticated', a, 'SELECT public.record_provider_usage(''google'', ''vocab_speech'', ''m'', NULL, NULL, NULL, NULL, NULL, NULL, ''ok'', 1)::text'),
     'ERR:42501');
   PERFORM pg_temp.check_eq('ledger: the admin summary sums characters (39 seeded today)',
-    pg_temp.as_role('authenticated', adm, 'SELECT sum(characters)::text FROM public.admin_usage_summary(now() - interval ''1 day'', now() + interval ''1 day'') WHERE provider = ''google'''),
+    (pg_temp.as_role('authenticated', adm, 'SELECT sum(characters)::text FROM public.admin_usage_summary(now() - interval ''1 day'', now() + interval ''1 day'') WHERE provider = ''google''')::bigint - base_sum::bigint)::text,
     '39');
   PERFORM pg_temp.check_eq('ledger: a learner cannot read the summary',
     pg_temp.as_role('authenticated', a, 'SELECT count(*)::text FROM public.admin_usage_summary(now() - interval ''1 day'', now() + interval ''1 day'')'),
@@ -258,6 +266,34 @@ BEGIN
   PERFORM pg_temp.check_eq('pending: an imported own note is not', (w_imp = ANY (ids))::text, 'false');
   PERFORM pg_temp.check_eq('pending: a Russian phrase is not', (w_ru = ANY (ids))::text, 'false');
   PERFORM pg_temp.check_eq('pending: a word under 10 minutes old is not', (w_new = ANY (ids))::text, 'false');
+
+  -- ── 6b. The speech cap in the sweep's list ────────────────────────────
+  -- A learner is listed at most (limit - speech claims in the last 24 hours) words.
+  INSERT INTO vocab_words (user_id, phrase, origin, created_at)
+  SELECT cap, 'cap phrase ' || i, 'typed', '2000-01-01'::timestamptz + i * interval '1 second'
+  FROM generate_series(1, 3) i;
+  cap_words := ARRAY(SELECT id FROM vocab_words WHERE user_id = cap ORDER BY created_at);
+  INSERT INTO vocab_ai_claims (user_id, kind, claimed_at)
+  SELECT cap, 'speech', now() - interval '1 hour' FROM generate_series(1, vocab_ai_daily_limit() - 2);
+  INSERT INTO vocab_ai_claims (user_id, kind, claimed_at)
+  SELECT cap, 'speech', now() - interval '25 hours' FROM generate_series(1, 10);
+  INSERT INTO vocab_ai_claims (user_id, kind, claimed_at)
+  SELECT cap, 'translation', now() - interval '1 hour' FROM generate_series(1, vocab_ai_daily_limit());
+  ids := ARRAY(SELECT * FROM vocab_pending_audio(500));
+  PERFORM pg_temp.check_eq('cap: a learner 2 under the cap has 2 of 3 words listed [positive control]',
+    (SELECT count(*) FROM unnest(ids) x WHERE x = ANY (cap_words))::text, '2');
+  PERFORM pg_temp.check_eq('cap: ... the 2 oldest',
+    (cap_words[1] = ANY (ids) AND cap_words[2] = ANY (ids) AND NOT cap_words[3] = ANY (ids))::text, 'true');
+  INSERT INTO vocab_ai_claims (user_id, kind, claimed_at)
+  SELECT cap, 'speech', now() - interval '1 hour' FROM generate_series(1, 2);
+  ids := ARRAY(SELECT * FROM vocab_pending_audio(500));
+  PERFORM pg_temp.check_eq('cap: a learner at the cap has none listed',
+    (SELECT count(*) FROM unnest(ids) x WHERE x = ANY (cap_words))::text, '0');
+  PERFORM pg_temp.check_eq('cap: another learner is still listed [positive control]', (w_edit = ANY (ids))::text, 'true');
+  DELETE FROM vocab_ai_claims WHERE user_id = cap AND kind = 'speech' AND claimed_at > now() - interval '24 hours';
+  ids := ARRAY(SELECT * FROM vocab_pending_audio(500));
+  PERFORM pg_temp.check_eq('cap: claims older than 24 hours and translation claims do not count',
+    (SELECT count(*) FROM unnest(ids) x WHERE x = ANY (cap_words))::text, '3');
 
   -- A changed phrase resets the attempts (the re-emitted trigger), through the learner's own edit.
   UPDATE vocab_words SET speech_attempts = 2 WHERE id = w_edit;
