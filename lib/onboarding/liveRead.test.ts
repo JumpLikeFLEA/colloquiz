@@ -71,7 +71,7 @@ const answers = (qs: string) => parseAnswers(new URLSearchParams(qs)).answers;
 const resolved = (qs: string) => resolveQuiz(answers(qs))!;
 
 describe("readQuizLiveState", () => {
-  it("a two-route result (talk A2 + grammar A2 = 8 courses) makes 1 courses read and 2 state reads when each route's first live course is open", async () => {
+  it("a two-route result (talk A2 + grammar A2 = 9 courses, p2 has 5 since 0354) makes 1 courses read and 2 state reads when each route's first live course is open", async () => {
     const result = resolved("g=talk&g=grammar&l=1&talk=1&grammar=1");
     expect(result.routes.map((r) => r.package)).toEqual(["p1", "p2"]);
     const { client, calls } = fakeClient([
@@ -79,11 +79,11 @@ describe("readQuizLiveState", () => {
       { slug: "groundhog-day", lessons: ["l1"] },
     ]);
     const { live, catalogue } = await readQuizLiveState(client, result);
-    expect(calls).toEqual(["courses in 8", "states c-no-way", "states c-groundhog-day"]);
+    expect(calls).toEqual(["courses in 9", "states c-no-way", "states c-groundhog-day"]);
     expect(live["no-way"]?.firstOpenLessonSlug).toBe("l1");
     expect(catalogue).toBeNull();
-    // The 8 route courses are all the wanted slugs: p1's are already in the result.
-    expect(wantedSlugs(result)).toHaveLength(8);
+    // The 9 route courses are all the wanted slugs: p1's are already in the result.
+    expect(wantedSlugs(result)).toHaveLength(9);
   });
 
   it("asks no state call for a live course with no published lesson, and none for a missing one", async () => {

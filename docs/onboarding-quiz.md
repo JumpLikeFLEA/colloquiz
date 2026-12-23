@@ -1,6 +1,6 @@
 # Onboarding quiz: questions, routes and copy
 
-The landing's "Start for free" opens this quiz (owner, 2026-11-28, docs/decisions/0257). It suggests one or two **routes**, each a package of three or four courses, and the course to start with, whose lesson 1 is free. It is a recommendation, not a placement test: nothing is scored, stored or gated.
+The landing's "Start for free" opens this quiz (owner, 2026-11-28, docs/decisions/0257). It suggests one or two **routes**, each a package of three to five courses, and the course to start with, whose lesson 1 is free. It is a recommendation, not a placement test: nothing is scored, stored or gated.
 
 Source: the partner's draft «Кнопка «Start for free»: опросник, который подбирает маршрут» (claude.ai artifact 9NrjWsJLwSZwMxMSTYoZav, read 2026-11-28). The Russian copy below is hers, verbatim. The English was translated in a chat session on 2026-11-28 and is pending her review. Lines marked (new) are not in her draft. `lib/onboarding/` implements this file: change both in the same commit.
 
@@ -50,16 +50,16 @@ Answer 1 counts as A2 for now, because the catalogue starts at A2. If beginner c
 
 ## Packages
 
-Courses in package order. "File" means authored/courses/<slug>.json existed at 84a3753; "live" means published and listed on 2026-11-28.
+Courses in package order. "File" means authored/courses/<slug>.json existed at 84a3753; "live" means published and listed on 2026-11-28. On 2026-12-23 the "What's next?" spec (docs/decisions/0354) set p2 and p3 to five courses, in its order, and corrected two slugs to the hosted and authored ones (zombie-apocalypse-plan, dont-be-like-a-gta-6-npc); the same packages serve both features.
 
 | key | RU | EN | level | courses (slug — title) |
 |---|---|---|---|---|
 | p1 | Начать говорить | Start speaking | A2 | no-way — No way! (live) · fine-thanks-and-you — Fine, thanks. And you? (file) · whats-the-word — What's the word? (live) · talking-about-nothing — Talking About Nothing (file) |
-| p2 | Времена в деле | Tenses in action | A2 | groundhog-day — Groundhog Day (file) · what-happened-last-night — What Happened Last Night? (file) · where-were-you-at-9-p-m — Where Were You at 9 p.m.? · new-year-new-me — New Year, New Me |
-| p3 | Поездка без стресса | Stress-free travel | A2 | your-suitcase-flew-without-you — Your Suitcase Flew Without You · one-star — One Star · sauce-on-the-side — Sauce on the Side · just-smile-and-wave — Just Smile and Wave |
+| p2 | Времена в деле | Tenses in action | A2 | groundhog-day — Groundhog Day (file) · groundhog-day-2 — Groundhog Day 2: Tuesday · what-happened-last-night — What Happened Last Night? (file) · where-were-you-at-9-p-m — Where Were You at 9 p.m.? · new-year-new-me — New Year, New Me |
+| p3 | Поездка без стресса | Stress-free travel | A2 | your-suitcase-flew-without-you — Your Suitcase Flew Without You · one-star — One Star · the-key-is-under-the-mat — The Key Is Under the Mat · sauce-on-the-side — Sauce on the Side · just-smile-and-wave — Just Smile and Wave |
 | p4 | Звучать живее | Sound livelier | B1 | tricky-pairs — Tricky Pairs (live, no lessons yet) · drama-queen — Drama Queen · conspiracy-theory — Conspiracy Theory |
-| p5 | Грамматика B1 в речи | B1 grammar in speech | B1 | never-have-i-ever — Never Have I Ever · how-long-have-you-been-seventeen — How Long Have You Been Seventeen? · the-zombie-apocalypse-plan — The Zombie Apocalypse Plan · how-to-gossip-in-english — How to Gossip in English |
-| p6 | Английский для работы | English for work | B1+ | houston-we-have-a-problem — Houston, We Have a Problem · pineapple-on-pizza — Pineapple on Pizza · explain-your-job-to-grandma — Explain Your Job to Grandma · don-t-be-an-npc — Don't Be an NPC |
+| p5 | Грамматика B1 в речи | B1 grammar in speech | B1 | never-have-i-ever — Never Have I Ever · how-long-have-you-been-seventeen — How Long Have You Been Seventeen? · zombie-apocalypse-plan — The Zombie Apocalypse Plan · how-to-gossip-in-english — How to Gossip in English |
+| p6 | Английский для работы | English for work | B1+ | houston-we-have-a-problem — Houston, We Have a Problem · pineapple-on-pizza — Pineapple on Pizza · explain-your-job-to-grandma — Explain Your Job to Grandma · dont-be-like-a-gta-6-npc — Don't Be Like a GTA 6 NPC |
 | songs | Курсы по песням | Learning with songs | B1–B2 | songs-enjoy-the-silence (live, B1) · songs-in-the-end (file, B1) · songs-still-waiting (file, B1) · songs-the-kids-arent-alright (file, B1) · songs-boulevard-of-broken-dreams (file, A2) · songs-lonely-day (file, A2) |
 
 Slugs: a course with a file keeps the file's slug. Every other slug is the one Studio derives from the title (slugifyLessonTitle, lib/lessonSlug.ts), so a course created in Studio under exactly that title joins its route with no code change.
@@ -103,7 +103,7 @@ The same question at both levels; the courses differ.
 | 1 | Созвоны и встречи | Calls and meetings | houston-we-have-a-problem | whats-the-word |
 | 2 | Высказать мнение и не согласиться | Giving my opinion and disagreeing | pineapple-on-pizza | no-way |
 | 3 | Рассказать, чем я занимаюсь | Explaining what I do | explain-your-job-to-grandma | fine-thanks-and-you |
-| 4 | Small talk с коллегами | Small talk with colleagues | don-t-be-an-npc | talking-about-nothing |
+| 4 | Small talk с коллегами | Small talk with colleagues | dont-be-like-a-gta-6-npc | talking-about-nothing |
 
 ### 3E — grammar + A2 → p2 — «О чём вам труднее всего рассказать?» / "What's hardest for you to talk about?"
 
@@ -120,7 +120,7 @@ The same question at both levels; the courses differ.
 |---|---|---|---|
 | 1 | О своём опыте: «я никогда не…», «я уже…» | My experiences: "I've never…", "I've already…" | never-have-i-ever |
 | 2 | Как давно я что-то делаю | How long I've been doing something | how-long-have-you-been-seventeen |
-| 3 | Что было бы, если… | What would happen if… | the-zombie-apocalypse-plan |
+| 3 | Что было бы, если… | What would happen if… | zombie-apocalypse-plan |
 | 4 | Что сказал кто-то другой | What someone else said | how-to-gossip-in-english |
 
 ## Special cases

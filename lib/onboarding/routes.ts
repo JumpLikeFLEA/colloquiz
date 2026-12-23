@@ -48,6 +48,7 @@ export const PACKAGES: Readonly<Record<PackageKey, Package>> = {
     level: "A2",
     courses: [
       { slug: "groundhog-day", title: "Groundhog Day" },
+      { slug: "groundhog-day-2", title: "Groundhog Day 2: Tuesday" },
       { slug: "what-happened-last-night", title: "What Happened Last Night?" },
       { slug: "where-were-you-at-9-p-m", title: "Where Were You at 9 p.m.?" },
       { slug: "new-year-new-me", title: "New Year, New Me" },
@@ -59,6 +60,7 @@ export const PACKAGES: Readonly<Record<PackageKey, Package>> = {
     courses: [
       { slug: "your-suitcase-flew-without-you", title: "Your Suitcase Flew Without You" },
       { slug: "one-star", title: "One Star" },
+      { slug: "the-key-is-under-the-mat", title: "The Key Is Under the Mat" },
       { slug: "sauce-on-the-side", title: "Sauce on the Side" },
       { slug: "just-smile-and-wave", title: "Just Smile and Wave" },
     ],
@@ -78,7 +80,7 @@ export const PACKAGES: Readonly<Record<PackageKey, Package>> = {
     courses: [
       { slug: "never-have-i-ever", title: "Never Have I Ever" },
       { slug: "how-long-have-you-been-seventeen", title: "How Long Have You Been Seventeen?" },
-      { slug: "the-zombie-apocalypse-plan", title: "The Zombie Apocalypse Plan" },
+      { slug: "zombie-apocalypse-plan", title: "The Zombie Apocalypse Plan" },
       { slug: "how-to-gossip-in-english", title: "How to Gossip in English" },
     ],
   },
@@ -89,7 +91,7 @@ export const PACKAGES: Readonly<Record<PackageKey, Package>> = {
       { slug: "houston-we-have-a-problem", title: "Houston, We Have a Problem" },
       { slug: "pineapple-on-pizza", title: "Pineapple on Pizza" },
       { slug: "explain-your-job-to-grandma", title: "Explain Your Job to Grandma" },
-      { slug: "don-t-be-an-npc", title: "Don't Be an NPC" },
+      { slug: "dont-be-like-a-gta-6-npc", title: "Don't Be Like a GTA 6 NPC" },
     ],
   },
   // Titles from each authored file's own `title` (the spec lists slugs only).
@@ -129,7 +131,7 @@ export const BRANCHES: Readonly<Record<BranchKey, Branch>> = {
   "3D": {
     key: "3D",
     starts: {
-      B1: ["houston-we-have-a-problem", "pineapple-on-pizza", "explain-your-job-to-grandma", "don-t-be-an-npc"],
+      B1: ["houston-we-have-a-problem", "pineapple-on-pizza", "explain-your-job-to-grandma", "dont-be-like-a-gta-6-npc"],
       A2: ["whats-the-word", "no-way", "fine-thanks-and-you", "talking-about-nothing"],
     },
   },
@@ -137,7 +139,7 @@ export const BRANCHES: Readonly<Record<BranchKey, Branch>> = {
   "3F": {
     key: "3F",
     starts: {
-      B1: ["never-have-i-ever", "how-long-have-you-been-seventeen", "the-zombie-apocalypse-plan", "how-to-gossip-in-english"],
+      B1: ["never-have-i-ever", "how-long-have-you-been-seventeen", "zombie-apocalypse-plan", "how-to-gossip-in-english"],
     },
   },
 };

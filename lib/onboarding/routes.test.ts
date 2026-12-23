@@ -42,7 +42,7 @@ const BRANCH_TABLE: readonly [BranchKey, "A2" | "B1", number, string][] = [
   ["3D", "B1", 1, "houston-we-have-a-problem"],
   ["3D", "B1", 2, "pineapple-on-pizza"],
   ["3D", "B1", 3, "explain-your-job-to-grandma"],
-  ["3D", "B1", 4, "don-t-be-an-npc"],
+  ["3D", "B1", 4, "dont-be-like-a-gta-6-npc"],
   ["3D", "A2", 1, "whats-the-word"],
   ["3D", "A2", 2, "no-way"],
   ["3D", "A2", 3, "fine-thanks-and-you"],
@@ -53,13 +53,15 @@ const BRANCH_TABLE: readonly [BranchKey, "A2" | "B1", number, string][] = [
   ["3E", "A2", 4, "new-year-new-me"],
   ["3F", "B1", 1, "never-have-i-ever"],
   ["3F", "B1", 2, "how-long-have-you-been-seventeen"],
-  ["3F", "B1", 3, "the-zombie-apocalypse-plan"],
+  ["3F", "B1", 3, "zombie-apocalypse-plan"],
   ["3F", "B1", 4, "how-to-gossip-in-english"],
 ];
 
 // The spec's "(file)" and "(live)" courses, plus tricky-pairs (authored/courses/tricky-pairs.json)
 // and three courses imported after the spec: new-year-new-me, your-suitcase-flew-without-you and
-// one-star (each authored/courses/<slug>.json), and ten more imported on 2026-12-07.
+// one-star (each authored/courses/<slug>.json), ten more imported on 2026-12-07, and the four the
+// What's next spec added or renamed (2026-12-23, docs/decisions/0354; zombie-apocalypse-plan,
+// groundhog-day-2 and the-key-is-under-the-mat are the hosted slugs, read that day).
 const FILE_SLUGS = new Set([
   "no-way",
   "fine-thanks-and-you",
@@ -87,6 +89,10 @@ const FILE_SLUGS = new Set([
   "never-have-i-ever",
   "pineapple-on-pizza",
   "sauce-on-the-side",
+  "groundhog-day-2",
+  "the-key-is-under-the-mat",
+  "zombie-apocalypse-plan",
+  "dont-be-like-a-gta-6-npc",
 ]);
 
 const allCourses = Object.values(PACKAGES).flatMap((p) => p.courses.map((c) => ({ pkg: p.key, ...c })));
