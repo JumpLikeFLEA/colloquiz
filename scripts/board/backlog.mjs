@@ -7647,6 +7647,46 @@ export const CARDS = [
       '`npm run check && npm test` exit 0.',
     ],
   },
+  // ------------------------------------- "What's next?", owner, 2026-12-23 ---
+  // Spec: Floyd_тексты_финального_экрана_курсов.md (all RU and EN copy); mockups:
+  // the Design canvas "Floyd: экраны «Что дальше?»". Owner answers in chat: the
+  // bundle purchase is part of the work (PAY-011), credit counts courses bought or
+  // granted, one tap from the course-complete card, course cover images.
+  {
+    key: 'PROG-028',
+    title: 'What\'s next: a page after each course with the next course and the rest of its package',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 4482,
+    dependsOn: ['PAY-011'],
+    goal:
+      'Finishing a course offers the next course by created_at (lib/courseCompletion.ts nextCatalogueCourse, PROG-008). The owner wants the next step to follow from the course just finished: the learner\'s before/after recordings, the one course that comes next in its package, and the rest of the package at a top-up price. ' +
+      'The screen follows the learner\'s RU/EN choice, so it is its own page, not lesson chrome (0080 Decision 5). Packages are the onboarding quiz\'s, kept in code (0257), corrected to the spec.',
+    acceptance: [
+      'lib/onboarding/routes.ts and docs/onboarding-quiz.md list the spec\'s packages, in its order and with the slugs the hosted catalogue uses (same commit); lib/whatsNext/ resolves, as pure tested functions, the screen for a finished course: the next unfinished live course in its package\'s cycle, the package screen when every course is complete, the spec\'s targets for courses outside packages, and none for courses the spec does not list.',
+      '/courses/[courseSlug]/next renders the spec\'s copy in the saved language: headline, the before/after recordings with the final analysis summary (only when both takes exist), the next-course card with the course cover and its first open lesson, the package band with price, the struck-through sum and the saving (only when the package has an active bundle offer for the learner\'s owned count), the other-direction link and "Help me choose" to /start. A learner who owns every course of the package sees no band and no other-direction link, and "Already in your package". Ownership is read from course_lesson_states, never recomputed.',
+      'The course-complete card in the player and the course hero offer "What\'s next?" for a course the resolver knows; other courses keep "Next course".',
+      'A budget for the new route with its `npm run budget:local` figure; the free lesson and the course page unchanged; `npm run viewport360` for every state in RU and EN (scrollWidth/innerWidth printed); docs/ui-decisions.md entries; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Decisions: the whats-next decision file and the bundle-credit decision (both 2026-12-23).',
+  },
+  {
+    key: 'PROG-029',
+    title: 'What\'s next: the whole-package screen and "What would you like to practise?"',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 4484,
+    dependsOn: ['PROG-028'],
+    goal:
+      'The spec\'s second and third screens: when every course of a package is complete, the page congratulates on the package and offers the next level (A2 to B1) or another package or songs (B1); a link opens a picker of the packages at that level the learner has not finished.',
+    acceptance: [
+      '/courses/[courseSlug]/next shows the package screen when every course of its package is complete: the ticked list of its courses, the target the spec names, or the next unfinished package of the level, or songs (catalogue ?topic=songs), and the practice link only while a package at that level is unfinished.',
+      '/practice/a2 and /practice/b1 show a card per unfinished package of that level with the spec\'s copy, the bundle price, the struck-through sum and the saving (the top-up when the learner owns part of it), and "Try it for free" opening the first course\'s first lesson; one card left changes the heading; both routes are public and follow the saved language.',
+      'Budgets with `npm run budget:local` figures; `npm run viewport360` with one and with several cards, RU and EN; docs/ui-decisions.md entries; `npm run check && npm test` exit 0.',
+    ],
+  },
   // Found in the first live checkout test, 2026-12-15 (owner, in chat).
   {
     key: 'PAY-013',
