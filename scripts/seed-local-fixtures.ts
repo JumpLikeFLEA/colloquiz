@@ -500,6 +500,7 @@ async function main() {
   await seedVocabularyFixture(courseId, await upsertUser(USERS.vocabLearner), await upsertUser(USERS.vocabCap));
   await seedQuizFixture(courseId, await upsertUser(USERS.quizLearner));
   await seedOnboardingFixture(editorId);
+  await seedCatalogueListing(editorId);
   await seedCatalogueTopics();
   await seedCoursePhrases();
   await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
@@ -1145,6 +1146,59 @@ async function seedOnboardingFixture(editorId: string): Promise<void> {
     }
   }
   console.log("Onboarding fixture:", courses.map((c) => c.slug).join(", "));
+}
+
+// OPS-061 (#398): the catalogue the e2e specs read (e2e/catalogueFilters.spec.ts's header): seven
+// listed courses, A2 4 and B1 3. The onboarding fixture lists three of them itself; the other seeds
+// make play-006-smoke, future-imperfect and coh005-fixture but never listed them, and nothing made
+// cal-demo. 088 had listed every course that existed when it first ran, so a stack migrated before
+// these seeds matched the specs and a `db reset` one did not (0277 "Evidence", 0317 "Surprises").
+// cal-demo is what 0277 made by hand: an A2 course whose one published lesson needs a purchase
+// (paid in the price filter) and no topic. prog014-fixture stays unlisted: the count is seven.
+const CATALOGUE_LISTED = ["play-006-smoke", "future-imperfect", "coh005-fixture"];
+
+async function seedCatalogueListing(editorId: string): Promise<void> {
+  const { data: cal, error: calErr } = await supabase
+    .from("courses")
+    .upsert(
+      {
+        slug: "cal-demo",
+        title: "Calendar demo course",
+        subtitle: "A paid A2 fixture course for the catalogue filters",
+        description: "Seeded for the local catalogue filters, not real content.",
+        subject: "english",
+        status: "published",
+        listed: true,
+        level: "A2",
+        cover_image_url: `${url}/storage/v1/object/public/lesson-images/fixture-cover.png`,
+        author_id: editorId,
+      },
+      { onConflict: "slug" },
+    )
+    .select("id")
+    .single();
+  if (calErr) throw new Error(`cal-demo upsert failed: ${calErr.message}`);
+  await upsertLessons(cal.id as string, [
+    {
+      slug: "paid-lesson",
+      title: "Paid lesson",
+      description: "Opens on purchase.",
+      accessLevel: "entitled",
+      ordinal: 1,
+      document: VALID_DOCUMENT,
+      archived: false,
+    },
+  ]);
+
+  const { data: listed, error: listErr } = await supabase
+    .from("courses")
+    .update({ listed: true })
+    .in("slug", CATALOGUE_LISTED)
+    .select("slug");
+  if (listErr) throw new Error(`catalogue listing failed: ${listErr.message}`);
+  const missing = CATALOGUE_LISTED.filter((slug) => !(listed ?? []).some((r) => r.slug === slug));
+  if (missing.length > 0) throw new Error(`catalogue listing: not seeded before this step: ${missing.join(", ")}`);
+  console.log("Catalogue listed:", ["cal-demo", ...CATALOGUE_LISTED].join(", "));
 }
 
 // SHELL-041 (docs/decisions/0275): tag the listed fixture courses so that every filter group
