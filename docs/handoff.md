@@ -438,9 +438,11 @@ or taking a course out of the catalogue, closes the course for the holder.
   one codebase under one owner. Named as valid, not answered. Content ownership and purchaser
   access ARE settled.
 - **Pricing model: settled (owner, 2026-12-15, PAY-002, docs/decisions/0323).** Single courses
-  are sold now; bundles (routes) are certain to come, so the schema is made bundle-ready with an
-  empty list (PAY-011). Prices are a free parameter set in Studio (0319). Upgrade credit is
-  skipped for now; reminders are their own epic. How a learner pays is settled (0293).
+  are sold now. Bundles (packages of courses) are built (PAY-011, migration 145, docs/decisions/
+  0355) with upgrade credit: the price depends on how many of the package's courses the buyer
+  already owns (a purchase or a grant), and buying it opens only the rest. Admins set them up at
+  `/studio/sales?tab=packages`; none is on sale until one is created and priced. Prices are a
+  free parameter set in Studio (0319); reminders are their own epic. How a learner pays is settled (0293).
 - **Supabase plan** before the first paid cohort: the Free plan may pause a project after 7 days
   of low activity (0076).
 - **Partner answers (2026-10-07)** were inputs to the M3 cards and are settled there (runs, the

@@ -536,4 +536,8 @@ BEGIN
 END;
 $$;
 
+-- `supabase db query` does not relay NOTICEs: the PASS line again as a row, reached only
+-- when every cell above passed (a failed cell raises and aborts the script).
+SELECT 'PASS-145: ' || cells || ' cells' AS result FROM pg_temp.tally;
+
 ROLLBACK;
