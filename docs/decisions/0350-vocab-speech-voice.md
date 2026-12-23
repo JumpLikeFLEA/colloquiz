@@ -115,4 +115,25 @@ largest size measured, not one call's figure.
 - **A shared upload whose word went stale is left unrecorded.** It is overwritten by the next
   generation of that phrase at the same path. Only a `lesson_text` word can write `shared/`, which
   `vocab_fill_audio` checks before writing anything.
-- Verify: `supabase/verify/144_vocab_speech.sql`, PASS-144 with 69 cells on the local stack.
+- **The sweep lists each learner only up to their speech cap** (78c7913, decided after a
+  measurement): `vocab_pending_audio` lists a learner at most `vocab_ai_daily_limit()` minus their
+  speech claims of the last 24 hours. Before it, the first local sweep listed 200 words, 50 voiced
+  and 150 refused `daily_cap`, all from one fixture learner with 1,000 pending words, and reached
+  no other learner. After it, the same stack's sweep listed 12, capped 0, voiced 12.
+  `vocab_pending_translations` (138) and `vocab_pending_extras` (143) have the same unlimited
+  oldest-first shape (read, not measured); left to its own card.
+- Verify: `supabase/verify/144_vocab_speech.sql`, PASS-144 with 74 cells on the local stack and on
+  hosted (2026-12-23).
+
+## Storage at go-live (acceptance: the projection)
+
+Hosted, 2026-12-23, the owner's one allowed query: 391,852,450 bytes in use (lesson-images
+388,851,173 in 2,234 objects; voice-recordings 2,289,981 in 18; avatars 711,296 in 1). The largest
+clip measured is 12,384 bytes (the production probe, 39 characters); the 63 local clips average
+5,585 and reach 10,176. 10,000 clips at 12,384 bytes is 123,840,000 bytes, so 515,692,450 in all:
+51.6% of the Free plan's 1 GB. The projection counts clips, not phrases, since a private clip is
+never shared.
+
+## The probe route
+
+Removed in VOC-004's final commit, as item 9 said.

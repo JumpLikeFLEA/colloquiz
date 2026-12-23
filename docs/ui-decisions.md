@@ -5136,5 +5136,11 @@ one of them is pointing there.
     only, as the card's sibling so a tap never flips it; the source pill's max width becomes
     `calc(100%-6rem)` beside it. Nothing when the word has no clip (0345). Name "Play: <phrase>" /
     «Послушать: <phrase>».
-  Existing classes and tokens; no new colour. Measured: not yet at this commit (see the VOC-004
-  measurement commit).
+  Existing classes and tokens; no new colour. Measured at 360px (local stack, real Google clips,
+  Edge headless, 2026-12-23): chip 360/360, ▶ present and plays; notebook EN and RU 360/360, 4 ▶,
+  names "Play: for later" / «Послушать: for later»; Study EN and RU 360/360, ▶ on the front only,
+  a tap on ▶ plays and leaves the front, a tap on the card flips it, Enter and Space on a focused
+  ▶ play without flipping. The chip's ▶ arriving after save (2,365 ms) and the notebook's "No
+  sound yet" were measured 2026-12-22 (VOC-004 handoff). Cold-load JS (budget:local), 15937b7 →
+  after: signed-in lesson 311,791 → 311,791 B, /my/notebook 177,472 → 177,788 B, /my/quiz/study
+  174,271 → 174,721 B; no budget raised. Real phones (iOS Safari, Android Chrome): not tested.
