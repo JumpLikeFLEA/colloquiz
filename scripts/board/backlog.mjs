@@ -8139,6 +8139,41 @@ export const CARDS = [
       'Depends on VOC-013 for the meaning and the second example; the front and the flip can ship earlier only if the owner says so. The design reference is the owner\'s canvas (0345). Ranked after VOC-010 and before VOC-004.',
   },
   {
+    key: 'SHELL-043',
+    title: 'The English surface is called Floyd',
+    milestone: 'M4',
+    epic: 'SHELL',
+    type: 'task',
+    rank: 4656,
+    dependsOn: [],
+    goal:
+      'Owner, 2026-12-22: the product\'s name is Floyd, tagline "born to speak" in both languages. Supersedes 0161 for the name and 0156 Decision 11 for the tagline.',
+    acceptance: [
+      'Every learner-visible "Alina Cher" that means the product reads "Floyd": wordmarks, tab titles, og:site_name, share cards and share texts, the calendar feed name, the notebook text file. Alina the person (bio, photo, social links) is unchanged.',
+      'A printed rg for "Alina Cher" over app, lib and e2e, comments excluded, finds nothing; the same rg before the change printed a non-zero count.',
+      'Internal names stay (surface-alina, lib/alliengll, AlinaMarks, storage keys, cookies). Colloquiz, the domain, the legal pages and the email templates are unchanged (MIG-014, MIG-022).',
+      'docs/handoff.md and CLAUDE.md say Floyd; a decision file; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
+    key: 'VIS-012',
+    title: 'The Floyd logo in every English header (option 7b)',
+    milestone: 'M4',
+    epic: 'VIS',
+    type: 'task',
+    rank: 4657,
+    dependsOn: ['SHELL-043'],
+    goal:
+      'The owner picked option 7b (https://claude.ai/artifact/NgNP4AQei5RJhjtHbBufG7#v7b): the furry dinosaur, "Floyd" whose "o" is a recording timer in a smooth rainbow, and "born to speak".',
+    acceptance: [
+      'One FloydLogo component draws it on the landing, the sign-in screens (full, with the tagline) and BandTopBar (compact, no tagline).',
+      'On hover or keyboard focus the spikes turn yellow, the dinosaur bobs, the sound waves flicker and the timer runs; under prefers-reduced-motion only the spikes change.',
+      'The accessible name is exactly "Floyd".',
+      'viewport360 prints 360/360 for /, /courses, a course page, a lesson, /my and the English sign-in, EN and RU, light and dark, signed out and signed in where the page allows it.',
+      '`npm run budget:local` passes for every English route with no budget raised; a docs/ui-decisions.md entry; `npm run check && npm test` exit 0.',
+    ],
+  },
+  {
     key: 'VOC-011',
     title: 'Quiz: Leitner boxes in Study (after the MVP)',
     milestone: 'M4',
