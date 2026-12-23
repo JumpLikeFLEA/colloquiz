@@ -259,6 +259,16 @@ const ROUTES: RouteBudget[] = [
     guardForbiddenSignatures: true,
     signInAs: "pay006-buyer@example.com",
   },
+  // PAY-011 (docs/decisions/0355): the bundle checkout and return pages, the course pair's shape
+  // (Server Components, no client JS of their own), so the same 183 KB. The buyer owns nothing
+  // after the e2e specs, so the buy page renders its form; the order is the seed's failed one.
+  { path: "/packages/local-package/buy", budgetKB: 183, guardForbiddenSignatures: true, signInAs: "pay006-buyer@example.com" },
+  {
+    path: "/packages/local-package/purchase?order=a0110000-0000-4000-8000-0000000000f6",
+    budgetKB: 183,
+    guardForbiddenSignatures: true,
+    signInAs: "pay006-buyer@example.com",
+  },
   // PROG-008 (docs/decisions/0209): where a course-complete share link lands.
   // A Server Component with no client JS of its own (the layout's and
   // next/link's only), so budgetKB starts at the invite page's, the same

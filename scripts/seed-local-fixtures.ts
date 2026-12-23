@@ -505,7 +505,7 @@ async function main() {
   await seedCoursePhrases();
   await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
   await seedStaffFixture(courseId);
-  await seedBundleFixture(courseId);
+  await seedBundleFixture(courseId, await upsertUser(USERS.buyer));
 
   console.log("Done.");
 }
@@ -1372,7 +1372,7 @@ async function seedPaymentsFixture(courseId: string, buyerId: string): Promise<v
 // tables (admin_save_bundle needs an admin session). Idempotent: upsert by slug, items replaced,
 // an active offer with the same amount left as it is. The buyer's open bundle orders were closed
 // with the others by seedPaymentsFixture.
-async function seedBundleFixture(paidCourseId: string): Promise<void> {
+async function seedBundleFixture(paidCourseId: string, buyerId: string): Promise<void> {
   const { data: fi, error: fiErr } = await supabase.from("courses").select("id").eq("slug", "future-imperfect").single();
   if (fiErr) throw new Error(`future-imperfect read failed: ${fiErr.message}`);
   const b = LOCAL_LAVA.bundle;
@@ -1415,6 +1415,39 @@ async function seedBundleFixture(paidCourseId: string): Promise<void> {
       if (ins.error) throw new Error(`bundle_offers insert failed: ${ins.error.message}`);
     }
   }
+  // The bundle return page's budget row (scripts/budget.ts): a failed EUR order at a fixed id,
+  // inserted straight into its end state as seedPaymentsFixture does for a course.
+  const { data: eur, error: eurErr } = await supabase
+    .from("bundle_offers")
+    .select("id, amount_minor")
+    .eq("bundle_id", bundle.id)
+    .eq("owned_count", 0)
+    .eq("currency", "EUR")
+    .eq("active", true)
+    .single();
+  if (eurErr) throw new Error(`bundle_offers read failed: ${eurErr.message}`);
+  const order = await supabase.from("payment_orders").upsert(
+    {
+      id: b.budgetOrderId,
+      user_id: buyerId,
+      bundle_id: bundle.id,
+      bundle_offer_id: eur.id,
+      currency: "EUR",
+      amount_minor: eur.amount_minor,
+      receipt_email: USERS.buyer,
+      status: "failed",
+    },
+    { onConflict: "id", ignoreDuplicates: true },
+  );
+  if (order.error) throw new Error(`payment_orders insert failed: ${order.error.message}`);
+  const listed = await supabase.from("payment_order_courses").upsert(
+    [
+      { order_id: b.budgetOrderId, course_id: paidCourseId },
+      { order_id: b.budgetOrderId, course_id: fi.id },
+    ],
+    { onConflict: "order_id,course_id", ignoreDuplicates: true },
+  );
+  if (listed.error) throw new Error(`payment_order_courses insert failed: ${listed.error.message}`);
   console.log("Bundle fixture:", { slug: b.slug, bundleId: bundle.id });
 }
 

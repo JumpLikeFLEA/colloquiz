@@ -96,6 +96,16 @@ orders. Refunded by hand.
     and the buyer only needs to know a payment for the same course is in progress.
 14. **No struck-through price on the bundle buy page.** The quote gives the price for the
     buyer's owned count; the "instead of" figure belongs to the What's next band (0354).
+15. **The bundle pages follow the saved EN/RU choice, at +10 B on every English route.**
+    `npm run budget:local` (local stack, `http://127.0.0.1:54321`) at ce74099 and at 784ebff:
+    every English route +10 B gzip (e.g. `/courses/play-006-smoke/buy` 170556 -> 170566 B,
+    `/courses` 178815 -> 178825 B), `/login` unchanged, every route within its budget. The only
+    shared chunk that grew holds `pageLangForPath`'s `CHECKOUT_PAGE` regex, widened to
+    `(courses|packages)` (diff of `.next/static` gzip sizes between the two builds; the grown
+    chunk's text). The client `HtmlLangSync` re-applies `<html lang>` on navigation, so without
+    it a bundle page would say `lang="ru"` under the EN choice. PAY-011's acceptance asks for the
+    same bytes; that line is left for the owner: keep the 10 B, or drop the regex change until
+    PROG-028 links the pages.
 
 ## Owner action outside the repo
 

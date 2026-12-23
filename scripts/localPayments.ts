@@ -28,6 +28,8 @@ export const LOCAL_LAVA = {
     titleRu: "Тестовый пакет",
     offerIdPrefix: "local-offer-bundle-",
     offers: { 0: { EUR: 3000, USD: 3300 }, 1: { EUR: 1500, USD: 1700 } },
+    /** A failed bundle order of the buyer's at a fixed id, for the bundle return page's budget row. */
+    budgetOrderId: "a0110000-0000-4000-8000-0000000000f6",
   },
 } as const;
 
