@@ -81,6 +81,22 @@ still close it (087); the bundle does not take it over. A course order paid afte
 and record_lava_payment's course path takes the row over, as it does today for two course
 orders. Refunded by hand.
 
+## Checkout as built (PAY-011, decided unattended 2026-12-23)
+
+11. **One checkout route for both products.** The buy form sends `course` or `bundle` (exactly
+    one); `lib/payments/checkoutFlow.ts` calls `create_payment_order` or
+    `create_bundle_payment_order`. Webhook and reconcile needed no change: both work on the order
+    by its invoice id, whatever it sells (`handleDelivery.test.ts` has a bundle-shaped answer).
+12. **A bundle's pages are `/packages/<key>/buy` and `/packages/<key>/purchase?order=`**, beside
+    the course's. Nothing links to them until the What's next page (PROG-028). `has_access` on a
+    bundle goes to its buy page (which says every course is open); a paid bundle's return page
+    leads to `/my`, since it opens several courses.
+13. **`other_order_pending` goes back to the buy page with its own message** on both paths, not
+    to the other order's return page: the route does not know which product that order sells,
+    and the buyer only needs to know a payment for the same course is in progress.
+14. **No struck-through price on the bundle buy page.** The quote gives the price for the
+    buyer's owned count; the "instead of" figure belongs to the What's next band (0354).
+
 ## Owner action outside the repo
 
 A lava product for each package, owned count and currency (for "Start Talking" in EUR: €60, €40,

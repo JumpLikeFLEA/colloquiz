@@ -224,6 +224,15 @@ describe("handleDelivery: payment.success is read back before anything opens", (
     }
   });
 
+  it("a bundle order's answer (145: 'opened', no course) is the same paid outcome; a repeat is 'already'", async () => {
+    const h = harness();
+    h.deps.recordPayment = async () => ({ ok: true, order_id: "o1", status: "paid", opened: 3 }) as RpcResult;
+    expect(await h.send(PAYMENT_SUCCESS)).toEqual({ status: 200, outcome: "paid" });
+    const again = harness();
+    again.deps.recordPayment = async () => ({ ok: true, already: true, order_id: "o1", status: "paid" }) as RpcResult;
+    expect(await again.send(PAYMENT_SUCCESS)).toEqual({ status: 200, outcome: "already" });
+  });
+
   it("a payment for no order of ours (a manual sale on lava's product page) is stored and final", async () => {
     const h = harness({ order: { invoiceId: "someone-else" } });
     expect(await h.send(PAYMENT_SUCCESS)).toEqual({ status: 200, outcome: "order_not_found" });

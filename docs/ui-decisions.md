@@ -5197,3 +5197,19 @@ one of them is pointing there.
   Measured on the local stack, WebKit and Chromium phones (`e2e/signedInHome.spec.ts`): the logo's
   `href` on a course page is `/` for both learners and `/my` for the editor; the new learner lands on
   `/`, the learner with a course on `/my`. Do not point a learner's logo straight at `/my`.
+- The bundle checkout and return pages (2026-12-23, PAY-011 #412, docs/decisions/0355): new
+  `/packages/[bundleSlug]/buy` and `/packages/[bundleSlug]/purchase?order=`, the course checkout's
+  shape (PAY-006, VIS-008). The payment panel is the course buy page's, moved unchanged into
+  `app/(english)/courses/[courseSlug]/BuyForm.tsx` and shared; the course buy page renders the same
+  markup. In place of the course summary: a "Package" / «Пакет» pill, the bundle's EN or RU title
+  (the saved choice, no toggle), "N courses · yours to keep", and "This opens" over one bordered row
+  per course of the package in its order, a course the buyer already owns at 70% opacity with
+  "already yours" / «уже ваш» instead of its level. The price is `bundle_quote` (the offer for the
+  buyer's owned count); no struck-through figure here (the What's next band, PROG-028, carries
+  it). Closed states as for a course: every course owned -> "Go to My learning"; a pending bundle
+  order -> its return page. A paid bundle's return page leads to `/my`, where its courses are.
+  Nothing on the English surface links here yet. No new token or hex literal. Measured on the local
+  stack (`e2e/bundleCheckout.spec.ts`, WebKit and Chromium phones, EN): `scrollWidth/innerWidth`
+  360/360 on the buy page owning none, owning one, owning all, and the return page paid and
+  refunded. Not measured: RU, dark theme, a real phone, the pending return state (the course
+  page's code path, measured in `e2e/checkout.spec.ts`).

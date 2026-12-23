@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { parsePaymentsMode } from "@/lib/payments/mode";
-import { buyerLanguage, buyPath, isSameOriginPost, parseCheckoutForm } from "@/lib/payments/checkout";
+import { buyerLanguage, isSameOriginPost, parseCheckoutForm, productBuyPath } from "@/lib/payments/checkout";
 import { runCheckout } from "@/lib/payments/checkoutFlow";
 import { supabaseCheckoutDeps } from "@/lib/payments/checkoutDeps";
 import { lavaApiOrigin } from "@/lib/payments/lava/origin";
@@ -13,7 +13,8 @@ import { lavaApiOrigin } from "@/lib/payments/lava/origin";
 export const runtime = "nodejs";
 
 /**
- * POST /api/payments/lava/checkout — the buy page's form (PAY-006, docs/decisions/0317).
+ * POST /api/payments/lava/checkout — the buy page's form (PAY-006, docs/decisions/0317), for a
+ * course or a bundle (PAY-011, docs/decisions/0355: the form sends course or undle).
  *
  * A plain HTML form POST, the /api/access-passes/claim shape: no client JS. The buyer must be
  * signed in (signed out: to /login with `next` = the buy page). The steps are
@@ -42,8 +43,8 @@ export async function POST(request: NextRequest) {
     // Not a form body: treated as an empty form below.
   }
   const parsed = parseCheckoutForm(form ?? new FormData());
-  if (!parsed.courseSlug) return NextResponse.redirect(`${origin}/courses`, 303);
-  const buy = buyPath(parsed.courseSlug);
+  if (!parsed.product) return NextResponse.redirect(`${origin}/courses`, 303);
+  const buy = productBuyPath(parsed.product);
 
   const supabase = await createClient();
   const user = await authUserFrom(supabase);
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
     result = await runCheckout(
       {
         userId: user.id,
-        courseSlug: parsed.courseSlug,
+        product: parsed.product,
         currency: parsed.currency,
         email: parsed.email,
         buyerLanguage: buyerLanguage(lang),

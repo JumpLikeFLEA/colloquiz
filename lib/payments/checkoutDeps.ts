@@ -5,6 +5,8 @@
  *
  * The course is looked up by slug among PUBLISHED SELF-PACED courses only: a cohort course is
  * sold through its runs, not here (0317 Decision 3), so its slug finds nothing (`no_offer`).
+ * A bundle (PAY-011, migration 145) is looked up by its slug alone; whether it can be sold is
+ * create_bundle_payment_order's call (_bundle_state, 0355 Decision 6).
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -18,11 +20,18 @@ export function supabaseCheckoutDeps(
   return {
     log: env.log,
 
-    findCourseId: async (courseSlug) => {
+    findProductId: async (product) => {
+      if (product.kind === "bundle") {
+        // Active or not: create_bundle_payment_order answers bundle_unavailable for an
+        // inactive one, which the buyer sees as no_offer.
+        const { data, error } = await admin.from("course_bundles").select("id").eq("slug", product.slug).maybeSingle();
+        if (error) throw new Error(`course_bundles read:${error.code}`);
+        return (data?.id as string | undefined) ?? null;
+      }
       const { data, error } = await admin
         .from("courses")
         .select("id")
-        .eq("slug", courseSlug)
+        .eq("slug", product.slug)
         .eq("status", "published")
         .eq("format", "self_paced")
         .maybeSingle();
@@ -30,14 +39,15 @@ export function supabaseCheckoutDeps(
       return (data?.id as string | undefined) ?? null;
     },
 
-    createOrder: async ({ userId, courseId, currency, email }) => {
-      const { data, error } = await admin.rpc("create_payment_order", {
-        p_user: userId,
-        p_course: courseId,
-        p_currency: currency,
-        p_email: email,
-      });
-      if (error) throw new Error(`create_payment_order:${error.code}`);
+    createOrder: async ({ userId, product, currency, email }) => {
+      const fn = product.kind === "bundle" ? "create_bundle_payment_order" : "create_payment_order";
+      const { data, error } = await admin.rpc(
+        fn,
+        product.kind === "bundle"
+          ? { p_user: userId, p_bundle: product.id, p_currency: currency, p_email: email }
+          : { p_user: userId, p_course: product.id, p_currency: currency, p_email: email },
+      );
+      if (error) throw new Error(`${fn}:${error.code}`);
       return data;
     },
 

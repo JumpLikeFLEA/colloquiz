@@ -6,8 +6,11 @@ import {
   isSameOriginPost,
   parseCheckoutError,
   parseCheckoutForm,
+  productBuyPath,
+  productPurchasePath,
   purchasePath,
   purchaseState,
+  readBundleQuote,
   readOrderOutcome,
   sortOffers,
 } from "./checkout";
@@ -19,7 +22,7 @@ describe("parseCheckoutForm", () => {
   it("accepts a complete form and trims the email", () => {
     expect(parseCheckoutForm(form(good))).toEqual({
       ok: true,
-      courseSlug: "future-imperfect",
+      product: { kind: "course", slug: "future-imperfect" },
       currency: "EUR",
       email: "Buyer@Example.com",
     });
@@ -33,7 +36,7 @@ describe("parseCheckoutForm", () => {
 
   it("requires the consent box", () => {
     const { consent: _c, ...noConsent } = good;
-    expect(parseCheckoutForm(form(noConsent))).toMatchObject({ ok: false, error: "no_consent", courseSlug: "future-imperfect" });
+    expect(parseCheckoutForm(form(noConsent))).toMatchObject({ ok: false, error: "no_consent", product: { kind: "course", slug: "future-imperfect" } });
     expect(parseCheckoutForm(form({ ...good, consent: "on" }))).toMatchObject({ ok: false, error: "no_consent" });
   });
 
@@ -43,12 +46,32 @@ describe("parseCheckoutForm", () => {
   });
 
   it("refuses a course slug that could not be one, with no slug to send back to", () => {
-    expect(parseCheckoutForm(form({ ...good, course: "../etc" }))).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
-    expect(parseCheckoutForm(form({ ...good, course: "" }))).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
+    expect(parseCheckoutForm(form({ ...good, course: "../etc" }))).toEqual({ ok: false, product: null, error: "no_offer" });
+    expect(parseCheckoutForm(form({ ...good, course: "" }))).toEqual({ ok: false, product: null, error: "no_offer" });
+  });
+
+  it("reads a bundle form, by its package key, with the same field rules (PAY-011)", () => {
+    const { course: _c, ...rest } = good;
+    expect(parseCheckoutForm(form({ ...rest, bundle: "p1" }))).toEqual({
+      ok: true,
+      product: { kind: "bundle", slug: "p1" },
+      currency: "EUR",
+      email: "Buyer@Example.com",
+    });
+    expect(parseCheckoutForm(form({ ...rest, bundle: "p1", consent: "" }))).toMatchObject({
+      ok: false,
+      error: "no_consent",
+      product: { kind: "bundle", slug: "p1" },
+    });
+    expect(parseCheckoutForm(form({ ...rest, bundle: "x".repeat(65) }))).toEqual({ ok: false, product: null, error: "no_offer" });
+  });
+
+  it("refuses a form naming both a course and a bundle", () => {
+    expect(parseCheckoutForm(form({ ...good, bundle: "p1" }))).toEqual({ ok: false, product: null, error: "no_offer" });
   });
 
   it("ignores non-string values (a File)", () => {
-    expect(parseCheckoutForm({ get: () => new Blob() })).toEqual({ ok: false, courseSlug: null, error: "no_offer" });
+    expect(parseCheckoutForm({ get: () => new Blob() })).toEqual({ ok: false, product: null, error: "no_offer" });
   });
 });
 
@@ -77,6 +100,16 @@ describe("readOrderOutcome", () => {
     expect(readOrderOutcome({ ok: false, error: "user_not_found" })).toEqual({ kind: "unavailable" });
   });
 
+  it("maps the bundle path's refusals (145)", () => {
+    expect(readOrderOutcome({ ok: false, error: "other_order_pending", order_id: "p2" })).toEqual({
+      kind: "other_pending",
+      orderId: "p2",
+    });
+    expect(readOrderOutcome({ ok: false, error: "other_order_pending" })).toEqual({ kind: "unavailable" });
+    expect(readOrderOutcome({ ok: false, error: "bundle_not_found" })).toEqual({ kind: "no_offer" });
+    expect(readOrderOutcome({ ok: false, error: "bundle_unavailable" })).toEqual({ kind: "no_offer" });
+  });
+
   it("treats an unreadable answer as unavailable, never as created", () => {
     expect(readOrderOutcome(null)).toEqual({ kind: "unavailable" });
     expect(readOrderOutcome({ ok: true, order_id: "o1" })).toEqual({ kind: "unavailable" });
@@ -96,6 +129,10 @@ describe("paths and codes", () => {
   it("builds the buy and return paths", () => {
     expect(buyPath("future-imperfect")).toBe("/courses/future-imperfect/buy");
     expect(purchasePath("future-imperfect", "abc")).toBe("/courses/future-imperfect/purchase?order=abc");
+    expect(productBuyPath({ kind: "course", slug: "x" })).toBe("/courses/x/buy");
+    expect(productBuyPath({ kind: "bundle", slug: "p1" })).toBe("/packages/p1/buy");
+    expect(productPurchasePath({ kind: "bundle", slug: "p1" }, "abc")).toBe("/packages/p1/purchase?order=abc");
+    expect(productPurchasePath({ kind: "course", slug: "x" }, "abc")).toBe("/courses/x/purchase?order=abc");
   });
 
   it("knows only its own error codes", () => {
@@ -137,5 +174,50 @@ describe("formatPrice and sortOffers", () => {
       "EUR",
       "USD",
     ]);
+  });
+});
+
+describe("readBundleQuote", () => {
+  it("reads a quote, offers EUR first, and keeps the courses left in order", () => {
+    expect(
+      readBundleQuote({
+        ok: true,
+        bundle_id: "b1",
+        owned_count: 1,
+        left: ["c2", "c3"],
+        offers: [
+          { currency: "USD", amount_minor: 4500 },
+          { currency: "EUR", amount_minor: 4000 },
+        ],
+      }),
+    ).toEqual({
+      ok: true,
+      bundleId: "b1",
+      ownedCount: 1,
+      left: ["c2", "c3"],
+      offers: [
+        { currency: "EUR", amountMinor: 4000 },
+        { currency: "USD", amountMinor: 4500 },
+      ],
+    });
+  });
+
+  it("keeps an empty offer list (no price for this owned count) and an empty left (owns all)", () => {
+    expect(readBundleQuote({ ok: true, bundle_id: "b1", owned_count: 3, left: [], offers: [] })).toMatchObject({
+      ok: true,
+      left: [],
+      offers: [],
+    });
+  });
+
+  it("drops a malformed offer and never invents a price from a broken answer", () => {
+    expect(
+      readBundleQuote({ ok: true, bundle_id: "b1", owned_count: 0, left: ["c1"], offers: [{ currency: "RUB", amount_minor: 1 }, { currency: "EUR", amount_minor: 0 }] }),
+    ).toMatchObject({ ok: true, offers: [] });
+    expect(readBundleQuote({ ok: true, bundle_id: "b1", owned_count: -1, left: [], offers: [] })).toEqual({ ok: false, error: "bundle_unavailable" });
+    expect(readBundleQuote({ ok: true, bundle_id: "b1", owned_count: 0, left: [1], offers: [] })).toEqual({ ok: false, error: "bundle_unavailable" });
+    expect(readBundleQuote(null)).toEqual({ ok: false, error: "bundle_unavailable" });
+    expect(readBundleQuote({ ok: false, error: "bundle_not_found" })).toEqual({ ok: false, error: "bundle_not_found" });
+    expect(readBundleQuote({ ok: false, error: "weird" })).toEqual({ ok: false, error: "bundle_unavailable" });
   });
 });

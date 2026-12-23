@@ -18,6 +18,17 @@ export const LOCAL_LAVA = {
   budgetOrderId: "a0060000-0000-4000-8000-0000000000f6",
   /** The cron routes' Bearer secret on the local server (PAY-007's reconcile spec, 0319). */
   cronSecret: "local-cron-secret",
+  /**
+   * The seeded bundle (PAY-011, 0355): the paid course and future-imperfect, one lava offer id
+   * per owned count (`<prefix><count>`), as an admin would enter for each lava product.
+   */
+  bundle: {
+    slug: "local-package",
+    titleEn: "Local test package",
+    titleRu: "Тестовый пакет",
+    offerIdPrefix: "local-offer-bundle-",
+    offers: { 0: { EUR: 3000, USD: 3300 }, 1: { EUR: 1500, USD: 1700 } },
+  },
 } as const;
 
 export const LOCAL_LAVA_STUB_ORIGIN = `http://127.0.0.1:${LOCAL_LAVA.stubPort}`;
@@ -26,6 +37,14 @@ export const LOCAL_LAVA_STUB_ORIGIN = `http://127.0.0.1:${LOCAL_LAVA.stubPort}`;
 export const LOCAL_STUB_OFFERS = {
   [`${LOCAL_LAVA.offerId}:EUR`]: { amountMinor: LOCAL_LAVA.offers.EUR, currency: "EUR" as const },
   [`${LOCAL_LAVA.offerId}:USD`]: { amountMinor: LOCAL_LAVA.offers.USD, currency: "USD" as const },
+  ...Object.fromEntries(
+    Object.entries(LOCAL_LAVA.bundle.offers).flatMap(([owned, prices]) =>
+      (["EUR", "USD"] as const).map((currency) => [
+        `${LOCAL_LAVA.bundle.offerIdPrefix}${owned}:${currency}`,
+        { amountMinor: prices[currency], currency },
+      ]),
+    ),
+  ),
 };
 
 /**

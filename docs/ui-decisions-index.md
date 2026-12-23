@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-264 entries.
+265 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -273,3 +273,4 @@ behaves, find its entries here, then read each one in full in
 - The Floyd logo in every English header (2026-12-23, VIS-012 #442, docs/decisions/0352)
 - A learner with no course yet sees the landing (2026-12-23, ad hoc, owner, docs/decisions/0353)
 - The Floyd logo takes a learner to `/` (2026-12-23, ad hoc, owner, docs/decisions/0353 Decision 5)
+- The bundle checkout and return pages (2026-12-23, PAY-011 #412, docs/decisions/0355)

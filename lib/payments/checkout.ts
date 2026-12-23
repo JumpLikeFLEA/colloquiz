@@ -19,11 +19,41 @@ export function purchasePath(courseSlug: string, orderId: string): string {
   return `/courses/${encodeURIComponent(courseSlug)}/purchase?${new URLSearchParams({ order: orderId }).toString()}`;
 }
 
+/**
+ * What a checkout sells: one course, or a bundle (PAY-011, migration 145, docs/decisions/0355).
+ * A bundle's slug is its package key (`p1`..`p6`, lib/onboarding/routes.ts).
+ */
+export type CheckoutProduct = { kind: "course" | "bundle"; slug: string };
+
+/** A bundle's buy page. Nothing on the English surface links to it yet (PAY-011, 0355). */
+export function bundleBuyPath(bundleSlug: string): string {
+  return `/packages/${encodeURIComponent(bundleSlug)}/buy`;
+}
+
+export function bundlePurchasePath(bundleSlug: string, orderId: string): string {
+  return `/packages/${encodeURIComponent(bundleSlug)}/purchase?${new URLSearchParams({ order: orderId }).toString()}`;
+}
+
+export function productBuyPath(p: CheckoutProduct): string {
+  return p.kind === "bundle" ? bundleBuyPath(p.slug) : buyPath(p.slug);
+}
+
+export function productPurchasePath(p: CheckoutProduct, orderId: string): string {
+  return p.kind === "bundle" ? bundlePurchasePath(p.slug, orderId) : purchasePath(p.slug, orderId);
+}
+
 /** The order id a return URL may carry: a UUID, nothing else reaches a query. */
 export const ORDER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The buy page's error codes, carried back in `?error=`. Anything else shows nothing. */
-export const CHECKOUT_ERRORS = ["invalid_currency", "invalid_email", "no_consent", "no_offer", "unavailable"] as const;
+export const CHECKOUT_ERRORS = [
+  "invalid_currency",
+  "invalid_email",
+  "no_consent",
+  "no_offer",
+  "other_order_pending",
+  "unavailable",
+] as const;
 export type CheckoutError = (typeof CHECKOUT_ERRORS)[number];
 
 export function parseCheckoutError(raw: string | null | undefined): CheckoutError | null {
@@ -39,27 +69,34 @@ export function isReceiptEmail(raw: string): boolean {
 type FormLike = { get(name: string): unknown };
 
 export type CheckoutForm =
-  | { ok: true; courseSlug: string; currency: OfferCurrency; email: string }
-  | { ok: false; courseSlug: string | null; error: CheckoutError };
+  | { ok: true; product: CheckoutProduct; currency: OfferCurrency; email: string }
+  | { ok: false; product: CheckoutProduct | null; error: CheckoutError };
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
- * The buy form's fields: `course` (the slug), `currency`, `email`, `consent` (the checkbox,
- * sent only when ticked). The consent is required of every buyer (0317 Decision 1).
+ * The buy form's fields: `course` (the slug) or `bundle` (the package key, PAY-011), exactly
+ * one; `currency`, `email`, `consent` (the checkbox, sent only when ticked). The consent is
+ * required of every buyer (0317 Decision 1). The slug limits are the tables' (courses: 200,
+ * course_bundles: 64, migration 145).
  */
 export function parseCheckoutForm(form: FormLike): CheckoutForm {
   const str = (name: string) => {
     const v = form.get(name);
     return typeof v === "string" ? v : "";
   };
-  const slug = str("course").trim();
-  const courseSlug = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && slug.length <= 200 ? slug : null;
-  if (!courseSlug) return { ok: false, courseSlug: null, error: "no_offer" };
+  const course = str("course").trim();
+  const bundle = str("bundle").trim();
+  let product: CheckoutProduct | null = null;
+  if (course && !bundle && SLUG.test(course) && course.length <= 200) product = { kind: "course", slug: course };
+  if (bundle && !course && SLUG.test(bundle) && bundle.length <= 64) product = { kind: "bundle", slug: bundle };
+  if (!product) return { ok: false, product: null, error: "no_offer" };
   const currency = str("currency");
-  if (currency !== "EUR" && currency !== "USD") return { ok: false, courseSlug, error: "invalid_currency" };
+  if (currency !== "EUR" && currency !== "USD") return { ok: false, product, error: "invalid_currency" };
   const email = str("email").trim();
-  if (!isReceiptEmail(email)) return { ok: false, courseSlug, error: "invalid_email" };
-  if (str("consent") !== "yes") return { ok: false, courseSlug, error: "no_consent" };
-  return { ok: true, courseSlug, currency, email };
+  if (!isReceiptEmail(email)) return { ok: false, product, error: "invalid_email" };
+  if (str("consent") !== "yes") return { ok: false, product, error: "no_consent" };
+  return { ok: true, product, currency, email };
 }
 
 /**
@@ -71,11 +108,16 @@ export function isSameOriginPost(originHeader: string | null, requestOrigin: str
   return originHeader === null || originHeader === requestOrigin;
 }
 
-/** `create_payment_order` (131)'s answer, as the route acts on it. */
+/**
+ * `create_payment_order`'s and `create_bundle_payment_order`'s answer (131, 145), as the route
+ * acts on it. `other_pending`: another of the buyer's open checkouts would open a course this
+ * one sells, a course order against a bundle order or the reverse (0355 Decision 8).
+ */
 export type OrderOutcome =
   | { kind: "created"; orderId: string; lavaOfferId: string; currency: OfferCurrency }
   | { kind: "has_access" }
   | { kind: "pending"; orderId: string }
+  | { kind: "other_pending"; orderId: string }
   | { kind: "no_offer" }
   | { kind: "invalid_email" }
   | { kind: "invalid_currency" }
@@ -94,8 +136,12 @@ export function readOrderOutcome(raw: unknown): OrderOutcome {
       return { kind: "has_access" };
     case "order_pending":
       return typeof o.order_id === "string" ? { kind: "pending", orderId: o.order_id } : { kind: "unavailable" };
+    case "other_order_pending":
+      return typeof o.order_id === "string" ? { kind: "other_pending", orderId: o.order_id } : { kind: "unavailable" };
     case "no_offer":
     case "course_not_found":
+    case "bundle_not_found":
+    case "bundle_unavailable":
       return { kind: "no_offer" };
     case "invalid_email":
       return { kind: "invalid_email" };
@@ -154,6 +200,40 @@ export type Offer = { currency: OfferCurrency; amountMinor: number };
 /** The offers in a fixed order, EUR first: the order the buy page lists them in. */
 export function sortOffers<T extends Offer>(offers: readonly T[]): T[] {
   return [...offers].sort((a, b) => OFFER_CURRENCIES.indexOf(a.currency) - OFFER_CURRENCIES.indexOf(b.currency));
+}
+
+/**
+ * `bundle_quote(slug)` (145) read for the bundle's buy page: what the caller would pay now.
+ * `offers` holds the offers for the caller's owned count only, EUR first; empty means no price
+ * is set for that count. `left` is the courses the purchase would open, in the bundle's order;
+ * empty means the caller owns every course. An unreadable answer is `unavailable`, never a price.
+ */
+export type BundleQuote =
+  | { ok: true; bundleId: string; ownedCount: number; left: string[]; offers: Offer[] }
+  | { ok: false; error: "bundle_not_found" | "bundle_unavailable" };
+
+export function readBundleQuote(raw: unknown): BundleQuote {
+  const o = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  if (o.ok !== true) return { ok: false, error: o.error === "bundle_not_found" ? "bundle_not_found" : "bundle_unavailable" };
+  const bundleId = typeof o.bundle_id === "string" ? o.bundle_id : "";
+  const ownedCount = typeof o.owned_count === "number" && Number.isInteger(o.owned_count) && o.owned_count >= 0 ? o.owned_count : -1;
+  const left = Array.isArray(o.left) && o.left.every((x) => typeof x === "string") ? (o.left as string[]) : null;
+  const offers = Array.isArray(o.offers) ? o.offers : null;
+  if (!bundleId || ownedCount < 0 || !left || !offers) return { ok: false, error: "bundle_unavailable" };
+  return {
+    ok: true,
+    bundleId,
+    ownedCount,
+    left,
+    offers: sortOffers(
+      offers.flatMap((f: unknown) => {
+        const r = f !== null && typeof f === "object" ? (f as Record<string, unknown>) : {};
+        return (r.currency === "EUR" || r.currency === "USD") && typeof r.amount_minor === "number" && r.amount_minor > 0
+          ? [{ currency: r.currency as OfferCurrency, amountMinor: r.amount_minor }]
+          : [];
+      }),
+    ),
+  };
 }
 
 /** lava's checkout language follows the saved EN/RU choice. */

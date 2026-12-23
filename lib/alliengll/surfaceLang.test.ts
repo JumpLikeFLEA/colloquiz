@@ -58,6 +58,8 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/courses/future-imperfect/buy", saved)).toBe(saved);
     expect(pageLangForPath("/courses/future-imperfect/purchase", saved)).toBe(saved);
     expect(pageLangForPath("/courses/future-imperfect/purchase/", saved)).toBe(saved);
+    expect(pageLangForPath("/packages/p1/buy", saved)).toBe(saved);
+    expect(pageLangForPath("/packages/p1/purchase", saved)).toBe(saved);
     // Only those two words: a lesson that merely starts with one is still a lesson.
     expect(pageLangForPath("/courses/future-imperfect/buying-things", saved)).toBe("en");
   });

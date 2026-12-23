@@ -76,6 +76,8 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
         invalid_email: "Check the email address.",
         no_consent: "Tick the box to go on.",
         no_offer: "This course can't be bought in that currency right now.",
+        other_order_pending:
+          "Another payment that opens this course is in progress. Finish it on lava.top, or wait for its result.",
         unavailable: "The payment service didn't answer. Nothing was charged: try again in a minute.",
       },
       alreadyOpen: { title: "This course is already open to you", body: "Every lesson is yours.", cta: "Open the course" },
@@ -129,6 +131,8 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
         invalid_email: "Проверьте адрес почты.",
         no_consent: "Отметьте галочку, чтобы продолжить.",
         no_offer: "Сейчас этот курс нельзя купить в этой валюте.",
+        other_order_pending:
+          "Уже идёт другая оплата, которая открывает этот курс. Завершите её на lava.top или дождитесь результата.",
         unavailable: "Платёжный сервис не ответил. Деньги не списаны: попробуйте через минуту.",
       },
       alreadyOpen: { title: "Этот курс уже открыт для вас", body: "Все уроки ваши.", cta: "Открыть курс" },

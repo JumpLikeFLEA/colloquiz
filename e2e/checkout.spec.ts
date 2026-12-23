@@ -13,41 +13,18 @@
  * prints `scrollWidth/innerWidth`. Skipped without the stub (`npm run e2e -- --url=...`).
  */
 
-import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { PHONE_WIDTH } from "../playwright.config";
 import { FIXTURE_PASSWORD } from "../scripts/fixtureSignIn";
 import { LOCAL_LAVA } from "../scripts/localPayments";
+import { BUYER, resetBuyer } from "./paymentFixtures";
 
-const BUYER = "pay006-buyer@example.com";
 const COURSE = `/courses/${LOCAL_LAVA.courseSlug}`;
 const PAID_LESSON = `${COURSE}/paid-lesson`;
 const STUB = process.env.E2E_LAVA_STUB;
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test.skip(!STUB, "needs the lava stub that `npm run e2e` starts without --url");
-
-/**
- * Closes the buyer's open orders and revokes a purchase a stopped run left behind, so every run
- * starts from "owns nothing". Local stack only: refuses any other URL.
- */
-async function resetBuyer() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-  if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(url) || !key) throw new Error(`resetBuyer: not the local stack (${url})`);
-  const admin = createClient(url, key, { auth: { persistSession: false } });
-  const { data: users, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw error;
-  const buyer = users.users.find((u) => u.email === BUYER);
-  if (!buyer) throw new Error(`${BUYER} is not seeded: run the local seed (scripts/seed-local-fixtures.ts)`);
-  const open = await admin.from("payment_orders").select("id").eq("user_id", buyer.id).in("status", ["created", "pending"]);
-  for (const o of open.data ?? []) await admin.rpc("close_payment_order", { p_order: o.id, p_status: "cancelled" });
-  await admin
-    .from("course_entitlements")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("user_id", buyer.id)
-    .is("revoked_at", null);
-}
 
 async function width(page: Page, label: string) {
   const [scroll, inner] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);

@@ -505,6 +505,7 @@ async function main() {
   await seedCoursePhrases();
   await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
   await seedStaffFixture(courseId);
+  await seedBundleFixture(courseId);
 
   console.log("Done.");
 }
@@ -1362,6 +1363,59 @@ async function seedPaymentsFixture(courseId: string, buyerId: string): Promise<v
   );
   if (order.error) throw new Error(`payment_orders insert failed: ${order.error.message}`);
   console.log("Payments fixture:", { courseId, buyerId, closedOrders: (open ?? []).length });
+}
+
+// PAY-011 (docs/decisions/0355, migration 145): one active bundle of the paid course and
+// future-imperfect, priced for owned count 0 and 1 in both currencies (lava offer ids the stub
+// knows, scripts/localPayments.ts), so the bundle buy page, its return page and /studio/sales's
+// bundle editor have something to show at 360. Written as the service role straight into the
+// tables (admin_save_bundle needs an admin session). Idempotent: upsert by slug, items replaced,
+// an active offer with the same amount left as it is. The buyer's open bundle orders were closed
+// with the others by seedPaymentsFixture.
+async function seedBundleFixture(paidCourseId: string): Promise<void> {
+  const { data: fi, error: fiErr } = await supabase.from("courses").select("id").eq("slug", "future-imperfect").single();
+  if (fiErr) throw new Error(`future-imperfect read failed: ${fiErr.message}`);
+  const b = LOCAL_LAVA.bundle;
+  const { data: bundle, error } = await supabase
+    .from("course_bundles")
+    .upsert({ slug: b.slug, title_en: b.titleEn, title_ru: b.titleRu, active: true }, { onConflict: "slug" })
+    .select("id")
+    .single();
+  if (error) throw new Error(`course_bundles upsert failed: ${error.message}`);
+  const del = await supabase.from("course_bundle_items").delete().eq("bundle_id", bundle.id);
+  if (del.error) throw new Error(`course_bundle_items delete failed: ${del.error.message}`);
+  const items = await supabase.from("course_bundle_items").insert([
+    { bundle_id: bundle.id, course_id: paidCourseId, position: 0 },
+    { bundle_id: bundle.id, course_id: fi.id, position: 1 },
+  ]);
+  if (items.error) throw new Error(`course_bundle_items insert failed: ${items.error.message}`);
+  for (const [owned, prices] of Object.entries(b.offers)) {
+    for (const currency of ["EUR", "USD"] as const) {
+      const { data: existing, error: readErr } = await supabase
+        .from("bundle_offers")
+        .select("id, amount_minor")
+        .eq("bundle_id", bundle.id)
+        .eq("owned_count", Number(owned))
+        .eq("currency", currency)
+        .eq("active", true)
+        .maybeSingle();
+      if (readErr) throw new Error(`bundle_offers read failed: ${readErr.message}`);
+      if (existing?.amount_minor === prices[currency]) continue;
+      if (existing) {
+        const off = await supabase.from("bundle_offers").update({ active: false }).eq("id", existing.id);
+        if (off.error) throw new Error(`bundle_offers retire failed: ${off.error.message}`);
+      }
+      const ins = await supabase.from("bundle_offers").insert({
+        bundle_id: bundle.id,
+        owned_count: Number(owned),
+        lava_offer_id: `${b.offerIdPrefix}${owned}`,
+        currency,
+        amount_minor: prices[currency],
+      });
+      if (ins.error) throw new Error(`bundle_offers insert failed: ${ins.error.message}`);
+    }
+  }
+  console.log("Bundle fixture:", { slug: b.slug, bundleId: bundle.id });
 }
 
 // Staff fixture (PAY-010, docs/decisions/0329), so admin pages and Course access measure without
