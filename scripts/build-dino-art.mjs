@@ -7,6 +7,9 @@
 //   closed.webp  the whole dinosaur, mouth closed, with its ground shadow (hero comic)
 //   tail.webp, spikes.webp, body.webp   the open-mouth one in three layers of one size, drawn in
 //                that order by DinoTalker, which adds the eye and the spike flash as live SVG
+//   logo.webp, logo-spikes.webp   the open-mouth one at the Floyd logo's size, and its seven spikes
+//                alone in the marker yellow (--highlight's value), stripes kept, which FloydLogo
+//                fades in over it on hover (VIS-012, option 7b)
 //
 // The output is committed; run this again only when the owner's SVGs change:
 //   node scripts/build-dino-art.mjs
@@ -38,6 +41,11 @@ function load(name) {
   const inner = svg.slice(svg.indexOf("</defs>") + 7, svg.lastIndexOf("</svg>")).replace(/^<g transform="[^"]*">/, "").replace(/<\/g>\s*$/, "");
   return { defs, inner };
 }
+
+/** The logo's dinosaur: the open-mouth crop, at three times its largest CSS width (62 px, 0352). */
+const LOGO = { ...OPEN, width: 186 };
+/** --highlight in app/globals.css: the marker yellow the spikes turn on hover, as the art's colour. */
+const SPIKE_YELLOW = "#ffe55c";
 
 async function render(file, view, defs, content) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" width="${view.width}" height="${Math.round((view.width * view.h) / view.w)}"><defs>${defs}</defs>${content}</svg>`;
@@ -78,3 +86,10 @@ const onTail = (s) => startX(s) < TAIL_CUT || (startX(s) < TAIL_CUT + TAIL_UNDER
 await render("tail.webp", OPEN, defs, spikes.slice(0, TAIL_SPIKES).join("") + `<g clip-path="url(#tail)">${bodyFill}</g>` + group(fur.filter(onTail)));
 await render("spikes.webp", OPEN, defs, spikes.slice(TAIL_SPIKES).join(""));
 await render("body.webp", OPEN, defs, tongue + `<g clip-path="url(#trunk)">${bodyFill}</g>` + group(fur.filter((s) => startX(s) >= TAIL_CUT)) + front.replace(eye, ""));
+
+// The Floyd logo (VIS-012). The yellow spikes are all seven, tail ones included, as in the
+// owner's pick; their stripes stay the art's violet.
+await render("logo.webp", LOGO, open.defs, open.inner);
+const spikeFill = /fill="#b3a8ee"/g;
+if (spikes.join("").match(spikeFill)?.length !== spikes.length) throw new Error("build-dino-art: expected one #b3a8ee fill per spike");
+await render("logo-spikes.webp", LOGO, open.defs, spikes.map((s) => s.replace(spikeFill, `fill="${SPIKE_YELLOW}"`)).join(""));

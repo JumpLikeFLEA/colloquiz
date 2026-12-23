@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-261 entries.
+262 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -270,3 +270,4 @@ behaves, find its entries here, then read each one in full in
 - Writing check: honest headlines, fifteen of them, in two parts (2026-12-22, ad hoc, owner, WRITE-012, docs/decisions/0313 Decisions 20-23, check-v3)
 - Vocabulary ▶: the Save chip, the notebook row and the Study card front (2026-12-23, VOC-004 #425, docs/decisions/0350)
 - English surface renamed Alina Cher to Floyd (2026-12-23, SHELL-043 #441, docs/decisions/0351)
+- The Floyd logo in every English header (2026-12-23, VIS-012 #442, docs/decisions/0352)

@@ -5159,3 +5159,25 @@ one of them is pointing there.
   "Floyd". `npm run e2e -- e2e/signedInHome.spec.ts`: 8 passed. Not measured: dark mode, a real
   phone, the share-card images.
   Do not rename `surface-alina`, `lib/alliengll/*`, `AlinaMarks` or the storage keys.
+- The Floyd logo in every English header (2026-12-23, VIS-012 #442, docs/decisions/0352), the
+  owner's pick, option 7b, REPLACING the text wordmark of the SHELL-043 entry (and the landing
+  header's separate tagline). `FloydLogo`: the furry dinosaur (`public/images/dino/logo.webp`)
+  with three violet sound waves, "Floyd" in the display face whose "o" is a recording timer (a
+  rainbow ring, `public/images/floyd/timer-ring.svg`, over a `--brand-border` track, with a
+  `--destructive-text` dot), and in `full` "born to speak" under the name. `full` on the landing
+  header and the sign-in frame (dinosaur 44 / 62 px, name 30 / 44 px, phone / `sm`), `compact` in
+  `BandTopBar` (26 / 40 px, 19 / 28 px). One link named exactly "Floyd": `/` signed out, `/my`
+  signed in; the landing's logo is now a link. On hover or keyboard focus the spikes turn yellow
+  (`logo-spikes.webp` fades in), the dinosaur bobs twice, the waves flicker, the timer runs from 0
+  every 7 s and the dot pulses; under prefers-reduced-motion only the spikes change, at once. CSS
+  only, no client JS. On a phone the landing header's second row is the toggle and "Courses",
+  right-aligned. No new token or hex literal. Measured (local stack, `npm run dev`, Edge,
+  `npm run viewport360` with the new `--dark`): `/`, `/login?next=/`, `/courses`,
+  `/courses/play-006-smoke`, `/courses/future-imperfect/true-or-false` signed out, and
+  `/?view=landing`, `/courses`, the course, the lesson and `/my` signed in, EN and RU, light and
+  dark: 40 of 40 `scrollWidth/innerWidth` 360/360 (the compact logo at 30 / 21 px gave 364/360 on
+  the signed-out course page). The logo's box is the same on `/` and `/login?next=/` (360: 160 x 47
+  at 16,16; 1280: 233 x 64 at 144,20). `npm run budget:local` (local stack): every route within an unchanged budget, `/`
+  188.6 KB of 202. Not measured: a real phone, Safari, Firefox.
+  Do not inline the dinosaur, do not drop the `aria-label`, and do not grow the compact phone
+  size without re-measuring the signed-out course page.

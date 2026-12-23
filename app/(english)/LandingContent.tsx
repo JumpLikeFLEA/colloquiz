@@ -50,6 +50,7 @@ import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS } from "./surfaceC
  * 2026-12-02).
  */
 export function LandingContent({
+  logo,
   courseCount,
   initialLang,
   heroTitle,
@@ -58,6 +59,8 @@ export function LandingContent({
   coursesStage,
   account,
 }: {
+  /** The header's Floyd logo (VIS-012, 0352), server-rendered by page.tsx: one for both languages. */
+  logo: ReactNode;
   courseCount: number;
   initialLang: SurfaceLang;
   heroTitle: Record<SurfaceLang, ReactNode>;
@@ -92,7 +95,7 @@ export function LandingContent({
       <LivePaper />
       <div data-landing-paper className="grid-paper flex flex-1 flex-col">
         <div className={`${LESSON_HEADER_COLUMN_CLASS} flex w-full flex-col gap-10 pb-16 pt-4 sm:gap-12 sm:pt-5 lg:gap-16 lg:pb-24`}>
-          <LandingHeader lang={lang} onSetLang={setLang} account={account?.[lang] ?? null} />
+          <LandingHeader logo={logo} lang={lang} onSetLang={setLang} account={account?.[lang] ?? null} />
 
           <section className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             <div className="flex flex-col items-start gap-5">

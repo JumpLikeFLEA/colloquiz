@@ -3,11 +3,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { daySeed, phraseRotation } from "@/lib/coursePhrases/pool";
-import { landingRedirect } from "@/lib/postSignInDest";
+import { LEARNER_HOME, landingRedirect } from "@/lib/postSignInDest";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { AccountPill } from "./AccountPill";
 import { ComicPanel } from "./ComicPanel";
+import { FloydLogo } from "./FloydLogo";
 import { CoursesStage } from "./CoursesStage";
 import { HeroBio } from "./HeroBio";
 import { HeroTitle } from "./HeroTitle";
@@ -102,6 +103,7 @@ export default async function EnglishLandingPage({
     // forcing a scrollbar.
     <main className="flex flex-1 flex-col">
       <LandingContent
+        logo={<FloydLogo variant="full" href={signedIn ? LEARNER_HOME : "/"} />}
         courseCount={courses.length}
         initialLang={initialLang}
         heroTitle={perLang((lang) => <HeroTitle lang={lang} />)}

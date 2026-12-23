@@ -27,7 +27,6 @@ export const SOCIAL_LINKS = {
 } as const;
 
 type LandingStrings = {
-  wordmark: string;
   login: string;
   navCourses: string;
   languageGroupLabel: string;
@@ -80,7 +79,6 @@ type LandingStrings = {
 
 export const landingCopy: Record<SurfaceLang, LandingStrings> = {
   ru: {
-    wordmark: "Floyd",
     login: "Войти",
     navCourses: "Курсы",
     languageGroupLabel: "Язык",
@@ -114,7 +112,6 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     closingText: "Без регистрации и без оплаты.",
   },
   en: {
-    wordmark: "Floyd",
     login: "Log in",
     navCourses: "Courses",
     languageGroupLabel: "Language",

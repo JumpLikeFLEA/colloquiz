@@ -638,6 +638,74 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
   transform-origin: center;
 }
 
+/* The Floyd logo (VIS-012, docs/decisions/0352; app/(english)/FloydLogo.tsx), from the owner's
+   pick, option 7b. At rest: violet spikes, the timer at 68 of 100, still waves. On hover or
+   keyboard focus the yellow spikes fade in over the violet ones; with motion allowed the dinosaur
+   also bobs twice, the waves flicker in turn, the timer runs from 0 every 7 s and its dot pulses.
+   Under prefers-reduced-motion only the spikes change, and at once. */
+.floyd-spikes {
+  opacity: 0;
+}
+.floyd-logo:is(:hover, :focus-visible) .floyd-spikes {
+  opacity: 1;
+}
+.floyd-bob {
+  transform-origin: 50% 100%;
+}
+.floyd-timer {
+  stroke-dasharray: 68 100;
+}
+.floyd-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floyd-spikes {
+    transition: opacity 0.25s;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-bob {
+    animation: floyd-bob 0.5s ease-in-out 2;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-waves path {
+    animation: floyd-flicker 1s infinite;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-waves path:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-waves path:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-timer {
+    animation: floyd-timer 7s linear infinite;
+  }
+  .floyd-logo:is(:hover, :focus-visible) .floyd-dot {
+    animation: floyd-pulse 1s infinite;
+  }
+}
+@keyframes floyd-bob {
+  50% {
+    transform: rotate(-4deg) translateY(-2px);
+  }
+}
+@keyframes floyd-flicker {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes floyd-timer {
+  from {
+    stroke-dasharray: 0 100;
+  }
+  to {
+    stroke-dasharray: 100 100;
+  }
+}
+@keyframes floyd-pulse {
+  50% {
+    transform: scale(0.78);
+  }
+}
+
 /* The landing's talking dino (docs/decisions/0277, step 6), from the owner's prototype
    `docs/design/alina-cher/Main.dc.html`: idle bob and blink, a wagging tail on hover or focus,
    and on each new phrase the spikes flash in turn, the sweat drop falls, the bubble pops and the

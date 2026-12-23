@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { bodyFont } from "@/app/bodyFont";
 import { caveat, unbounded } from "@/app/displayFonts";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { TAGLINE } from "@/lib/alliengll/tagline";
 import { Mail } from "lucide-react";
 import { Marker } from "@/app/(english)/AlinaMarks";
+import { FloydLogo } from "@/app/(english)/FloydLogo";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
 
 /**
@@ -21,8 +20,9 @@ import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClas
  * shared definitions (app/bodyFont.ts, app/displayFonts.ts), the same URLs the
  * landing downloads.
  *
- * The header is the landing header's wordmark and tagline in the same place
- * and size, so tapping the landing's "Log in" does not move them. The card
+ * The header is the landing header's Floyd logo, full, with the tagline (VIS-012,
+ * docs/decisions/0352), in the same place and size, so tapping the landing's
+ * "Log in" does not move it. The card
  * column centres with `my-auto`, not `items-center`: auto margins drop to 0
  * when the form is taller than the screen, so its top stays reachable by
  * scrolling (0139).
@@ -33,17 +33,7 @@ export function PaperAuthFrame({ children, footnote }: { children: ReactNode; fo
       className={`surface-alina ${bodyFont.variable} ${unbounded.variable} ${caveat.variable} grid-paper flex h-full flex-col overflow-y-auto font-sans`}
     >
       <header className={`${LESSON_HEADER_COLUMN_CLASS} w-full pt-4 sm:pt-5`}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-x-4">
-          <Link
-            href="/"
-            className="flex min-h-11 items-center rounded-lg font-display text-lg tracking-tight text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-xl"
-          >
-            Floyd
-          </Link>
-          <span className="flex min-h-11 items-center font-accent text-lg leading-none text-brand-text sm:min-h-0 sm:text-xl">
-            {TAGLINE}
-          </span>
-        </div>
+        <FloydLogo variant="full" href="/" />
       </header>
       <div className="mx-auto my-auto w-full max-w-md px-4 py-8">
         {children}

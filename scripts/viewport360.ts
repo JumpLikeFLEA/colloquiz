@@ -11,6 +11,8 @@
  *   --expect="Your teachers" (repeatable) fails a page that lacks the text, so a
  *   login bounce or an empty state cannot pass as "no overflow".
  *   npx tsx scripts/viewport360.ts --base=... --cookie=<name>=<value> /my   # e.g. the RU choice
+ *   --dark measures with the browser's colour scheme set to dark (the app's theme defaults to the
+ *   system's, so this is the dark theme for anyone who has not picked one; VIS-012).
  *   --open='details[data-notebook="why"]' opens every matching <details> before measuring, so a
  *   fold's open state is measured too; a page where it matches nothing FAILs.
  *
@@ -28,6 +30,7 @@ const width = Number(opt("width") ?? 360);
 const as = opt("as");
 const expect = args.filter((a) => a.startsWith("--expect=")).map((a) => a.slice(9)); // text every page must contain
 const cookie = opt("cookie"); // name=value, e.g. the saved EN/RU choice
+const dark = args.includes("--dark"); // prefers-color-scheme: dark (VIS-012)
 const open = opt("open"); // a CSS selector: every matching <details> is opened before measuring (PROG-025)
 const paths = args.filter((a) => a.startsWith("/"));
 
@@ -38,7 +41,7 @@ if (paths.length === 0) {
 
 async function main() {
   const browser = await chromium.launch({ channel: "msedge", headless: true });
-  const context = await browser.newContext({ viewport: { width, height: 800 } });
+  const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: dark ? "dark" : "light" });
   if (cookie) {
     const i = cookie.indexOf("=");
     await context.addCookies([{ name: cookie.slice(0, i), value: cookie.slice(i + 1), url: base }]);

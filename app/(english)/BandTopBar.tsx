@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { alliengllCopy } from "@/lib/alliengll/copy";
 import { LEARNER_HOME } from "@/lib/postSignInDest";
+import { FloydLogo } from "./FloydLogo";
 
 /**
  * The header row inside the course and lesson pages' gradient bands
- * (docs/decisions/0079 D9): the "Floyd" wordmark linking home (`/my` when
+ * (docs/decisions/0079 D9): the Floyd logo, compact (VIS-012, docs/decisions/0352), linking home (`/my` when
  * signed in, an editor too, so they stay on this surface; 0308), then on
  * the right an optional `toggle` (the course page's EN/RU `LanguageToggle`,
  * docs/decisions/0080; lesson pages pass none) and an optional back link
@@ -48,14 +48,7 @@ export function BandTopBar({
 }) {
   const backClass =
     "min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand";
-  const wordmark = (
-    <Link
-      href={account ? LEARNER_HOME : "/"}
-      className="-mx-1 whitespace-nowrap rounded-md px-1 font-display text-base tracking-tight text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand sm:mr-auto sm:text-xl"
-    >
-      {alliengllCopy.wordmark}
-    </Link>
-  );
+  const wordmark = <FloydLogo variant="compact" href={account ? LEARNER_HOME : "/"} className="sm:mr-auto" />;
 
   // Two rows below `sm`: the pill shares the bar with a toggle or an action.
   if (account && (toggle || action)) {
