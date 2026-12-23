@@ -87,11 +87,15 @@ Full `npm run e2e` after decision 5 (fresh build, local stack, both engines): 10
   local database has no `cal-demo` and lists three (`no-way`, `tricky-pairs`,
   `songs-enjoy-the-silence`; `select slug, listed from courses`), so the landing has no phrase of a
   listed course. Local data, not code: nothing in this change reads or writes `listed`.
-- `accountPill` (2): the landing header at `/?view=landing` signed in, EN, row 1 has slack -2 against
-  a minimum of 8 (the full logo and "My learning" 136 px in a 135 px box). This change alters only
-  the logo's `href`, no markup or class, so the shortfall is inferred to date from VIS-012
-  (`d4cd97f`); not run on that commit. It matters more now: this header is what a new learner sees
-  (decision 2). Owner to decide; not fixed here.
+- `accountPill` (2): the landing header at `/?view=landing` signed in, EN, reported slack -2 against
+  a minimum of 8. First read as crowding inferred from VIS-012 (`d4cd97f`). That reading was wrong:
+  it was the measurement (`e2e/headerSlack.ts`). The header's row 2 (toggle and "Courses",
+  `col-span-2`, 182 px) was counted against the `1fr` track alone, so the row-1 need came out as
+  182 + 12 + 136 = 330 in 328 px. Fixed in the helper, in its own commit: a spanning child counts
+  against the tracks it spans, and each row now also prints its rendered gaps. After the fix, both
+  engines, `accountPill` and `signedInHome`: 12 passed; landing signed in, row 1 (logo 161 + "My
+  learning" 136), need 309 of 328, slack 19, rendered gap 12 px; RU slack 42; signed out EN 86, RU
+  84. No header change.
 
 Not driven end to end: Google and Telegram sign-in and the emailed confirmation (their route tests
 now expect `/`). Not measured: a real phone, an in-app browser, dark theme.

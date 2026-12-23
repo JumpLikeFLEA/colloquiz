@@ -36,7 +36,7 @@ async function barFits(page: Page, label: string) {
   const rows = await headerSlack(page);
   expect(rows.length, `${label}: nothing measured in the header`).toBeGreaterThan(0);
   for (const r of rows) {
-    console.log(`[${test.info().project.name}] ${label} row ${r.row} ${r.items}: need ${r.need} / box ${r.box}, slack ${r.slack}`);
+    console.log(`[${test.info().project.name}] ${label} row ${r.row} ${r.items}: need ${r.need} / box ${r.box}, slack ${r.slack}, rendered gaps [${r.gaps.join(", ")}]`);
   }
   for (const r of rows) expect(r.slack, `${label} row ${r.row} (${r.items})`).toBeGreaterThanOrEqual(MIN_SLACK);
 }
