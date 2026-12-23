@@ -7918,6 +7918,24 @@ export const CARDS = [
     notes: 'A new provider and a secret: stop and ask at the plan. Settled by the owner on 2026-12-22 (plan v2 on #425): Google Cloud Text-to-Speech on the EU endpoint eu-texttospeech.googleapis.com, an API key restricted to Cloud TTS (GOOGLE_TTS_API_KEY in Vercel), no npm package; voice en-US-Chirp3-HD-Leda, picked by ear from four en-US female voices the owner auditioned (acceptance line 2). No preview stage: the probe is an admin-only route on main, called on production. Ranked 3735 on 2026-12-22, the next pick after PLAY-024 and PAY-011. VOC-005, VOC-006 and VOC-008 shipped with no ▶; this card places it on the Save chip, the notebook row and the Study card.',
   },
   {
+    key: 'VOC-015',
+    title: 'Vocabulary: the translation and extras sweeps take each learner only up to their cap',
+    milestone: 'M4',
+    epic: 'VOC',
+    type: 'task',
+    rank: 3736,
+    dependsOn: ['VOC-004'],
+    goal:
+      'The translation sweep (vocab_pending_translations, 138) and the extras sweep (vocab_pending_extras, 143) take at most as many words per learner as that learner\'s daily cap still allows, the same rule as the speech sweep in 78c7913 (vocab_pending_audio, 144): vocab_ai_daily_limit() minus the learner\'s claims of the last 24 hours, counted as vocab_claim counts them (translation and extras together). Today both list oldest-first with no per-learner limit, so one learner with a long backlog can fill a batch with words that vocab_claim then refuses, and no other learner is reached. That shape is read from the code, not measured (VOC-004 evidence on #425); the speech sweep\'s starvation was measured (0350, "Built").',
+    acceptance: [
+      'Measured first, on the local stack, before any change: one learner with 1,000 waiting words plus at least 3 other learners with a few each; the translation sweep\'s and the extras sweep\'s listed / claimed / refused-at-cap counts and how many learners each reached, printed. The same run after the change, printed beside it. If "before" shows no starvation, the card stops and says so.',
+      'A migration re-emits vocab_pending_translations and vocab_pending_extras from their latest bodies with the per-learner allowance; nothing else changes (not destructive; through the gate).',
+      'Its verify script, with a positive control beside every denial, for each sweep: a learner under the cap has exactly the allowance listed, the oldest first; a learner at the cap has none; another learner is still listed; claims older than 24 hours and speech claims do not count. Verify scripts 138, 143 and 144 re-run PASS.',
+      '`npm run check && npm test` exit 0.',
+    ],
+    notes: 'Proposed in VOC-004\'s evidence (#425, 2026-12-23); ranked 3736 by the owner, right after VOC-004.',
+  },
+  {
     key: 'VOC-005',
     title: 'Lessons: the Save chip saves to Vocabulary, with the 5-word limit',
     milestone: 'M4',
