@@ -76,10 +76,11 @@ Spec: docs/onboarding-quiz.md.
 audience, built with a partner who authors the content and promotes it on her social media. Its
 own landing, free content readable without registration, paid content opened by a grant (see
 "Payments"). Around it: Studio for authors and teachers, and `/my` for learners. Its name is
-**Alina Cher** ("английский с умом"; 0156 Decision 11, 0161), with a violet primary on that
-surface only (0163); "Alliengll", its earlier name, survives in code paths and the Telegram
-channel. Colloquiz keeps its own name, and the auth screens still say "Colloquiz" outside the
-English panel (0135).
+**Floyd**, tagline "born to speak" in both languages (owner, 2026-12-22, 0351, superseding
+0161 and 0156 Decision 11), with a violet primary on that surface only (0163); "Alina Cher"
+and "Alliengll", its earlier names, survive in code paths (`surface-alina`, `lib/alliengll`),
+the redesign's name and the Telegram channel. Colloquiz keeps its own name, and the auth
+screens still say "Colloquiz" outside the English panel (0135).
 
 **Colloquiz**: the quiz platform under `/app`. Legacy and frozen (0280): breakage and security
 fixes only; nothing new may depend on its code or tables; its rules are in
@@ -92,9 +93,10 @@ project, one account per person. `/` is the English landing; Colloquiz lives und
 `next` absent or `/`, lands on `/my`, or on `/studio` if they edit at least one course; an explicit
 deeper `next` wins, and `/?view=landing` still shows them the landing (0117, 0308).
 **Planned (owner, 2026-12-18, docs/decisions/0333, changing 0226):** the English product moves
-to its own domain and name on this same repo, Supabase project and Vercel project (Vercel Pro),
+to its own domain on this same repo, Supabase project and Vercel project (Vercel Pro),
 with colloquiz.app redirecting; there is no move to a new organisation or project. The quiz
 product is removed in place, as cleanup, behind MIG-004; the domain switch does not wait for it.
+The name is settled (Floyd, 0351); the domain is not.
 
 **Studio (owner, 2026-10-10, docs/decisions/0109)** is the author's workspace at `/studio`:
 course editing, Reviews (Recordings | Written answers | AI feedback, 0225), the learners roster,

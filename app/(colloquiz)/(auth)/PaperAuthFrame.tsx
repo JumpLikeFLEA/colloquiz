@@ -38,7 +38,7 @@ export function PaperAuthFrame({ children, footnote }: { children: ReactNode; fo
             href="/"
             className="flex min-h-11 items-center rounded-lg font-display text-lg tracking-tight text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand sm:text-xl"
           >
-            Alina Cher
+            Floyd
           </Link>
           <span className="flex min-h-11 items-center font-accent text-lg leading-none text-brand-text sm:min-h-0 sm:text-xl">
             {TAGLINE}

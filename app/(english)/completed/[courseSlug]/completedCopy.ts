@@ -9,12 +9,12 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 export const completedCopy: Record<SurfaceLang, { eyebrow: string; body: string; cta: string }> = {
   ru: {
     eyebrow: "Курс пройден",
-    body: "Этот курс прошли до конца на Alina Cher. Попробуй: короткие уроки по 10–15 минут.",
+    body: "Этот курс прошли до конца на Floyd. Попробуй: короткие уроки по 10–15 минут.",
     cta: "Открыть курс",
   },
   en: {
     eyebrow: "Course complete",
-    body: "Someone finished this course on Alina Cher. Try it yourself: short lessons, 10–15 minutes each.",
+    body: "Someone finished this course on Floyd. Try it yourself: short lessons, 10–15 minutes each.",
     cta: "Open the course",
   },
 };

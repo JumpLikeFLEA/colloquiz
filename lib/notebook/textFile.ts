@@ -22,7 +22,7 @@ type SurfaceLang = "en" | "ru";
 
 const strings = {
   en: {
-    title: "ALINA CHER · NOTEBOOK",
+    title: "FLOYD · NOTEBOOK",
     summaries: "SUMMARIES",
     vocabulary: "VOCABULARY",
     fixes: "FIXES",
@@ -39,7 +39,7 @@ const strings = {
     locale: "en-GB",
   },
   ru: {
-    title: "ALINA CHER · БЛОКНОТ",
+    title: "FLOYD · БЛОКНОТ",
     summaries: "РАЗБОРЫ",
     vocabulary: "СЛОВАРЬ",
     fixes: "ИСПРАВЛЕНИЯ",

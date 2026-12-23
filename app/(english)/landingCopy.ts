@@ -80,7 +80,7 @@ type LandingStrings = {
 
 export const landingCopy: Record<SurfaceLang, LandingStrings> = {
   ru: {
-    wordmark: "Alina Cher",
+    wordmark: "Floyd",
     login: "Войти",
     navCourses: "Курсы",
     languageGroupLabel: "Язык",
@@ -114,7 +114,7 @@ export const landingCopy: Record<SurfaceLang, LandingStrings> = {
     closingText: "Без регистрации и без оплаты.",
   },
   en: {
-    wordmark: "Alina Cher",
+    wordmark: "Floyd",
     login: "Log in",
     navCourses: "Courses",
     languageGroupLabel: "Language",

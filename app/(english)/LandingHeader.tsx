@@ -11,10 +11,9 @@ import { LanguageToggle } from "./LanguageToggle";
  * the paper ground, ink on grid, not on a gradient band any more. The toggle
  * is the shared `LanguageToggle` the course pages also carry (docs/decisions/
  * 0080, extending the 2026-09-28 landing exception in docs/handoff.md,
- * "Audience and language"), here on the page ground. "Alina Cher" is the
- * English surface's name (owner, 2026-10-17, docs/decisions/0161) and
- * "английский с умом" its tagline, Russian in both languages (0156 Decision
- * 11). The tagline has no oval: the owner's mockups put it on the headline's
+ * "Audience and language"), here on the page ground. "Floyd" is the
+ * English surface's name and "born to speak" its tagline, the same in both
+ * languages (owner, 2026-12-22, docs/decisions/0351). The tagline has no oval: the owner's mockups put it on the headline's
  * "сказать" / "say" instead (SHELL-031, docs/decisions/0167, settling 0165
  * Decision 3).
  *

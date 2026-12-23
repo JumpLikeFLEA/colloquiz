@@ -25,8 +25,8 @@ import "../globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  // The English surface's name is Alina Cher (owner, 2026-10-17,
-  // docs/decisions/0161, superseding 0137): the tab title, the `· Alina Cher` suffix and
+  // The English surface's name is Floyd (owner, 2026-12-22,
+  // docs/decisions/0351, superseding 0161): the tab title, the `· Floyd` suffix and
   // og:site_name. Pages set their own title/description; Next fills
   // og:title/og:description from those.
   title: {

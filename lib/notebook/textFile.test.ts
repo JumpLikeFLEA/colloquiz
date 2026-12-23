@@ -38,7 +38,7 @@ describe("notebookTextFile", () => {
     });
     expect(text).toBe(
       [
-        "﻿ALINA CHER · NOTEBOOK",
+        "﻿FLOYD · NOTEBOOK",
         "2026-11-25",
         "",
         "== SUMMARIES ==",
@@ -98,7 +98,7 @@ describe("notebookTextFile", () => {
         word("a long imported note over the word rule", { courseTitle: "Будущее", fitsRule: false, origin: "import", createdAt: "2026-11-02T10:00:00Z" }),
       ],
     });
-    expect(text.startsWith("﻿ALINA CHER · БЛОКНОТ\n2026-11-25\n")).toBe(true);
+    expect(text.startsWith("﻿FLOYD · БЛОКНОТ\n2026-11-25\n")).toBe(true);
     expect(text).toContain("== РАЗБОРЫ ==\nБудущее · Словарь · 12 нояб. 2026 г.\nВы рассказали историю.\nИИ-разбор может ошибаться и не является оценкой.\n");
     expect(text).toContain(
       "== СЛОВАРЬ ==\nБудущее\n- just in case — на всякий случай\n  Заметка: запомнить\n- a long imported note over the word rule (не в квизе: больше 5 слов)\n",
@@ -112,7 +112,7 @@ describe("notebookTextFile", () => {
 
   it("leaves out empty sections, own notes and a summary with nothing to draw", () => {
     const text = notebookTextFile({ lang: "en", now, entries: [own("not listed")], words: [], summaries: [summary({ summary: " ", goal: null })] });
-    expect(text).toBe("﻿ALINA CHER · NOTEBOOK\n2026-11-25\n");
+    expect(text).toBe("﻿FLOYD · NOTEBOOK\n2026-11-25\n");
   });
 });
 

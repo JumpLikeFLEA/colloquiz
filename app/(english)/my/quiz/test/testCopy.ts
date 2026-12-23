@@ -38,7 +38,7 @@ export type TestStrings = {
 
 export const testCopy: Record<SurfaceLang, TestStrings> = {
   ru: {
-    metaTitle: "Тест — Alina Cher",
+    metaTitle: "Тест — Floyd",
     title: "Тест",
     lead: "До десяти вопросов по вашим словам. Результат нигде не сохраняется и не меняет ваши отметки в карточках.",
     progress: "Вопрос {n} из {m}",
@@ -68,7 +68,7 @@ export const testCopy: Record<SurfaceLang, TestStrings> = {
     optionsLabel: "Варианты ответа",
   },
   en: {
-    metaTitle: "Test — Alina Cher",
+    metaTitle: "Test — Floyd",
     title: "Test",
     lead: "Up to ten questions on your words. The score is not saved and never changes what you marked in Study.",
     progress: "Question {n} of {m}",

@@ -5144,3 +5144,18 @@ one of them is pointing there.
   sound yet" were measured 2026-12-22 (VOC-004 handoff). Cold-load JS (budget:local), 15937b7 →
   after: signed-in lesson 311,791 → 311,791 B, /my/notebook 177,472 → 177,788 B, /my/quiz/study
   174,271 → 174,721 B; no budget raised. Real phones (iOS Safari, Android Chrome): not tested.
+- English surface renamed Alina Cher to Floyd (2026-12-23, SHELL-043 #441, docs/decisions/0351),
+  superseding the SHELL-025 entry's name and 0156 Decision 11's tagline. The wordmark (landing
+  header, course and lesson bands, the sign-in frame, the share cards), the tab-title suffix
+  (`· Floyd`), og:site_name, the share texts, the `/my/quiz` tab titles, the calendar feed's name
+  and the notebook text file's first line read "Floyd"; the tagline under the wordmark (landing
+  header, sign-in frame) reads "born to speak" in both languages. Alina's bio, photo and social
+  links are unchanged. Text only: no new classes, tokens or layout; the logo is VIS-012. Both new
+  strings are shorter than the old ones ("Floyd" 5 characters vs 10, "born to speak" 13 vs 17).
+  Measured (local stack, `npm run dev`, `npm run viewport360`, 2026-12-23): `/` EN and RU and
+  `/login?next=/` with "born to speak", `/courses/play-006-smoke`, and signed in `/my`, `/courses`,
+  `/my/quiz`, `/my/quiz/study`, `/my/notebook` with "Floyd": all `scrollWidth/innerWidth` 360/360.
+  Rendered `<title>`: "Floyd", "Courses · Floyd", "PLAY-006 smoke course · Floyd"; og:site_name
+  "Floyd". `npm run e2e -- e2e/signedInHome.spec.ts`: 8 passed. Not measured: dark mode, a real
+  phone, the share-card images.
+  Do not rename `surface-alina`, `lib/alliengll/*`, `AlinaMarks` or the storage keys.

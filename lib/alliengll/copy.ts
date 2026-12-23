@@ -1,5 +1,5 @@
 /**
- * Learner-facing chrome strings for the English (Alina Cher) surface that
+ * Learner-facing chrome strings for the English (Floyd) surface that
  * have ONE fixed language each. The lesson page (player buttons, lesson
  * band, completion card, signup offer, paid-lesson notice) is ENGLISH
  * (owner, 2026-10-07, docs/decisions/0080 Decision 5, reversing the
@@ -26,17 +26,17 @@
 export { TAGLINE } from "./tagline";
 
 export const alliengllCopy = {
-  // The English surface's external name (owner, 2026-10-17, docs/decisions/
-  // 0161, superseding 0137's "Alliengll"): the `%s · Alina Cher` title
+  // The English surface's external name (owner, 2026-12-22, docs/decisions/
+  // 0351, superseding 0161's "Alina Cher"): the `%s · Floyd` title
   // template, og:site_name and the share cards' alt text. Colloquiz (/app)
   // keeps lib/site.ts's SITE_NAME.
-  siteName: "Alina Cher",
+  siteName: "Floyd",
 
   // docs/decisions/0079 D9: the course and lesson pages' header wordmark,
   // the same literal display text as the landing header's (0078). Equal to
   // siteName since 0137; kept separate because one is a page element and
   // the other is metadata.
-  wordmark: "Alina Cher",
+  wordmark: "Floyd",
 
   // No `landing` block (SHELL-032, docs/decisions/0168): the share cards and
   // the meta description read the landing's own headline and subtitle from
@@ -154,7 +154,7 @@ export const alliengllCopy = {
     nextCourse: "Next course",
     share: "Share",
     shareCopied: "Link copied",
-    shareText: "I finished this course on Alina Cher",
+    shareText: "I finished this course on Floyd",
   },
 
   signupOffer: {

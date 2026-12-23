@@ -69,7 +69,7 @@ test("learner: sign-in and every later visit land on /my; the landing is still t
   expect(await hops(page, LANDING_VIEW_HREF)).toEqual([]);
 
   await page.goto("/courses/future-imperfect");
-  await page.getByRole("link", { name: "Alina Cher", exact: true }).tap();
+  await page.getByRole("link", { name: "Floyd", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my");
 
   await page.goto(LANDING_VIEW_HREF);
@@ -87,7 +87,7 @@ test("editor: sign-in and later visits land on /studio; View site shows the land
   await expectLanding(page);
 
   await page.goto("/courses/future-imperfect");
-  await page.getByRole("link", { name: "Alina Cher", exact: true }).tap();
+  await page.getByRole("link", { name: "Floyd", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my");
 
   // This account has no course, so /my shows its empty box (the state a new learner lands on).

@@ -3,7 +3,7 @@
 @AGENTS.md
 @docs/handoff.md
 
-English mini-courses for a Russian-speaking A2–B1–B2 audience (the "Alina Cher" surface), with
+English mini-courses for a Russian-speaking A2–B1–B2 audience (the "Floyd" surface), with
 the author's workspace (Studio) and the learner's area (`/my`): Next.js 16 / React 19 /
 TypeScript / Tailwind v4 / Supabase, deployed to Vercel on colloquiz.app. This is the product.
 

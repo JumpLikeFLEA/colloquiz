@@ -6,7 +6,7 @@ import { LEARNER_HOME } from "@/lib/postSignInDest";
 
 /**
  * The header row inside the course and lesson pages' gradient bands
- * (docs/decisions/0079 D9): the "Alina Cher" wordmark linking home (`/my` when
+ * (docs/decisions/0079 D9): the "Floyd" wordmark linking home (`/my` when
  * signed in, an editor too, so they stay on this surface; 0308), then on
  * the right an optional `toggle` (the course page's EN/RU `LanguageToggle`,
  * docs/decisions/0080; lesson pages pass none) and an optional back link

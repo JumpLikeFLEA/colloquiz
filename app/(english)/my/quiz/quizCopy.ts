@@ -44,7 +44,7 @@ type QuizStrings = {
 
 export const quizCopy: Record<SurfaceLang, QuizStrings> = {
   ru: {
-    metaTitle: "Квиз — Alina Cher",
+    metaTitle: "Квиз — Floyd",
     backToMy: "Кабинет",
     title: "Квиз",
     wordsCount: (n) => `${n} ${words.ru(n)}`,
@@ -70,7 +70,7 @@ export const quizCopy: Record<SurfaceLang, QuizStrings> = {
     start: "Начать",
   },
   en: {
-    metaTitle: "Quiz — Alina Cher",
+    metaTitle: "Quiz — Floyd",
     backToMy: "My learning",
     title: "Quiz",
     wordsCount: (n) => `${n} ${words.en(n)}`,
