@@ -52,6 +52,12 @@ describe("courseDeleteBlockedMessage", () => {
     );
   });
 
+  it("names a bundle (145, PAY-011)", () => {
+    expect(courseDeleteBlockedMessage(["bundles"])).toBe(
+      "This course can't be deleted because it is in a package. An admin removes it from the package first.",
+    );
+  });
+
   it("falls back for an unknown code", () => {
     expect(courseDeleteBlockedMessage(["something_new"])).toBe("This course can't be deleted.");
   });

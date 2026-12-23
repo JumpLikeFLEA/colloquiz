@@ -1,8 +1,9 @@
 # 0355 — Bundles with upgrade credit: the rest of a package at a top-up price
 
-Status: the credit rule decided 2026-12-23 (owner, in chat). The schema below is PROPOSED and is
-confirmed by the owner before any SQL (PAY-011: "Schema change: stop and ask at the plan").
-Revisits 0323 Decision 3 ("Upgrade with credit is skipped for now").
+Status: the credit rule decided 2026-12-23 (owner, in chat). The schema was confirmed by the owner
+on 2026-12-23 ("yes, write the migration and verify script") and is migration 145; "Schema as
+built" below records what the migration adds beyond the proposal. Revisits 0323 Decision 3
+("Upgrade with credit is skipped for now").
 
 ## Context
 
@@ -41,7 +42,7 @@ its own lava product.
    to the package later does not reach earlier buyers (PAY-011's recommended answer).
 4. **Cohort courses cannot be in a bundle** (0317 Decision 3).
 
-## Proposed schema (to confirm before SQL)
+## Proposed schema (confirmed 2026-12-23)
 
 - `course_bundles (id, slug unique = the package key in lib/onboarding/routes.ts, title_en,
   title_ru, active)`; `course_bundle_items (bundle_id, course_id, position)`.
@@ -51,6 +52,34 @@ its own lava product.
   `payment_order_courses (order_id, course_id)`, the courses the order will open.
 - `create_payment_order`, `record_lava_payment`, `_apply_lava_reversal` and the `admin_*` sales
   functions re-emitted from their latest bodies with a bundle path.
+
+## Schema as built (migration 145, decided while writing it)
+
+5. **`payment_orders.offer_id` is nullable too, beside `course_id`, and a bundle order carries
+   `bundle_offer_id`.** The CHECK `payment_orders_one_product` requires exactly one product:
+   (course_id, offer_id) or (bundle_id, bundle_offer_id). Every existing row has the first pair.
+6. **The credit rule lives in one SQL function, `_bundle_state`**, called by both
+   `bundle_quote(slug)` (what the page shows; anon and authenticated) and
+   `create_bundle_payment_order` (what is charged), so the price shown is the price charged, as
+   entitlement is decided in one place.
+7. **A bundle is unavailable** (no quote, no order) when it is inactive, empty, or holds a course
+   that is not published or not self-paced. A price set for four courses is never charged for
+   three.
+8. **One open checkout per course, across both paths.** Both create functions take the same
+   per-course advisory locks. A bundle order is refused (`other_order_pending`) while another
+   pending order would open one of its courses, and a course order is refused while a pending
+   bundle order lists the course.
+9. **A course in a bundle cannot be deleted** (`course_bundle_items.course_id` is ON DELETE
+   RESTRICT): `course_delete_blockers` names it (`bundles`), as 132 did for `orders`; a course
+   listed on a bundle order is an `orders` blocker.
+10. **The Orders tab keeps 134's columns**: a bundle order's title is "Package: <title_en>" and
+   its slug is NULL, so `admin_sales_list` keeps its return type.
+
+Known edge, recorded: a teacher's grant counts as owned (the owner's rule) and the teacher can
+still close it (087); the bundle does not take it over. A course order paid after it was closed
+(lava may still take money on a failed or cancelled invoice, 131) can meet an active bundle row,
+and record_lava_payment's course path takes the row over, as it does today for two course
+orders. Refunded by hand.
 
 ## Owner action outside the repo
 
