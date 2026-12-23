@@ -25,6 +25,10 @@ describe("parseSalesParams", () => {
       status: "reversed",
     });
   });
+  it("reads the Packages tab (PAY-011)", () => {
+    expect(parseSalesParams({ tab: "packages" }, NOW).tab).toBe("packages");
+    expect(salesHref({ tab: "packages" })).toBe("/studio/sales?tab=packages");
+  });
   it("falls back on an unknown tab or status, a malformed or future month", () => {
     const p = parseSalesParams({ tab: "admin", status: "paid_out", month: "2027-01" }, NOW);
     expect(p).toMatchObject({ tab: "orders", status: "all", month: "2026-12" });

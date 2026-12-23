@@ -7,7 +7,7 @@
 import { monthOf, monthPeriod } from "../costs/period";
 import { ORDER_STATUSES, statusTone, type OrderStatus, type StatusTone } from "./sales";
 
-export const SALES_TABS = ["orders", "prices"] as const;
+export const SALES_TABS = ["orders", "prices", "packages"] as const;
 export type SalesTab = (typeof SALES_TABS)[number];
 
 /** "all", or one of the pill tones: the filter groups the statuses the way their pills do. */

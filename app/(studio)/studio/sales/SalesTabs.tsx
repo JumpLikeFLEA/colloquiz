@@ -8,6 +8,7 @@ import { salesHref, type SalesTab } from "@/lib/payments/salesQuery";
 const TABS: { tab: SalesTab; label: string }[] = [
   { tab: "orders", label: "Orders" },
   { tab: "prices", label: "Prices" },
+  { tab: "packages", label: "Packages" },
 ];
 
 export function SalesTabs({ tab }: { tab: SalesTab }) {

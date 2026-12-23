@@ -5213,3 +5213,16 @@ one of them is pointing there.
   360/360 on the buy page owning none, owning one, owning all, and the return page paid and
   refunded. Not measured: RU, dark theme, a real phone, the pending return state (the course
   page's code path, measured in `e2e/checkout.spec.ts`).
+- The Sales page's Packages tab (2026-12-23, PAY-011 #412, docs/decisions/0355): a third tab,
+  "Packages" (`?tab=packages`), after Orders and Prices. One card per bundle in PriceEditor's
+  look (a closed `<details>`; the summary has the EN title with its key, Active/Inactive, "N
+  courses" and "No price" pills), then a "New package" card. Inside: Package key (read-only once
+  saved), Title (English), Title (Russian), "Courses, in order" as bordered rows with up, down and
+  remove icon buttons and a Draft pill, an "Add a course" select of self-paced courses, the Active
+  checkbox and Save. Under a saved package, one price row per owned count (0 to courses − 1:
+  "Owns none: full price for N", "Owns k of N: price for N − k"), each PriceEditor's lava id,
+  EUR and USD fields with Save prices and Stop selling (the same dialog). Studio classes only; no
+  new token. Measured on the local stack (`npm run dev`, Edge, 360 wide, staff-admin): the tab
+  closed, `local-package` open with its two rows, the new-package form filled, and a created and
+  priced package: `scrollWidth/innerWidth` 360/360 each. Not measured: dark theme, the stop
+  dialog.

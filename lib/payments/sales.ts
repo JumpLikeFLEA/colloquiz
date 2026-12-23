@@ -205,17 +205,10 @@ export type OfferRequest = { lavaOfferId: string; prices: Record<OfferCurrency, 
 export type OfferRequestError = "invalid_offer_id" | "invalid_price" | "no_price" | "invalid_request";
 
 /**
- * The JSON body of POST /api/studio/course-offers: { courseId, lavaOfferId, EUR, USD }, prices as
- * the admin typed them ("" = not sold in that currency). `stop: true` takes the course off sale.
+ * The offer fields of a price save, shared by the course and the bundle editors: lava's offer id
+ * and a price per currency as the admin typed them ("" = not sold in that currency).
  */
-export function parseOfferRequest(body: unknown):
-  | { ok: true; courseId: string; request: OfferRequest | null }
-  | { ok: false; error: OfferRequestError } {
-  if (!body || typeof body !== "object") return { ok: false, error: "invalid_request" };
-  const b = body as Record<string, unknown>;
-  if (typeof b.courseId !== "string" || b.courseId.length === 0) return { ok: false, error: "invalid_request" };
-  if (b.stop === true) return { ok: true, courseId: b.courseId, request: null };
-
+export function parseOfferFields(b: Record<string, unknown>): { ok: true; request: OfferRequest } | { ok: false; error: OfferRequestError } {
   const lavaOfferId = typeof b.lavaOfferId === "string" ? b.lavaOfferId.trim() : "";
   if (lavaOfferId.length === 0 || lavaOfferId.length > 200 || /\s/.test(lavaOfferId)) {
     return { ok: false, error: "invalid_offer_id" };
@@ -233,7 +226,22 @@ export function parseOfferRequest(body: unknown):
     prices[c] = minor;
   }
   if (OFFER_CURRENCIES.every((c) => prices[c] === null)) return { ok: false, error: "no_price" };
-  return { ok: true, courseId: b.courseId, request: { lavaOfferId, prices } };
+  return { ok: true, request: { lavaOfferId, prices } };
+}
+
+/**
+ * The JSON body of POST /api/studio/course-offers: { courseId, lavaOfferId, EUR, USD }, prices as
+ * the admin typed them ("" = not sold in that currency). `stop: true` takes the course off sale.
+ */
+export function parseOfferRequest(body: unknown):
+  | { ok: true; courseId: string; request: OfferRequest | null }
+  | { ok: false; error: OfferRequestError } {
+  if (!body || typeof body !== "object") return { ok: false, error: "invalid_request" };
+  const b = body as Record<string, unknown>;
+  if (typeof b.courseId !== "string" || b.courseId.length === 0) return { ok: false, error: "invalid_request" };
+  if (b.stop === true) return { ok: true, courseId: b.courseId, request: null };
+  const fields = parseOfferFields(b);
+  return fields.ok ? { ok: true, courseId: b.courseId, request: fields.request } : fields;
 }
 
 export const OFFER_ERROR_MESSAGES: Record<OfferRequestError | "forbidden" | "not_found" | "cohort_course" | "failed", string> = {

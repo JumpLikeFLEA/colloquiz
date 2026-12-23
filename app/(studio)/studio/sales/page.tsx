@@ -15,8 +15,10 @@ import {
   type SalesParams,
 } from "@/lib/payments/salesQuery";
 import { getPricedCourses, getSalesOrders, getSalesSummary, type AttentionCounts } from "@/lib/payments/salesServer";
+import { getAdminBundles } from "@/lib/payments/salesBundlesServer";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { BundleEditor } from "./BundleEditor";
 import { OrderRow } from "./OrderRow";
 import { OrdersFilters } from "./OrdersFilters";
 import { PricesBrowser } from "./PricesBrowser";
@@ -59,7 +61,13 @@ export default async function SalesPage({
         </p>
       </div>
       <SalesTabs tab={params.tab} />
-      {params.tab === "prices" ? <PricesTab supabase={supabase} /> : <OrdersTab supabase={supabase} params={params} now={now} />}
+      {params.tab === "prices" ? (
+        <PricesTab supabase={supabase} />
+      ) : params.tab === "packages" ? (
+        <PackagesTab supabase={supabase} />
+      ) : (
+        <OrdersTab supabase={supabase} params={params} now={now} />
+      )}
     </div>
   );
 }
@@ -75,6 +83,27 @@ async function PricesTab({ supabase }: { supabase: Supabase }) {
         to new checkouts; orders already made keep theirs.
       </p>
       {courses.length === 0 ? <p className={EMPTY_BOX}>No self-paced course yet.</p> : <PricesBrowser courses={courses} />}
+    </section>
+  );
+}
+
+// PAY-011 (docs/decisions/0355): packages of self-paced courses, priced by how many of their
+// courses the buyer already owns. Nothing on the English surface sells one until it is active,
+// priced and every course in it is published.
+async function PackagesTab({ supabase }: { supabase: Supabase }) {
+  const [bundles, courses] = await Promise.all([getAdminBundles(supabase), getPricedCourses(supabase)]);
+  return (
+    <section className="space-y-3" data-studio="sales-packages">
+      <p className="text-sm text-muted-foreground">
+        A package sells several courses in one payment. Its price depends on how many of them the buyer already owns, so
+        each count has its own lava product. Buying it opens only the courses the buyer doesn&apos;t have yet.
+      </p>
+      <ul className="space-y-3">
+        {bundles.map((b) => (
+          <BundleEditor key={b.id} bundle={b} courses={courses} />
+        ))}
+        <BundleEditor key="new" bundle={null} courses={courses} />
+      </ul>
     </section>
   );
 }
