@@ -35,6 +35,7 @@ import { LessonListItem } from "./LessonListItem";
 import { checkoutCopy } from "./checkoutCopy";
 import { buyPath, formatPrice } from "@/lib/payments/checkout";
 import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
+import { whatsNextPath } from "@/lib/whatsNext/entry";
 
 /**
  * SHELL-008 — the page a catalogue card opens into (SHELL-010 builds the
@@ -145,10 +146,12 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
   //   anonymous finish row.
   // - PAY-006 (docs/decisions/0317): the price, for a self-paced course with a lesson this
   //   visitor cannot open yet, while in-app payments are on.
+  // PROG-028 (docs/decisions/0354): a course the spec lists offers "What's next?" instead.
+  const whatsNextHref = whatsNextPath(courseSlug);
   const [telegramLinked, lastOpened, nextCourse, offers] = await Promise.all([
     enrolled ? getMyTelegramLinked() : null,
     signedIn && needsLastOpened(course.lessons, attempts) ? getLastOpenedLessonSlug(await createClient(), course.id) : null,
-    signedInComplete || anonCoversCourse ? getNextCatalogueCourse(courseSlug) : null,
+    (signedInComplete || anonCoversCourse) && !whatsNextHref ? getNextCatalogueCourse(courseSlug) : null,
     !isCohort && !totals.allOpen && paymentsOn() ? getActiveOffers(course.id) : [],
   ]);
   // A signed-out visitor goes straight to the sign-in with the buy page as `next`: there is no
@@ -161,8 +164,8 @@ export default async function CoursePage({ params }: { params: Promise<{ courseS
         }
       : null;
   const continueLesson = signedIn ? pickContinueLesson(course.lessons, attempts, lastOpened) : null;
-  const completed = signedInComplete ? { courseSlug, nextCourse } : null;
-  const anonymousFinish = anonCoversCourse ? { courseSlug, nextCourse } : null;
+  const completed = signedInComplete ? { courseSlug, nextCourse, whatsNextHref } : null;
+  const anonymousFinish = anonCoversCourse ? { courseSlug, nextCourse, whatsNextHref } : null;
 
   const lead = course.subtitle ?? course.description;
   const about = course.description && course.description !== lead ? course.description : null;

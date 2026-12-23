@@ -70,6 +70,13 @@ course to start with. A recommendation, not a placement test: it scores, stores 
 nothing. Every result leads to a free lesson; the catalogue stays one tap from the landing.
 Spec: docs/onboarding-quiz.md.
 
+**What's next? (owner, 2026-12-23, docs/decisions/0354).** After a course the spec lists, the
+course-complete card and the course hero offer "What's next?": `/courses/<slug>/next`, in the saved
+language, with the learner's before/after recordings, the next course of its package, and the rest
+of the package at a top-up price (0355). An offer at the finishing moment, one tap, never shown
+unasked; no reminders. The packages are the quiz's (`lib/onboarding/routes.ts`), one list for both.
+Built: the course and package screens (PROG-028); the practice picker is PROG-029.
+
 ## The product and the legacy quiz platform
 
 **English mini-courses**: the product. Short English courses for a Russian-speaking A2–B1–B2

@@ -28,6 +28,8 @@ type CourseStrings = {
   /** PROG-008 (docs/decisions/0209): the hero once every lesson is complete. */
   courseComplete: string;
   nextCourse: string;
+  /** PROG-028 (docs/decisions/0354): the finished hero's link to the What's next page. */
+  whatsNext: string;
   share: string;
   shareCopied: string;
   shareText: string;
@@ -94,6 +96,7 @@ export const courseCopy: Record<SurfaceLang, CourseStrings> = {
     byAuthor: "Автор:",
     courseComplete: "Курс пройден",
     nextCourse: "Следующий курс",
+    whatsNext: "Что дальше?",
     share: "Поделиться",
     shareCopied: "Ссылка скопирована",
     shareText: "Курс пройден на Floyd",
@@ -147,6 +150,7 @@ export const courseCopy: Record<SurfaceLang, CourseStrings> = {
     byAuthor: "By",
     courseComplete: "Course complete",
     nextCourse: "Next course",
+    whatsNext: "What's next?",
     share: "Share",
     shareCopied: "Link copied",
     shareText: "I finished this course on Floyd",

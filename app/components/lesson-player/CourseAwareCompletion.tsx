@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, NotebookPen, Trophy } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
+import { whatsNextLinkCopy } from "@/lib/alliengll/whatsNextLinkCopy";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import type { LessonScoreResult } from "@/lib/items";
 import type { CourseProgress } from "@/lib/coursePageProgress";
@@ -67,6 +68,13 @@ function CourseCompleteCard({
   lessonScore: LessonScoreResult | null;
 }) {
   const c = alliengllCopy.completion;
+  // PROG-028 (docs/decisions/0354 Decision 2): "What's next?" for a course the spec lists,
+  // else PROG-008's next listed course.
+  const next = course.whatsNextHref
+    ? { href: course.whatsNextHref, label: whatsNextLinkCopy.label }
+    : course.nextCourse
+      ? { href: `/courses/${course.nextCourse.slug}`, label: `${c.nextCourse}: ${course.nextCourse.title}` }
+      : null;
   return (
     <section className="flex flex-col items-center gap-2 rounded-3xl border-2 border-ink bg-highlight px-6 py-10 text-center text-highlight-foreground shadow-offset sm:px-10">
       <h2 className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3 py-1 text-sm font-semibold text-foreground">
@@ -96,15 +104,13 @@ function CourseCompleteCard({
           {pointsFormat.format(lessonScore.possible)})
         </p>
       )}
-      {course.nextCourse && (
-        <Link href={`/courses/${course.nextCourse.slug}`} className={`${OFFSET_CTA_CLASS} mt-5 max-w-full text-sm`}>
-          <span className="min-w-0 text-balance">
-            {c.nextCourse}: {course.nextCourse.title}
-          </span>
+      {next && (
+        <Link href={next.href} className={`${OFFSET_CTA_CLASS} mt-5 max-w-full text-sm`}>
+          <span className="min-w-0 text-balance">{next.label}</span>
           <ArrowRight className="size-4 flex-none transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
         </Link>
       )}
-      <div className={`flex flex-wrap items-center justify-center gap-3 ${course.nextCourse ? "pt-2" : "pt-5"}`}>
+      <div className={`flex flex-wrap items-center justify-center gap-3 ${next ? "pt-2" : "pt-5"}`}>
         <ShareLinkButton
           path={`/completed/${courseSlug}`}
           title={course.title}

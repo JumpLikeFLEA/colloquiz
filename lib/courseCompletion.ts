@@ -132,4 +132,7 @@ export type LessonCourseContext = {
   }[];
   attempts: AttemptsByLessonSlug | null;
   nextCourse: { slug: string; title: string } | null;
+  /** PROG-028 (docs/decisions/0354 Decision 2): the "What's next?" page for a course the spec
+   * lists (lib/whatsNext/entry.ts); when set it replaces "Next course". */
+  whatsNextHref?: string | null;
 };

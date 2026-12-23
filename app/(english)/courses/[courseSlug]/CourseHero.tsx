@@ -44,6 +44,13 @@ import { courseCopy } from "./courseCopy";
  * `account` is the signed-in learner's `AccountPill` (SHELL-040,
  * docs/decisions/0252), null for a signed-out visitor.
  */
+/** PROG-008's finished state; PROG-028 adds the What's next page, which replaces "Next course" when set. */
+type CourseFinish = {
+  courseSlug: string;
+  nextCourse: { slug: string; title: string } | null;
+  whatsNextHref?: string | null;
+};
+
 export function CourseHero({
   lang,
   title,
@@ -78,14 +85,20 @@ export function CourseHero({
   /** PROG-008 (docs/decisions/0209): set once a signed-in learner has completed
    * every lesson. Adds the "Course complete" pill, the next listed course and
    * a share link; the two progress numbers above already say N of N. */
-  completed?: { courseSlug: string; nextCourse: { slug: string; title: string } | null } | null;
+  completed?: CourseFinish | null;
   /** PROG-010 (docs/decisions/0215): the same finished state for an anonymous
    * visitor on a fully open course. Its space is reserved in the server HTML
    * and shown after hydration by `AnonymousFinished`. */
-  anonymousFinish?: { courseSlug: string; nextCourse: { slug: string; title: string } | null } | null;
+  anonymousFinish?: CourseFinish | null;
 }) {
   const c = courseCopy[lang];
   const finish = completed ?? anonymousFinish;
+  // PROG-028 (docs/decisions/0354 Decision 2): "What's next?" for a course the spec lists.
+  const next = finish?.whatsNextHref
+    ? { href: finish.whatsNextHref, label: c.whatsNext }
+    : finish?.nextCourse
+      ? { href: `/courses/${finish.nextCourse.slug}`, label: `${c.nextCourse}: ${finish.nextCourse.title}` }
+      : null;
 
   const completePill = (
     <span className={PAPER_PILL_CLASS}>
@@ -96,13 +109,11 @@ export function CourseHero({
 
   const finishRow = finish && (
     <>
-      {finish.nextCourse && (
-        <Link href={`/courses/${finish.nextCourse.slug}`} className={`${OUTLINE_CTA_CLASS} max-w-full`}>
+      {next && (
+        <Link href={next.href} className={`${OUTLINE_CTA_CLASS} max-w-full`}>
           {/* Wraps instead of truncating: a nowrap label's width became the
               hero column's minimum and pushed it to 372px at 360 (RU). */}
-          <span className="min-w-0 break-words text-balance">
-            {c.nextCourse}: {finish.nextCourse.title}
-          </span>
+          <span className="min-w-0 break-words text-balance">{next.label}</span>
           <ArrowRight className="size-4 flex-none" aria-hidden="true" />
         </Link>
       )}

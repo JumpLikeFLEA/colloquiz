@@ -213,6 +213,22 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
     expect(screen.getByRole("link", { name: /Open notebook/ }).getAttribute("href")).toBe("/my/notebook");
   });
 
+  it("offers What's next? in place of the next course for a course the spec lists (PROG-028)", async () => {
+    render(
+      <LessonCompletion
+        score={scored}
+        progress={all}
+        review={[]}
+        courseSlug="c"
+        nextLesson={null}
+        course={{ ...course({ l1: done, l2: done }, { slug: "other", title: "Other course" }), whatsNextHref: "/courses/c/next" }}
+      />,
+    );
+    expect(await screen.findByText(alliengllCopy.completion.courseComplete)).toBeDefined();
+    expect(screen.getByRole("link", { name: "What's next?" }).getAttribute("href")).toBe("/courses/c/next");
+    expect(screen.queryByRole("link", { name: /Next course/ })).toBeNull();
+  });
+
   it("offers no next course when there is none", async () => {
     render(
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} course={course({ l1: done, l2: done })} />,

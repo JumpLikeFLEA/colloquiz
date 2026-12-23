@@ -47,8 +47,10 @@ const START_PAGE = /^\/(start|dino)$/;
 const PREVIEW_PAGE = /^\/preview\/lessons\/[^/]+(\/visitor)?$/;
 // PAY-006 (docs/decisions/0317): the checkout and return pages sit where a lesson slug would,
 // so they are matched before LESSON_PAGE. They follow the saved choice, no toggle. A bundle's
-// two pages (PAY-011, /packages/<key>/buy|purchase) are the same pages for a bundle.
-const CHECKOUT_PAGE = /^\/(courses|packages)\/[^/]+\/(buy|purchase)$/;
+// two pages (PAY-011, /packages/<key>/buy|purchase) are the same pages for a bundle. The
+// "What's next?" page (PROG-028, docs/decisions/0354) sits there too and follows the saved
+// choice the same way.
+const CHECKOUT_PAGE = /^\/(courses|packages)\/[^/]+\/(buy|purchase|next)$/;
 
 /** The 404 and the error boundary's chrome is Russian on every path they
  * can appear on (docs/handoff.md, "Audience and language"). They render on

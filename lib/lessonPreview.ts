@@ -6,6 +6,7 @@ import { getLessonVersionDocument } from "@/lib/lessonContentAuthoring";
 import { countPracticeBlocks, parseLessonDocument } from "@/lib/lessons";
 import { isAudioBlock } from "@/lib/lessonPlayer/steps";
 import { previewNav, type PreviewNav } from "@/lib/lessonPreviewNav";
+import { whatsNextPath } from "@/lib/whatsNext/entry";
 
 /**
  * docs/decisions/0276 — what the author's preview on the learner's surface
@@ -95,5 +96,7 @@ export async function getLessonPreviewBody(head: LessonPreviewHead, versionId: s
     { slug: head.lessonSlug, title: head.title, ordinal: head.ordinal, itemCount, audioCount },
     nextCourse,
   );
-  return { ...nav, document, itemCount };
+  // PROG-028: the author sees the learner's "What's next?" on a course the spec lists.
+  const whatsNextHref = whatsNextPath(head.courseSlug);
+  return { ...nav, course: nav.course && { ...nav.course, whatsNextHref }, document, itemCount };
 }

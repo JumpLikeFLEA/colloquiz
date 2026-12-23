@@ -21,6 +21,7 @@ import { LessonPageClient } from "./LessonPageClient";
 import { LessonUnavailable } from "./LessonUnavailable";
 import { buyPath } from "@/lib/payments/checkout";
 import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
+import { whatsNextPath } from "@/lib/whatsNext/entry";
 import { SignedInLesson } from "./SignedInLesson";
 import { StripBackLink } from "./StripBackLink";
 
@@ -158,6 +159,7 @@ export default async function LessonPage({
   // - PROG-008: the next catalogue course, for the completion card.
   // - PLAY-027 (docs/decisions/0310): this version's clips already listened,
   //   so a reload keeps them; a failed read counts none as listened.
+  const whatsNext = whatsNextPath(courseSlug);
   const [homework, ask, earlierAttempts, summary, nextCourse, voiceTasks, writingTasks, earlierListens, writingCheck] = await Promise.all([
     signedIn ? getHomeworkPill(lesson.courseId, lessonSlug) : null,
     signedIn ? getAskTeacherOptions(lesson.lessonId) : null,
@@ -167,7 +169,8 @@ export default async function LessonPage({
     signedIn
       ? failSoft("failed to read the lesson's best score", () => getCourseAttemptSummary(lesson.courseId), null as AttemptsByLessonSlug | null)
       : null,
-    getNextCatalogueCourse(courseSlug),
+    // PROG-028: a course the spec lists offers "What's next?" instead, so it needs no catalogue read.
+    whatsNext ? null : getNextCatalogueCourse(courseSlug),
     hasVoiceTask ? getVoiceTasksContext(lesson.lessonId, lesson.courseId, lesson.state === "ok", lessonPath) : undefined,
     // WRITE-002 (docs/decisions/0225): only a signed-in visitor on a lesson with a ticked writing task.
     signedIn ? getWritingTasksContext(lesson.lessonId, lesson.document) : undefined,
@@ -200,6 +203,7 @@ export default async function LessonPage({
           })),
           attempts: lesson.isSignedIn ? summary : null,
           nextCourse,
+          whatsNextHref: whatsNext,
         }
       : undefined;
 

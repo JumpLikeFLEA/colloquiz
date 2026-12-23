@@ -64,6 +64,54 @@ membership and order.
     course (lesson 1 for a learner who has not started it); the other-direction link opens the
     course page; "Help me choose" opens `/start`; the songs target opens `/courses?topic=songs`.
 
+## Built under PROG-028 (decided unattended, 2026-12-23)
+
+11. **The package screen ships with the course screen**, without its practice link: a learner whose
+    package is complete taps "What's next?" too, and must not land on a half-built page. Its
+    headline, text, button, the ticked course list and the target card are here; the "I want more
+    practice" link and `/practice/[level]` stay PROG-029's.
+12. **Not a listed course, or not a course at all.** A course the spec does not list, and a
+    signed-in learner who has not finished the course, are redirected to the course page; a slug
+    that is no course is a 404.
+13. **The band's currency** is the buy page's rule: the visitor's country (`x-vercel-ip-country`)
+    when the bundle has a top-up in it, else EUR first. The band names the courses
+    `bundle_quote` would open (`left`, entitlement-based, 0355), while "Already in your package"
+    and the hidden band follow `course_lesson_states` (Decision 7). The two differ only for a
+    course open without an entitlement (free, or a pass): see "Found while building".
+14. **The other-direction link and the outside package link** show only while their course is
+    live (published and listed); an unlisted course has no page a visitor should be sent to.
+15. **A signed-out visitor** whose package has only the finished course live gets the package
+    screen: the resolver counts the finished course as done, and there is nothing else left.
+16. **The author's lesson preview** shows "What's next?" like the player, so the author sees the
+    learner's card.
+17. **A local fixture, opt-in:** `scripts/seed-whats-next-local.ts` lists three more p1 courses, a
+    bundle and three learners, and `--unlist` takes them back out. It is not part of `seed:local`,
+    because the e2e catalogue spec counts seven listed courses (OPS-061).
+
+18. **The page follows the saved choice at +3 B on every English route.** `npm run budget:local`
+    (local stack, `http://127.0.0.1:54321`) at dc41746 and with this work: every English route
+    +3 B gzip (e.g. `/courses/play-006-smoke` 176163 -> 176166 B, `/courses` 178825 -> 178828 B,
+    `/courses/play-006-smoke/buy` 170566 -> 170569 B), the two lessons +4 B
+    (`/courses/future-imperfect/true-or-false` 234138 -> 234142 B, `applied-practice` 262964 ->
+    262968 B), every route within budget. The +3 B is `pageLangForPath`'s checkout pattern taking
+    `next` (shared chunk; without it the page would say `lang="en"` under the RU choice, since the
+    path otherwise matches the lesson pattern). Measured, not assumed: putting the card's label in
+    `lib/alliengll/copy.ts` cost the lessons +20 B (234158 B), and omitting a null
+    `whatsNextHref` from the page props changed nothing (234158 B again), so the label moved to
+    its own lazy-only module, `whatsNextLinkCopy.ts`, as `notebookLinkCopy.ts` did (234142 B).
+    The new route, `/courses/no-way/next` signed out: 170989 B, budget 183 KB. The acceptance
+    asks for the free lesson and the course page "unchanged": not met to the byte; left for the
+    owner, as PAY-011's +10 B was.
+
+## Found while building (for the owner)
+
+- **A free course in a package hides the band.** `bundle_quote`'s `left` is every course without an
+  active entitlement (145), so a free course (for example a free first course of a package) is in
+  it with no single-course offer to sum, and `bundlePrice` refuses an incomplete sum rather than
+  print a wrong one (`lib/whatsNext/bundlePrice.ts`). If a package on hosted holds a free course,
+  its band never shows until the bundle leaves that course out or the struck sum is allowed to skip
+  free courses. Not changed here: it is the credit rule's (0355) and the owner's call.
+
 ## Accepted
 
 - Packages 2 and 3 grow to five courses in the quiz's results too.

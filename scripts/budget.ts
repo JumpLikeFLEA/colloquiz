@@ -269,6 +269,11 @@ const ROUTES: RouteBudget[] = [
     guardForbiddenSignatures: true,
     signInAs: "pay006-buyer@example.com",
   },
+  // PROG-028 (docs/decisions/0354): the What's next page, signed out. On seed:local's catalogue
+  // No way! is the only live course of its package, so this draws the package screen; a Server
+  // Component with no client JS of its own (SignedAudio only with a signed-in learner's two takes),
+  // so the checkout pages' 183 KB. Measured 170989 B on the local stack (0354 Decision 18).
+  { path: "/courses/no-way/next", budgetKB: 183, guardForbiddenSignatures: true, seeded: true },
   // PROG-008 (docs/decisions/0209): where a course-complete share link lands.
   // A Server Component with no client JS of its own (the layout's and
   // next/link's only), so budgetKB starts at the invite page's, the same

@@ -5226,3 +5226,44 @@ one of them is pointing there.
   closed, `local-package` open with its two rows, the new-package form filled, and a created and
   priced package: `scrollWidth/innerWidth` 360/360 each. Not measured: dark theme, the stop
   dialog.
+- The "What's next?" page (2026-12-23, PROG-028 #443, docs/decisions/0354):
+  `/courses/<slug>/next`, server-rendered on the grid paper in the saved RU/EN choice with no toggle
+  (its `<html lang>` follows the saved choice: `pageLangForPath`'s checkout pattern now takes
+  `next`). Reading-frame column, the bundle buy page's look. Top bar with "Back to course" / «К
+  курсу»; a marker-yellow pill "Course finished: <title>" / «Курс пройден: <title>»; the spec's
+  headline for the finished course as the h1. Then, in order: (1) signed in with both takes still
+  stored, a panel "Listen to the difference" with a Before (plain pill) and After (yellow pill)
+  `SignedAudio` each (the browser's own controls, no drawn waveform, 0354 Decision 8) and, while
+  VOICE_ANALYSIS_MODE is on and the final analysis exists, its `summary` on `bg-brand-subtle`;
+  (2) the next-course card, a static paper panel: the course cover (aspect-video, ink rule under
+  it; none drawn without a cover), a pill "Next course · A2", the course title, the spec's pitch
+  for the TARGET course, the violet offset button with the spec's button text (the learner's next
+  open lesson; lesson 1 when not started), and under it "The first lesson is free" or, when no
+  lesson of the package needs a purchase, "Already in your package"; (3) the package band, only
+  with a bundle offer for the learner's owned count and a saving: pill "<name> package" / «Пакет
+  «<name>»», "Three more courses" / «Ещё три курса» (count in words up to five), the courses'
+  titles joined by " · ", the top-up large, the sum of the single-course prices struck through
+  (screen readers hear "instead of"), a yellow "Save €20" / «Выгода 20 €» pill, and an outline
+  "Get the full package" button to `/packages/<key>/buy` (`/login` with that `next` when signed
+  out); (4) the other-direction text link, hidden when the package is owned or its course is not
+  live; (5) "Help me choose" to `/start`. Package complete (every live course of the package
+  done): pill "Package finished", the spec's package headline, the package's courses as bordered
+  rows with a violet tick, then the same card labelled "Next level · B1" (after A2) or "Next
+  package · B1", with "The first lesson is free. See if this level is right for you" after A2; a
+  songs target is a card "Catalogue" / "Song courses" to `/courses?topic=songs`. The practice link
+  is PROG-029's. Courses outside the packages: the same card for the film target, or the songs
+  card, then the "I want to sound more natural" link to Tricky Pairs. No new token or hex literal.
+  Measured on the local stack (`npm run viewport360`, Edge, 360 wide, `scripts/seed-whats-next-local.ts`):
+  `scrollWidth/innerWidth` 360/360 for the course screen signed out (band, EN and RU), signed in
+  with recordings and summary (EN, RU), package owned (EN, RU; the band's button text absent,
+  checked as a failing `--expect`), package complete (EN, RU), and a song course signed out (EN,
+  RU). Not measured: dark theme, a real phone, a film course, a B1 package screen.
+- "What's next?" replaces "Next course" for the courses the spec lists (2026-12-23, PROG-028 #443,
+  docs/decisions/0354 Decision 2). On the lesson's course-complete card and on the finished course
+  hero, the violet "Next course: <title>" (card) and the outline "Next course: <title>" (hero) read
+  "What's next?" (card, lesson chrome is English) / «Что дальше?» (hero, saved choice) and open
+  `/courses/<slug>/next`, for every package course and every song or film course
+  (`lib/whatsNext/entry.ts`); every other course keeps PROG-008's link unchanged. Position, classes,
+  Share and the notebook line are as they were. Measured on the local stack: the hero, signed in and
+  finished, 360/360 in EN and RU; the card (Edge at 360, the lesson reopened by its finisher) links
+  to `/courses/fine-thanks-and-you/next`, 360/360.

@@ -130,7 +130,7 @@ export function resolveWhatsNext(finished: string, state: LearnerState): WhatsNe
     };
   }
 
-  const outside = OUTSIDE[finished];
+  const outside = Object.hasOwn(OUTSIDE, finished) ? OUTSIDE[finished] : undefined;
   if (outside) {
     const target =
       outside.kind === "course" && live.has(outside.slug) && !done.has(outside.slug) ? outside : ({ kind: "songs" } as const);
