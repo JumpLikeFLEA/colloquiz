@@ -201,7 +201,7 @@ Each was learned the hard way. Breaking one is a regression, not a refactor.
   - `lib/coursePhrases/` — a course's 4–5 signature phrases (0277, 0279), written only by the
     course import (`replace_course_phrases`, service role).
 - `supabase/migrations/NNN_*.sql` — schema, numbered, applied in order through the gate. Last
-  recorded applied: 145 (2026-12-23, PAY-011 #412). Re-derive it (`npx
+  recorded applied: 146 (2026-12-24, VOC-015 #440). Re-derive it (`npx
   supabase@2.120.0 migration list --linked`, or gate item 3) before relying on it.
   `supabase/verify/NNN_*.sql` are the verify scripts.
 - `scripts/board/` — `backlog.mjs` (board data, `rankOf()`), `bootstrap-board.mjs`,
