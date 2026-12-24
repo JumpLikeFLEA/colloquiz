@@ -100,8 +100,8 @@ membership and order.
     `whatsNextHref` from the page props changed nothing (234158 B again), so the label moved to
     its own lazy-only module, `whatsNextLinkCopy.ts`, as `notebookLinkCopy.ts` did (234142 B).
     The new route, `/courses/no-way/next` signed out: 170989 B, budget 183 KB. The acceptance
-    asks for the free lesson and the course page "unchanged": not met to the byte; left for the
-    owner, as PAY-011's +10 B was.
+    asks for the free lesson and the course page "unchanged": not met to the byte. The owner kept
+    the +3/+4 B "for now" (2026-12-24, in chat), as with PAY-011's +10 B.
 
 ## Found while building (for the owner)
 
@@ -110,7 +110,7 @@ membership and order.
   it with no single-course offer to sum, and `bundlePrice` refuses an incomplete sum rather than
   print a wrong one (`lib/whatsNext/bundlePrice.ts`). If a package on hosted holds a free course,
   its band never shows until the bundle leaves that course out or the struck sum is allowed to skip
-  free courses. Not changed here: it is the credit rule's (0355) and the owner's call.
+  free courses. Not changed here: it is the credit rule's (0355) and the owner's call. Filed as PAY-015 (#445).
 
 ## Accepted
 

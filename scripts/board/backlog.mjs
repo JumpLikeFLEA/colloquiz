@@ -7687,6 +7687,25 @@ export const CARDS = [
       'Budgets with `npm run budget:local` figures; `npm run viewport360` with one and with several cards, RU and EN; docs/ui-decisions.md entries; `npm run check && npm test` exit 0.',
     ],
   },
+  // Found under PROG-028, 2026-12-23 (docs/decisions/0354 "Found while building"); owner asked to file it.
+  {
+    key: 'PAY-015',
+    title: 'Package band with a free course: the struck-through sum skips it, or the bundle leaves it out',
+    milestone: 'M4',
+    epic: 'PAY',
+    type: 'task',
+    rank: 4486,
+    dependsOn: ['PROG-028'],
+    goal:
+      'The What\'s next band (PROG-028) strikes through the sum of the single-course prices of the courses bundle_quote would open (`left`, every course without an active entitlement, migration 145). A free course has no course offer, so the sum is incomplete and bundlePrice (lib/whatsNext/bundlePrice.ts) hides the band rather than print a wrong figure. A package holding a free course (e.g. a free first course of "Start Talking") therefore never shows its band. Decide the rule and make the band follow it.',
+    acceptance: [
+      'The owner\'s rule is recorded in a decision file (options laid out: a free course is left out of the bundle; the struck sum and the course count skip courses open to everyone; or the band stays hidden), revisiting 0355 Decision 1 if the credit rule changes.',
+      'For a package with a free course, the band either shows a correct price, struck-through sum and saving, or the decision says why it does not; Vitest covers that case in lib/whatsNext.',
+      'If the rule changes what a bundle charges or opens, it lives in SQL (`_bundle_state`), the price shown is the price charged, and a verify script proves it with a positive control beside each denial.',
+      '`npm run viewport360` on /courses/<slug>/next with the band for such a package, EN and RU; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Decisions: 0354 ("Found while building"), 0355.',
+  },
   // Found in the first live checkout test, 2026-12-15 (owner, in chat).
   {
     key: 'PAY-013',
