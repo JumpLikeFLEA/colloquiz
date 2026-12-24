@@ -5389,3 +5389,25 @@ one of them is pointing there.
   `/start?g=talk&l=1&talk=1`, desktop and phone, 166.6 KB (170583 B) before and after. Screenshots
   in `.factory/pay-012-quiz-result-prices/shots/` at 360 and 1280. Not measured: a real phone, a
   screen reader, dark mode, a priced song course on the running app (unit tests only).
+- Studio course editor, Words: "Download CSV" (2026-12-24, VOC-014 #438, factory run
+  `factory/voc-014-word-extras-exports`, docs/decisions/0359). Studio only. Amends the "Words" entry
+  above.
+  - A third button in the "Add word" / "Import file" row, after them and outside their `WriteArea`,
+    so it stays enabled on a lapsed seat (reading is open, 0337 item 9): the same
+    `SECONDARY_BUTTON min-h-11`, lucide `Download` icon, "Download CSV". It shows only while the
+    list has words (`counts.all > 0`); an empty list has no button. The row wraps, so at 360px it
+    sits on a second line under "Add word".
+  - It always downloads the whole list, whatever the search box or the menu shows. While it waits
+    the label reads "Downloading…" and the button is disabled; any failure is the toast "Could not
+    download the words. Try again." and saves nothing.
+  - The Studio Guide's `course-words` article gains the step and two tips in the same commit.
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, `npm run dev` on the local keys, a scratch Edge drive, the scratch course
+  `voc014-words-smoke` as `staff-admin@example.com`): `npm run viewport360` `/studio/courses/<id>`
+  with `--expect="Download CSV"` 360/360 at `--width=360` and 1280/1280 at `--width=1280`; the
+  re-import dialog 360/360 and 1280/1280; `play-006-smoke` as `staff-teacher@example.com` with
+  `--expect="No words yet"` 360/360 and 1280/1280, no Download button. Screenshots in
+  `.factory/voc-014-word-extras-exports/shots/` at 360 and 1280: the button row, the busy label,
+  the failure toast, the re-import preview (0 new, 0 changed), the empty list. Not measured: a
+  lapsed seat, dark mode, a production build, a real phone, Excel opening the file.

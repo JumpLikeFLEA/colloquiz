@@ -13,7 +13,7 @@ export const EXPORT_ENDPOINT = "/api/account/export";
  * notice. Present in the file so an export can be identified long after it was
  * downloaded.
  */
-export const EXPORT_FORMAT_VERSION = 21;
+export const EXPORT_FORMAT_VERSION = 22;
 
 /** The sections a reader should expect, for the "what's in it" list in the UI. */
 export const EXPORT_CONTENTS = [
@@ -313,6 +313,13 @@ export type VocabularyExportRow = {
   audio_key: string | null;
   fits_rule: boolean;
   created_at: string;
+  /** VOC-013 (143): a short English meaning, or null; optional so an older reply still reads. */
+  meaning?: string | null;
+  /** Where the meaning came from (143's `meaning_source`); null with no meaning. */
+  meaning_source?: string | null;
+  /** VOC-013 (143): a second example sentence, or null. */
+  example?: string | null;
+  example_source?: string | null;
 };
 
 /**
@@ -616,6 +623,12 @@ export function buildExportPayload(
       phrase: w.phrase,
       translation: w.translation,
       translation_source: w.translation_source,
+      // VOC-014 (docs/decisions/0359, format 22): VOC-013's meaning and second example with
+      // where each came from, null when absent, so the file keeps up with the Study card.
+      meaning: w.meaning ?? null,
+      meaning_source: w.meaning_source ?? null,
+      example: w.example ?? null,
+      example_source: w.example_source ?? null,
       note: w.note,
       sentence: w.context,
       origin: w.origin,

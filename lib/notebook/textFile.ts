@@ -13,6 +13,8 @@ import type { VocabWord } from "./vocabulary";
  * VOC-006 (docs/decisions/0340): the two parts are Vocabulary (the learner's words from
  * `my_vocabulary`, every one: phrase, translation, note and the sentence it came from) and Fixes.
  * Said phrases are retired (141) and own notes are not listed: they move into Vocabulary (0332 4.2).
+ *
+ * VOC-014 (docs/decisions/0359): a word also lists VOC-013's meaning and second example.
  */
 
 const BOM = "﻿";
@@ -28,6 +30,8 @@ const strings = {
     fixes: "FIXES",
     youSaid: "You said",
     note: "Note",
+    meaning: "Meaning",
+    example: "Example",
     outside: "(not in the Quiz: over 5 words)",
     better: "Better",
     why: "Why",
@@ -45,6 +49,8 @@ const strings = {
     fixes: "ИСПРАВЛЕНИЯ",
     youSaid: "Вы сказали",
     note: "Заметка",
+    meaning: "Значение",
+    example: "Пример",
     outside: "(не в квизе: больше 5 слов)",
     better: "Лучше",
     why: "Почему",
@@ -101,6 +107,13 @@ function wordLines(w: VocabWord, s: (typeof strings)[SurfaceLang]): string[] {
   const head = `- ${w.phrase}${w.translation !== null ? ` — ${w.translation}` : ""}${w.fitsRule ? "" : ` ${s.outside}`}`;
   const lines = [head];
   if (w.context !== null) lines.push(`  "${w.context}"`);
+  // VOC-014 (docs/decisions/0359): VOC-013's meaning and second example, after the sentence and
+  // before the note; each line only when the word has the value. Their sources are not shown.
+  if (w.meaning !== null) {
+    const [first, ...rest] = indent(w.meaning);
+    lines.push(`  ${s.meaning}: ${first.trimStart()}`, ...rest);
+  }
+  if (w.example !== null) lines.push(`  ${s.example}: "${w.example}"`);
   if (w.note !== null) {
     // A multi-line note keeps its own line breaks, each indented under its label.
     const [first, ...rest] = indent(w.note);
