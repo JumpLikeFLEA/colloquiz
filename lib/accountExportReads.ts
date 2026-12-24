@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { readAllPages } from "@/lib/pagedRead";
-import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, GroupMembershipRow, HomeworkExportRow, TeacherLinkRow, VoiceAnalysisExportRow } from "@/lib/accountExport";
+import { readAllPages } from "./pagedRead";
+import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, GroupMembershipRow, HomeworkExportRow, TeacherLinkRow, VoiceAnalysisExportRow } from "./accountExport";
 
 /**
  * The account export's reads (moved from app/api/account/export/route.ts, OPS-044,
@@ -19,6 +19,15 @@ import type { AccessPassExportRow, ClaimedInviteRow, ConversationExportRow, Grou
  * Single-row reads (.single(), .maybeSingle(), one row per user by primary key) and
  * my_notebook() (one JSONB value) cannot be cut and are not paged.
  */
+/**
+ * The payment_orders section's columns. `courses` is embedded by its foreign key, never bare:
+ * since 145 payment_order_courses is a second relationship between the two tables, and PostgREST
+ * refuses an ambiguous embed (PGRST201), failing the whole export. accountExportReads.test.ts
+ * fails if the name is lost. A package order (145) has no course: its `courses` is null.
+ */
+export const PAYMENT_ORDERS_EXPORT_SELECT =
+  "id, course_id, currency, amount_minor, receipt_email, lava_invoice_id, status, reversed_minor, created_at, paid_at, reversed_at, courses!payment_orders_course_id_fkey(slug, title)";
+
 export async function readAccountExportSections(supabase: SupabaseClient, userId: string) {
   const [profileRes, resultsRes, achievementsRes, membershipsRes, duelsRes, lessonAttemptsRes, acquisitionRes, lessonOpensRes, lessonListensRes, entitlementsRes, enrolmentsRes, invitesRes, voiceRes, finalCommentsRes, teacherLinksRes, teacherGroupsRes, conversationsRes, homeworkRes, authorSeatRes, calendarFeedRes, telegramLinkRes, voiceAnalysesRes, writingRes, notebookRes, accessPassesRes, writingChecksRes, paymentOrdersRes, vocabularyRes] =
     await Promise.all([
@@ -242,10 +251,13 @@ export async function readAccountExportSections(supabase: SupabaseClient, userId
       ),
       // PAY-004 (docs/decisions/0315): the caller's checkout orders (131), under the buyer-read
       // policy. Strict like every other section, so this ships only once 131 is on hosted.
+      // The embed names its foreign key: since 145, payment_order_courses is a second path from
+      // payment_orders to courses, and a bare `courses(...)` is refused with PGRST201, which
+      // failed the whole export (scripts/account-export-local-run.ts, section 4, 2026-12-24).
       readAllPages((from, to) =>
         supabase
           .from("payment_orders")
-          .select("id, course_id, currency, amount_minor, receipt_email, lava_invoice_id, status, reversed_minor, created_at, paid_at, reversed_at, courses(slug, title)")
+          .select(PAYMENT_ORDERS_EXPORT_SELECT)
           .eq("user_id", userId)
           .order("created_at", { ascending: false })
           .order("id", { ascending: true })

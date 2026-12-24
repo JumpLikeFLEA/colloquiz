@@ -14,6 +14,11 @@
  *    the same rows as the unpaged read (one request per section, as before), compared as sorted
  *    JSON.
  * 3. A failing page: a second page that errors fails the whole read (no rows).
+ * 4. Payment orders since 145 (ad hoc, 2026-12-24): the seeded buyer with one course order and
+ *    one package order. 145's payment_order_courses is a second path from payment_orders to
+ *    courses, so a bare `courses(...)` embed is refused (PGRST201) and the whole export fails;
+ *    the read names its foreign key. Both orders must be exported, the package order with a
+ *    null course.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { PostgrestTransformBuilder } from "@supabase/postgrest-js";
@@ -21,7 +26,9 @@ import { execFileSync } from "node:child_process";
 import { readAccountExportSections } from "@/lib/accountExportReads";
 
 const PASSWORD = "password123!";
-const LESSON_VERSION = "27c51a62-4011-445e-ae4a-3eaaa4354f79";
+// Any lesson version the local seed has (the fixed id this used to name is gone from the seed,
+// 2026-12-24); looked up in main().
+let LESSON_VERSION = "";
 const N = 1005;
 const CONTROL_ACCOUNTS = ["prog002-learner@example.com", "prog007-learner@example.com", "play006-entitled@example.com", "hw-student@example.com", "hw-student2@example.com", "hw-teacher@example.com"];
 
@@ -87,6 +94,53 @@ async function main() {
   if (!url || !/127\.0\.0\.1|localhost/.test(url)) throw new Error(`local stack only, got ${url}`);
   console.log(`Supabase URL: ${url}`);
   const admin = createClient(url, service, { auth: { persistSession: false } });
+  LESSON_VERSION = psql(`select id from lesson_versions order by created_at limit 1`);
+  if (!LESSON_VERSION) throw new Error("no lesson_versions on the local stack: seed it first");
+
+  // 4 (run first). A course order and a package order (145).
+  const buyerEmail = "pay006-buyer@example.com";
+  const buyerId = psql(`select id from auth.users where email = '${buyerEmail}'`);
+  const stamp = Date.now();
+  const made: string[] = [];
+  try {
+    if (!buyerId) throw new Error(`${buyerEmail} is not seeded`);
+    psql(`select close_payment_order(id, 'cancelled') from payment_orders where user_id = '${buyerId}' and status in ('created','pending')`);
+    const courseOrder = psql(`select create_payment_order('${buyerId}', (select id from courses where slug = 'play-006-smoke'), 'EUR', '${buyerEmail}')->>'order_id'`);
+    if (!courseOrder) throw new Error("course order not made (does the buyer already own play-006-smoke?)");
+    made.push(courseOrder);
+    psql(`select attach_lava_invoice('${courseOrder}', 'export-run-course-${stamp}'); select close_payment_order('${courseOrder}', 'cancelled')`);
+    const bundleOrder = psql(`select create_bundle_payment_order('${buyerId}', (select id from course_bundles where slug = 'local-package'), 'EUR', '${buyerEmail}')->>'order_id'`);
+    if (!bundleOrder) throw new Error("package order not made (does the buyer own every course of local-package?)");
+    made.push(bundleOrder);
+    psql(`select attach_lava_invoice('${bundleOrder}', 'export-run-bundle-${stamp}')`);
+
+    const buyer = await signIn(url, anon, buyerEmail);
+    // PostgREST refused a token used at once with "JWT issued at future" (the containers' clocks
+    // ~1 s apart, 2026-12-24); a moment's wait lets its iat pass.
+    await new Promise((res) => setTimeout(res, 2000));
+    const r = await readAccountExportSections(buyer.client, buyer.id);
+    check("export with a course order and a package order", r.ok, r.ok ? "read succeeded" : `refused: ${r.message}`);
+    if (r.ok) {
+      type Row = { id: string; course_id: string | null; courses: unknown };
+      const rows = (r.paymentOrdersRes.data ?? []) as Row[];
+      const c = rows.find((x) => x.id === courseOrder), b = rows.find((x) => x.id === bundleOrder);
+      const slugOf = (v: unknown) => ((Array.isArray(v) ? v[0] : v) as { slug?: string } | null)?.slug ?? null;
+      check("the course order is exported with its course", !!c && slugOf(c.courses) === "play-006-smoke",
+        c ? `course_id ${c.course_id ? "set" : "null"}, course ${slugOf(c.courses)}` : "missing");
+      check("the package order is exported, its course null", !!b && b.course_id === null && b.courses === null,
+        b ? `course_id ${b.course_id}, courses ${JSON.stringify(b.courses)}` : "missing");
+      console.log(`payment_orders exported for the buyer: ${rows.length}; the package order's row keys: ${b ? Object.keys(b).join(", ") : "-"}`);
+    }
+  } finally {
+    if (made.length) {
+      const ids = made.map((m) => `'${m}'`).join(",");
+      psql(`delete from payment_order_courses where order_id in (${ids}); delete from payment_orders where id in (${ids})`);
+      const left = psql(`select count(*) from payment_orders where id in (${ids})`);
+      console.log(`cleanup: ${left} of the run's orders left`);
+      if (left !== "0") failures++;
+    }
+  }
+
 
   // 1. Past the limit.
   const email = `ops044-${Date.now()}@example.test`;
