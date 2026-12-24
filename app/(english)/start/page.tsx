@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { createClient } from "@/lib/supabase/server";
+import { paymentsOn } from "@/lib/payments/checkoutServer";
 import { withGoals, parseAnswers, GOALS_PARAM, LEVEL_PARAM } from "@/lib/onboarding/url";
 import { PREV_GOALS_PARAM, SUBMIT_PARAM, VIEW_PARAM, startHref, viewedStep } from "@/lib/onboarding/nav";
 import { MAX_GOALS, GOALS, inListOrder, isGoalKey, type GoalKey } from "@/lib/onboarding/routes";
@@ -82,8 +83,10 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
     const result = resolveQuiz(answers);
     // `done` means complete answers, so this is never null; the guard keeps the type honest.
     if (!result) redirect(startHref({}));
-    const { live, catalogue } = await readQuizLiveState(await createClient(), result);
-    body = <StartResult shown={showResult(result, live, catalogue)} copy={copy} lang={lang} />;
+    // PAY-012 (docs/decisions/0358): the course rows' prices are read only while payments are on;
+    // being signed in picks the buy links' href, as on the course hero.
+    const { live, catalogue } = await readQuizLiveState(await createClient(), result, { payments: paymentsOn() });
+    body = <StartResult shown={showResult(result, live, catalogue, signedIn !== null)} copy={copy} lang={lang} />;
   } else if (position.step.kind === "goals") {
     // After an error the picks are what was just submitted; otherwise the saved goals.
     const picks: GoalKey[] = inListOrder(submitted ? rawGoals : (answers.goals ?? []));

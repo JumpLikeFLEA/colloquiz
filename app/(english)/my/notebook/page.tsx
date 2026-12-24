@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
+import { translationState } from "@/lib/notebook/vocabulary";
 import { getNotebookView } from "@/lib/notebookData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { failSoft } from "@/lib/failSoft";
@@ -17,6 +18,7 @@ import { MyTabs } from "../MyTabs";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../surfaceClasses";
 import { AddNote, EmptyNotebook, ListSection, RecordingsSection, RecordRow, SummarySection } from "./NotebookSections";
 import { notebookCopy } from "./notebookCopy";
+import { PendingTranslations } from "./PendingTranslations";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
@@ -87,6 +89,11 @@ export default async function NotebookPage({
         {(view.empty !== "notebook" || hasRecord) && <RecordRow lang={lang} view={view} />}
         {/* PROG-016 (0241): a phrase can be added from an empty notebook too (to Vocabulary, VOC-006). */}
         <AddNote lang={lang} />
+        {/* Keyed by the list shown: another tab, course or page is a new list, not new words. */}
+        <PendingTranslations
+          key={[view.tab, view.courseId, before].join("|")}
+          ids={view.words.filter((w) => translationState(w) === "pending").map((w) => w.id)}
+        />
         {view.empty === "notebook" ? <EmptyNotebook lang={lang} /> : <ListSection lang={lang} view={view} />}
         <RecordingsSection lang={lang} view={view} now={new Date()} />
       </div>

@@ -1,34 +1,67 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
+import { formatPrice } from "@/lib/payments/checkout";
 import { START_PATH } from "@/lib/onboarding/nav";
 import type { ShownCourse, ShownResult, ShownRoute } from "@/lib/onboarding/playable";
 import { PACKAGES } from "@/lib/onboarding/routes";
-import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../surfaceClasses";
+import { checkoutCopy } from "../courses/[courseSlug]/checkoutCopy";
+import {
+  HERO_ENTER_CLASS,
+  OFFSET_CTA_CLASS,
+  OUTLINE_CTA_CLASS,
+  PAPER_LINK_CLASS,
+  PAPER_PANEL_CLASS,
+  PAPER_PILL_CLASS,
+  PAPER_PILL_HIGHLIGHT_CLASS,
+} from "../surfaceClasses";
 import { fill, quoted, type StartCopy } from "./startCopy";
 
 /**
  * ONB-002 (docs/decisions/0257) — the result: one card per route, then the
  * songs card when fun led to it, then Start over and See all courses. Server
- * Components, no price, no buy button, no sign-in ask. What is live and
- * playable was read on the server (lib/onboarding/liveRead.ts).
+ * Components, no sign-in ask. What is live and playable was read on the server
+ * (lib/onboarding/liveRead.ts). A course row on sale carries the course hero's
+ * price and buy link (PAY-012, docs/decisions/0358); "Start for free" stays the
+ * main action.
  */
 
 const LINK_CLASS = "font-semibold text-foreground underline underline-offset-4 outline-none hover:text-brand-text focus-visible:ring-2 focus-visible:ring-brand";
 
-function CourseRow({ course, copy }: { course: ShownCourse; copy: StartCopy }) {
+/**
+ * `card` makes the title's id unique on the page (route-p1-no-way), so each buy link's
+ * `aria-describedby` names its own course when a screen reader lists several "Buy the course".
+ * A row with no buy link carries no id, so a result with no price is the HTML it was.
+ */
+function CourseRow({ course, card, copy, lang }: { course: ShownCourse; card: string; copy: StartCopy; lang: SurfaceLang }) {
+  const titleId = course.buy ? `route-${card}-${course.slug}` : undefined;
   return (
     <li className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-3">
       {course.href ? (
-        <Link href={course.href} prefetch={false} className={`${LINK_CLASS} min-h-6 [overflow-wrap:anywhere]`}>
+        <Link id={titleId} href={course.href} prefetch={false} className={`${LINK_CLASS} min-h-6 [overflow-wrap:anywhere]`}>
           {course.title}
         </Link>
       ) : (
-        <span className="font-semibold text-muted-foreground [overflow-wrap:anywhere]">{course.title}</span>
+        <span id={titleId} className="font-semibold text-muted-foreground [overflow-wrap:anywhere]">
+          {course.title}
+        </span>
       )}
       {course.isStart ? <span className={`${PAPER_PILL_HIGHLIGHT_CLASS} self-start text-left`}>{copy.startBadge}</span> : null}
       {course.href === null ? (
         <span className="self-start rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{copy.comingSoon}</span>
+      ) : null}
+      {course.buy ? (
+        // The course hero's label (CourseHero.tsx, PAY-006); wraps, never truncates, so the price stays readable
+        // at 360. -ml-1 lines its text up with the title over PAPER_LINK_CLASS's px-1 (the buy page's way).
+        <Link
+          href={course.buy.href}
+          prefetch={false}
+          aria-describedby={titleId}
+          className={`${PAPER_LINK_CLASS} -ml-1 max-w-full self-start [overflow-wrap:anywhere]`}
+          data-testid="start-buy"
+        >
+          {`${checkoutCopy[lang].buyCourse} · ${formatPrice(course.buy.offer.amountMinor, course.buy.offer.currency, lang, "short")}`}
+        </Link>
       ) : null}
     </li>
   );
@@ -69,7 +102,7 @@ function RouteCard({
       </div>
       <ol className="flex flex-col gap-2">
         {shown.courses.map((c) => (
-          <CourseRow key={c.slug} course={c} copy={copy} />
+          <CourseRow key={c.slug} course={c} card={route.package} copy={copy} lang={lang} />
         ))}
       </ol>
       {nextStepLine ? <p className="text-sm font-medium text-foreground">{nextStepLine}</p> : null}
@@ -89,7 +122,7 @@ function RouteCard({
   );
 }
 
-function SongsCard({ shown, copy }: { shown: ShownResult; copy: StartCopy }) {
+function SongsCard({ shown, copy, lang }: { shown: ShownResult; copy: StartCopy; lang: SurfaceLang }) {
   if (!shown.songs || !shown.result.songs) return null;
   const alsoFits = shown.result.songs.alsoFits;
   return (
@@ -103,7 +136,7 @@ function SongsCard({ shown, copy }: { shown: ShownResult; copy: StartCopy }) {
       </div>
       <ul className="flex flex-col gap-2">
         {shown.songs.length > 0 ? (
-          shown.songs.map((c) => <CourseRow key={c.slug} course={c} copy={copy} />)
+          shown.songs.map((c) => <CourseRow key={c.slug} course={c} card="songs" copy={copy} lang={lang} />)
         ) : (
           <li className="self-start rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">{copy.comingSoon}</li>
         )}
@@ -133,7 +166,7 @@ export function StartResult({ shown, copy, lang }: { shown: ShownResult; copy: S
         {shown.routes.map((r) => (
           <RouteCard key={r.route.package} shown={r} result={shown.result} showSongsNote={shown.showSongsNote} copy={copy} lang={lang} />
         ))}
-        <SongsCard shown={shown} copy={copy} />
+        <SongsCard shown={shown} copy={copy} lang={lang} />
       </div>
       <div className="flex flex-wrap gap-3">
         <Link href={START_PATH} prefetch={false} className={OUTLINE_CTA_CLASS}>
