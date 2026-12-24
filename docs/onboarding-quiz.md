@@ -137,7 +137,7 @@ The same question at both levels; the courses differ.
 - A course is **live** when it is published and listed, and **playable** when it is live and has a lesson open to the viewer (the course page's own rule, firstOpenLesson). A live course links to its course page and shows its title from the database. Any other course shows its title from this file and the Coming soon badge, with no link.
 - The start link goes to the first open lesson of the first playable course in route order. If the route has no playable course, the result shows the "nothing playable" note and links to the first playable course of p1; failing that, to the first catalogue course with an open lesson.
 - Each route card has its own Start for free button. Below the cards: Start over and See all courses (/#catalogue).
-- No price, no buy button, no sign-in ask (the draft: «Результат не закрываем требованием email или Telegram»).
+- Each live, self-paced course on sale shows the course page's price and buy link (PAY-012, 0323 Decision 5). The result asks for no sign-in (the draft: «Результат не закрываем требованием email или Telegram»).
 - The answers live in the URL. A reload or another browser shows the same result, and Back from the lesson returns to it. Nothing is stored.
 
 ## Copy
@@ -166,6 +166,7 @@ The same question at both levels; the courses differ.
 | songs card line | Выберите любимую песню, первый урок бесплатно. | Pick a song you love; the first lesson is free. |
 | also fits (fun + B1) | Ещё подойдёт маршрут «Звучать живее»: Tricky Pairs, Drama Queen, Conspiracy Theory | The "Sound livelier" route fits too: Tricky Pairs, Drama Queen, Conspiracy Theory |
 | nothing playable (new) | Этот маршрут ещё наполняется. А пока начните с бесплатного урока курса «{title}». | This route is still being filled. Meanwhile, start with the free lesson of "{title}". |
+| buy link (course hero's) | Купить курс · {price} | Buy the course · {price} |
 | start over | Пройти заново | Start over |
 | all courses | Посмотреть все курсы | See all courses |
 | landing closingTitle (changed; new) | Найдём ваш первый урок за 30 секунд | Find your first lesson in 30 seconds |

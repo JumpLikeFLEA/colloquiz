@@ -42,10 +42,10 @@ describe("showResult, live state of 2026-11-28", () => {
   it("links a live course, marks the rest Coming soon with the spec's title", () => {
     const s = showResult(single("talk", 0), LIVE, CATALOGUE);
     expect(s.routes[0].courses).toEqual([
-      { slug: "no-way", title: "No way!", href: "/courses/no-way", isStart: true },
-      { slug: "fine-thanks-and-you", title: "Fine, thanks. And you?", href: null, isStart: false },
-      { slug: "whats-the-word", title: "What's the word?", href: "/courses/whats-the-word", isStart: false },
-      { slug: "talking-about-nothing", title: "Talking About Nothing", href: null, isStart: false },
+      { slug: "no-way", title: "No way!", href: "/courses/no-way", isStart: true, buy: null },
+      { slug: "fine-thanks-and-you", title: "Fine, thanks. And you?", href: null, isStart: false, buy: null },
+      { slug: "whats-the-word", title: "What's the word?", href: "/courses/whats-the-word", isStart: false, buy: null },
+      { slug: "talking-about-nothing", title: "Talking About Nothing", href: null, isStart: false, buy: null },
     ]);
     expect(s.routes[0].start).toEqual({ href: "/courses/no-way/no-way-the-truck", courseSlug: "no-way", title: "No way!" });
     expect(s.routes[0].nothingPlayable).toBe(false);
@@ -78,7 +78,7 @@ describe("showResult, live state of 2026-11-28", () => {
   it("an entry with live: false counts as not live", () => {
     const off: LiveState = { "no-way": { ...LIVE["no-way"]!, live: false } };
     const s = showResult(single("natural", 0), off, null);
-    expect(s.routes[0].courses[0]).toEqual({ slug: "no-way", title: "No way!", href: null, isStart: true });
+    expect(s.routes[0].courses[0]).toEqual({ slug: "no-way", title: "No way!", href: null, isStart: true, buy: null });
     expect(s.routes[0].start).toBeNull();
   });
 
@@ -91,6 +91,7 @@ describe("showResult, live state of 2026-11-28", () => {
         title: "Learn English With Songs: Depeche Mode “Enjoy the Silence”",
         href: "/courses/songs-enjoy-the-silence",
         isStart: false,
+        buy: null,
       },
     ]);
     expect(showResult(single("talk", 2), LIVE, CATALOGUE).songs).toBeNull();
@@ -104,5 +105,42 @@ describe("showResult, live state of 2026-11-28", () => {
     };
     expect(showResult(single("fun", 0), withA2, CATALOGUE).showSongsNote).toBe(false);
     expect(showResult(single("natural", 0), LIVE, CATALOGUE).showSongsNote).toBe(false);
+  });
+});
+
+describe("showResult, buy links (PAY-012, docs/decisions/0358)", () => {
+  const priced: LiveState = {
+    ...LIVE,
+    "whats-the-word": { ...LIVE["whats-the-word"]!, offer: { currency: "EUR", amountMinor: 2000 } },
+    // An offer on a course that is not live (a stale state) never shows: Coming soon wins.
+    "talking-about-nothing": { live: false, title: "Talking About Nothing", level: "A2", firstOpenLessonSlug: null, offer: { currency: "USD", amountMinor: 2200 } },
+  };
+  const row = (signedIn: boolean | undefined, slug: string) =>
+    showResult(single("talk", 0), priced, CATALOGUE, signedIn).routes[0].courses.find((c) => c.slug === slug)!;
+
+  it("signed out (the default): the sign-in with the buy page as next, as on the course hero", () => {
+    expect(row(undefined, "whats-the-word").buy).toEqual({
+      href: "/login?next=%2Fcourses%2Fwhats-the-word%2Fbuy",
+      offer: { currency: "EUR", amountMinor: 2000 },
+    });
+    expect(row(false, "whats-the-word").buy?.href).toBe("/login?next=%2Fcourses%2Fwhats-the-word%2Fbuy");
+  });
+
+  it("signed in: the buy page itself", () => {
+    expect(row(true, "whats-the-word").buy?.href).toBe("/courses/whats-the-word/buy");
+  });
+
+  it("no offer, or not live: no buy link", () => {
+    expect(row(true, "no-way").buy).toBeNull();
+    expect(row(true, "talking-about-nothing").buy).toBeNull();
+    expect(row(true, "talking-about-nothing").href).toBeNull();
+  });
+
+  it("the songs card's rows carry theirs too", () => {
+    const songs: LiveState = {
+      ...LIVE,
+      "songs-enjoy-the-silence": { ...LIVE["songs-enjoy-the-silence"]!, offer: { currency: "EUR", amountMinor: 1500 } },
+    };
+    expect(showResult(single("fun", 2), songs, CATALOGUE, true).songs?.[0].buy?.href).toBe("/courses/songs-enjoy-the-silence/buy");
   });
 });

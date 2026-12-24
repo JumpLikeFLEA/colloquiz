@@ -5365,3 +5365,27 @@ one of them is pointing there.
   and stops once it has its translation. Words already pending when the page opens start nothing.
   No new markup, class, colour or copy; the row changes from the pending line to the translation
   it always showed after a reload. Not measured: 360px (nothing new is drawn), the page's JS bytes.
+- Quiz result: course rows show the price and buy link (2026-12-24, PAY-012, factory run
+  `factory/pay-012-quiz-result-prices`, docs/decisions/0358, 0323 Decision 5). This amends the
+  2026-11-28 "Onboarding quiz at `/start`" entry's "No price, buy button or sign-in ask": the result
+  still asks for no sign-in, but a course row on sale carries the course hero's buy link. It shows
+  while `PAYMENTS_MODE` is on, on a live, self-paced course with an active offer that is not open to
+  the viewer in full (the course page's `!allOpen`). It sits at the bottom of the row, under the
+  badges: a `PAPER_LINK_CLASS` link, `-ml-1` so its text lines up with the title (the buy page's
+  way), `self-start`, wrapping and never truncated, the hero's label "Buy the course · €20" /
+  «Купить курс · 20 €» (EUR when there is one, else USD), `aria-describedby` the row's title. Signed
+  out it goes to `/login?next=/courses/<slug>/buy`, signed in to the buy page, as on the hero. The
+  songs card's rows follow the same rule; the "also fits", next-step and "nothing playable" lines are
+  text and show no price. "Start for free" stays the one filled button. A row with no price is
+  unchanged, with no title id. No new class, colour or copy.
+
+  Measured on the local stack (`npm run dev` on the local keys, the What's next fixture listed, then
+  unlisted again): `npm run viewport360` `/start?g=talk&l=1&talk=3` 360/360 with `PAYMENTS_MODE=on`
+  signed out EN ("Buy the course · €20") and RU («Купить курс»), signed in as
+  `whatsnext-learner@` (buy links to `/courses/<slug>/buy`) and as `whatsnext-owner@` (both paid
+  courses granted, no buy link); with `PAYMENTS_MODE=off` `/start?g=talk&l=1&talk=1` and `talk=3`
+  360/360 EN and `talk=1` RU, no buy link. The links measured 178x44px (EN) and 163x44px (RU) at 360
+  and 1280. `npm run budget:local` (Supabase http://127.0.0.1:54321): `/start` and
+  `/start?g=talk&l=1&talk=1`, desktop and phone, 166.6 KB (170583 B) before and after. Screenshots
+  in `.factory/pay-012-quiz-result-prices/shots/` at 360 and 1280. Not measured: a real phone, a
+  screen reader, dark mode, a priced song course on the running app (unit tests only).

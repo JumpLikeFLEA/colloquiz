@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { LiveState } from "@/lib/onboarding/playable";
 
-const state = vi.hoisted(() => ({ lang: "en", live: {} as LiveState, catalogue: null as unknown }));
+const state = vi.hoisted(() => ({
+  lang: "en",
+  live: {} as LiveState,
+  catalogue: null as unknown,
+  payments: false,
+  signedIn: false,
+  readOptions: [] as unknown[],
+}));
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (state.lang === "ru" ? { value: "ru" } : undefined) }),
@@ -12,7 +19,10 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
-vi.mock("@/lib/signedInAccount", () => ({ getSignedInAccount: async () => null }));
+vi.mock("@/lib/signedInAccount", () => ({
+  getSignedInAccount: async () => (state.signedIn ? { email: "learner@example.com", username: null, isEditor: false, unreadMessages: 0 } : null),
+}));
+vi.mock("@/lib/payments/checkoutServer", () => ({ paymentsOn: () => state.payments }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 // BandTopBar is an async Server Component (0353: it asks getSignedInAccount for the logo's link),
 // which renderToStaticMarkup cannot render. A sync stand-in keeps the back link.
@@ -20,7 +30,10 @@ vi.mock("../BandTopBar", () => ({
   BandTopBar: ({ back }: { back?: { href: string; label: string } }) => (back ? <a href={back.href}>{back.label}</a> : null),
 }));
 vi.mock("@/lib/onboarding/liveRead", () => ({
-  readQuizLiveState: async () => ({ live: state.live, catalogue: state.catalogue }),
+  readQuizLiveState: async (_client: unknown, _result: unknown, options: unknown) => {
+    state.readOptions.push(options);
+    return { live: state.live, catalogue: state.catalogue };
+  },
 }));
 
 import StartPage from "./page";
@@ -48,6 +61,9 @@ beforeEach(() => {
   state.lang = "en";
   state.live = {};
   state.catalogue = null;
+  state.payments = false;
+  state.signedIn = false;
+  state.readOptions = [];
 });
 
 describe("/start steps", () => {
@@ -223,5 +239,90 @@ describe("/start result", () => {
     expect(html).toContain("Начните отсюда, урок 1 бесплатно");
     expect(html).toContain("Начать бесплатно");
     expect(html).toContain("Пройти заново");
+  });
+});
+
+describe("/start result prices (PAY-012, docs/decisions/0358)", () => {
+  const EUR20 = { currency: "EUR" as const, amountMinor: 2000 };
+  const USD22 = { currency: "USD" as const, amountMinor: 2200 };
+  // talk A2, answer 3: p1 starting at What's the word?; liveRead decides which course has an offer.
+  const p1Priced = (): LiveState => ({
+    "whats-the-word": { ...course("What's the Word?", "round-1"), offer: EUR20 },
+    "talking-about-nothing": { ...course("Talking About Nothing", "l1"), offer: USD22 },
+    "no-way": course("No way!", "intro"),
+  });
+  const buyLinks = (html: string) => [...html.matchAll(/<a [^>]*data-testid="start-buy"[^>]*>([^<]*)<\/a>/g)].map((m) => m[0]);
+
+  it("passes paymentsOn() into the read", async () => {
+    state.payments = true;
+    await render("g=talk&l=1&talk=3");
+    state.payments = false;
+    await render("g=talk&l=1&talk=3");
+    expect(state.readOptions).toEqual([{ payments: true }, { payments: false }]);
+  });
+
+  it("signed out: each priced row has the course hero's label and the sign-in with the buy page as next; Start for free stays", async () => {
+    state.payments = true;
+    state.live = p1Priced();
+    const html = await render("g=talk&l=1&talk=3");
+    expect(html).toContain("Buy the course · €20");
+    expect(html).toContain("Buy the course · $22"); // USD when the course has only USD
+    expect(buyLinks(html)).toHaveLength(2);
+    expect(hrefs(html)).toContain("/login?next=%2Fcourses%2Fwhats-the-word%2Fbuy");
+    expect(hrefs(html)).toContain("/login?next=%2Fcourses%2Ftalking-about-nothing%2Fbuy");
+    expect(hrefs(html)).not.toContain("/courses/whats-the-word/buy");
+    expect(html).toContain("Start for free");
+    expect(hrefs(html)).toContain("/courses/whats-the-word/round-1");
+    // The No way! row (no offer) has no price: the old "no price" assertion, row by row.
+    const noWayRow = html.match(/<li[^>]*>(?:(?!<\/li>).)*No way!(?:(?!<\/li>).)*<\/li>/)![0];
+    expect(noWayRow).not.toMatch(/[$€]|Buy/);
+  });
+
+  it("each buy link is described by its own course title, and the ids are unique", async () => {
+    state.payments = true;
+    state.live = p1Priced();
+    const html = await render("g=talk&l=1&talk=3");
+    const described = buyLinks(html).map((a) => a.match(/aria-describedby="([^"]+)"/)![1]);
+    expect(described).toEqual(["route-p1-whats-the-word", "route-p1-talking-about-nothing"]);
+    for (const id of described) expect(html.match(new RegExp(`id="${id}"`, "g"))).toHaveLength(1);
+    expect(html).toMatch(/id="route-p1-whats-the-word"[^>]*>What&#x27;s the Word\?</);
+  });
+
+  it("signed in: the buy page itself", async () => {
+    state.payments = true;
+    state.signedIn = true;
+    state.live = p1Priced();
+    const html = await render("g=talk&l=1&talk=3");
+    expect(hrefs(html)).toContain("/courses/whats-the-word/buy");
+    expect(hrefs(html)).toContain("/courses/talking-about-nothing/buy");
+    expect(hrefs(html).some((h) => h.startsWith("/login"))).toBe(false);
+  });
+
+  it("Russian: the course hero's Russian label, the price after the number", async () => {
+    state.lang = "ru";
+    state.payments = true;
+    state.live = p1Priced();
+    const html = await render("g=talk&l=1&talk=3");
+    expect(html).toContain("Купить курс · 20 €");
+    expect(html).toContain("Купить курс · 22 $");
+  });
+
+  it("no offer on any row: today's result, no price and no buy link", async () => {
+    state.payments = true;
+    state.live = { "no-way": course("No way!", "intro") };
+    const html = await render("g=talk&l=1&talk=1");
+    expect(html).not.toMatch(/[$€]|price|Buy the course/i);
+    expect(buyLinks(html)).toHaveLength(0);
+    expect(html).not.toContain('id="route-p1-'); // no title ids either: the HTML of before PAY-012
+  });
+
+  it("the songs card's rows show a price too", async () => {
+    state.payments = true;
+    state.live = { "songs-enjoy-the-silence": { ...course("Enjoy the Silence", null, "B1"), offer: EUR20 } };
+    const html = await render("g=fun&l=3");
+    expect(buyLinks(html)).toHaveLength(1);
+    expect(buyLinks(html)[0]).toContain('aria-describedby="route-songs-songs-enjoy-the-silence"');
+    // The also-fits line is text, not a row: no price on it.
+    expect(html).toMatch(/fits too: Tricky Pairs, Drama Queen, Conspiracy Theory<\/p>/);
   });
 });
