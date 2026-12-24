@@ -1,10 +1,10 @@
 /**
  * READ-ONLY diagnosis: which of our lava offers can actually be bought.
  *
- * 1. Lists lava products, GET https://gate.lava.top/api/v2/products, once with
- *    feedVisibility=ALL and once with ONLY_VISIBLE, following `nextPage`. lava's product item
- *    carries no visibility field (OpenAPI v1.23.8, ProductItemResponse: id, title, description,
- *    type, offers), so "visible" means "also returned by the ONLY_VISIBLE listing".
+ * 1. Lists lava products, GET https://gate.lava.top/api/v2/products, with no filter and with
+ *    feedVisibility ONLY_VISIBLE, ONLY_HIDDEN and ALL, following `nextPage`. lava's product
+ *    carries no visibility field (OpenAPI v1.23.8, ProductItemResponse), so "visible" means
+ *    "returned by the ONLY_VISIBLE listing".
  * 2. Reads active course_offers and bundle_offers from the database (selects only) and marks
  *    each offer: same price / different price / hidden / missing.
  *
@@ -62,10 +62,20 @@ async function listProducts(visibility: Visibility): Promise<Product[]> {
     if (filter && !/[?&]feedVisibility=/.test(url)) url += `${url.includes("?") ? "&" : "?"}feedVisibility=${visibility}`;
     const res = await fetch(url, { headers: { "X-Api-Key": lavaKey!, Accept: "application/json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status} on page ${seen.size}: ${(await res.text()).slice(0, 300)}`);
-    const body = (await res.json()) as { items?: { type?: string; data?: Product }[]; nextPage?: string | null };
-    for (const it of body.items ?? []) {
-      if (it.type === "PRODUCT" && it.data?.id) out.push({ ...it.data, offers: it.data.offers ?? [] });
-    }
+    const text = await res.text();
+    type Item = Product & { data?: Product };
+    const body = JSON.parse(text) as { items?: Item[]; nextPage?: string | null };
+    const items = Array.isArray(body.items) ? body.items : [];
+    // The spec wraps each item as { type: "PRODUCT", data: ProductItemResponse }; the live API
+    // (run of 2026-12-24) returns the product itself: { id, title, type: "DIGITAL_PRODUCT", offers }.
+    // Accept both: a product is anything with an id and an offers array.
+    const parsed = items
+      .map((it) => (it?.data && typeof it.data === "object" ? it.data : it))
+      .filter((p): p is Product => typeof p?.id === "string" && Array.isArray(p.offers));
+    console.log(`  ${visibility} page ${seen.size}: HTTP ${res.status}, ${items.length} item(s), ${parsed.length} parsed as products, nextPage ${body.nextPage ? "yes" : "no"}`);
+    // Product data only (no key in it): shows the real shape when items did not parse.
+    if (parsed.length < items.length) console.log(`  raw: ${text.slice(0, 600)}`);
+    out.push(...parsed);
     next = body.nextPage ?? null;
   }
   return out;
@@ -136,7 +146,7 @@ async function main(): Promise<void> {
     const hit = offerIndex.get(r.lava_offer_id.trim());
     let mark: string;
     // With no listing loaded, "not found" proves nothing: say so instead of MISSING.
-    if (!hit && Object.values(lists).every((v) => v === null)) mark = "UNKNOWN   (every lava listing failed)";
+    if (!hit && all.length === 0) mark = "UNKNOWN   (lava returned no products at all)";
     else if (!hit) mark = "MISSING   (offer id not in any lava product)";
     else {
       const p = (hit.offer.prices ?? []).find((x) => x.currency === r.currency);
