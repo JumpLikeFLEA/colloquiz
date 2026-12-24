@@ -15,6 +15,7 @@ import {
   type TranslationDeps,
   type TranslationStore,
 } from "./pipeline";
+import { outcomeNote } from "./outcomeNote";
 import { TRANSLATION_INSTRUCTION_VERSION } from "./request";
 
 /**
@@ -168,7 +169,10 @@ function realDeps(admin: SupabaseClient): TranslationDeps {
 }
 
 export async function translateVocabWord(wordId: string) {
-  return translateWord(wordId, realDeps(createAdminClient()));
+  const out = await translateWord(wordId, realDeps(createAdminClient()));
+  const note = outcomeNote(out);
+  if (note) console.error(`vocab translation on save: ${note}`);
+  return out;
 }
 
 export async function sweepVocabTranslations(budgetMs: number) {

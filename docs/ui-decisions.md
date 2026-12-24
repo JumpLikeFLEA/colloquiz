@@ -5357,3 +5357,11 @@ one of them is pointing there.
   and 360, dashed reasons 8px under the description. `npm run viewport360` `/my/quiz` 360/360 EN
   ("Start"), RU ("Начать"), RU dark, and voc002-learner ("Needs 4 words"). Screenshots in
   `.factory/quiz-hub-start-align/shots/`. Not measured: a real phone, a `?course=` filter.
+- Notebook Vocabulary: a new word's translation arrives by itself (2026-12-24, ad hoc, owner:
+  "translation doesn't come live"). A word added with "Add a phrase", or re-phrased with Edit, is
+  translated after the action answers (0338), so the row came up as "Translation on its way" and
+  stayed so until a reload. `PendingTranslations` refreshes the page at about 2, 4 and 8 s after a
+  word turns pending while the page is open, the Save chip's series for a clip (0350 Decision 7),
+  and stops once it has its translation. Words already pending when the page opens start nothing.
+  No new markup, class, colour or copy; the row changes from the pending line to the translation
+  it always showed after a reload. Not measured: 360px (nothing new is drawn), the page's JS bytes.
