@@ -5411,3 +5411,25 @@ one of them is pointing there.
   `.factory/voc-014-word-extras-exports/shots/` at 360 and 1280: the button row, the busy label,
   the failure toast, the re-import preview (0 new, 0 changed), the empty list. Not measured: a
   lapsed seat, dark mode, a production build, a real phone, Excel opening the file.
+- Buy pages: a deleted account's closed state (2026-12-24, PAY-013 #415, docs/decisions/0360).
+  Amends the checkout entries above (0317, 0327, 0355).
+  - `/courses/[courseSlug]/buy` and `/packages/[bundleSlug]/buy` gain a third closed state beside
+    "already open" and "payment in progress", the same layout (one panel, one action): the title
+    "This account was deleted" / «Этот аккаунт удалён», a body saying nothing was charged and to
+    sign in with another account, and a "Sign out" / «Выйти» button (`OFFSET_CTA_CLASS`, a plain
+    POST to `/auth/sign-out` with `next` = the buy page). No checkout form. `data-checkout-state`
+    is `account_deleted`.
+  - Shown only when the route sent the buyer back with `?error=account_deleted` AND the caller's
+    `profiles.deleted_at` is set (or unreadable). A live account ignores the code and sees the
+    form, with no inline error.
+  - Existing classes and tokens; no new colour.
+
+  Measured (local stack, `npm run dev` on the local keys with `PAYMENTS_MODE=on`, a local account
+  `pay013-deleted@example.com` with `deleted_at` set): `npm run viewport360` on
+  `/courses/play-006-smoke/buy?error=account_deleted` 360/360 EN and 360/360 RU. A scratch Edge
+  drive at 360: a real form POST as that account landed on `?error=account_deleted` with the state
+  shown and no checkout form, the dev log printed `lava checkout: order_account_deleted`, and
+  `payment_orders` held 0 rows for it; "Sign out" landed on
+  `/login?next=%2Fcourses%2Fplay-006-smoke%2Fbuy`; `pay006-buyer@` on the same crafted URL saw
+  the form and no deleted text. Not measured: the bundle page (migration 145 is not on the local
+  stack), dark mode, a real phone, a production build.

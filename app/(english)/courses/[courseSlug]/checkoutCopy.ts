@@ -41,6 +41,8 @@ type CheckoutStrings = {
     errors: Record<CheckoutError, string>;
     alreadyOpen: State;
     pending: State;
+    /** PAY-013: the route's `user_not_found`. The cta is a sign-out button, not a link. */
+    accountDeleted: State;
   };
   purchase: {
     metaTitle: string;
@@ -72,6 +74,7 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
       inAppNotice:
         "If the payment page doesn't work inside this app, open this page in your browser: the ⋯ menu, then \"Open in browser\".",
       errors: {
+        account_deleted: "This account was deleted, so it can't buy courses. Nothing was charged.",
         invalid_currency: "Choose a currency.",
         invalid_email: "Check the email address.",
         no_consent: "Tick the box to go on.",
@@ -85,6 +88,11 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
         title: "A payment for this course is in progress",
         body: "Finish it on lava.top, or wait for its result.",
         cta: "See its status",
+      },
+      accountDeleted: {
+        title: "This account was deleted",
+        body: "A deleted account can't buy courses, so nothing was charged. Sign out, then sign in with another account to buy.",
+        cta: "Sign out",
       },
     },
     purchase: {
@@ -127,6 +135,7 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
       inAppNotice:
         "Если страница оплаты не работает внутри приложения, откройте эту страницу в браузере: меню ⋯, затем «Открыть в браузере».",
       errors: {
+        account_deleted: "Этот аккаунт удалён, поэтому с него нельзя купить курс. Деньги не списаны.",
         invalid_currency: "Выберите валюту.",
         invalid_email: "Проверьте адрес почты.",
         no_consent: "Отметьте галочку, чтобы продолжить.",
@@ -140,6 +149,11 @@ export const checkoutCopy: Record<SurfaceLang, CheckoutStrings> = {
         title: "Оплата этого курса уже идёт",
         body: "Завершите её на lava.top или дождитесь результата.",
         cta: "Посмотреть статус",
+      },
+      accountDeleted: {
+        title: "Этот аккаунт удалён",
+        body: "С удалённого аккаунта нельзя купить курс, деньги не списаны. Выйдите и войдите в другой аккаунт, чтобы купить.",
+        cta: "Выйти",
       },
     },
     purchase: {

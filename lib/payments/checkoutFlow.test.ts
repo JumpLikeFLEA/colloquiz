@@ -74,6 +74,25 @@ describe("runCheckout", () => {
     expect(d.createInvoice).not.toHaveBeenCalled();
   });
 
+  it("sends a deleted account back with account_deleted, creating nothing at lava (PAY-013)", async () => {
+    const { d, calls } = deps({ createOrder: vi.fn(async () => ({ ok: false, error: "user_not_found" })) });
+    expect(await runCheckout(input, d)).toEqual({ to: "/courses/future-imperfect/buy?error=account_deleted", external: false });
+    expect(d.createInvoice).not.toHaveBeenCalled();
+    expect(calls).toEqual(["order_account_deleted"]);
+    const b = deps({ createOrder: vi.fn(async () => ({ ok: false, error: "user_not_found" })) });
+    expect(await runCheckout({ ...input, product: { kind: "bundle", slug: "p1" } }, b.d)).toEqual({
+      to: "/packages/p1/buy?error=account_deleted",
+      external: false,
+    });
+  });
+
+  it("logs an unrecognised refusal with its code, never only order_unavailable (PAY-013)", async () => {
+    const { d, calls } = deps({ createOrder: vi.fn(async () => ({ ok: false, error: "seat_frozen" })) });
+    expect(await runCheckout(input, d)).toEqual({ to: "/courses/future-imperfect/buy?error=unavailable", external: false });
+    expect(d.createInvoice).not.toHaveBeenCalled();
+    expect(calls).toEqual(["order_unavailable:seat_frozen"]);
+  });
+
   it("goes back with no_offer for an unknown course or no offer in that currency", async () => {
     const a = deps({ findProductId: vi.fn(async () => null) });
     expect(await runCheckout(input, a.d)).toEqual({ to: "/courses/future-imperfect/buy?error=no_offer", external: false });

@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-274 entries.
+275 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -283,3 +283,4 @@ behaves, find its entries here, then read each one in full in
 - Notebook Vocabulary: a new word's translation arrives by itself (2026-12-24, ad hoc, owner: "translation doesn't come live")
 - Quiz result: course rows show the price and buy link (2026-12-24, PAY-012, factory run `factory/pay-012-quiz-result-prices`, docs/decisions/0358, 0323 Decision 5)
 - Studio course editor, Words: "Download CSV" (2026-12-24, VOC-014 #438, factory run `factory/voc-014-word-extras-exports`, docs/decisions/0359)
+- Buy pages: a deleted account's closed state (2026-12-24, PAY-013 #415, docs/decisions/0360)

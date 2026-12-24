@@ -100,6 +100,10 @@ export async function runCheckout(input: CheckoutInput, deps: CheckoutDeps): Pro
       return back(product, "other_order_pending");
     case "created":
       break;
+    case "unavailable":
+      // The refusal's own code in the log (PAY-013), never only `order_unavailable`.
+      deps.log(`order_unavailable:${order.reason}`);
+      return back(product, "unavailable");
     default:
       deps.log(`order_${order.kind}`);
       return back(product, order.kind);

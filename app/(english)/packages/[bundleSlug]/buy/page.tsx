@@ -7,7 +7,7 @@ import { getSignedInAccount } from "@/lib/signedInAccount";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
 import { pluralize } from "@/lib/pluralCategory";
 import { bundleBuyPath, bundlePurchasePath, parseCheckoutError } from "@/lib/payments/checkout";
-import { getActiveBundle, getBundleQuote, getMyPendingBundleOrderId, paymentsOn } from "@/lib/payments/checkoutServer";
+import { getActiveBundle, getBundleQuote, getMyPendingBundleOrderId, isMyAccountDeleted, paymentsOn } from "@/lib/payments/checkoutServer";
 import { initialCurrency, preferredCurrency } from "@/lib/payments/preferredCurrency";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
@@ -73,17 +73,23 @@ export default async function BundleBuyPage({
   const b = bundleCopy[lang];
   const title = lang === "ru" ? bundle.titleRu : bundle.titleEn;
   const pendingId = quote.left.length === 0 ? null : await getMyPendingBundleOrderId(quote.bundleId);
+  const error = parseCheckoutError(typeof sp.error === "string" ? sp.error : undefined);
+  // The course buy page's rule (PAY-013): the database's word, not the URL's.
+  const deleted =
+    quote.left.length > 0 && !pendingId && error === "account_deleted" && (await isMyAccountDeleted()) !== false;
   const closed =
     quote.left.length === 0
-      ? { ...b.alreadyOpen, href: "/my" }
+      ? { ...b.alreadyOpen, href: "/my", state: "open" }
       : pendingId
-        ? { ...b.pending, href: bundlePurchasePath(bundleSlug, pendingId) }
-        : null;
+        ? { ...b.pending, href: bundlePurchasePath(bundleSlug, pendingId), state: "pending" }
+        : deleted
+          ? { ...checkoutCopy[lang].buy.accountDeleted, href: null, state: "account_deleted" }
+          : null;
 
   if (closed) {
     // The course buy page's closed layout: one panel with one action.
     return (
-      <main className="grid-paper flex flex-1 flex-col" data-checkout-state={pendingId ? "pending" : "open"}>
+      <main className="grid-paper flex flex-1 flex-col" data-checkout-state={closed.state}>
         <section>
           <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
             <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
@@ -99,9 +105,18 @@ export default async function BundleBuyPage({
           <section className={`${PAPER_PANEL_CLASS} flex flex-col items-center gap-4 px-6 py-10 text-center`}>
             <p className="max-w-full break-words font-display text-lg font-extrabold text-foreground">{title}</p>
             <p className="max-w-sm text-sm text-muted-foreground sm:text-base">{closed.body}</p>
-            <Link href={closed.href} className={OFFSET_CTA_CLASS}>
-              {closed.cta}
-            </Link>
+            {closed.href ? (
+              <Link href={closed.href} className={OFFSET_CTA_CLASS}>
+                {closed.cta}
+              </Link>
+            ) : (
+              <form action="/auth/sign-out" method="post">
+                <input type="hidden" name="next" value={bundleBuyPath(bundleSlug)} />
+                <button type="submit" className={OFFSET_CTA_CLASS}>
+                  {closed.cta}
+                </button>
+              </form>
+            )}
             <Link href="/courses" className={PAPER_LINK_CLASS}>
               {b.back}
             </Link>
@@ -112,7 +127,6 @@ export default async function BundleBuyPage({
   }
 
   if (quote.offers.length === 0) notFound();
-  const error = parseCheckoutError(typeof sp.error === "string" ? sp.error : undefined);
   const checked = initialCurrency(
     quote.offers.map((o) => o.currency),
     preferredCurrency(headerStore.get("x-vercel-ip-country")),
@@ -170,7 +184,7 @@ export default async function BundleBuyPage({
             offers={quote.offers}
             checked={checked}
             email={signedIn.email}
-            errorMessage={error ? (b.errors[error] ?? checkoutCopy[lang].buy.errors[error]) : null}
+            errorMessage={error && error !== "account_deleted" ? (b.errors[error] ?? checkoutCopy[lang].buy.errors[error]) : null}
             inAppBrowser={isInAppBrowser(headerStore.get("user-agent"))}
           />
         </div>

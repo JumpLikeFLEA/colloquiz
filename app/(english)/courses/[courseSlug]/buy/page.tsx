@@ -9,7 +9,7 @@ import { courseTotals, firstOpenLesson } from "@/lib/coursePageProgress";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
 import { pluralize } from "@/lib/pluralCategory";
 import { buyPath, parseCheckoutError, purchasePath } from "@/lib/payments/checkout";
-import { getActiveOffers, getMyPendingOrderId, paymentsOn } from "@/lib/payments/checkoutServer";
+import { getActiveOffers, getMyPendingOrderId, isMyAccountDeleted, paymentsOn } from "@/lib/payments/checkoutServer";
 import { initialCurrency, preferredCurrency } from "@/lib/payments/preferredCurrency";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
@@ -45,6 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
  *   signed out                       -> /login with `next` = here (no anonymous checkout)
  *   every lesson already open        -> "already open" and the course's first lesson
  *   a pending order for this course  -> that order's return page (0315 Decision 4)
+ *   ?error=account_deleted, and the account's profile is deleted (or unreadable)
+ *                                    -> "this account was deleted", a sign-out button and no
+ *                                       form: checkout would only refuse again (PAY-013)
  *   otherwise                        -> a short course summary and the payment panel
  *
  * The panel's price, the switch and the button's label follow the checked radio through CSS
@@ -80,16 +83,23 @@ export default async function BuyPage({
   const totals = courseTotals(course.lessons);
   const pendingId = totals.allOpen ? null : await getMyPendingOrderId(course.id);
   const firstOpen = firstOpenLesson(course.lessons);
+  const error = parseCheckoutError(typeof sp.error === "string" ? sp.error : undefined);
+  // Only a live account read as live ignores the code: a crafted link can't tell a buyer their
+  // account is gone (PAY-013).
+  const deleted = !totals.allOpen && !pendingId && error === "account_deleted" && (await isMyAccountDeleted()) !== false;
   const closed = totals.allOpen
-    ? { ...m.buy.alreadyOpen, href: firstOpen ? `${coursePath}/${firstOpen.slug}` : coursePath }
+    ? { ...m.buy.alreadyOpen, href: firstOpen ? `${coursePath}/${firstOpen.slug}` : coursePath, state: "open" }
     : pendingId
-      ? { ...m.buy.pending, href: purchasePath(courseSlug, pendingId) }
-      : null;
+      ? { ...m.buy.pending, href: purchasePath(courseSlug, pendingId), state: "pending" }
+      : deleted
+        ? { ...m.buy.accountDeleted, href: null, state: "account_deleted" }
+        : null;
 
   if (closed) {
-    // Unchanged by VIS-008: the pass page's layout (0307), one panel with one action.
+    // Unchanged by VIS-008: the pass page's layout (0307), one panel with one action. A deleted
+    // account's action is signing out (a plain POST, AccountSection's form), back to this page.
     return (
-      <main className="grid-paper flex flex-1 flex-col" data-checkout-state={pendingId ? "pending" : "open"}>
+      <main className="grid-paper flex flex-1 flex-col" data-checkout-state={closed.state}>
         <section>
           <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
             <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
@@ -104,9 +114,18 @@ export default async function BuyPage({
         <div className={`${LESSON_READING_FRAME_CLASS} flex flex-col gap-4 pb-10 pt-4 sm:pb-12`}>
           <section className={`${PAPER_PANEL_CLASS} flex flex-col items-center gap-4 px-6 py-10 text-center`}>
             <p className="max-w-sm text-sm text-muted-foreground sm:text-base">{closed.body}</p>
-            <Link href={closed.href} className={OFFSET_CTA_CLASS}>
-              {closed.cta}
-            </Link>
+            {closed.href ? (
+              <Link href={closed.href} className={OFFSET_CTA_CLASS}>
+                {closed.cta}
+              </Link>
+            ) : (
+              <form action="/auth/sign-out" method="post">
+                <input type="hidden" name="next" value={buyPath(courseSlug)} />
+                <button type="submit" className={OFFSET_CTA_CLASS}>
+                  {closed.cta}
+                </button>
+              </form>
+            )}
             <Link href={coursePath} className={PAPER_LINK_CLASS}>
               {m.backToCourse}
             </Link>
@@ -116,7 +135,6 @@ export default async function BuyPage({
     );
   }
 
-  const error = parseCheckoutError(typeof sp.error === "string" ? sp.error : undefined);
   const checked = initialCurrency(
     offers.map((o) => o.currency),
     preferredCurrency(headerStore.get("x-vercel-ip-country")),
@@ -180,7 +198,7 @@ export default async function BuyPage({
             offers={offers}
             checked={checked}
             email={signedIn.email}
-            errorMessage={error ? m.buy.errors[error] : null}
+            errorMessage={error && error !== "account_deleted" ? m.buy.errors[error] : null}
             inAppBrowser={isInAppBrowser(headerStore.get("user-agent"))}
           />
         </div>

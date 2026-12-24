@@ -47,6 +47,7 @@ export const ORDER_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4
 
 /** The buy page's error codes, carried back in `?error=`. Anything else shows nothing. */
 export const CHECKOUT_ERRORS = [
+  "account_deleted",
   "invalid_currency",
   "invalid_email",
   "no_consent",
@@ -121,23 +122,41 @@ export type OrderOutcome =
   | { kind: "no_offer" }
   | { kind: "invalid_email" }
   | { kind: "invalid_currency" }
-  | { kind: "unavailable" };
+  | { kind: "account_deleted" }
+  | { kind: "unavailable"; reason: string };
 
+/**
+ * Why an answer reads as `unavailable`, for the log only (PAY-013): the function's own `error`
+ * when it is an unrecognised code, else what was wrong with the answer. Only `[a-z0-9_]` up to
+ * 64 characters is passed through, so a log line carries a code and never a value.
+ */
+function unavailable(reason: unknown): OrderOutcome {
+  return { kind: "unavailable", reason: typeof reason === "string" && /^[a-z0-9_]{1,64}$/.test(reason) ? reason : "unreadable" };
+}
+
+/**
+ * `user_not_found` is the functions' first check (131, 145): no profiles row for the user, or one
+ * with `deleted_at` set. A signed-in caller with no row is not a state the app makes
+ * (`handle_new_user` makes every row), so the buyer is told the account was deleted
+ * (PAY-013; the first live checkout, 2026-12-15, hit exactly this).
+ */
 export function readOrderOutcome(raw: unknown): OrderOutcome {
   const o = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   if (o.ok === true) {
     const orderId = typeof o.order_id === "string" ? o.order_id : "";
     const lavaOfferId = typeof o.lava_offer_id === "string" ? o.lava_offer_id : "";
     const currency = o.currency === "EUR" || o.currency === "USD" ? o.currency : null;
-    return orderId && lavaOfferId && currency ? { kind: "created", orderId, lavaOfferId, currency } : { kind: "unavailable" };
+    return orderId && lavaOfferId && currency ? { kind: "created", orderId, lavaOfferId, currency } : unavailable("created_unreadable");
   }
   switch (o.error) {
+    case "user_not_found":
+      return { kind: "account_deleted" };
     case "has_access":
       return { kind: "has_access" };
     case "order_pending":
-      return typeof o.order_id === "string" ? { kind: "pending", orderId: o.order_id } : { kind: "unavailable" };
+      return typeof o.order_id === "string" ? { kind: "pending", orderId: o.order_id } : unavailable("order_pending_no_id");
     case "other_order_pending":
-      return typeof o.order_id === "string" ? { kind: "other_pending", orderId: o.order_id } : { kind: "unavailable" };
+      return typeof o.order_id === "string" ? { kind: "other_pending", orderId: o.order_id } : unavailable("other_order_pending_no_id");
     case "no_offer":
     case "course_not_found":
     case "bundle_not_found":
@@ -148,7 +167,7 @@ export function readOrderOutcome(raw: unknown): OrderOutcome {
     case "invalid_currency":
       return { kind: "invalid_currency" };
     default:
-      return { kind: "unavailable" };
+      return unavailable(o.error === undefined ? "no_error" : o.error);
   }
 }
 

@@ -97,7 +97,18 @@ describe("readOrderOutcome", () => {
     expect(readOrderOutcome({ ok: false, error: "no_offer" })).toEqual({ kind: "no_offer" });
     expect(readOrderOutcome({ ok: false, error: "course_not_found" })).toEqual({ kind: "no_offer" });
     expect(readOrderOutcome({ ok: false, error: "invalid_email" })).toEqual({ kind: "invalid_email" });
-    expect(readOrderOutcome({ ok: false, error: "user_not_found" })).toEqual({ kind: "unavailable" });
+  });
+
+  it("reads user_not_found as a deleted account, its own outcome (PAY-013)", () => {
+    expect(readOrderOutcome({ ok: false, error: "user_not_found" })).toEqual({ kind: "account_deleted" });
+  });
+
+  it("keeps an unknown error's code as the reason, and only a code (PAY-013)", () => {
+    expect(readOrderOutcome({ ok: false, error: "seat_frozen" })).toEqual({ kind: "unavailable", reason: "seat_frozen" });
+    expect(readOrderOutcome({ ok: false })).toEqual({ kind: "unavailable", reason: "no_error" });
+    expect(readOrderOutcome({ ok: false, error: "buyer@example.com" })).toEqual({ kind: "unavailable", reason: "unreadable" });
+    expect(readOrderOutcome({ ok: false, error: 42 })).toEqual({ kind: "unavailable", reason: "unreadable" });
+    expect(readOrderOutcome({ ok: false, error: "x".repeat(65) })).toEqual({ kind: "unavailable", reason: "unreadable" });
   });
 
   it("maps the bundle path's refusals (145)", () => {
@@ -105,15 +116,15 @@ describe("readOrderOutcome", () => {
       kind: "other_pending",
       orderId: "p2",
     });
-    expect(readOrderOutcome({ ok: false, error: "other_order_pending" })).toEqual({ kind: "unavailable" });
+    expect(readOrderOutcome({ ok: false, error: "other_order_pending" })).toEqual({ kind: "unavailable", reason: "other_order_pending_no_id" });
     expect(readOrderOutcome({ ok: false, error: "bundle_not_found" })).toEqual({ kind: "no_offer" });
     expect(readOrderOutcome({ ok: false, error: "bundle_unavailable" })).toEqual({ kind: "no_offer" });
   });
 
   it("treats an unreadable answer as unavailable, never as created", () => {
-    expect(readOrderOutcome(null)).toEqual({ kind: "unavailable" });
-    expect(readOrderOutcome({ ok: true, order_id: "o1" })).toEqual({ kind: "unavailable" });
-    expect(readOrderOutcome({ ok: false, error: "order_pending" })).toEqual({ kind: "unavailable" });
+    expect(readOrderOutcome(null)).toEqual({ kind: "unavailable", reason: "no_error" });
+    expect(readOrderOutcome({ ok: true, order_id: "o1" })).toEqual({ kind: "unavailable", reason: "created_unreadable" });
+    expect(readOrderOutcome({ ok: false, error: "order_pending" })).toEqual({ kind: "unavailable", reason: "order_pending_no_id" });
   });
 });
 

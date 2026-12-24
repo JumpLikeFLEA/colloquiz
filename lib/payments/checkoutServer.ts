@@ -4,6 +4,7 @@
  * (131's policies), so these never need the service role. Server-only (lib/supabase/server.ts).
  */
 
+import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { readBundleQuote, sortOffers, type BundleQuote, type Offer } from "./checkout";
 import { parsePaymentsMode } from "./mode";
@@ -11,6 +12,25 @@ import { parsePaymentsMode } from "./mode";
 /** Whether in-app checkout is on (PAYMENTS_MODE, 0316). The buy page and the entry points read it. */
 export function paymentsOn(): boolean {
   return parsePaymentsMode(process.env.PAYMENTS_MODE) === "on";
+}
+
+/**
+ * Whether the signed-in caller's account is deleted (`profiles.deleted_at`, docs/adr/0002), read
+ * under their own session (the "owner read/write" policy). The buy pages ask only when the route
+ * sent the buyer back with `?error=account_deleted` (PAY-013), so the message is shown on the
+ * database's word, not the URL's. `false` for a live account, `null` when it cannot be read
+ * (signed out, no row, or a failed read).
+ */
+export async function isMyAccountDeleted(): Promise<boolean | null> {
+  const supabase = await createClient();
+  const user = await authUserFrom(supabase);
+  if (!user) return null;
+  const { data, error } = await supabase.from("profiles").select("deleted_at").eq("id", user.id).maybeSingle();
+  if (error) {
+    console.error("profiles deleted_at read:", error.code);
+    return null;
+  }
+  return data ? data.deleted_at !== null : null;
 }
 
 /** A course's active offers, EUR first; empty when there are none or the read fails. */
