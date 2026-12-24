@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-270 entries.
+271 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -279,3 +279,4 @@ behaves, find its entries here, then read each one in full in
 - "What's next?" replaces "Next course" for the courses the spec lists (2026-12-23, PROG-028 #443, docs/decisions/0354 Decision 2)
 - The practice picker and its link (2026-12-24, PROG-029 #444, docs/decisions/0354 Decisions 6, 19-22)
 - Dino Doors at `/my/quiz/doors`, and the hub's four cards (2026-12-24, factory run `factory/dino-doors`, docs/decisions/0357, the owner's prototype in `docs/design/dino-doors/`)
+- Quiz hub: the Start buttons on one line (2026-12-24, factory run `factory/quiz-hub-start-align`, the owner: "Start buttons aren't aligned and it looks bad")
