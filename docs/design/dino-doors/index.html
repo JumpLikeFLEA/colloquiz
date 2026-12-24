@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino Doors (Copy)</title>
+<meta name="claude:search" content="Dino Doors is a playable vocabulary matching game: a furry purple dinosaur with a jetpack and a rainbow trail flies through a night sky, and the player picks the door with the right Russian translation of an English word. Below the game is a description of the rules, the feedback and how words are chosen. Also: word quiz, two doors game, flashcard game.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#FAF9FE linear-gradient(#F0EFF4 1px,transparent 1px) 0 0/25px 25px;background-image:linear-gradient(#F0EFF4 1px,transparent 1px),linear-gradient(90deg,#F0EFF4 1px,transparent 1px);color:#1D1A38;font:17px/1.6 Montserrat,sans-serif;overflow-x:clip}
+main{max-width:1168px;margin:0 auto;padding:30px clamp(16px,3vw,24px) 64px}
+h1,h2,h3{font-family:Unbounded,Montserrat,sans-serif;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1{margin:12px 0 0;font-size:clamp(30px,4vw,38px);line-height:1.2;color:#0A0A0A}
+p{margin:0}button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.chip{display:inline-block;padding:5px 13px;border:2px solid #1D1A38;border-radius:16px;background:#FBE673;font-size:13px;line-height:1.5;font-weight:600}
+.lead{margin-top:8px;font-size:18px;color:#5C5B6B}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;margin-top:18px;font-size:15px;font-weight:600;color:#5C5B6B}
+.prog{display:flex;align-items:center;gap:5px}.prog i{width:26px;height:10px;border-radius:5px;background:#E2DFEE;transition:background .3s}.prog b{margin-left:9px;font-weight:600;white-space:nowrap}
+#scene{position:relative;margin-top:14px;width:100%;aspect-ratio:2/1;overflow:hidden;border-radius:24px;background:#2A2160;container-type:inline-size}
+#scene>svg,#end>svg{position:absolute;inset:0;width:100%;height:100%}
+.d{position:absolute;left:70%;width:17%;height:40%;z-index:2}
+.d>svg{position:absolute;left:-18%;bottom:-13%;width:136%}
+.d button{position:absolute;inset:0;width:100%;padding:0;border:5px solid #FBE673;border-radius:110px 110px 12px 12px;background:#FFF8DC;perspective:900px;box-shadow:inset 0 0 0 9px #EF6F6C,inset 0 0 0 18px #F59F5B,inset 0 0 0 27px #F8DB6C,inset 0 0 0 36px #7BCB8F,inset 0 0 0 45px #6CAFE6,inset 0 0 0 54px #A78BEA}
+.leaf{position:absolute;inset:0;padding:0 6px;border-radius:105px 105px 7px 7px;background:#fff;transform-origin:100% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;color:#1D1A38;font-size:clamp(13px,1.9cqw,21px);font-weight:700;transition:transform .45s cubic-bezier(.4,0,.3,1),background .2s}
+.leaf::after{content:"";position:absolute;left:9%;top:64%;width:12px;height:12px;border-radius:6px;background:#8B78E6}
+@media (hover:hover){.d button:not(:disabled):hover .leaf{transform:rotateY(14deg)}}
+.d button:focus{outline:none}.d button:focus-visible{outline:3px solid #fff;outline-offset:5px}.d button:disabled{cursor:default}
+.badge{display:none;position:absolute;right:-10px;top:2%;width:42px;height:42px;border:3px solid;border-radius:21px;background:#fff;align-items:center;justify-content:center;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+.open button{border-color:#5FC184}.open .leaf{transform:rotateY(104deg)!important}.open .badge{display:flex;border-color:#5FC184}
+.bad button{border-color:#E8705F}.bad .leaf{background:#FFD9D2}.bad .badge{display:flex;border-color:#E8705F}
+.shake button{animation:shake .5s}
+#dino{position:absolute;aspect-ratio:3/2;transform-origin:80% 45%;z-index:3;pointer-events:none}
+.move{transition:left .65s cubic-bezier(.45,0,.3,1),top .65s cubic-bezier(.45,0,.3,1),transform .55s cubic-bezier(.5,0,.6,1),opacity .3s ease .25s}
+.slide{transition:transform .7s cubic-bezier(.2,.8,.3,1),opacity .5s}
+.bob{position:absolute;inset:0;animation:bob 3.4s ease-in-out infinite}
+#dino img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#dino[data-pose=fly] .fly,#dino[data-pose=happy] .happy,#dino[data-pose=oops] .oops{opacity:1}
+#trail{position:absolute;right:66%;top:36.5%;width:417%;transform:translateY(-50%);overflow:visible;transition:opacity .3s}
+#cloud{position:absolute;left:25%;top:4%;width:33%;z-index:4}
+#cloud div{position:relative;animation:bob 5s ease-in-out infinite}#cloud svg{display:block;width:100%}
+#word{position:absolute;inset:34% 8% 10%;display:flex;align-items:center;justify-content:center;text-align:center;font:800 clamp(18px,3.3cqw,36px)/1.1 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em}
+#end{position:absolute;inset:0;z-index:5;color:#fff;text-align:center}
+#end[hidden]{display:none}
+#end h2{margin:0;position:absolute;left:8%;right:8%;top:5%;font-size:clamp(20px,2.9cqw,32px);line-height:1.15}
+#endText{position:absolute;left:10%;right:10%;top:13%;font-size:clamp(13px,1.5cqw,16px);line-height:1.4;color:#E4DCFF}
+#end img{position:absolute;left:37%;top:53%;width:26%;animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+#again{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);min-width:180px;height:48px;padding:0 24px;border:0;border-radius:16px;background:#FBE673;color:#1D1A38;font-weight:700}
+#again:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:640px){#scene{aspect-ratio:1/1}.d{left:64%;width:30%;height:36%}#cloud{left:3%;width:56%}#word{font-size:6cqw}.leaf{font-size:clamp(12px,3.7cqw,20px)}.leaf::after{width:9px;height:9px}#endText{top:14%}#end img{left:29%;top:56%;width:42%}.badge{width:34px;height:34px}}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes shake{15%{transform:translateX(-9px)}35%{transform:translateX(8px)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+@keyframes pop{from{transform:scale(.7)}}
+</style>
+<section aria-label="Dino Doors game">
+<span class="chip">Game</span>
+<h1>Dino Doors</h1>
+<p class="lead">Read the word on the cloud and click the door with its translation. No rush, the dino will wait.</p>
+<div class="bar"><span role="status" id="msg">Which door is it?</span><span class="prog" id="prog"></span></div>
+<div id="scene">
+<svg aria-hidden="true" viewBox="0 0 1120 560" preserveAspectRatio="xMinYMid slice"><circle cx="146" cy="136" r="240" fill="#30276B"/><circle cx="146" cy="136" r="166" fill="#392F7A"/><g fill="#fff"><circle cx="673" cy="87" r="2.2" opacity="0.9"/><circle cx="108" cy="47" r="1" opacity="0.6"/><circle cx="128" cy="269" r="1.3" opacity="0.4"/><circle cx="186" cy="232" r="2.2" opacity="0.4"/><circle cx="502" cy="56" r="2.2" opacity="0.4"/><circle cx="263" cy="124" r="1" opacity="0.9"/><circle cx="822" cy="35" r="1.3" opacity="0.4"/><circle cx="282" cy="158" r="2.2" opacity="0.4"/><circle cx="251" cy="302" r="1.6" opacity="0.9"/><circle cx="380" cy="62" r="1.3" opacity="0.6"/><circle cx="209" cy="290" r="1" opacity="0.9"/><circle cx="132" cy="326" r="1.3" opacity="0.6"/><circle cx="1098" cy="228" r="1.6" opacity="0.6"/><circle cx="938" cy="195" r="1.6" opacity="0.4"/><circle cx="378" cy="367" r="1.3" opacity="0.4"/><circle cx="624" cy="278" r="2.2" opacity="0.6"/><circle cx="929" cy="157" r="1" opacity="0.4"/><circle cx="1058" cy="224" r="1.3" opacity="0.6"/><circle cx="321" cy="260" r="2.2" opacity="0.4"/><circle cx="168" cy="401" r="1.6" opacity="0.6"/><circle cx="727" cy="314" r="2.2" opacity="0.9"/><circle cx="944" cy="45" r="1" opacity="0.6"/><circle cx="980" cy="366" r="1" opacity="0.4"/><circle cx="644" cy="341" r="2.2" opacity="0.6"/><circle cx="800" cy="352" r="1.6" opacity="0.4"/><circle cx="955" cy="191" r="1.3" opacity="0.9"/><circle cx="249" cy="262" r="1" opacity="0.4"/><circle cx="598" cy="76" r="1.3" opacity="0.6"/><circle cx="810" cy="264" r="1" opacity="0.4"/><circle cx="929" cy="215" r="1.6" opacity="0.4"/><circle cx="891" cy="291" r="1.6" opacity="0.9"/><circle cx="860" cy="193" r="2.2" opacity="0.4"/><circle cx="319" cy="52" r="1.3" opacity="0.4"/><circle cx="485" cy="347" r="1.3" opacity="0.4"/><circle cx="1003" cy="311" r="1.3" opacity="0.6"/><circle cx="587" cy="12" r="1.3" opacity="0.6"/><circle cx="1104" cy="199" r="1.6" opacity="0.4"/><circle cx="1065" cy="326" r="1" opacity="0.6"/><circle cx="813" cy="213" r="2.2" opacity="0.6"/><circle cx="222" cy="256" r="2.2" opacity="0.4"/><circle cx="400" cy="44" r="1.3" opacity="0.6"/><circle cx="342" cy="66" r="1.6" opacity="0.9"/><circle cx="117" cy="62" r="1" opacity="0.9"/><circle cx="319" cy="284" r="1" opacity="0.6"/><circle cx="62" cy="46" r="1.3" opacity="0.9"/><circle cx="780" cy="86" r="1.6" opacity="0.6"/><circle cx="755" cy="252" r="1" opacity="0.4"/><circle cx="1009" cy="248" r="2.2" opacity="0.6"/><circle cx="648" cy="53" r="1.3" opacity="0.4"/><circle cx="711" cy="389" r="1.6" opacity="0.6"/><circle cx="340" cy="274" r="1" opacity="0.4"/><circle cx="1091" cy="195" r="1.3" opacity="0.9"/><circle cx="65" cy="398" r="1.6" opacity="0.9"/><circle cx="196" cy="366" r="1.6" opacity="0.9"/><circle cx="761" cy="95" r="1.6" opacity="0.4"/><circle cx="1100" cy="287" r="1.6" opacity="0.9"/><circle cx="466" cy="323" r="1.3" opacity="0.4"/><circle cx="830" cy="388" r="1.3" opacity="0.4"/><circle cx="1070" cy="262" r="1.6" opacity="0.9"/><circle cx="69" cy="24" r="1.6" opacity="0.6"/><circle cx="540" cy="109" r="1.6" opacity="0.6"/><circle cx="725" cy="196" r="1" opacity="0.4"/><circle cx="219" cy="126" r="2.2" opacity="0.4"/><circle cx="701" cy="114" r="2.2" opacity="0.9"/><circle cx="13" cy="255" r="1.6" opacity="0.9"/><circle cx="183" cy="348" r="1" opacity="0.6"/><circle cx="418" cy="254" r="1.3" opacity="0.6"/><circle cx="690" cy="54" r="2.2" opacity="0.6"/><circle cx="832" cy="390" r="1" opacity="0.9"/><circle cx="335" cy="97" r="1.3" opacity="0.4"/></g><circle cx="146" cy="136" r="92" fill="#EDE7FF"/><g fill="#D8CEF8" transform="translate(-355 -3.5) scale(.821)"><circle cx="572" cy="136" r="22"/><circle cx="648" cy="196" r="30"/><circle cx="640" cy="112" r="11"/><circle cx="580" cy="218" r="14"/><circle cx="544" cy="184" r="8"/></g><g id="hillA"><path fill="#43388D" d="M0,560 L0,478.0 L28,464.6 L56,454.1 L84,448.3 L112,447.9 L140,452.0 L168,458.6 L196,465.6 L224,471.4 L252,475.3 L280,478.0 L308,480.7 L336,484.6 L364,490.4 L392,497.4 L420,504.0 L448,508.1 L476,507.7 L504,501.9 L532,491.4 L560,478.0 L588,464.6 L616,454.1 L644,448.3 L672,447.9 L700,452.0 L728,458.6 L756,465.6 L784,471.4 L812,475.3 L840,478.0 L868,480.7 L896,484.6 L924,490.4 L952,497.4 L980,504.0 L1008,508.1 L1036,507.7 L1064,501.9 L1092,491.4 L1120,478.0 L1148,464.6 L1176,454.1 L1204,448.3 L1232,447.9 L1260,452.0 L1288,458.6 L1316,465.6 L1344,471.4 L1372,475.3 L1400,478.0 L1428,480.7 L1456,484.6 L1484,490.4 L1512,497.4 L1540,504.0 L1568,508.1 L1596,507.7 L1624,501.9 L1652,491.4 L1680,478.0 L1708,464.6 L1736,454.1 L1764,448.3 L1792,447.9 L1820,452.0 L1848,458.6 L1876,465.6 L1904,471.4 L1932,475.3 L1960,478.0 L1988,480.7 L2016,484.6 L2044,490.4 L2072,497.4 L2100,504.0 L2128,508.1 L2156,507.7 L2184,501.9 L2212,491.4 L2240,478.0 L2240,560 Z"/></g><g id="hillB"><path fill="#584AAE" d="M0,560 L0,506.9 L28,499.0 L56,499.2 L84,508.1 L112,521.1 L140,532.1 L168,537.1 L196,536.5 L224,534.0 L252,532.4 L280,531.7 L308,528.9 L336,521.5 L364,510.5 L392,500.9 L420,498.1 L448,504.4 L476,516.7 L504,529.0 L532,536.2 L560,537.1 L588,534.8 L616,532.8 L644,532.0 L672,530.3 L700,524.5 L728,514.3 L756,503.6 L784,498.0 L812,501.4 L840,512.3 L868,525.3 L896,534.5 L924,537.4 L952,535.7 L980,533.3 L1008,532.2 L1036,531.2 L1064,527.0 L1092,518.0 L1120,506.9 L1148,499.0 L1176,499.2 L1204,508.1 L1232,521.1 L1260,532.1 L1288,537.1 L1316,536.5 L1344,534.0 L1372,532.4 L1400,531.7 L1428,528.9 L1456,521.5 L1484,510.5 L1512,500.9 L1540,498.1 L1568,504.4 L1596,516.7 L1624,529.0 L1652,536.2 L1680,537.1 L1708,534.8 L1736,532.8 L1764,532.0 L1792,530.3 L1820,524.5 L1848,514.3 L1876,503.6 L1904,498.0 L1932,501.4 L1960,512.3 L1988,525.3 L2016,534.5 L2044,537.4 L2072,535.7 L2100,533.3 L2128,532.2 L2156,531.2 L2184,527.0 L2212,518.0 L2240,506.9 L2240,560 Z"/></g></svg>
+<div id="play">
+<div id="doors"></div>
+<div id="dino" data-pose="fly"><div class="bob"><svg id="trail" aria-hidden="true" viewBox="0 0 1400 240"><g fill="none" stroke-width="12.5" stroke-linecap="round"></g></svg><img class="fly" src="fly.webp" alt=""><img class="happy" src="happy.webp" alt=""><img class="oops" src="oops.webp" alt=""></div></div>
+<div id="cloud" class="slide"><div><svg aria-hidden="true" viewBox="0 0 380 190"><path fill="#fff" stroke="#A78BEA" stroke-width="4" d="M70 172a52 52 0 01-10-103 62 62 0 0194-37 74 74 0 01124 16 50 50 0 0144 40 43 43 0 01-10 84z"/></svg><span id="word"></span></div></div>
+</div>
+<div id="end" hidden><svg aria-hidden="true" viewBox="0 0 1120 560" preserveAspectRatio="xMidYMid slice"><circle cx="560" cy="500" r="340" fill="#2A2160"/><g fill="none" stroke-width="20.5"><circle cx="560" cy="500" r="330" stroke="#EF6F6C"/><circle cx="560" cy="500" r="310" stroke="#F59F5B"/><circle cx="560" cy="500" r="290" stroke="#F8DB6C"/><circle cx="560" cy="500" r="270" stroke="#7BCB8F"/><circle cx="560" cy="500" r="250" stroke="#6CAFE6"/><circle cx="560" cy="500" r="230" stroke="#A78BEA"/></g><path fill="#584AAE" d="M0 560V500Q280 452 560 482T1120 492V560z"/></svg><h2>All doors open!</h2><p id="endText"></p><img src="happy.webp" alt=""><button type="button" id="again">Fly again</button></div>
+</div>
+</section>
+
+<style>
+.about{margin-top:72px}
+.about h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2}
+.about>p{margin-top:14px;max-width:68ch}
+.poses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin-top:32px}
+.poses div{border-radius:20px;background:#2A2160;padding:18px 24px}.poses img{display:block;width:100%;max-width:300px;margin:0 auto}
+.about h3{margin:0;font-size:19px;line-height:1.3}.poses h3{margin-top:18px}.poses p,.two p,.two li{margin-top:8px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:56px}
+.two ul{margin:0;padding-left:20px}
+@media (max-width:760px){.poses,.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="about">
+<h2>How the game works</h2>
+<p>Dino Doors practises the words a learner has saved to their Floyd notebook. The dino flies on a jetpack with an English word on a cloud above it and two doors with translations ahead. The learner chooses which door to fly through. One flight has six words, and each one adds its own rainbow colour to the progress bar.</p>
+<div class="poses">
+<article><div><img src="fly.webp" alt="The dino flying with a jetpack"></div><h3>The learner is thinking</h3><p>The dino hovers in front of the doors and waits. There is no timer, so the game checks the word, not reaction speed.</p></article>
+<article><div><img src="happy.webp" alt="The happy dino with its mouth open"></div><h3>The right door</h3><p>It swings open onto a rainbow passage, and the dino flies in. A new colour lights up in the progress bar.</p></article>
+<article><div><img src="oops.webp" alt="The dino with its eyes squeezed shut"></div><h3>The wrong door</h3><p>It turns red and shakes, and the rainbow fades. Then the dino flies to the right door, and the word comes back at the end of the flight.</p></article>
+</div>
+<div class="two">
+<article><h3>Choosing the second door</h3><ul><li>The wrong translation is the same part of speech: «полотенце» (towel) goes with «подушка» (pillow), not with «поехал» (went).</li><li>It must not be close in meaning to the right one. Otherwise the learner answers correctly and the game shows a mistake.</li><li>The right door is at the top or the bottom at random each time.</li></ul></article>
+<article><h3>How a flight ends</h3><p>The game ends when every word has been answered correctly. The dino appears under a big rainbow, and the text above it says how many words were right on the first try and which ones to look at again.</p></article>
+<article><h3>Making it harder</h3><p>First, the cloud shows an English word and the doors show translations. Next, it’s the other way round: a Russian word on the cloud, English words on the doors. At the last level, the learner only hears the word. The game currently has the first level.</p></article>
+<article><h3>Its place in the notebook</h3><p>Two doors only check recognition, and a guess is right half the time. So the game works well as a warm-up before the flashcards, and it’s better to count a word as learned after those.</p></article>
+</div>
+</section>
+</main>
+<script>
+{
+const RAINBOW=['#EF6F6C','#F59F5B','#F8DB6C','#7BCB8F','#6CAFE6','#A78BEA'];
+// en: word on the cloud, ok: right translation, no: wrong translation
+const WORDS=[
+  {en:'towel',ok:'полотенце',no:'подушка'},
+  {en:'key',ok:'ключ',no:'замок'},
+  {en:'check in',ok:'заселиться',no:'выселиться'},
+  {en:'loud',ok:'громкий',no:'тихий'},
+  {en:'a shame',ok:'жаль',no:'повезло'},
+  {en:'dirty',ok:'грязный',no:'чистый'}
+];
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width: 640px)');
+// dino position in % of the scene: x by phase, y for the two doors and for waiting
+const WIDE={w:30,x:{off:-45,ask:23,go:41,in:54.5,back:33},top:[3,51],ask:48,back:[42,50]};
+const NARROW={w:46,x:{off:-60,ask:7,go:21,in:42.2,back:13},top:[5.6,53.6],ask:46,back:[42,50]};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a};
+const side=()=>Math.random()<.5?0:1;
+const fresh=q=>({queue:q,at:side(),done:0,missed:[],phase:'ask',to:0,open:-1,bad:-1,anim:true,msg:'Which door is it?'});
+let s=fresh(WORDS.map((w,i)=>i));
+const later=(ms,f)=>setTimeout(f,ms);
+const set=o=>{Object.assign(s,o);draw()};
+
+$('prog').innerHTML=RAINBOW.map(()=>'<i></i>').join('')+'<b></b>';
+$('doors').innerHTML=[0,1].map(()=>`<div class="d slide"><svg aria-hidden="true" viewBox="0 0 260 70"><path fill="#CFC5F5" d="M30 62a24 24 0 010-46 34 34 0 0152-6 44 44 0 0176-2 36 36 0 0158 10 23 23 0 0114 44z"/></svg><button type="button"><span class="leaf" lang="ru"></span></button><span class="badge" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1D1A38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path/></svg></span></div>`).join('');
+const doors=[...document.querySelectorAll('.d')];
+const trail=$('trail').firstElementChild;
+trail.innerHTML=RAINBOW.map(c=>`<path stroke="${c}"/>`).join('');
+
+function wave(i,t){
+  let d='';
+  for(let x=0;x<=1400;x+=35){
+    const e=Math.min(1,(1400-x)/420),k=e*e*(3-2*e);
+    d+=(x?'L':'M')+x+' '+(120+k*40*Math.sin(x/135+t)+(i-2.5)*(3.5+8.5*k)).toFixed(1);
+  }
+  return d;
+}
+function draw(){
+  const ended=!s.queue.length,p=s.phase,P=small.matches?NARROW:WIDE,here=p!=='off';
+  $('play').hidden=ended;$('end').hidden=!ended;
+  $('msg').textContent=ended?'Landed safely':s.msg;
+  [...$('prog').children].forEach((el,i)=>{if(el.tagName==='I')el.style.background=i<s.done?RAINBOW[i]:'';else el.textContent=s.done+' of '+WORDS.length});
+  if(ended){
+    const n=s.missed.length;
+    $('endText').textContent=n?`${WORDS.length-n} of ${WORDS.length} on the first try. Look again at: ${s.missed.map(i=>WORDS[i].en).join(', ')}`:`All ${WORDS.length} on the first try.`;
+    return;
+  }
+  const w=WORDS[s.queue[0]];
+  $('word').textContent=w.en;
+  doors.forEach((el,k)=>{
+    const open=s.open===k,bad=s.bad===k,b=el.querySelector('button');
+    el.className='d'+(s.anim?' slide':'')+(open?' open':'')+(bad?' bad':'')+(bad&&p==='back'?' shake':'');
+    el.style.cssText=`top:${[3,51][k]}%;transform:${here?'none':'translateX(90px)'};opacity:${here?(s.open>=0&&!open?.45:1):0}`;
+    el.querySelector('.leaf').textContent=k===s.at?w.ok:w.no;
+    el.querySelector('.badge path').setAttribute('d',open?'M4 10.5l4 4 8-9':'M4 4l12 12M16 4L4 16');
+    b.setAttribute('aria-disabled',p!=='ask');
+  });
+  const happy=s.open>=0&&(p==='go'||p==='in'),dino=$('dino');
+  const y=p==='ask'||p==='off'?P.ask:p==='back'?P.back[s.to]:P.top[s.to];
+  dino.className=s.anim?'move':'';
+  dino.dataset.pose=p==='back'?'oops':happy?'happy':'fly';
+  dino.style.cssText=`width:${P.w}%;left:${P.x[p]}%;top:${y}%;opacity:${p==='in'?0:1};transform:${p==='in'?'scale(.2)':p==='back'?'rotate(9deg)':p==='go'?`rotate(${s.to?3:-7}deg)`:'none'}`;
+  $('trail').style.opacity=p==='back'?.25:1;
+  $('cloud').style.cssText=`transform:${here?'none':'translateY(-30px)'};opacity:${p==='ask'||p==='back'?1:0}`;
+}
+function through(at,msg){
+  set({phase:'go',to:at,open:at,anim:true,msg});
+  later(620,()=>set({phase:'in'}));
+}
+function enter(o){
+  set({...o,phase:'off',open:-1,bad:-1,anim:false,at:side(),msg:'Which door is it?'});
+  later(60,()=>set({phase:'ask',anim:true}));
+}
+function next(right){
+  const rest=s.queue.slice(1),queue=right?rest:rest.concat(s.queue[0]);
+  enter({queue,done:s.done+(right?1:0)});
+  if(!queue.length)$('again').focus({preventScroll:true});
+}
+function pick(k){
+  if(s.phase!=='ask'||!s.queue.length)return;
+  const id=s.queue[0],w=WORDS[id],pair=w.en+' = '+w.ok;
+  if(k===s.at){through(k,'Yes! '+pair);later(1350,()=>next(true));return}
+  set({phase:'go',to:k,anim:true});
+  later(520,()=>set({phase:'back',bad:k,missed:s.missed.includes(id)?s.missed:s.missed.concat(id),msg:'Not this one. '+pair}));
+  later(1900,()=>through(s.at,pair));
+  later(3300,()=>next(false));
+}
+doors.forEach((el,k)=>el.querySelector('button').addEventListener('click',()=>pick(k)));
+$('again').addEventListener('click',()=>{s=fresh(shuffle(WORDS.map((w,i)=>i)));enter({})});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(e.key==='1')pick(0);if(e.key==='2')pick(1)});
+small.addEventListener('change',draw);
+
+let last=0,t=0,run=0;
+function waves(){[...trail.children].forEach((p,i)=>p.setAttribute('d',wave(i,t)))}
+function frame(now){
+  const dt=Math.min(50,now-(last||now));last=now;
+  if(!calm.matches){
+    const v=s.phase==='go'||s.phase==='in'?2.4:s.phase==='back'?.2:1;
+    t+=dt*.0028*v;run+=dt*.045*v;waves();
+    $('hillA').setAttribute('transform',`translate(${-(run*.4%1120)} 0)`);
+    $('hillB').setAttribute('transform',`translate(${-(run%1120)} 0)`);
+  }
+  requestAnimationFrame(frame);
+}
+function start(d){
+  if(d&&Array.isArray(d.queue)&&d.queue.every(i=>WORDS[i]))Object.assign(s,{queue:d.queue,done:d.done,missed:d.missed});
+  draw();waves();requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({queue:s.queue,done:s.done,missed:s.missed}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

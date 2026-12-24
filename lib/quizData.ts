@@ -109,6 +109,9 @@ export type TestData = {
 /** Match reads what the Test reads: the same words under the same filter (VOC-010, docs/decisions/0344). */
 export type MatchData = TestData;
 
+/** Dino Doors reads what Match reads (docs/decisions/0357). */
+export type DoorsData = TestData;
+
 /**
  * The Test's and Match's read (VOC-009, VOC-010; docs/decisions/0343, 0344): `my_vocabulary(p_quiz
  * => true)` under the learner's session, the same call as Study, filtered here by the allow-listed
@@ -135,3 +138,4 @@ async function getPlayableWords(route: string, rawCourse: unknown): Promise<Test
 
 export const getTestData = (rawCourse: unknown): Promise<TestData | null> => getPlayableWords("/my/quiz/test", rawCourse);
 export const getMatchData = (rawCourse: unknown): Promise<MatchData | null> => getPlayableWords("/my/quiz/match", rawCourse);
+export const getDoorsData = (rawCourse: unknown): Promise<DoorsData | null> => getPlayableWords("/my/quiz/doors", rawCourse);

@@ -5291,3 +5291,49 @@ one of them is pointing there.
   (EN, RU) and for the owner (EN, RU), and the package screen with the practice link (EN, RU).
   Not measured: dark theme, a real phone, a B1 package screen's link, a card with both a cover and a
   price on hosted data.
+- Dino Doors at `/my/quiz/doors`, and the hub's four cards (2026-12-24, factory run
+  `factory/dino-doors`, docs/decisions/0357, the owner's prototype in `docs/design/dino-doors/`).
+  - The hub: a fourth card, "Dino Doors" / «Двери Дино», mark "D", "A word on a cloud, two doors
+    with translations: fly through the right one." and "6 words a flight, no timer, nothing saved"
+    (RU «Слово на облаке и две двери с переводами: пролетите в верную.», «6 слов за полёт, без
+    таймера, ничего не сохраняется»). Minimum 6 distinct translations, the dashed "Needs 6 words:
+    save N more" box below it. The list is one column on a phone, two from `sm`, four from `lg`
+    (it was three from `md`). The `/my` entry gets a fourth pill and the lead "Practise the words
+    you saved: flip cards, a mixed test, match the pairs, or fly through the right door." / «…:
+    карточки, смешанный тест, пары или двери Дино.».
+  - The route: Match's header (back to the Quiz, the Quiz pill, "Dino Doors", the lead "Read the
+    word on the cloud and tap the door with its translation. No rush, the dino will wait.") in one
+    `mx-auto max-w-5xl px-4` column at every width. Above the scene, the status line (polite live
+    region, two lines' height kept so a verdict does not push the scene down) and six progress
+    segments, `bg-muted` until they light in rainbow order, with "N of 6".
+  - The scene: the prototype's night sky, theme-invariant (the same in light and dark), 2:1 above
+    640px and square at 640px and below; `rounded-[24px]`. The moon and its glow, the stars, two
+    hills that scroll; the dino on a jetpack with a six-colour trail; the English word on a white
+    cloud with a `--rainbow-6` stroke in the display face; two doors on lilac clouds, a
+    `--highlight` frame, a white leaf with a `--brand` knob, the rainbow passage behind it.
+    Positions per phase from the prototype's tables, in CSS. Exception: the doors stand in one
+    column, so a door with a long label grows and pushes the bottom door down instead of
+    overlapping it (0357 decision 1); on the 2:1 scene a door is at least 112px wide.
+  - Right: the door swings open (✓ badge, `--door-right` frame), the other fades to 45%, the dino
+    looks happy and flies in. Wrong: the tapped door turns `--door-wrong` with a `--door-wrong-fill`
+    leaf, a ✕ badge and a shake, the dino shuts its eyes and tilts, the trail fades; then it flies
+    to the right door, which opens with ✓. Doors are native buttons, keys 1 and 2, a white focus
+    ring.
+  - End, inside the scene: the night disc, six rainbow rings and a hill, the moon hidden (0357
+    decision 4); "All doors open!", the result line, the happy dino taking the space left, and a
+    `--highlight` "Fly again" (a new seed, `?t=`). Under the scene Study and Back to the Quiz,
+    outlined. Focus goes to the heading.
+  - Reduced motion: no transitions, keyframes or loop; the same states as jumps.
+  - Tokens: `--night-*`, `--door-*`, `--rainbow-1..6` in `:root` and `.dark` with the same values
+    (0357 lists them); no hex literal outside `app/globals.css`.
+
+  Measured on the local stack (`npm run dev` on the local keys): `npm run viewport360`
+  `/my/quiz/doors` 360/360 EN and RU, `/my/quiz` 360/360 EN and RU (voc010-quiz) and EN
+  (voc002-learner, "Needs 6 words: save 4 more"), `/my` 360/360 (voc002-learner). `npm run e2e --
+  e2e/dinoDoors.spec.ts`: 12 passed on webkit-iphone and chromium-pixel, 360/360 at ask, end and
+  RU ask, every ask of flights t=0 and t=1 with the cloud word and both labels inside their boxes
+  (cloud 12 to 19.68px, labels 11 to 12.136px). A scratch Edge drive at 641, 700, 760, 1024 and
+  1280px: labels inside their doors, the doors not overlapping. Screenshots in
+  `.factory/dino-doors/shots/` at 360 and 1280: ask, 300 ms after a right tap, 800 ms after a
+  wrong tap, the end with a miss and with none, RU dark, reduced motion, the hub for both learners
+  and `/my`. Not measured: a real phone, a screen reader, a `?course=` filter.

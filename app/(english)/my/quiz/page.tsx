@@ -23,7 +23,7 @@ const CHIP_CLASS =
   "inline-flex min-h-11 max-w-full items-center rounded-full border-2 border-ink px-4 py-1.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 const CHIP_ON_CLASS = "bg-highlight text-highlight-foreground";
 const CHIP_OFF_CLASS = "bg-card text-foreground hover:bg-muted";
-const MODE_MARK: Record<QuizMode, string> = { study: "S", test: "T", match: "M" };
+const MODE_MARK: Record<QuizMode, string> = { study: "S", test: "T", match: "M", doors: "D" };
 
 /**
  * VOC-007 (docs/decisions/0341) — the Quiz hub. Course chips pick which of the learner's words the
@@ -78,7 +78,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
           </nav>
         )}
 
-        <ul className="grid gap-4 md:grid-cols-3" data-quiz="modes">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-quiz="modes">
           {QUIZ_MODES.map((mode) => {
             const state = modeState(mode, hub.count);
             const s = m.modes[mode];
@@ -88,7 +88,9 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
                   ? m.studyMeta(hub.count)
                   : mode === "test"
                     ? m.testMeta
-                    : m.matchMeta
+                    : mode === "match"
+                      ? m.matchMeta
+                      : m.doorsMeta
                 : m.needsWords(state.need, state.missing);
             return (
               <li

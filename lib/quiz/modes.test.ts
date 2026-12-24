@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ_MIN, modeState, usableWordCount, type QuizWord } from "./modes";
-import { QUIZ_PATH, quizHref, quizModeHref } from "./href";
+import { QUIZ_PATH, doorsHref, quizHref, quizModeHref } from "./href";
 
 const w = (translation: string | null, courseId: string | null = "c1", fitsRule = true): QuizWord => ({ translation, fitsRule, courseId });
-const ALL_BUILT = { study: true, test: true, match: true };
+const ALL_BUILT = { study: true, test: true, match: true, doors: true };
 
 describe("usableWordCount", () => {
   it("counts distinct translations", () => {
@@ -35,8 +35,8 @@ describe("usableWordCount", () => {
 });
 
 describe("modeState", () => {
-  it("states the minimums the card sets: Study 1, Test 4, Match 6", () => {
-    expect(QUIZ_MIN).toEqual({ study: 1, test: 4, match: 6 });
+  it("states the minimums the cards set: Study 1, Test 4, Match 6, Dino Doors 6", () => {
+    expect(QUIZ_MIN).toEqual({ study: 1, test: 4, match: 6, doors: 6 });
   });
 
   it.each([
@@ -47,6 +47,8 @@ describe("modeState", () => {
     ["match", 5, false, 1],
     ["match", 6, true, 0],
     ["match", 0, false, 6],
+    ["doors", 5, false, 1],
+    ["doors", 6, true, 0],
   ] as const)("%s with %i words", (mode, n, enabled, missing) => {
     const s = modeState(mode, n, ALL_BUILT);
     expect(s.enabled).toBe(enabled);
@@ -57,8 +59,8 @@ describe("modeState", () => {
   });
 
   it("is off with the reason 'not_built' while its route does not exist, and needs_words wins below the minimum", () => {
-    expect(modeState("study", 5, { study: false, test: true, match: true })).toEqual({ enabled: false, reason: "not_built" });
-    expect(modeState("test", 1, { study: true, test: false, match: true })).toMatchObject({ reason: "needs_words", missing: 3 });
+    expect(modeState("study", 5, { study: false, test: true, match: true, doors: true })).toEqual({ enabled: false, reason: "not_built" });
+    expect(modeState("test", 1, { study: true, test: false, match: true, doors: true })).toMatchObject({ reason: "needs_words", missing: 3 });
   });
 });
 
@@ -68,5 +70,12 @@ describe("hrefs", () => {
     expect(quizHref("abc")).toBe("/my/quiz?course=abc");
     expect(quizModeHref("test", null)).toBe("/my/quiz/test");
     expect(quizModeHref("match", "a b")).toBe("/my/quiz/match?course=a+b");
+    expect(quizModeHref("doors", null)).toBe("/my/quiz/doors");
+  });
+
+  it("gives Dino Doors' attempt as ?t=, the first one bare", () => {
+    expect(doorsHref(null)).toBe("/my/quiz/doors");
+    expect(doorsHref(null, 1)).toBe("/my/quiz/doors?t=1");
+    expect(doorsHref("c 1", 2)).toBe("/my/quiz/doors?course=c+1&t=2");
   });
 });

@@ -1,26 +1,29 @@
 import { normalizeSlotAnswer } from "../items/normalizeSlotAnswer";
 
 /**
- * VOC-007 (docs/decisions/0341) — the Quiz's three modes and what each needs. Pure: the hub and
+ * VOC-007 (docs/decisions/0341) — the Quiz's modes and what each needs (Dino Doors, the fourth, is
+ * docs/decisions/0357). Pure: the hub and
  * the entry on /my read `my_vocabulary(p_quiz => true)`, which already drops long own notes and
  * words with no translation (136); this counts what is left.
  */
-export type QuizMode = "study" | "test" | "match";
+export type QuizMode = "study" | "test" | "match" | "doors";
 
-export const QUIZ_MODES: readonly QuizMode[] = ["study", "test", "match"];
+export const QUIZ_MODES: readonly QuizMode[] = ["study", "test", "match", "doors"];
 
 /**
  * Words a mode needs, counted on distinct translations. Study 1, Test 4, Match 6 (the design's
  * values, docs/ui-decisions.md "Vocabulary and Quiz design picks"). Test's pick question needs
- * three other translations to offer and true-or-false needs one (0336); Match is six pairs.
+ * three other translations to offer and true-or-false needs one (0336); Match is six pairs. Dino
+ * Doors 6: a flight is six words, each with another of the pool's translations behind the second
+ * door (0357).
  */
-export const QUIZ_MIN: Record<QuizMode, number> = { study: 1, test: 4, match: 6 };
+export const QUIZ_MIN: Record<QuizMode, number> = { study: 1, test: 4, match: 6, doors: 6 };
 
 /**
  * Whether a mode's route exists. A disabled mode says "Coming soon" instead of linking to a 404;
  * VOC-008, VOC-009 and VOC-010 each flip their own entry in the commit that builds the route.
  */
-export const QUIZ_MODE_BUILT: Record<QuizMode, boolean> = { study: true, test: true, match: true };
+export const QUIZ_MODE_BUILT: Record<QuizMode, boolean> = { study: true, test: true, match: true, doors: true };
 
 export type QuizWord = { translation: string | null; fitsRule: boolean; courseId: string | null };
 
