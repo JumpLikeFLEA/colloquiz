@@ -2,3 +2,6 @@
 * text=auto
 # MIG-001: Supabase email templates are byte-identical to hosted; keep LF on every checkout.
 supabase/templates/*.html text eol=lf
+# Script modules stay LF on every checkout: a CRLF ending on a #! line makes Vitest fail to load
+# a test that imports the script (scripts/factory/builder-guard.mjs, docs/decisions/0356).
+scripts/**/*.mjs text eol=lf
