@@ -38,3 +38,12 @@ export function matchHref(courseId: string | null, attempt = 0): string {
   const s = q.toString();
   return s === "" ? `${QUIZ_PATH}/match` : `${QUIZ_PATH}/match?${s}`;
 }
+
+/** Dino Doors' route (docs/decisions/0357). `t` is the attempt: "Fly again" is `t + 1`, another seeded flight. */
+export function doorsHref(courseId: string | null, attempt = 0): string {
+  const q = new URLSearchParams();
+  if (courseId !== null) q.set("course", courseId);
+  if (attempt > 0) q.set("t", String(attempt));
+  const s = q.toString();
+  return s === "" ? `${QUIZ_PATH}/doors` : `${QUIZ_PATH}/doors?${s}`;
+}

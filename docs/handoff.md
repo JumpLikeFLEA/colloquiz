@@ -46,9 +46,10 @@ the audio and the analysis do not. A record, not a retention mechanic: no streak
 reminders, resurfacing or scheduling. Built (PROG-012..025); saving a phrase while signed out
 was dropped (0246). **Two parts (owner, 2026-12-18, docs/decisions/0331; built by VOC-005,
 VOC-006, 0338, 0340):** Fixes and Vocabulary (highlighted words with a translation; the voice is
-VOC-004). Said phrases are retired (0339) and own notes move into Vocabulary. **Planned:** a Quiz
-under My learning drills the learner's own words (Study, Test, Match). Vocabulary and the Quiz
-are practice the learner chooses; no streaks, XP, reminders or leaderboards.
+VOC-004). Said phrases are retired (0339) and own notes move into Vocabulary. **Built** (0341 to
+0344, 0357): a Quiz under My learning drills the learner's own words (Study, Test, Match, Dino
+Doors). Vocabulary and the Quiz are practice the learner chooses; no streaks, XP, reminders or
+leaderboards.
 
 **Teachers on manual seats (owner, 2026-10-15, docs/decisions/0141).** A teacher pays outside
 the app for a seat with an expiry, then builds courses in Studio, links students, groups them,

@@ -321,6 +321,10 @@ const ROUTES: RouteBudget[] = [
   // gets measured (0344, decided unattended 6).
   { path: "/my/quiz/test", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc010-quiz@example.com" },
   { path: "/my/quiz/match", budgetKB: 174, guardForbiddenSignatures: true, signInAs: "voc010-quiz@example.com" },
+  // docs/decisions/0357: Dino Doors, the fourth mode. 178 KB, not the hub's 174: the hub measured
+  // 166.6 KB (0341) and a game player with an animation loop carries more than Match's. Signs in as
+  // the quiz fixture learner, the one with six or more words, so the player itself is measured.
+  { path: "/my/quiz/doors", budgetKB: 178, guardForbiddenSignatures: true, signInAs: "voc010-quiz@example.com" },
   // PROG-007 (docs/decisions/0191): the before/after screen SIGNED IN, as the fixture learner of
   // a run that started 23 days ago (scripts/seed-local-fixtures.ts): both takes recorded and
   // analysed, a published final comment. With VOICE_ANALYSIS_MODE=on it draws the final AI

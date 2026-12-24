@@ -146,6 +146,32 @@
      light values from the owner's SVGs in docs/design/alina-cher/). */
   --comic-cell: #ffffff;
   --comic-frame: #1e1a3a;
+  /* Dino Doors' night scene (docs/decisions/0357, the owner's prototype in
+     docs/design/dino-doors/). Theme-invariant: the same value in :root and
+     .dark, because the scene is the same night sky in both themes. The door
+     frame and "Fly again" are --highlight, ink text and badge strokes
+     --highlight-foreground, the door knob --brand, the cloud's stroke
+     --rainbow-6. */
+  --night-sky: #2a2160;
+  --night-glow: #30276b;
+  --night-glow-inner: #392f7a;
+  --night-moon: #ede7ff;
+  --night-crater: #d8cef8;
+  --night-hill-far: #43388d;
+  --night-hill-near: #584aae;
+  --night-cloud: #cfc5f5;
+  --night-text: #e4dcff;
+  --night-white: #ffffff;
+  --door-inside: #fff8dc;
+  --door-right: #5fc184;
+  --door-wrong: #e8705f;
+  --door-wrong-fill: #ffd9d2;
+  --rainbow-1: #ef6f6c;
+  --rainbow-2: #f59f5b;
+  --rainbow-3: #f8db6c;
+  --rainbow-4: #7bcb8f;
+  --rainbow-5: #6cafe6;
+  --rainbow-6: #a78bea;
 }
 
 .dark {
@@ -280,6 +306,27 @@
   --offset-shadow: #0a0817;
   --comic-cell: #211c3b;
   --comic-frame: #4a4370;
+  /* Dino Doors: the same values as :root (0357), the scene does not follow the theme. */
+  --night-sky: #2a2160;
+  --night-glow: #30276b;
+  --night-glow-inner: #392f7a;
+  --night-moon: #ede7ff;
+  --night-crater: #d8cef8;
+  --night-hill-far: #43388d;
+  --night-hill-near: #584aae;
+  --night-cloud: #cfc5f5;
+  --night-text: #e4dcff;
+  --night-white: #ffffff;
+  --door-inside: #fff8dc;
+  --door-right: #5fc184;
+  --door-wrong: #e8705f;
+  --door-wrong-fill: #ffd9d2;
+  --rainbow-1: #ef6f6c;
+  --rainbow-2: #f59f5b;
+  --rainbow-3: #f8db6c;
+  --rainbow-4: #7bcb8f;
+  --rainbow-5: #6cafe6;
+  --rainbow-6: #a78bea;
 }
 
 /* The English surface's violet (SHELL-026, docs/decisions/0162, 0156 Decision
@@ -376,6 +423,22 @@
   --shadow-offset: 4px 4px 0 0 var(--offset-shadow);
   --color-comic-cell: var(--comic-cell);
   --color-comic-frame: var(--comic-frame);
+  --color-night-sky: var(--night-sky);
+  --color-night-glow: var(--night-glow);
+  --color-night-glow-inner: var(--night-glow-inner);
+  --color-night-moon: var(--night-moon);
+  --color-night-crater: var(--night-crater);
+  --color-night-hill-far: var(--night-hill-far);
+  --color-night-hill-near: var(--night-hill-near);
+  --color-night-cloud: var(--night-cloud);
+  --color-night-text: var(--night-text);
+  --color-night-white: var(--night-white);
+  --color-rainbow-1: var(--rainbow-1);
+  --color-rainbow-2: var(--rainbow-2);
+  --color-rainbow-3: var(--rainbow-3);
+  --color-rainbow-4: var(--rainbow-4);
+  --color-rainbow-5: var(--rainbow-5);
+  --color-rainbow-6: var(--rainbow-6);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-input-background: var(--input-background);
@@ -942,5 +1005,357 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
 @keyframes match-spark {
   from {
     transform: translate(0, 0) scale(0);
+  }
+}
+
+/* Dino Doors scene (docs/decisions/0357; the owner's prototype geometry,
+   docs/design/dino-doors/index.html). Every position and size of every phase
+   is here, read from data attributes on the scene, never measured in JS: the
+   server's first frame is the client's, and nothing jumps on load.
+   `data-phase` is off | ask | go | in | back, `data-to` the door the dino
+   flies to (0 top, 1 bottom), `data-open` present while a door is open. A door
+   carries `data-open` or `data-bad`; the dino carries `data-pose`. 2:1 above
+   640px, square at 640px and below (the prototype's WIDE and NARROW tables).
+   No transition or animation lives here: they are all in "Dino Doors motion"
+   under no-preference, so reduced motion gets the same states as jumps. */
+.dd-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--night-sky);
+  container-type: inline-size;
+}
+.dd-dino {
+  position: absolute;
+  z-index: 3;
+  width: 30%;
+  aspect-ratio: 3 / 2;
+  left: 23%;
+  top: 48%;
+  transform-origin: 80% 45%;
+  pointer-events: none;
+}
+.dd-scene[data-phase="off"] .dd-dino { left: -45%; }
+.dd-scene[data-phase="go"] .dd-dino { left: 41%; }
+.dd-scene[data-phase="in"] .dd-dino { left: 54.5%; opacity: 0; transform: scale(0.2); }
+.dd-scene[data-phase="back"] .dd-dino { left: 33%; transform: rotate(9deg); }
+.dd-scene[data-phase="go"][data-to="0"] .dd-dino { transform: rotate(-7deg); }
+.dd-scene[data-phase="go"][data-to="1"] .dd-dino { transform: rotate(3deg); }
+.dd-scene:is([data-phase="go"], [data-phase="in"])[data-to="0"] .dd-dino { top: 3%; }
+.dd-scene:is([data-phase="go"], [data-phase="in"])[data-to="1"] .dd-dino { top: 51%; }
+.dd-scene[data-phase="back"][data-to="0"] .dd-dino { top: 42%; }
+.dd-scene[data-phase="back"][data-to="1"] .dd-dino { top: 50%; }
+.dd-dino img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.dd-dino[data-pose="fly"] .dd-pose-fly,
+.dd-dino[data-pose="happy"] .dd-pose-happy,
+.dd-dino[data-pose="oops"] .dd-pose-oops { opacity: 1; }
+.dd-bob { position: absolute; inset: 0; }
+/* The trail's right end sits on the jetpack nozzle: 33.6% / 36.8% of the art. */
+.dd-trail {
+  position: absolute;
+  right: 66%;
+  top: 36.5%;
+  width: 417%;
+  overflow: visible;
+  transform: translateY(-50%);
+}
+.dd-scene[data-phase="back"] .dd-trail { opacity: 0.25; }
+
+.dd-cloud {
+  position: absolute;
+  z-index: 4;
+  left: 25%;
+  top: 4%;
+  width: 33%;
+}
+.dd-scene:is([data-phase="go"], [data-phase="in"]) .dd-cloud { opacity: 0; }
+.dd-scene[data-phase="off"] .dd-cloud { opacity: 0; transform: translateY(-30px); }
+.dd-cloud-body { position: relative; }
+.dd-cloud svg { display: block; width: 100%; }
+.dd-word-box {
+  position: absolute;
+  inset: 34% 8% 10%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.dd-word {
+  max-width: 100%;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  color: var(--highlight-foreground);
+}
+.dd-word[data-size="l"] { font-size: clamp(18px, 3.3cqw, 36px); }
+.dd-word[data-size="m"] { font-size: clamp(15px, 2.4cqw, 27px); }
+.dd-word[data-size="s"] { font-size: clamp(13px, 2cqw, 22px); }
+.dd-word[data-size="xs"] { font-size: clamp(12px, 1.65cqw, 19px); }
+
+/* The two doors stand in one column from 3% down: each at least 40% of the
+   scene's height (36% when square), 8% apart (12%), as the prototype places
+   them. A door grows with a long label; the space between them gives way
+   first, then the bottom door moves down, so the two never overlap. The
+   scene is `inline-size` only, so heights are in cqw: 2:1 makes 1% of the
+   height 0.5cqw, square makes it 1cqw. */
+.dd-doors {
+  position: absolute;
+  z-index: 2;
+  left: 70%;
+  top: 3%;
+  width: max(17%, 112px);
+  height: 47cqw;
+  display: flex;
+  flex-direction: column;
+}
+.dd-doors-gap { flex: 0 1 4cqw; min-height: 1.5cqw; }
+.dd-door {
+  position: relative;
+  flex: none;
+  min-height: 20cqw;
+  display: flex;
+  flex-direction: column;
+}
+.dd-scene[data-phase="off"] .dd-door { opacity: 0; transform: translateX(90px); }
+.dd-scene[data-open] .dd-door:not([data-open]) { opacity: 0.45; }
+.dd-door-cloud {
+  position: absolute;
+  left: -18%;
+  bottom: -13%;
+  width: 136%;
+}
+/* The door: a --highlight frame, the rainbow passage inside it (seen when the leaf swings open). */
+.dd-door button {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  width: 100%;
+  padding: 0;
+  border: 5px solid var(--highlight);
+  border-radius: 110px 110px 12px 12px;
+  background: var(--door-inside);
+  perspective: 900px;
+  cursor: pointer;
+  outline: none;
+  box-shadow:
+    inset 0 0 0 9px var(--rainbow-1),
+    inset 0 0 0 18px var(--rainbow-2),
+    inset 0 0 0 27px var(--rainbow-3),
+    inset 0 0 0 36px var(--rainbow-4),
+    inset 0 0 0 45px var(--rainbow-5),
+    inset 0 0 0 54px var(--rainbow-6);
+}
+.dd-door button[aria-disabled="true"] { cursor: default; }
+.dd-door button:focus-visible { outline: 3px solid var(--night-white); outline-offset: 5px; }
+.dd-leaf {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22% 6px 8%;
+  border-radius: 105px 105px 7px 7px;
+  background: var(--night-white);
+  color: var(--highlight-foreground);
+  font-weight: 700;
+  transform-origin: 100% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.dd-leaf::after {
+  content: "";
+  position: absolute;
+  left: 9%;
+  top: 64%;
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--brand);
+}
+.dd-label {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.dd-label[data-size="l"] { font-size: clamp(13px, 1.9cqw, 21px); }
+.dd-label[data-size="m"] { font-size: clamp(12px, 1.65cqw, 18px); }
+.dd-label[data-size="s"] { font-size: clamp(11px, 1.6cqw, 17px); }
+.dd-label[data-size="xs"] { font-size: clamp(11px, 1.4cqw, 15px); line-height: 1.08; }
+/* A long label starts higher under the arch and uses more of the width. */
+.dd-leaf:has(.dd-label[data-size="xs"]) { padding: 14% 3px 6%; }
+.dd-badge {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  right: -10px;
+  top: 2%;
+  width: 42px;
+  height: 42px;
+  border: 3px solid;
+  border-radius: 21px;
+  background: var(--night-white);
+  align-items: center;
+  justify-content: center;
+  color: var(--highlight-foreground);
+}
+.dd-door[data-open] button { border-color: var(--door-right); }
+.dd-door[data-open] .dd-leaf { transform: rotateY(104deg); }
+.dd-door[data-open] .dd-badge { display: flex; border-color: var(--door-right); }
+.dd-door[data-bad] button { border-color: var(--door-wrong); }
+.dd-door[data-bad] .dd-leaf { background: var(--door-wrong-fill); }
+.dd-door[data-bad] .dd-badge { display: flex; border-color: var(--door-wrong); }
+
+/* On the end screen the moon goes, so the result text never sits on its pale disc. */
+.dd-scene[data-ended] .dd-moon { display: none; }
+/* The end: art behind, then the title, the result, the dino (it takes what is
+   left, so the text never overlaps it) and "Fly again". */
+.dd-end {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 4.5cqw 8% 1.5cqw;
+  text-align: center;
+  color: var(--night-white);
+}
+.dd-end h2 { position: relative; font-size: clamp(20px, 2.9cqw, 32px); line-height: 1.15; }
+.dd-end-text {
+  position: relative;
+  max-width: 52rem;
+  font-size: clamp(13px, 1.5cqw, 16px);
+  line-height: 1.4;
+  color: var(--night-text);
+  overflow-wrap: break-word;
+}
+.dd-end-dino {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 26%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.dd-end-dino img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.dd-again {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  min-height: 48px;
+  padding: 0 24px;
+  margin-bottom: 1.5cqw;
+  border-radius: 16px;
+  background: var(--highlight);
+  color: var(--highlight-foreground);
+  font-weight: 700;
+  outline: none;
+}
+.dd-again:focus-visible { outline: 3px solid var(--night-white); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .dd-scene { aspect-ratio: 1 / 1; }
+  .dd-dino { width: 46%; top: 46%; left: 7%; }
+  .dd-scene[data-phase="off"] .dd-dino { left: -60%; }
+  .dd-scene[data-phase="go"] .dd-dino { left: 21%; }
+  .dd-scene[data-phase="in"] .dd-dino { left: 42.2%; }
+  .dd-scene[data-phase="back"] .dd-dino { left: 13%; }
+  .dd-scene:is([data-phase="go"], [data-phase="in"])[data-to="0"] .dd-dino { top: 5.6%; }
+  .dd-scene:is([data-phase="go"], [data-phase="in"])[data-to="1"] .dd-dino { top: 53.6%; }
+  .dd-cloud { left: 3%; width: 56%; }
+  .dd-doors { left: 64%; width: 30%; height: 94cqw; }
+  .dd-doors-gap { flex-basis: 12cqw; }
+  .dd-door { min-height: 36cqw; }
+  .dd-word[data-size="l"] { font-size: max(12px, 6cqw); }
+  .dd-word[data-size="m"] { font-size: max(12px, 4.9cqw); }
+  .dd-word[data-size="s"] { font-size: max(12px, 4.1cqw); }
+  .dd-word[data-size="xs"] { font-size: max(12px, 3.4cqw); }
+  .dd-label[data-size="l"] { font-size: clamp(12px, 3.7cqw, 20px); }
+  .dd-label[data-size="m"] { font-size: max(11px, 3.3cqw); }
+  .dd-label[data-size="s"] { font-size: max(11px, 3cqw); }
+  .dd-label[data-size="xs"] { font-size: 11px; }
+  .dd-leaf { padding: 22% 4px 8%; }
+  .dd-leaf:has(.dd-label[data-size="xs"]) { padding: 14% 3px 6%; }
+  .dd-leaf::after { width: 9px; height: 9px; }
+  .dd-badge { width: 34px; height: 34px; }
+  .dd-end { gap: 2.5cqw; padding: 5cqw 6% 2cqw; }
+  .dd-end-dino { width: 42%; }
+}
+
+/* Dino Doors motion (docs/decisions/0357): the flights between phases, the
+   door swinging open, the bob, the shake and the pop. Only under
+   no-preference; under reduce the states above apply as jumps and the
+   player's animation loop does not run. Nothing transitions out of or within
+   the `off` phase: a new word is placed off-screen at once, then flies in. */
+@media (prefers-reduced-motion: no-preference) {
+  .dd-scene:not([data-phase="off"]) .dd-dino {
+    transition:
+      left 0.65s cubic-bezier(0.45, 0, 0.3, 1),
+      top 0.65s cubic-bezier(0.45, 0, 0.3, 1),
+      transform 0.55s cubic-bezier(0.5, 0, 0.6, 1),
+      opacity 0.3s ease 0.25s;
+  }
+  .dd-scene:not([data-phase="off"]) :is(.dd-door, .dd-cloud) {
+    transition:
+      transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1),
+      opacity 0.5s;
+  }
+  .dd-scene:not([data-phase="off"]) .dd-leaf {
+    transition:
+      transform 0.45s cubic-bezier(0.4, 0, 0.3, 1),
+      background-color 0.2s;
+  }
+  .dd-scene:not([data-phase="off"]) .dd-trail { transition: opacity 0.3s; }
+  .dd-progress-seg { transition: background-color 0.3s; }
+  .dd-bob { animation: dd-bob 3.4s ease-in-out infinite; }
+  .dd-cloud-body { animation: dd-bob 5s ease-in-out infinite; }
+  .dd-badge { animation: dd-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .dd-scene[data-phase="back"] .dd-door[data-bad] button { animation: dd-shake 0.5s; }
+  .dd-end-dino img { animation: dd-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @media (hover: hover) {
+    .dd-scene[data-phase="ask"] .dd-door button:hover .dd-leaf { transform: rotateY(14deg); }
+  }
+}
+
+@keyframes dd-bob {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes dd-shake {
+  15% {
+    transform: translateX(-9px);
+  }
+  35% {
+    transform: translateX(8px);
+  }
+  55% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes dd-pop {
+  from {
+    transform: scale(0.7);
   }
 }
