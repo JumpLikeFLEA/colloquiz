@@ -21,6 +21,27 @@ import type { DoorsStrings } from "./doorsCopy";
 
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
 
+/**
+ * The verdict with its word pair, each half in its own language, so a screen reader reads the
+ * Russian translation with a Russian voice. Same single pass as `fill`: a word containing `{ru}`
+ * is never substituted again, because only the template is split.
+ */
+function fillPair(t: string, en: string, ru: string): ReactNode {
+  return t.split(/(\{en\}|\{ru\})/).map((part, i) =>
+    part === "{en}" ? (
+      <span key={i} lang="en">
+        {en}
+      </span>
+    ) : part === "{ru}" ? (
+      <span key={i} lang="ru">
+        {ru}
+      </span>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
 type Phase = "off" | "ask" | "go" | "in" | "back";
 type Say = { kind: "ask" } | { kind: "right" | "wrong"; en: string; ru: string };
 
@@ -204,7 +225,7 @@ export function DoorsPlayer({
     ? text.endStatus
     : say.kind === "ask"
       ? text.ask
-      : fill(say.kind === "right" ? text.right : text.wrong, { en: say.en, ru: say.ru });
+      : fillPair(say.kind === "right" ? text.right : text.wrong, say.en, say.ru);
   const missed = lookAgain(flight, game);
   const k = firstTry(flight, game);
   const pose = phase === "back" ? "oops" : open !== null && (phase === "go" || phase === "in") ? "happy" : "fly";

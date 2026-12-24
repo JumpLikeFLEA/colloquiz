@@ -140,7 +140,8 @@ test.describe("signed in as the quiz learner", () => {
 
   test("a flight with one miss: statuses, the count, a double tap, keys 1 and 2, the end, Fly again", async ({ page }) => {
     // Two flights at the owner's pace: about 1.4 s a right answer and 3.3 s a miss, plus the waits.
-    test.setTimeout(120_000);
+    // A rare extra flight for keys 1 and 2 (below) adds about 15 s each.
+    test.setTimeout(180_000);
     const hydration = watchHydration(page);
     await page.goto("/my/quiz/doors", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1, name: "Dino Doors" })).toBeVisible();
@@ -178,6 +179,9 @@ test.describe("signed in as the quiz learner", () => {
     await page.keyboard.press(wrong === 0 ? "1" : "2");
     await expect(scene(page)).toHaveAttribute("data-to", String(wrong));
     await expect(statusText(page)).toHaveText(`Not this one. ${missed.word} = ${WORDS[missed.word]}`);
+    // Each half of the pair is in its own language, for the screen reader's voice.
+    await expect(statusText(page).locator('[lang="en"]')).toHaveText(missed.word);
+    await expect(statusText(page).locator('[lang="ru"]')).toHaveText(WORDS[missed.word]);
     const tapped = page.locator(".dd-door").nth(wrong);
     const other = page.locator(".dd-door").nth(missed.right);
     await expect(tapped.locator('.dd-badge[data-mark="cross"]')).toBeVisible();
@@ -211,8 +215,54 @@ test.describe("signed in as the quiz learner", () => {
     const again = await playRest(page, "t=1", keys);
     expect(again).toHaveLength(6);
     await expect(page.locator('[data-doors="result"]')).toHaveText("All 6 on the first try.");
+    // The miss used one key; the other answers the first right door on its side. The sides are
+    // seeded per day, so on about 1 day in 2048 no right door falls there in these two flights:
+    // fly again until one does (each extra flight cuts the odds 64-fold) rather than fail on the draw.
+    for (let t = 2; keys.used.size < 2 && t <= 4; t++) {
+      await page.getByRole("link", { name: "Fly again" }).click();
+      await expect(page).toHaveURL(new RegExp(`/my/quiz/doors\\?t=${t}$`));
+      await playRest(page, `t=${t}`, keys);
+    }
     expect([...keys.used].sort(), "both keys answered a door").toEqual(["1", "2"]);
     expect(hydration, "hydration errors").toEqual([]);
+  });
+
+  test("the longest texts fit at every width 0357 measured", async ({ page }) => {
+    // 0357 Decided unattended 1-2: the 100-character translation and the 40-character phrase. A
+    // flight draws six of the fixture's eight words by the day's seed, so attempts are walked
+    // until a flight has each; then every width is measured in the same ask state.
+    test.setTimeout(240_000);
+    const longest = ["to look forward to", "extraordinarily uncomfortable situations"];
+    for (const target of longest) {
+      let found = false;
+      for (let t = 0; t < 10 && !found; t++) {
+        await page.setViewportSize({ width: PHONE_WIDTH, height: 780 });
+        await page.goto(`/my/quiz/doors?t=${t}`, { waitUntil: "networkidle" });
+        while ((await page.locator('[data-doors="end"]').count()) === 0) {
+          await waitForAsk(page);
+          const { word, right } = await current(page);
+          if (word === target) {
+            found = true;
+            break;
+          }
+          const before = await done(page);
+          await doorButton(page, right).click();
+          await expect.poll(async () => (await page.locator('[data-doors="end"]').count()) > 0 || ((await done(page)) === before + 1 && (await phase(page)) === "ask"), { timeout: 10_000 }).toBe(true);
+        }
+      }
+      expect(found, `a flight within ten attempts shows "${target}"`).toBe(true);
+      for (const width of [360, 641, 700, 760, 1024, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const g = await page.evaluate(() => {
+          const [a, b] = [...document.querySelectorAll(".dd-door button")].map((d) => d.getBoundingClientRect());
+          const labels = [...document.querySelectorAll(".dd-label")].map((l) => Math.round(l.getBoundingClientRect().height));
+          return { labels, gap: Math.round(b.top - a.bottom) };
+        });
+        console.log(`[${test.info().project.name}] "${target}" at ${width}px: label heights ${g.labels.join("/")}px, doors ${g.gap}px apart`);
+        await textFits(page, `"${target}" at ${width}px`);
+      }
+    }
   });
 
   test.describe("reduced motion", () => {

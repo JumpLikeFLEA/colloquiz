@@ -48,12 +48,16 @@ line of `docs/handoff.md`.
 1. **The two doors stand in one flex column**, not at two fixed `top`s. The prototype places them
    at 3% and 51%; a door with a 100-character translation (the column's limit, on the quiz
    fixture) at the 11px floor needed about 152px of text at 360px, more than the prototype's 36%
-   door (118px), and overlapped the other door (measured in a scratch Edge drive: the top door 188px
-   tall, its bottom at 553px, the bottom door's top at 523px). In the column a door grows with its
-   label; the space between the doors (8% of the height, 12% when square) gives way first, then the
-   bottom door moves down. With 1.08 line height, a higher start under the arch and 3px side
-   padding for the longest step, the same label measured 158px and the doors 33px apart, at 360,
-   641, 700, 760, 1024 and 1280px wide. Short labels keep the prototype's geometry exactly.
+   door (118px), and overlapped the other door (measured during the build in an unscripted Edge
+   session, not reproducible from the repo: the top door 188px tall, its bottom at 553px, the
+   bottom door's top at 523px). In the column a door grows with its label; the space between the
+   doors (8% of the height, 12% when square) gives way first, then the bottom door moves down. With
+   1.08 line height, a higher start under the arch and 3px side padding for the longest step, every
+   label stays inside its door and the doors never overlap at 360, 641, 700, 760, 1024 and 1280px
+   wide. The figures are printed by `e2e/dinoDoors.spec.ts`, "the longest texts fit at every width
+   0357 measured" (`npm run e2e -- e2e/dinoDoors.spec.ts`, 2026-12-24, both engines alike): the
+   100-character label 131px tall at 360px with the doors 32px apart; the closest the doors come is
+   24px, at 641px. Short labels keep the prototype's geometry exactly.
 2. **Door width on the 2:1 scene is `max(17%, 112px)`**, not 17%: at 641 to about 700px wide the
    prototype's 17% is about 103px, which left the long label too narrow to fit two doors in the
    height. From a window about 690px wide up the two are equal (112px is 17% of a 659px scene).
