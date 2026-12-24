@@ -56,14 +56,30 @@ change. The owner merges it: it reads `course_offers` and adds an entry point in
 10. **No e2e.** Unit tests, `viewport360` and the screenshots on the opt-in fixture cover the
     states. (Spec assumption.)
 
+## Not PAY-012: commit b0cc18d rides on this branch
+
+The branch holds one commit that is not this card: b0cc18d, "Vocabulary: a new word's translation
+shows without a reload, and a missing one is logged" (`PendingTranslations` on `/my/notebook`, an
+outcome log line in `lib/vocabulary/translate/server.ts`, its own `docs/ui-decisions.md` entry). It
+was applied with `git am` onto this branch at 21:35:06 +0100 while the run was building, not by the
+run (`git reflog`). The run did not drop it: that is a history rewrite, which CLAUDE.md leaves to
+the owner. The owner either merges it with PAY-012 or moves it off the branch first (rebase
+`4482d5c` and later onto `133895d`, keeping b0cc18d on a branch of its own). Its files:
+`app/(english)/my/notebook/PendingTranslations.tsx` and `.test.tsx`, `app/(english)/my/notebook/page.tsx`,
+`lib/vocabulary/translate/outcomeNote.ts` and `.test.ts`, `lib/vocabulary/translate/server.ts`.
+
 ## Measured
 
 - `npm run budget:local`, Supabase `http://127.0.0.1:54321`: `/start` and
   `/start?g=talk&l=1&talk=1`, desktop and phone, 166.6 KB (170583 B) before the change (fixture
   unlisted) and after it (fixture listed, so p1's two paid courses had offers on the served build).
   Every other route printed the same figure except `/my/notebook`, 177810 B before and 178069 B
-  after; this change touches nothing that page imports, and why it moved was not investigated
-  (unverified: build or fixture variance).
+  after. The two builds differ by more than PAY-012: the "before" run finished at 21:26:53 +0100,
+  and commit b0cc18d (below) was applied to this branch at 21:35:06 +0100 (`git reflog`, its `am`
+  entry), before the "after" run at 21:39. b0cc18d adds the client component `PendingTranslations`
+  to `app/(english)/my/notebook/page.tsx`; PAY-012 touches no file that page imports. So the 259 B
+  are b0cc18d's, not this change's (the only change between the builds that reaches that page;
+  not re-measured commit by commit).
 - `npm run viewport360` and the screenshots: `docs/ui-decisions.md`, "Quiz result: course rows show
   the price and buy link".
 
