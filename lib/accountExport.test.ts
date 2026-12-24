@@ -492,8 +492,8 @@ describe("buildExportPayload — final_comments (COH-008)", () => {
     expect(payload.final_comments.map((c) => c.enrolment_id)).toEqual(["enr-1"]);
   });
 
-  it("is format version 21 (VOC-004 added each word's pronunciation URL)", () => {
-    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(21);
+  it("is format version 22 (VOC-014 added each word's meaning and example with their sources)", () => {
+    expect(buildExportPayload(baseSources, []).meta.format_version).toBe(22);
   });
 });
 
@@ -891,7 +891,8 @@ describe("buildExportPayload — vocabulary (VOC-002)", () => {
     const { vocabulary } = buildExportPayload({ ...baseSources, vocabulary: [word, longNote] }, []);
     expect(vocabulary).toEqual([
       {
-        word_id: "w1", phrase: "break the ice", translation: "растопить лёд", translation_source: "ai", note: "my note",
+        word_id: "w1", phrase: "break the ice", translation: "растопить лёд", translation_source: "ai",
+        meaning: null, meaning_source: null, example: null, example_source: null, note: "my note",
         sentence: "We had to break the ice.", origin: "lesson_text", course_id: "c1", course_title: "Course",
         lesson_id: "l1", lesson_title: "Lesson", study_box: 2, study_box_changed_at: "2026-12-18T10:00:00Z",
         in_quiz_rule: true, created_at: "2026-12-18T09:00:00Z",
@@ -901,6 +902,23 @@ describe("buildExportPayload — vocabulary (VOC-002)", () => {
     ]);
     expect(JSON.stringify(vocabulary)).not.toContain("audio_key");
     expect(JSON.stringify(vocabulary)).not.toContain('"clips/abc.mp3"');
+  });
+
+  it("VOC-014: carries the meaning and the example with their sources after translation_source, nulls included", () => {
+    const extras = { ...word, meaning: "to make people feel relaxed", meaning_source: "ai",
+      example: "A joke can break the ice.", example_source: "author" };
+    const halfEmpty = { ...word, id: "w3", meaning: "to start a conversation", meaning_source: "ai", example: null, example_source: null };
+    const { vocabulary } = buildExportPayload({ ...baseSources, vocabulary: [extras, halfEmpty, word] }, []);
+    expect(vocabulary[0]).toMatchObject({ meaning: "to make people feel relaxed", meaning_source: "ai",
+      example: "A joke can break the ice.", example_source: "author" });
+    expect(vocabulary[1]).toMatchObject({ meaning: "to start a conversation", meaning_source: "ai", example: null, example_source: null });
+    // A reply with no such keys still writes all four, as null rather than dropping them.
+    expect(vocabulary[2]).toMatchObject({ meaning: null, meaning_source: null, example: null, example_source: null });
+    const keys = Object.keys(vocabulary[0]);
+    expect(keys.slice(keys.indexOf("translation_source") + 1, keys.indexOf("translation_source") + 5)).toEqual([
+      "meaning", "meaning_source", "example", "example_source",
+    ]);
+    expect(JSON.parse(JSON.stringify(vocabulary))[2]).toHaveProperty("example_source", null);
   });
 });
 

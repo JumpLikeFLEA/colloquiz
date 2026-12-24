@@ -110,6 +110,56 @@ describe("notebookTextFile", () => {
     expect(new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes)).toBe(text);
   });
 
+  it("VOC-014: a word with a meaning and an example lists both after the sentence and before the note, in EN and RU", () => {
+    const words = [
+      word("be about to", {
+        courseTitle: "Small Talk",
+        translation: "собираться",
+        context: "I'm about to go.",
+        meaning: "to be going to do something very soon",
+        example: "The film is about to start.",
+        note: "запомнить",
+        createdAt: "2026-11-02T10:00:00Z",
+      }),
+      word("declutter", { courseTitle: "Small Talk", translation: "разобрать хлам", createdAt: "2026-11-03T10:00:00Z" }),
+    ];
+    const en = notebookTextFile({ lang: "en", now, summaries: [], entries: [], words });
+    expect(en).toContain(
+      [
+        "== VOCABULARY ==",
+        "Small Talk",
+        "- be about to — собираться",
+        '  "I\'m about to go."',
+        "  Meaning: to be going to do something very soon",
+        '  Example: "The film is about to start."',
+        "  Note: запомнить",
+        "- declutter — разобрать хлам",
+        "",
+      ].join("\n"),
+    );
+    const ru = notebookTextFile({ lang: "ru", now, summaries: [], entries: [], words });
+    expect(ru).toContain(
+      [
+        "- be about to — собираться",
+        '  "I\'m about to go."',
+        "  Значение: to be going to do something very soon",
+        '  Пример: "The film is about to start."',
+        "  Заметка: запомнить",
+        "- declutter — разобрать хлам",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("VOC-014: a word with neither a meaning nor an example prints neither line", () => {
+    const words = [word("declutter", { courseTitle: "Small Talk", translation: "разобрать хлам", context: "Time to declutter." })];
+    for (const lang of ["en", "ru"] as const) {
+      const text = notebookTextFile({ lang, now, summaries: [], entries: [], words });
+      expect(text).toMatch(/- declutter — разобрать хлам\n {2}"Time to declutter\."\n$/);
+      expect(text).not.toMatch(/Meaning|Example|Значение|Пример/);
+    }
+  });
+
   it("leaves out empty sections, own notes and a summary with nothing to draw", () => {
     const text = notebookTextFile({ lang: "en", now, entries: [own("not listed")], words: [], summaries: [summary({ summary: " ", goal: null })] });
     expect(text).toBe("﻿FLOYD · NOTEBOOK\n2026-11-25\n");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CheckCheck, ChevronLeft, ChevronRight, Plus, Search, Upload } from "lucide-react";
+import { CheckCheck, ChevronLeft, ChevronRight, Download, Plus, Search, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -49,6 +49,7 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
   const [confirm, setConfirm] = useState<StudioWord | null>(null);
   const [confirmPage, setConfirmPage] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const seq = useRef(0);
 
   async function load(next: { query?: string; filter?: WordsFilter; page?: number }) {
@@ -71,6 +72,30 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
       if (mine === seq.current) toast.error(e instanceof Error ? e.message : "Could not load the words.");
     } finally {
       if (mine === seq.current) setLoading(false);
+    }
+  }
+
+  // VOC-014 (docs/decisions/0359): the whole list as the CSV the import reads back, whatever the
+  // search or the filter shows. Fetched, then saved as a blob (DataPrivacySettings' pattern), so a
+  // failure is a toast and never a page of JSON saved as a file.
+  async function download() {
+    setDownloading(true);
+    try {
+      const res = await fetch(`/api/studio/course-words/export?${new URLSearchParams({ courseId })}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const match = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "");
+      const url = URL.createObjectURL(await res.blob());
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = match?.[1] ?? "course-words.csv";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    } catch {
+      toast.error("Could not download the words. Try again.");
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -152,6 +177,12 @@ export function CourseWordsSection({ courseId, initial }: { courseId: string; in
             <Upload className="size-4" /> Import file
           </button>
         </WriteArea>
+        {/* Outside the WriteArea: reading stays open on a lapsed seat (0337 item 9). */}
+        {counts.all > 0 && (
+          <button type="button" onClick={() => void download()} disabled={downloading} className={`${SECONDARY_BUTTON} min-h-11`}>
+            <Download className="size-4" /> {downloading ? "Downloading…" : "Download CSV"}
+          </button>
+        )}
       </div>
 
       {adding && (

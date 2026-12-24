@@ -171,7 +171,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     audience: "all",
   },
   {
-    // AUTH-031 (docs/decisions/0337).
+    // AUTH-031 (docs/decisions/0337); Download CSV, VOC-014 (0359).
     slug: "course-words",
     title: "The course's word list",
     purpose:
@@ -183,6 +183,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "Read a whole page and every translation on it is right? Tap **Mark this page checked** under the list and confirm. It marks the page's words that have a translation and aren't checked yet; then go to the next page.",
       "To add a word, tap **Add word**, type the phrase (up to 5 words), its translation and, if you like, a note, a meaning in English (up to 60 characters) and an example sentence (up to 120), then tap **Add**. The translation can wait: the word then shows under **Missing translation**.",
       "To add or change many words at once, tap **Import file** and pick a CSV or TSV file with up to five columns: phrase, translation, note, meaning, example. You first see what would be added, changed and left as it is, and every refused row with its line and the reason. Tap **Import** to write the rest.",
+      "To get the whole list as a file, tap **Download CSV**. It has the same five columns with a header row, whatever the search or the menu shows. Change it in a spreadsheet and bring it back with **Import file**.",
       "To remove a word, tap the bin and confirm.",
     ],
     tips: [
@@ -192,6 +193,8 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "A word you deleted stays deleted when the course file is imported again. Adding it here, or importing a file with it, brings it back.",
       "Words learners already saved keep the translation they had; a changed translation only affects words saved from now on. A meaning or an example you add later reaches words already saved, by the next morning.",
       "A file can have up to 10,000 rows. Excel files saved as CSV with semicolons work too.",
+      "A downloaded file imported back unchanged adds nothing and changes nothing.",
+      "If Excel puts each row in one column, open the file with Data → From Text/CSV and choose the comma.",
     ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",
