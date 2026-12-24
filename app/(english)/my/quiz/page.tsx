@@ -27,9 +27,9 @@ const MODE_MARK: Record<QuizMode, string> = { study: "S", test: "T", match: "M",
 
 /**
  * VOC-007 (docs/decisions/0341) — the Quiz hub. Course chips pick which of the learner's words the
- * modes use (`?course=`, allow-listed against the chips, so it costs no client JS); three cards start
- * Study, Test and Match. The only source is the learner's own Vocabulary (0331 ruling 8). Each mode
- * states its minimum, counted on distinct translations, and is off below it with the reason.
+ * modes use (`?course=`, allow-listed against the chips, so it costs no client JS); four cards start
+ * Study, Test, Match and Dino Doors. The only source is the learner's own Vocabulary (0331 ruling 8).
+ * Each mode states its minimum, counted on distinct translations, and is off below it with the reason.
  *
  * Signed out: proxy.ts sends `/my/*` to /login?next=...; the redirect below is the same rule for a
  * session that lapses between the proxy and the page. With no playable words there is no Quiz, only
@@ -109,7 +109,10 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
                   <h2 className="min-w-0 break-words text-lg font-bold text-foreground">{s.title}</h2>
                 </div>
                 <p className="break-words text-sm text-foreground">{s.body}</p>
-                <p className={`break-words text-sm font-semibold ${state.enabled ? "text-muted-foreground" : "text-foreground"}`}>
+                {/* The meta line and Start are an enabled card's foot: `mt-auto` pins them to the card's
+                    bottom, so a row's Start buttons share one edge (the catalogue card's foot does the
+                    same, CourseCard.tsx). A dashed card keeps its reason under the description. */}
+                <p className={`break-words text-sm font-semibold ${state.enabled ? "mt-auto text-muted-foreground" : "text-foreground"}`}>
                   {state.enabled || state.reason !== "not_built" ? meta : `${meta} · ${m.comingSoon}`}
                 </p>
                 {state.enabled && (

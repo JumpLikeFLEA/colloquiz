@@ -5337,3 +5337,23 @@ one of them is pointing there.
   `.factory/dino-doors/shots/` at 360 and 1280: ask, 300 ms after a right tap, 800 ms after a
   wrong tap, the end with a miss and with none, RU dark, reduced motion, the hub for both learners
   and `/my`. Not measured: a real phone, a screen reader, a `?course=` filter.
+- Quiz hub: the Start buttons on one line (2026-12-24, factory run `factory/quiz-hub-start-align`,
+  the owner: "Start buttons aren't aligned and it looks bad"). On `/my/quiz` an enabled mode
+  card's meta line carries `mt-auto`, so the meta line and Start form the card's foot, pinned to
+  the bottom as the catalogue card's foot is (`app/(english)/CourseCard.tsx`). The grid already
+  stretches the cards in a row to one height; the spare height now sits between the description
+  and the meta line instead of under the button. Titles and descriptions stay at the top, the
+  meta-to-Start gap stays 12px (the card's `gap-2` plus the button's `mt-1`), and a two-line meta
+  (Dino Doors) grows upwards. Dashed cards (below their minimum) are unchanged: the reason stays
+  8px under the description, no button, spare height at the bottom of the box. On a phone (one
+  column) nothing changes, since each card is as tall as its content. No new class, colour or copy.
+
+  Measured on the local stack (`npm run dev` on the local keys, scratch Edge drive, pointer off the
+  cards): Start bottoms before the change 571/551/531/571 at 1150px and 1280px (EN), 551/591/551/591
+  at 1280px (RU dark), 547/547 and 779/819 at 700px; after it 571/571/571/571 (EN 1150 and 1280),
+  591/591/591/591 (RU dark 1280), 547/547 and 819/819 (700). 360px identical before and after
+  (587.5/819.5/1051.5/1283.5 EN). `npm run e2e -- e2e/quizHub.spec.ts`: 12 passed (two setup sign-ins, five
+  tests on each of webkit-iphone and chromium-pixel): every foot 18px, meta to Start 12px at 1280
+  and 360, dashed reasons 8px under the description. `npm run viewport360` `/my/quiz` 360/360 EN
+  ("Start"), RU ("Начать"), RU dark, and voc002-learner ("Needs 4 words"). Screenshots in
+  `.factory/quiz-hub-start-align/shots/`. Not measured: a real phone, a `?course=` filter.
