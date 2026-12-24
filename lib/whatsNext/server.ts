@@ -8,8 +8,9 @@ import { getPublishedCourses } from "@/lib/publicCatalogue";
 import { bundleBuyPath, type OfferCurrency } from "@/lib/payments/checkout";
 import { getActiveBundle, getActiveOffers, getBundleQuote, paymentsOn } from "@/lib/payments/checkoutServer";
 import type { CefrLevel } from "@/lib/courseLevels";
-import { SOLD_PACKAGES, packageOf, packageSlugs, type SoldPackage } from "./data";
+import { SOLD_PACKAGES, packageOf, packageSlugs, type PracticeLevel, type SoldPackage } from "./data";
 import { resolveWhatsNext, type WhatsNext } from "./resolve";
+import { practiceView } from "./practice";
 import { packageBand } from "./band";
 import type { BundlePrice } from "./bundlePrice";
 
@@ -37,6 +38,8 @@ export type CourseCard = {
 export type PackageBandView = {
   currency: OfferCurrency;
   price: BundlePrice;
+  /** None of the bundle owned: "Full package"; else the price is a top-up for the rest (0355). */
+  full: boolean;
   titles: string[];
   buyHref: string;
 };
@@ -61,6 +64,8 @@ export type WhatsNextPage =
       pkg: SoldPackage;
       courses: { slug: string; title: string }[];
       target: { kind: "course"; pkg: SoldPackage; named: boolean; card: CourseCard } | { kind: "songs" };
+      /** "I want more practice at A2/B1" (PROG-029): null when no package of the level is left. */
+      practice: PracticeLevel | null;
     }
   | {
       kind: "outside";
@@ -113,6 +118,7 @@ async function readBand(pkg: SoldPackage, signedIn: boolean, preferred: OfferCur
   return {
     currency: band.currency,
     price: band.price,
+    full: quote.ownedCount === 0,
     titles: band.courseIds.map((id) => titleById.get(id) ?? ""),
     buyHref: signedIn ? bundleBuyPath(pkg) : `/login?${new URLSearchParams({ next: bundleBuyPath(pkg) }).toString()}`,
   };
@@ -176,6 +182,7 @@ export async function getWhatsNextPage(
         pkg: result.pkg,
         courses: result.courses.flatMap((s) => link(s) ?? []),
         target: t.kind === "package" && card ? { kind: "course", pkg: t.pkg, named: t.named, card } : { kind: "songs" },
+        practice: result.practice,
       };
     }
     case "outside":
@@ -201,4 +208,51 @@ async function stateFor(courseSlug: string, live: ReadonlySet<string>, signedIn:
     live,
     fullAccess: new Set([...facts].filter(([, f]) => f.fullAccess).map(([s]) => s)),
   };
+}
+
+export type PracticeCardView = {
+  pkg: SoldPackage;
+  /** "Try it for free": the card's course, at the learner's next open lesson (lesson 1 when not started). */
+  course: CourseCard;
+  /** Every live course of the package open to the learner (Decision 7): no price, "Already in your package". */
+  ownsPackage: boolean;
+  band: PackageBandView | null;
+};
+
+export type PracticePage = { kind: "empty" } | { kind: "cards"; heading: "many" | "one"; cards: PracticeCardView[] };
+
+/**
+ * "What would you like to practise?" (PROG-029, 0354 Decision 6): a card per package of the level
+ * with a live course the learner has not completed. A signed-out visitor has no completions
+ * (Decision 9), so every package of the level with a live course is listed.
+ */
+export async function getPracticePage(
+  level: PracticeLevel,
+  opts: { signedIn: boolean; preferredCurrency: OfferCurrency | null },
+): Promise<PracticePage> {
+  const catalogue = await getPublishedCourses();
+  const live = new Set(catalogue.map((c) => c.slug));
+  const scope = SOLD_PACKAGES.flatMap(packageSlugs).filter((s) => live.has(s));
+  const facts = await readAll(scope);
+  const completed = new Set(opts.signedIn ? [...facts].filter(([, f]) => f.complete).map(([s]) => s) : []);
+  const view = practiceView(level, live, completed);
+  if (!view) return { kind: "empty" };
+  const cards = await Promise.all(
+    view.cards.map(async ({ pkg, course }): Promise<PracticeCardView | null> => {
+      const f = facts.get(course);
+      if (!f) return null;
+      const ownsPackage = packageSlugs(pkg)
+        .filter((s) => live.has(s))
+        .every((s) => facts.get(s)?.fullAccess === true);
+      return {
+        pkg,
+        course: f.card,
+        ownsPackage,
+        band: ownsPackage ? null : await readBand(pkg, opts.signedIn, opts.preferredCurrency),
+      };
+    }),
+  );
+  const shown = cards.filter((c): c is PracticeCardView => c !== null);
+  if (shown.length === 0) return { kind: "empty" };
+  return { kind: "cards", heading: shown.length === 1 ? "one" : "many", cards: shown };
 }

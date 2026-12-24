@@ -32,3 +32,18 @@ describe.each(["ru", "en"] as const)("whatsNextCopy.%s", (lang) => {
     expect(outsideBlock(c, "constructor")).toBeNull();
   });
 });
+
+describe("the practice picker's strings, as the spec words them", () => {
+  it("RU", () => {
+    const c = whatsNextCopy.ru;
+    expect(c.practiceLink("A2")).toBe("Хочу ещё потренироваться на A2");
+    expect(c.practiceHeading).toBe("Что хотите потренировать?");
+    expect(c.practiceHeadingOne("B1")).toBe("Вот что ещё есть на B1");
+  });
+  it("EN", () => {
+    const c = whatsNextCopy.en;
+    expect(c.practiceLink("B1")).toBe("I want more practice at B1");
+    expect(c.practiceHeading).toBe("What would you like to practise?");
+    expect(c.practiceHeadingOne("A2")).toBe("Here’s what else we have at A2");
+  });
+});

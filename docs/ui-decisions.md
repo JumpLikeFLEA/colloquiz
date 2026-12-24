@@ -5267,3 +5267,27 @@ one of them is pointing there.
   Share and the notebook line are as they were. Measured on the local stack: the hero, signed in and
   finished, 360/360 in EN and RU; the card (Edge at 360, the lesson reopened by its finisher) links
   to `/courses/fine-thanks-and-you/next`, 360/360.
+- The practice picker and its link (2026-12-24, PROG-029 #444, docs/decisions/0354 Decisions 6, 19-22):
+  the package-complete screen of `/courses/<slug>/next` gains a text link after the next card,
+  "I want more practice at A2" / «Хочу ещё потренироваться на A2» (B1 after a B1 or B1+ package),
+  shown only while a package of that level has a live course the learner has not completed. It
+  opens `/practice/a2` or `/practice/b1`: the What's next page's look (grid paper, reading-frame
+  column, top bar with "Catalogue" / «Каталог» back to `/courses`), the h1 "What would you like to
+  practise?" / «Что хотите потренировать?», or "Here’s what else we have at A2" / «Вот что ещё есть
+  на A2» when one card is left. One card per such package, stacked, a static paper panel in the
+  mockups' order: the cover of the card's course (aspect-video, none drawn without one), a pill
+  "4 courses · A2" / «4 курса · A2» (the spec's size and tag, "B1+" for English for Work), the
+  package name, the spec's practice-card text, then the price: a small "Full package" / «Весь
+  пакет» label (or "One more course" / «Ещё один курс» etc. when part of it is owned, the top-up),
+  over the band's price row (now one component, `PriceRow`: price large, the single-course sum
+  struck through, the yellow "Save €10" pill), only with a bundle offer for the owned count and a
+  saving; then the violet offset "Try it for free" / «Попробовать бесплатно» to the course's next
+  open lesson; a package the learner fully owns has no price and "Already in your package" under
+  the button. "Help me choose" to `/start` closes the page. No new token or hex literal.
+  Measured on the local stack (`npm run viewport360`, Edge, 360 wide, `scripts/seed-whats-next-local.ts`
+  with PAYMENTS_MODE=on): `scrollWidth/innerWidth` 360/360 for `/practice/a2` signed out with two
+  cards and the full price (EN, RU), `/practice/b1` signed out with one card and the changed heading
+  (EN, RU), `/practice/a2` for the package learner with one card (EN, RU), for the top-up learner
+  (EN, RU) and for the owner (EN, RU), and the package screen with the practice link (EN, RU).
+  Not measured: dark theme, a real phone, a B1 package screen's link, a card with both a cover and a
+  price on hosted data.

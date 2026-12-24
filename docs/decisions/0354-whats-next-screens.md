@@ -69,7 +69,7 @@ membership and order.
 11. **The package screen ships with the course screen**, without its practice link: a learner whose
     package is complete taps "What's next?" too, and must not land on a half-built page. Its
     headline, text, button, the ticked course list and the target card are here; the "I want more
-    practice" link and `/practice/[level]` stay PROG-029's.
+    practice" link and `/practice/[level]` stay PROG-029's (built, Decisions 19-22).
 12. **Not a listed course, or not a course at all.** A course the spec does not list, and a
     signed-in learner who has not finished the course, are redirected to the course page; a slug
     that is no course is a 404.
@@ -102,6 +102,38 @@ membership and order.
     The new route, `/courses/no-way/next` signed out: 170989 B, budget 183 KB. The acceptance
     asks for the free lesson and the course page "unchanged": not met to the byte. The owner kept
     the +3/+4 B "for now" (2026-12-24, in chat), as with PAY-011's +10 B.
+
+## Built under PROG-029 (decided unattended, 2026-12-24)
+
+19. **The practice card follows the mockups** ("Floyd: экраны «Что дальше?»", `en-practice`,
+    `ru-practice`, `*-practice-b1`): a pill with the package's size and tag ("4 courses · B1+",
+    `PACKAGES[pkg].level`), the package name, the spec's card text, "Full package" over the price
+    row, then "Try it for free". The mockups' drawings are replaced by the card course's cover, as
+    owner's call 3 did for the next-course card. The A2 table's "Full package: €60" and the B1
+    table's "€60 instead of €75, save €15" are drawn the same way (the price, the struck sum, the
+    saving), since the acceptance asks for all three at both levels.
+20. **The top-up label.** When part of the package is owned, "Full package" becomes the band's count
+    line ("One more course", `moreCoursesLabel`) over the top-up, so the figure never reads as the
+    whole package's price. A package the learner fully owns (Decision 7) has no price and shows
+    "Already in your package". A package without a bundle offer, or with a free course in its
+    bundle (PAY-015), shows no price line rather than a wrong one.
+21. **"Try it for free" opens the card's course at the learner's next open lesson** (`practiceView`
+    picks the first live course of the package not completed; lesson 1 when not started, Decision
+    10). The spec's "lesson 1 of No Way!" is the case of a learner who has not started the package.
+22. **Routes.** `/practice/a2` and `/practice/b1` only; any other segment is a 404. A level with
+    nothing left (a learner who has finished every package of it) redirects to `/courses`: the
+    link to it is not shown then, so only a typed or stale URL lands there. The top bar's back
+    link goes to the catalogue ("Catalogue", the page has no one parent). The `<html lang>`
+    follows the saved choice through the onboarding quiz's pattern (`START_PAGE`), extended to the
+    two paths.
+23. **Budget.** `npm run budget:local` (local stack, `http://127.0.0.1:54321`), signed out, on
+    seed:local's catalogue: `/practice/a2` and `/practice/b1` 170583 B each (budget 183 KB); "All
+    routes within budget." Against Decision 18's figures every English route is +14 B
+    (`/courses/play-006-smoke` 176166 -> 176180 B, `/courses/no-way/next` 170989 -> 171003 B,
+    `/courses/future-imperfect/true-or-false` 234142 -> 234156 B). Cause NOT isolated. Hypothesis,
+    unverified: the longer `START_PAGE` regex in `pageLangForPath`, which ships in the shared
+    chunk (Decision 18 measured the same mechanism at +3 B). Decision 18's baseline is 476dda3;
+    f199a05 and c605feb lie between, so a rebuild with the regex reverted is what would settle it.
 
 ## Found while building (for the owner)
 

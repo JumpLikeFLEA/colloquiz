@@ -3,8 +3,32 @@
  * per package of the level with a live course the learner has not completed.
  * Pure; the caller passes the learner's state.
  */
+import { PACKAGES } from "../onboarding/routes";
+import { pluralize } from "../pluralCategory";
 import { packagesLeft, unfinishedLive } from "./resolve";
 import type { PracticeLevel, SoldPackage } from "./data";
+
+const LEVEL_PARAM: Readonly<Record<string, PracticeLevel>> = { a2: "A2", b1: "B1" };
+
+/** `/practice/[level]`'s segment: exactly `a2` or `b1`; anything else is a 404. */
+export function parsePracticeLevel(param: string): PracticeLevel | null {
+  return Object.hasOwn(LEVEL_PARAM, param) ? LEVEL_PARAM[param] : null;
+}
+
+export function practicePath(level: PracticeLevel): string {
+  return `/practice/${level.toLowerCase()}`;
+}
+
+/** A card's pill, as the mockups word it: "4 курса · A2", "4 courses · B1+" (the spec's package size and tag). */
+export function packageTag(pkg: SoldPackage, lang: "ru" | "en"): string {
+  const { courses, level } = PACKAGES[pkg];
+  const n = courses.length;
+  const word =
+    lang === "ru"
+      ? pluralize(n, "ru", { one: "курс", few: "курса", many: "курсов", other: "курса" })
+      : pluralize(n, "en", { one: "course", other: "courses" });
+  return `${n} ${word} · ${level}`;
+}
 
 export interface PracticeCard {
   readonly pkg: SoldPackage;

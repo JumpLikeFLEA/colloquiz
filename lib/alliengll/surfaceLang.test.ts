@@ -34,6 +34,14 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/start/", saved)).toBe(saved);
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the practice picker, and only for a2 and b1", (saved) => {
+    expect(pageLangForPath("/practice/a2", saved)).toBe(saved);
+    expect(pageLangForPath("/practice/b1/", saved)).toBe(saved);
+    expect(pageLangForPath("/practice/b2", saved)).toBe("ru");
+    expect(pageLangForPath("/practice", saved)).toBe("ru");
+    expect(pageLangForPath("/practice/a2/x", saved)).toBe("ru");
+  });
+
   it("does not claim a path under /start", () => {
     expect(pageLangForPath("/start/x", "en")).toBe("ru");
   });

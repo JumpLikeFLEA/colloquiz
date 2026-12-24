@@ -40,8 +40,9 @@ const MY_PAGE = /^\/my(\/settings|\/notebook|\/messages(\/[^/]+)?)?$/;
 // PROG-008 (docs/decisions/0209): a course-complete share link's page.
 const COMPLETED_PAGE = /^\/completed\/[^/]+$/;
 // ONB-002 (docs/decisions/0257): the onboarding quiz follows the saved choice, no toggle; so
-// does the secret dino game (0278), in the same pattern rather than a new one.
-const START_PAGE = /^\/(start|dino)$/;
+// does the secret dino game (0278), in the same pattern rather than a new one, and the practice
+// picker (PROG-029, docs/decisions/0354), /practice/a2 and /practice/b1 only.
+const START_PAGE = /^\/(start|dino|practice\/(a2|b1))$/;
 // docs/decisions/0276: the author's lesson preview draws the lesson page, whose chrome is English;
 // so does its Visitor view (AUTH-029, docs/decisions/0324), the lesson page's denied screens.
 const PREVIEW_PAGE = /^\/preview\/lessons\/[^/]+(\/visitor)?$/;

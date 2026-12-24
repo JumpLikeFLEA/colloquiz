@@ -1,5 +1,5 @@
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
-import type { SoldPackage } from "@/lib/whatsNext/data";
+import type { PracticeLevel, SoldPackage } from "@/lib/whatsNext/data";
 import { PACKAGES } from "@/lib/onboarding/routes";
 
 /**
@@ -48,6 +48,13 @@ export type WhatsNextCopy = {
   readonly packageDone: Readonly<Record<SoldPackage, Block>>;
   /** "What would you like to practise?" cards: the text a fallback target shows (Decision 5). */
   readonly practiceCards: Readonly<Record<SoldPackage, Pitch>>;
+  /** The package screen's link to the picker (PROG-029). */
+  readonly practiceLink: (level: PracticeLevel) => string;
+  /** `/practice/[level]`: the heading, and the heading when one package is left. */
+  readonly practiceHeading: string;
+  readonly practiceHeadingOne: (level: PracticeLevel) => string;
+  /** The price line's label when none of the package is owned; a top-up uses moreCoursesLabel. */
+  readonly fullPackage: string;
 };
 
 const SONG_SLUGS = PACKAGES.songs.courses.map((c) => c.slug);
@@ -299,6 +306,10 @@ const ru: WhatsNextCopy = {
       button: "Попробовать бесплатно",
     },
   },
+  practiceLink: (level) => `Хочу ещё потренироваться на ${level}`,
+  practiceHeading: "Что хотите потренировать?",
+  practiceHeadingOne: (level) => `Вот что ещё есть на ${level}`,
+  fullPackage: "Весь пакет",
 };
 
 const en: WhatsNextCopy = {
@@ -548,6 +559,10 @@ const en: WhatsNextCopy = {
       button: "Try it for free",
     },
   },
+  practiceLink: (level) => `I want more practice at ${level}`,
+  practiceHeading: "What would you like to practise?",
+  practiceHeadingOne: (level) => `Here’s what else we have at ${level}`,
+  fullPackage: "Full package",
 };
 
 export const whatsNextCopy: Readonly<Record<SurfaceLang, WhatsNextCopy>> = { ru, en };

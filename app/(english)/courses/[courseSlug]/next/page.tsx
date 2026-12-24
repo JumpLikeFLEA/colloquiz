@@ -6,9 +6,9 @@ import { notFound, redirect } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-import { formatPrice } from "@/lib/payments/checkout";
 import { preferredCurrency } from "@/lib/payments/preferredCurrency";
 import { PRACTICE_LEVEL } from "@/lib/whatsNext/data";
+import { practicePath } from "@/lib/whatsNext/practice";
 import { moreCoursesLabel } from "@/lib/whatsNext/moreCourses";
 import { getCourseRecordings, type CourseRecordings } from "@/lib/whatsNext/recordings";
 import { getWhatsNextPage, type CourseCard, type PackageBandView } from "@/lib/whatsNext/server";
@@ -28,6 +28,7 @@ import {
   PAPER_PILL_HIGHLIGHT_CLASS,
 } from "../../../surfaceClasses";
 import { outsideBlock, whatsNextCopy, type WhatsNextCopy } from "./whatsNextCopy";
+import { PriceRow } from "./PriceRow";
 
 const SONGS_HREF = "/courses?topic=songs";
 
@@ -46,8 +47,9 @@ export async function generateMetadata(): Promise<Metadata> {
  *   course   the learner's two recordings, the next course in the package's cycle, the package
  *            band (only with a bundle offer for the learner's owned count), the other direction;
  *            a learner who owns the package sees "Already in your package" and neither of the last two
- *   package  every live course of the package complete: the ticked list and the next package or
- *            the songs (the practice link is PROG-029)
+ *   package  every live course of the package complete: the ticked list, the next package or
+ *            the songs, and "I want more practice at A2/B1" while a package of that level is left
+ *            (PROG-029, /practice/[level])
  *   outside  a song or film course: the next one, and the package link
  * A signed-in learner who has not finished the course, and any course the spec does not list,
  * go to the course page.
@@ -119,6 +121,12 @@ export default async function WhatsNextPage({ params }: { params: Promise<{ cour
           />
         ) : (
           <SongsCard label={c.catalogue} title={c.songCourses} text={done.text} button={done.button} />
+        )}
+        {page.practice && (
+          <Link href={practicePath(page.practice)} className={PAPER_LINK_CLASS} data-whats-next="practice-link">
+            {c.practiceLink(page.practice)}
+            <ArrowRight className="size-4 flex-none" aria-hidden="true" />
+          </Link>
         )}
       </>
     );
@@ -254,20 +262,12 @@ function SongsCard({ label, title, text, button }: { label: string; title: strin
 }
 
 function Band({ c, lang, pkgName, band }: { c: WhatsNextCopy; lang: SurfaceLang; pkgName: string; band: PackageBandView }) {
-  const price = (minor: number) => formatPrice(minor, band.currency, lang, "short");
   return (
     <section className={`${PAPER_PANEL_CLASS} flex w-full flex-col items-start gap-3 p-5 sm:p-6`} data-whats-next="band">
       <span className={PAPER_PILL_CLASS}>{c.packageLabel(pkgName)}</span>
       <h2 className="font-display text-xl font-extrabold text-foreground">{moreCoursesLabel(band.price.courses, lang)}</h2>
       <p className="break-words text-sm text-muted-foreground">{band.titles.join(" · ")}</p>
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="font-display text-3xl font-extrabold tabular-nums text-foreground">{price(band.price.amountMinor)}</span>
-        <span className="text-base text-muted-foreground">
-          <span className="sr-only">{c.instead} </span>
-          <s className="tabular-nums">{price(band.price.wasMinor)}</s>
-        </span>
-        <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{c.save(price(band.price.saveMinor))}</span>
-      </p>
+      <PriceRow price={band.price} currency={band.currency} lang={lang} instead={c.instead} save={c.save} />
       <Link href={band.buyHref} className={`${OUTLINE_CTA_CLASS} mt-1`}>
         {c.getPackage}
       </Link>

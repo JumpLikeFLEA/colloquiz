@@ -274,6 +274,11 @@ const ROUTES: RouteBudget[] = [
   // Component with no client JS of its own (SignedAudio only with a signed-in learner's two takes),
   // so the checkout pages' 183 KB. Measured 170989 B on the local stack (0354 Decision 18).
   { path: "/courses/no-way/next", budgetKB: 183, guardForbiddenSignatures: true, seeded: true },
+  // PROG-029 (docs/decisions/0354): the practice picker, signed out. The What's next page's shape (a
+  // Server Component, no client JS of its own), so its 183 KB. On seed:local's catalogue each level
+  // has one live package (p1's No way!, p4's Tricky Pairs), so each draws one card.
+  { path: "/practice/a2", budgetKB: 183, guardForbiddenSignatures: true, seeded: true },
+  { path: "/practice/b1", budgetKB: 183, guardForbiddenSignatures: true, seeded: true },
   // PROG-008 (docs/decisions/0209): where a course-complete share link lands.
   // A Server Component with no client JS of its own (the layout's and
   // next/link's only), so budgetKB starts at the invite page's, the same

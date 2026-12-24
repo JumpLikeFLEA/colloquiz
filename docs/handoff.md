@@ -75,7 +75,8 @@ course-complete card and the course hero offer "What's next?": `/courses/<slug>/
 language, with the learner's before/after recordings, the next course of its package, and the rest
 of the package at a top-up price (0355). An offer at the finishing moment, one tap, never shown
 unasked; no reminders. The packages are the quiz's (`lib/onboarding/routes.ts`), one list for both.
-Built: the course and package screens (PROG-028); the practice picker is PROG-029.
+Built: the course and package screens (PROG-028) and the practice picker at `/practice/a2|b1`
+(PROG-029).
 
 ## The product and the legacy quiz platform
 

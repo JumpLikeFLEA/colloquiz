@@ -15,6 +15,13 @@
  *   whatsnext-owner@example.com    the same course finished, both paid courses granted:
  *                                  "Already in your package", no band, no other-direction link
  *   whatsnext-package@example.com  every p1 course finished (paid ones granted): the package screen
+ *   whatsnext-topup@example.com    PROG-029: owns `whats-the-word` only, so /practice/a2's p1 card
+ *                                  shows the top-up (€15 for one more course) instead of the full price
+ *
+ * PROG-029 also lists `your-suitcase-flew-without-you` (package p3, one free lesson), so /practice/a2
+ * has two cards (p1, p3) signed out and one ("Here's what else we have at A2") for the package learner,
+ * whose package screen then shows "I want more practice at A2". /practice/b1 has one card from
+ * seed:local alone (p4's `tricky-pairs`).
  *
  * SAFETY: refuses anything but a local Supabase URL (docs/decisions/0052), as seed:local does.
  * Usage: npx tsx --env-file=.env.local scripts/seed-whats-next-local.ts [--unlist]
@@ -35,12 +42,13 @@ if (host !== "localhost" && host !== "127.0.0.1") {
 const supabase = createClient(url, key);
 
 const PASSWORD = "password123!";
-const COURSES = ["fine-thanks-and-you", "whats-the-word", "talking-about-nothing"] as const;
+const COURSES = ["fine-thanks-and-you", "whats-the-word", "talking-about-nothing", "your-suitcase-flew-without-you"] as const;
 const PAID = ["whats-the-word", "talking-about-nothing"] as const;
 const USERS = {
   learner: "whatsnext-learner@example.com",
   owner: "whatsnext-owner@example.com",
   pkg: "whatsnext-package@example.com",
+  topup: "whatsnext-topup@example.com",
 } as const;
 const TAKE_IDS = {
   before: "f0280000-0000-4000-8000-0000000000b1",
@@ -245,6 +253,9 @@ async function main(): Promise<void> {
   const fine = await upsertCourse("fine-thanks-and-you", "Fine, Thanks. And You?", editorId, [
     { slug: "first", access: "anyone", document: [prose, practice, voice("vb", "before"), voice("va", "after")] },
   ]);
+  await upsertCourse("your-suitcase-flew-without-you", "Your Suitcase Flew Without You", editorId, [
+    { slug: "first", access: "anyone", document: [prose, practice] },
+  ]);
   const paid: Record<string, Awaited<ReturnType<typeof upsertCourse>>> = {};
   for (const [slug, title] of [
     ["whats-the-word", "What's the Word?"],
@@ -322,6 +333,9 @@ async function main(): Promise<void> {
     await grant(pkg, paid[s].courseId);
     for (const v of Object.values(paid[s].versions)) await complete(pkg, v.versionId);
   }
+  const topup = await upsertUser(USERS.topup);
+  await grant(topup, paid["whats-the-word"].courseId);
+
   console.log("What's next fixture:", { courses: COURSES, bundle: "p1", users: Object.values(USERS) });
 }
 
