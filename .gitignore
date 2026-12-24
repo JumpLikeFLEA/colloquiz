@@ -73,3 +73,6 @@ instruction_external_LLM.txt
 /e2e/.auth/
 /e2e/.results/
 /playwright-report/
+
+# feature factory working files: spec, diff, screenshots (docs/decisions/0356)
+/.factory/

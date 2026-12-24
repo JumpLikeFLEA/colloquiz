@@ -52,7 +52,8 @@ docs/ui-decisions.md`, then read from that line). The index is not loaded into s
 
 ### Stop and ask before anything irreversible
 
-- **Never push.** I review and push.
+- **Never push.** I review and push. The one exception is a `/factory` run, which pushes its own
+  branch through its script (see "Feature factory").
 - **Hosted migrations and verify scripts: apply only through the gate below.** Migrations are
   written to `supabase/migrations/NNN_*.sql`. A session may apply one to the hosted database, and
   run its verify script there, without asking me, only when EVERY item of "The hosted-apply
@@ -329,6 +330,24 @@ Steps:
 
 Under `--no-approval`, finish with a summary of what you decided unattended and which of the
 above you nearly hit.
+
+## Feature factory
+
+`/factory <idea or card key>` builds a feature without me (docs/decisions/0356): spec, build,
+gate, security, code, UX and UI review in a loop, then an approver. It is
+`.claude/workflows/factory.js` with the `factory-*` agents. Inside a run:
+
+- Work happens and is committed on `factory/<slug>`, never on main. No plan checkpoint; the spec
+  is the plan. Cards are not moved.
+- Only `scripts/factory/publish.mjs` pushes, and only that branch. Nothing in a session merges:
+  `.github/workflows/factory-merge.yml` does, when the approver approved that exact commit, CI
+  passed, and the repository variable `FACTORY_AUTO_MERGE` is `on`.
+- `scripts/factory/policy.mjs` lists what only I merge. No agent's verdict overrides it.
+- Hosted migrations are out of reach, gate or no gate: a run writes and tests them locally.
+- The `--no-approval` stops on schema, dependencies, entitlement and visual changes become "the
+  owner merges it". Contradicting `docs/handoff.md` still stops the run.
+
+Outside a run every rule above is unchanged.
 
 ## Return to chat when
 

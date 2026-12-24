@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "allow": [
+      "Workflow(factory)",
+      "Bash(node scripts/factory/start.mjs *)",
+      "Bash(node scripts/factory/gate.mjs *)",
+      "Bash(node scripts/factory/publish.mjs *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

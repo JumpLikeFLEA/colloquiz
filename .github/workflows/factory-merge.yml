@@ -1,0 +1,43 @@
+name: Factory merge
+
+# Merges a pull request the feature factory approved (docs/decisions/0356). Runs main's copy of
+# the rules and never runs code from the pull request. Does nothing but print its answer until
+# the repository variable FACTORY_AUTO_MERGE is set to `on`; set it to `off` to stop.
+on:
+  status:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: factory-merge
+
+jobs:
+  merge:
+    if: >-
+      (github.event_name == 'status' && github.event.context == 'factory/approver' && github.event.state == 'success') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'factory/'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check the rules and merge
+        run: node scripts/factory/merge-check.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.sha || github.event.workflow_run.head_sha }}
+          FACTORY_AUTO_MERGE: ${{ vars.FACTORY_AUTO_MERGE }}
