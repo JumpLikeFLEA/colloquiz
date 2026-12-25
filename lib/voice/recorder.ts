@@ -4,29 +4,16 @@
 
 import { isVoiceMimeType, type VoiceMimeType } from "./recording";
 
-/** Requested explicitly: Chrome's unrequested default is ~940 KB per minute,
- * 32 kbps is ~240 KB per minute, and the request was honoured on both
- * desktop browsers measured (docs/decisions/0097, "Bitrate"). */
-export const VOICE_RECORDER_BITS_PER_SECOND = 32_000;
-
-/** Tried in order with MediaRecorder.isTypeSupported. Opus in webm is what
- * Chrome produced in 0097; ogg is Firefox's other claim; mp4 is what Safari
- * is assumed to record (unmeasured, 0110 Decision 1). */
-export const VOICE_RECORDER_CANDIDATES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"] as const;
-
-/** The first candidate the browser claims, or null to let the browser pick
- * its own default (the container is then read from the bytes). */
-export function pickRecorderMimeType(isTypeSupported: ((type: string) => boolean) | undefined): string | null {
-  if (!isTypeSupported) return null;
-  for (const type of VOICE_RECORDER_CANDIDATES) {
-    try {
-      if (isTypeSupported(type)) return type;
-    } catch {
-      // A browser that throws on an unknown type just doesn't support it.
-    }
-  }
-  return null;
-}
+// The browser-detection rules live in ./recorderMime, which imports nothing, so a player that
+// only records on the device (Keep Talking, docs/decisions/0366) does not pull ./recording's
+// schema library into its chunk. Re-exported here for the lesson recorder and its tests.
+export {
+  pickRecorderMimeType,
+  recorderSupport,
+  VOICE_RECORDER_BITS_PER_SECOND,
+  VOICE_RECORDER_CANDIDATES,
+  type RecorderSupport,
+} from "./recorderMime";
 
 /** "audio/webm;codecs=opus" -> "audio/webm"; anything outside the bucket's
  * list -> null. */
@@ -58,14 +45,6 @@ export function resolveUploadMime(
   requested: string | null | undefined,
 ): VoiceMimeType | null {
   return sniffVoiceMime(head) ?? bareVoiceMime(reported) ?? bareVoiceMime(requested);
-}
-
-export type RecorderSupport = "supported" | "unsupported";
-
-/** Feature detection, never a user-agent sniff (0097, "In-app-browser
- * fallback"): getUserMedia AND MediaRecorder must both exist. */
-export function recorderSupport(env: { hasGetUserMedia: boolean; hasMediaRecorder: boolean }): RecorderSupport {
-  return env.hasGetUserMedia && env.hasMediaRecorder ? "supported" : "unsupported";
 }
 
 /** 0:07, 2:30, 10:00 — the recording clock. */

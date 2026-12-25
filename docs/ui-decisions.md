@@ -5609,3 +5609,45 @@ one of them is pointing there.
   Not measured: a real phone, OAuth in Russian past the button. Do not draw the Floyd entry's
   strings from `authCopyRu.ts` in a client module (it must stay out of `.next/static`), and do not
   give `/signup` its own page again without re-running 8(b).
+- Keep Talking at `/my/keep-talking`, and the `/my` block's "Start talking" link (2026-12-25,
+  factory run `factory/keep-talking`, docs/decisions/0366, run 1 of 2; the owner's mock-up and its
+  screenshots in `docs/design/keep-talking/`).
+  - `/my`: the open block's "Coming soon" pill is a "Start talking" / «Начать говорить» link to the
+    game (`highlight`, an `ink` border, 44px, a `night-white` focus ring on `night-sky`); the record
+    visual is the same link, `tabIndex={-1}` and `aria-hidden`, so the block has one tab stop. The
+    locked block loses its "Coming soon" pill and keeps "Opens with any course". Both looks read
+    `getKeepTalkingAccess` (any live grant or run enrolment), no longer the listed courses.
+  - The route: `MyHeader`, "← My learning", the "Speaking game" pill, the h1 "Keep Talking" (never
+    translated) and the intro, in Dino Doors' `mx-auto max-w-5xl px-4` column. Locked (no
+    purchase): the line "Keep Talking opens with any course." and an outlined "Choose a course",
+    nothing else. Open: the level row, the scene, the panel.
+  - The level row: "Your level", five joined native buttons A2, B1, B1+, B2, C1 in one `ink`
+    outline (`aria-pressed`, the chosen one `highlight`, an inset `brand` focus ring), disabled in
+    `spin` and `rec`, then "Up to 90 seconds to talk" in `muted-foreground`; at 640px or less the
+    buttons fill the row and the time line wraps under it.
+  - The scene: Dino Doors' night sky (`DoorsSky`, the same hills scrolling), 2:1, 4:5 at 640px or
+    less, `rounded-[24px]`. A white cloud with a `rainbow-6` stroke at the mock-up's place carries
+    the question in bold ink (smaller above 52 characters), or "Your question will land here". The
+    jetpack dino (`fly`, `happy` while recording) and a six-band rainbow from its nozzle, drawn from
+    the voice; the dino leans back in a pause and the hills slow. Bonus words, "Bonus words" over
+    up to three `rainbow-6`-outlined pills, a column on the right (at most 25% wide) or a row at the
+    bottom at 640px or less; shown in `think` and `rec` only.
+  - The result, inside the scene on the night sky at 93%: "That was your voice" or "Two takes, one
+    question" in the display face, the question, then per take a round white Play/Pause button, the
+    take's rainbow, and "Take N", "N seconds", "N long pauses" (no bonus-word count). The scene grows
+    with it, never below 2:1 or 4:5.
+  - The panel under the scene: an `ink`-outlined card. `start`: "A random question for your level"
+    and "Spin a question" (`brand`). `spin`: "Spinning…". `think`: "Think for a moment: N", then
+    "Ready when you are"; "Another question" and "Start talking" with a `--door-wrong` dot, both
+    outlined. `rec`: the `m:ss` clock in the display face, a `brand` bar over 90 s on `muted`, and
+    "Finish" with a `--door-wrong` square. `done`: "Say it again, better" (`brand`) and "New
+    question" (outlined). Notices sit on top of the panel in `destructive-text`. At 640px or less
+    the buttons fill the width.
+  - Not ported from the mock-up: its hex values and font link, "How the game works", the "Mock-up:"
+    note, "Get feedback" and its panel, "Hold to pause the voice" and "Skip to the end".
+  - Reduced motion: the spin lands at once; the hills, the idle sway and the trail outside `rec`
+    keep still; in `rec` the trail and the height still follow the voice.
+
+  Measured: see docs/decisions/0366, "Measured" (the e2e, `npm run viewport360` and the budget, on
+  the local stack). Screenshots in `.factory/keep-talking/shots/` at 360 and 1280. Not measured: a
+  real phone, a real room's noise, a screen reader, Safari's recorder.

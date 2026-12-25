@@ -1359,3 +1359,177 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
     transform: scale(0.7);
   }
 }
+
+/* Keep Talking scene (docs/decisions/0366; the owner's mock-up geometry,
+   docs/design/keep-talking/mockup.html, its colours mapped to the night,
+   rainbow and highlight tokens). 2:1, and 4:5 at 640px or less, where the
+   bonus words become a row at the bottom. The dino's place and the rainbow
+   are written by the player's animation loop (lib/keepTalking/flight.ts
+   `dinoBox`, `scenePaths`); the left/top/width here are its resting place
+   (height 0.6) for the server's first frame. `data-phase` is start | spin |
+   think | rec | done; in `done` the cloud, the dino and the trail go and the
+   result takes the scene, which then grows with it (never below 2:1 or 4:5,
+   through the result's cqw min-height). Nothing moves here: the player's loop
+   is the only motion, and it keeps still under reduced motion outside `rec`. */
+.kt-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--night-sky);
+  container-type: inline-size;
+  color: var(--night-white);
+}
+.kt-scene[data-phase="done"] { aspect-ratio: auto; }
+.kt-scene[data-phase="done"] :is(.kt-ribbon, .kt-dino, .kt-cloud) { display: none; }
+.kt-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.kt-dino {
+  position: absolute;
+  left: 36%;
+  top: 48%;
+  width: 29%;
+  aspect-ratio: 3 / 2;
+  will-change: transform;
+  pointer-events: none;
+}
+.kt-dino img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.kt-dino[data-pose="fly"] .kt-pose-fly,
+.kt-dino[data-pose="happy"] .kt-pose-happy { opacity: 1; }
+.kt-cloud {
+  position: absolute;
+  left: 26%;
+  top: 3%;
+  width: 46%;
+}
+.kt-cloud svg { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; overflow: visible; }
+.kt-q {
+  position: absolute;
+  inset: 27% 11% 12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--highlight-foreground);
+  font-weight: 700;
+  font-size: clamp(15px, 2.15cqw, 24px);
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.kt-q[data-long] { padding: 0 4%; font-size: clamp(14px, 1.9cqw, 21px); }
+.kt-words {
+  position: absolute;
+  right: 3.5%;
+  top: 12%;
+  max-width: 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-size: 15px;
+}
+.kt-words small { font-size: 14px; color: var(--night-text); }
+.kt-words span {
+  padding: 7px 14px;
+  border-radius: 18px;
+  border: 2px solid var(--rainbow-6);
+  background: var(--night-sky);
+  color: var(--night-white);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.kt-result {
+  position: relative;
+  min-height: 50cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.6cqw, 30px);
+  padding: 4.5% 6%;
+  background: color-mix(in srgb, var(--night-sky) 93%, transparent);
+}
+.kt-result h2 {
+  font-weight: 800;
+  font-size: clamp(18px, 2.5cqw, 28px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.kt-result > p {
+  margin-top: -0.5em;
+  text-align: center;
+  font-size: clamp(15px, 1.7cqw, 19px);
+  color: var(--night-text);
+  text-wrap: balance;
+}
+.kt-take {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 18px;
+  align-items: center;
+}
+.kt-take svg[data-kt="rainbow"] { display: block; width: 100%; height: auto; overflow: visible; }
+.kt-take p {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  font-size: 15px;
+  color: var(--night-text);
+}
+.kt-take p b { color: var(--night-white); }
+.kt-take audio { display: none; }
+.kt-play {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--night-white);
+  color: var(--highlight-foreground);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  outline: none;
+}
+.kt-play:focus-visible { outline: 3px solid var(--night-white); outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .kt-scene { aspect-ratio: 4 / 5; }
+  .kt-dino { left: 34%; top: 46.4%; width: 52%; }
+  .kt-cloud { left: 4%; width: 92%; top: 2%; }
+  .kt-q { font-size: clamp(15px, 4.7cqw, 22px); }
+  .kt-q[data-long] { font-size: clamp(14px, 4.1cqw, 20px); }
+  .kt-words {
+    left: 4%;
+    right: 4%;
+    top: auto;
+    bottom: 4%;
+    max-width: none;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .kt-words span { padding: 5px 10px; text-align: center; }
+  .kt-words small { width: 100%; text-align: center; }
+  .kt-result { min-height: 125cqw; }
+  .kt-take { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+  .kt-play { width: 44px; height: 44px; }
+}

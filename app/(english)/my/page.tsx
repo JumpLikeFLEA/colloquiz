@@ -16,7 +16,8 @@ import { unreadTotal, type Thread } from "@/lib/messages/messages";
 import { getThreads } from "@/lib/messages/messagesServer";
 import { upNext, type UpNextItem } from "@/lib/upNext";
 import { greetingKind } from "@/lib/myLearning/greeting";
-import { isPurchased, mainCourseId, myCourses, pickMain } from "@/lib/myLearning/home";
+import { mainCourseId, myCourses, pickMain } from "@/lib/myLearning/home";
+import { getKeepTalkingAccess } from "@/lib/keepTalking/server";
 import { getGreetingName, getNotebookPreview, type NotebookPreview } from "@/lib/myLearning/server";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
 import { FeedbackContentView } from "@/app/components/lesson-player/blocks/FeedbackContentView";
@@ -64,7 +65,7 @@ const MY_COLUMN_CLASS = "mx-auto w-full max-w-[1040px] px-4 sm:px-6";
  *   1. MyHeader (0361): the logo, All courses, the EN/RU switch, the pill and the Settings gear;
  *   2. the greeting, with the learner's first name when one is known;
  *   3. the main block (New, Continue, Start or Choose: lib/myLearning/home.ts's pickMain);
- *   4. Keep Talking, open, when the learner has a purchased course ("Coming soon" for now);
+ *   4. Keep Talking, open, when the learner has a purchased course (its link to the game, 0366);
  *   5. Notebook and Quiz, side by side from ~860px;
  *   6. Keep Talking, locked, when the learner has none;
  *   7. My courses: every other listed course;
@@ -88,9 +89,12 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
   // error): /my renders without that section. /studio/calendar and
   // /my/messages read strictly.
   const month = typeof rawMonth === "string" ? rawMonth : undefined;
-  const [home, teachers, threads, homework, calendar, feed, telegramLinked, quizWords, name, preview] = await Promise.all([
+  const [home, teachers, keepTalking, threads, homework, calendar, feed, telegramLinked, quizWords, name, preview] = await Promise.all([
     getLearnerHome(new Date()),
     getMyTeachers(),
+    // docs/decisions/0366: Keep Talking's access, strict, the game page's own read: a live grant or
+    // run enrolment on any course. The main block keeps reading the listed courses (isPurchased).
+    getKeepTalkingAccess(),
     failSoft("/my: message_threads failed", () => getThreads("student"), [] as Thread[]),
     failSoft("/my: my_homework failed", () => getMyHomework(), [] as MyHomework[]),
     failSoft("/my: my_calendar failed", () => getCalendarPageData("learner", month), null as CalendarPageData | null),
@@ -102,7 +106,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
     failSoft("/my: profiles name failed", () => getGreetingName(), null as string | null),
     failSoft("/my: notebook preview failed", () => getNotebookPreview(), null as NotebookPreview | null),
   ]);
-  if (!home) redirect(`/login?${new URLSearchParams({ next: "/my" }).toString()}`);
+  if (!home || !keepTalking) redirect(`/login?${new URLSearchParams({ next: "/my" }).toString()}`);
 
   const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
   const m = myCopy[lang];
@@ -110,7 +114,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
   const hasTeacherTie = teachers.length > 0 || threads.length > 0 || homework.length > 0;
   const main = pickMain(home.courses);
   const others = myCourses(home.courses, mainCourseId(main));
-  const purchased = home.courses.some(isPurchased);
+  const purchased = keepTalking.open;
   // PROG-009 (docs/decisions/0211): ranked from the reads above, no read of its own. No courses:
   // continuing a lesson is the main block's job since 0362.
   const upNextItems = upNext({ threads, homework, courses: [], call: home.nextCall, now: new Date() });
