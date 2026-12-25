@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import type { TheoryBlock } from "@/lib/lessons";
 import { LessonUnavailable } from "./LessonUnavailable";
-import { paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
+import { notAvailableCopy, paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
 
 /**
  * ANON-011 (docs/decisions/0104) — the two denied states. What SQL decides
@@ -40,7 +40,7 @@ describe("LessonUnavailable", () => {
     // The day of month in any timezone within ±12h of 17:00 UTC.
     expect(time?.textContent).toMatch(/\b(9|10)\b/);
     expect(screen.getByRole("link", { name: alliengllCopy.player.backToCourse }).getAttribute("href")).toBe("/courses/cohort");
-    expect(screen.queryByText(alliengllCopy.notAvailable.body)).toBeNull();
+    expect(screen.queryByText(notAvailableCopy.en.body)).toBeNull();
     expect(screen.queryByRole("link", { name: signInCopy.en.cta })).toBeNull();
   });
 
@@ -65,7 +65,7 @@ describe("LessonUnavailable", () => {
     );
     expect(screen.getByRole("link", { name: "True or false" }).getAttribute("href")).toBe("/courses/future/lesson-1");
     expect(screen.getByRole("link", { name: alliengllCopy.player.backToCourse }).getAttribute("href")).toBe("/courses/future");
-    expect(screen.queryByText(alliengllCopy.notAvailable.body)).toBeNull();
+    expect(screen.queryByText(notAvailableCopy.en.body)).toBeNull();
   });
 
   it("needs_sign_in with an empty teaser and no open lesson: title, description (the band) and the prompt only", () => {
@@ -108,7 +108,7 @@ describe("LessonUnavailable", () => {
       <LessonUnavailable lang="en" band={band} courseSlug="future" lessonPath="/courses/future/exit-check" state={{ access: "needs_entitlement" }} />,
     );
     expect(container.querySelector("[data-access]")?.getAttribute("data-access")).toBe("needs_entitlement");
-    expect(screen.getByText(alliengllCopy.notAvailable.body)).toBeTruthy();
+    expect(screen.getByText(notAvailableCopy.en.body)).toBeTruthy();
     expect(screen.queryByRole("link", { name: signInCopy.en.cta })).toBeNull();
     expect(screen.queryByTestId("lesson-teaser")).toBeNull();
   });

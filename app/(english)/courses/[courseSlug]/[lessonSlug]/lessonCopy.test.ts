@@ -5,9 +5,13 @@ import { askTeacherCopy } from "@/lib/alliengll/askTeacherCopy";
 import { askTeacherCopyRu } from "@/lib/alliengll/askTeacherCopyRu";
 import { contentsCopy } from "@/lib/alliengll/contentsCopy";
 import { contentsCopyRu } from "@/lib/alliengll/contentsCopyRu";
-import { templateSlots } from "@/lib/alliengll/fillTemplate";
+import { courseCompleteCopy } from "@/lib/alliengll/courseCompleteCopy";
+import { courseCompleteCopyRu } from "@/lib/alliengll/courseCompleteCopyRu";
+import { templateSlots } from "@/lib/alliengll/templateParts";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import { notebookLinkCopyRu } from "@/lib/alliengll/notebookLinkCopyRu";
+import { signupOfferCopy } from "@/lib/alliengll/signupOfferCopy";
+import { signupOfferCopyRu } from "@/lib/alliengll/signupOfferCopyRu";
 import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
 import { voiceAnalysisCopyRu } from "@/lib/alliengll/voiceAnalysisCopyRu";
 import { voiceCopy } from "@/lib/alliengll/voiceCopy";
@@ -25,7 +29,7 @@ import { savedWordCopy } from "./savedWordCopy";
 import { savedWordCopyRu } from "./savedWordCopyRu";
 import { selectionSaveCopy } from "./selectionSaveCopy";
 import { selectionSaveCopyRu } from "./selectionSaveCopyRu";
-import { paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
+import { notAvailableCopy, paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
 
 /**
  * docs/decisions/0364 — the lesson chrome's two languages stay twins: every English copy module and
@@ -40,8 +44,9 @@ const PAIRS: Array<[name: string, en: Tree, ru: Tree]> = [
   ["copy.player", alliengllCopy.player, copyRu.player],
   ["copy.theory", alliengllCopy.theory, copyRu.theory],
   ["copy.completion", alliengllCopy.completion, copyRu.completion],
-  ["copy.signupOffer", alliengllCopy.signupOffer, copyRu.signupOffer],
-  ["copy.notAvailable", alliengllCopy.notAvailable, copyRu.notAvailable],
+  ["signupOfferCopy", signupOfferCopy, signupOfferCopyRu],
+  ["courseCompleteCopy", courseCompleteCopy, courseCompleteCopyRu],
+  ["notAvailableCopy", notAvailableCopy.en, notAvailableCopy.ru],
   ["voiceCopy", voiceCopy, voiceCopyRu],
   ["voiceAnalysisCopy", voiceAnalysisCopy, voiceAnalysisCopyRu],
   ["writingCopy", writingCopy, writingCopyRu],
@@ -129,7 +134,7 @@ describe("the lesson copy's English and Russian twins (0364)", () => {
     expect(unexplained).toEqual([]);
     // The allow-list is used, so the check above is not passing by matching nothing.
     expect(same.map((l) => l.path)).toEqual(
-      expect.arrayContaining(["copy.signupOffer.emailLabel", "contentsCopy.notebook", "writingCopy.counter"]),
+      expect.arrayContaining(["signupOfferCopy.emailLabel", "contentsCopy.notebook", "writingCopy.counter"]),
     );
   });
 
@@ -153,7 +158,7 @@ describe("lessonCopyPayload: what the lesson page sends (0364)", () => {
 
   it("a signed-out lesson with no voice task, writing task or teacher gets no voice, writing, ask-the-teacher or Save-chip strings", () => {
     const payload = lessonCopyPayload("ru", NONE)!;
-    expect(Object.keys(payload).sort()).toEqual(["completion", "contents", "player", "signupOffer", "theory"]);
+    expect(Object.keys(payload).sort()).toEqual(["completion", "contents", "courseComplete", "player", "signupOffer", "theory"]);
     for (const absent of ["voice", "voiceAnalysis", "writing", "askTeacher", "selectionSave", "savedWord", "lessonNote", "notebookLink", "whatsNextLink"]) {
       expect(payload, absent).not.toHaveProperty(absent);
     }
@@ -165,6 +170,7 @@ describe("lessonCopyPayload: what the lesson page sends (0364)", () => {
       "askTeacher",
       "completion",
       "contents",
+      "courseComplete",
       "lessonNote",
       "notebookLink",
       "player",

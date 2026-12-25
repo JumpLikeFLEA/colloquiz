@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Check, CircleDashed, Pencil, Target, Trophy } from "lucide-react";
 import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
 import { fillTemplate } from "@/lib/alliengll/fillTemplate";
-import { useLessonCopy } from "../../LessonCopyContext";
+import { LessonCopyProvider, useLessonCopy } from "../../LessonCopyContext";
+import type { LessonCopy } from "../../lessonCopy";
 import { voiceOfferCopy } from "@/lib/alliengll/voiceOfferCopy";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import type { AnalysisOffer } from "@/lib/voice/analysis/offer";
@@ -65,9 +66,21 @@ type Props = {
   lang?: SurfaceLang;
   /** Drawn inside the Day 1 disclosure: no second baseline, no count deltas. */
   embedded?: boolean;
+  /** The view's labels from a page that has no lesson string context (/runs, docs/decisions/0364):
+   * plain JSON from the server. A lesson page passes none; its LessonCopyProvider has them. */
+  copy?: LessonCopy["voiceAnalysis"];
 };
 
-export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, lessonTargets, offer, lang, embedded = false }: Props) {
+export function AnalysisResult({ copy, ...props }: Props) {
+  if (!copy) return <AnalysisResultBody {...props} />;
+  return (
+    <LessonCopyProvider lang={props.lang ?? "en"} copy={{ voiceAnalysis: copy }}>
+      <AnalysisResultBody {...props} />
+    </LessonCopyProvider>
+  );
+}
+
+function AnalysisResultBody({ analysis: a, transcript, baseline, listenFor, lessonTargets, offer, lang, embedded = false }: Omit<Props, "copy">) {
   const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   const cards = statCards(a, baseline?.analysis ?? null);
   const usedExpressions = new Set(a.expressionsUsed.map((e) => e.expression));

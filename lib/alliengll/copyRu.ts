@@ -2,10 +2,10 @@ import type { LessonCopy } from "@/app/components/lesson-player/lessonCopy";
 
 /**
  * The Russian twin of copy.ts's lesson sections (docs/decisions/0364): what a lesson page in Russian
- * shows on the player's buttons, the band, the strip, the completion card and the sign-up offer,
- * plus the paid lesson's notice. Formal «вы». Where a key existed before 0080 the pre-0080 Russian
+ * shows on the player's buttons, the band, the strip and the completion card. The sign-up offer's
+ * and the course-complete card's are ./signupOfferCopyRu.ts and ./courseCompleteCopyRu.ts. Formal «вы». Where a key existed before 0080 the pre-0080 Russian
  * is reused (`git show e609655^:lib/alliengll/copy.ts`); all of it is pending partner review, and
- * the consent line pending the owner's.
+ * the consent line (./signupOfferCopyRu.ts) pending the owner's.
  *
  * SERVER ONLY by use: the lesson page sends these strings with its render (lessonCopyPayload.ts)
  * and Server Components (LessonBand, LessonUnavailable, TeaserBlock) read them directly. A Client
@@ -16,8 +16,6 @@ export const copyRu: {
   player: LessonCopy["player"];
   theory: LessonCopy["theory"];
   completion: LessonCopy["completion"];
-  signupOffer: LessonCopy["signupOffer"];
-  notAvailable: { body: string };
 } = {
   player: {
     submit: "Проверить",
@@ -83,41 +81,6 @@ export const copyRu: {
     remainingBody: "Ответьте на все задания, и здесь появится ваш результат.",
     remainingAnd: "и",
     remainingClipsBody: "Ответьте на все задания и прослушайте все аудиозаписи, чтобы завершить урок.",
-    courseComplete: "Курс пройден",
-    courseLessons: "Пройдено уроков",
-    courseAverage: "Средний результат",
-    thisLesson: "Этот урок",
-    nextCourse: "Следующий курс",
-    share: "Поделиться",
-    shareCopied: "Ссылка скопирована",
-    shareText: "Курс пройден на Floyd.",
   },
 
-  signupOffer: {
-    title: "Сохраните свой прогресс",
-    body: "Зарегистрируйтесь, чтобы результаты не потерялись.",
-    cta: "Зарегистрироваться",
-    signIn: "Уже есть аккаунт? Войти",
-    dismiss: "Не сейчас",
-    emailLabel: "Email",
-    passwordLabel: "Пароль",
-    submit: "Создать аккаунт",
-    submitting: "Создаём аккаунт…",
-    orDivider: "или",
-    oauthGoogle: "Google",
-    oauthTelegram: "Продолжить через Telegram",
-    inAppBrowserNotice:
-      "Вход через Telegram и Google недоступен во встроенном браузере Instagram и Telegram. Зарегистрируйтесь по email или откройте эту страницу в обычном браузере.",
-    consent: "Мне есть 13 лет, и я принимаю {terms} и {privacy}",
-    termsLink: "Условия использования",
-    privacyLink: "Политику конфиденциальности",
-    consentRequired: "Подтвердите, что вам есть 13 лет и вы принимаете условия.",
-    checkEmailTitle: "Проверьте почту",
-    checkEmailBody: "Мы отправили ссылку для подтверждения. Откройте её, чтобы завершить регистрацию.",
-    genericError: "Что-то пошло не так. Попробуйте ещё раз.",
-  },
-
-  notAvailable: {
-    body: "Этот урок откроется после покупки курса.",
-  },
 };

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, Lock } from "lucide-react";
-import { alliengllCopy } from "@/lib/alliengll/copy";
-import { templateParts } from "@/lib/alliengll/fillTemplate";
+import { signupOfferCopy } from "@/lib/alliengll/signupOfferCopy";
+import { templateParts } from "@/lib/alliengll/templateParts";
 import { useLessonCopy } from "./LessonCopyContext";
 import { isInAppBrowser, isOAuthProviderAvailable } from "@/lib/inAppBrowser";
 import { createAttemptStore, PENDING_CLAIM_PAYLOAD_MAX_BYTES } from "@/lib/lessonPlayer/attemptStore";
@@ -27,7 +27,7 @@ import { GoogleIcon, TelegramIcon } from "@/app/components/ProviderIcons";
  * `LessonPlayer`'s own `recordSignedInAttempt`.
  */
 export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
-  const signup = useLessonCopy("signupOffer", alliengllCopy.signupOffer);
+  const signup = useLessonCopy("signupOffer", signupOfferCopy);
   const [dismissed, setDismissed] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [email, setEmail] = useState("");

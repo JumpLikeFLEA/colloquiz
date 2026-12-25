@@ -2,6 +2,8 @@ import type { PluralForms } from "@/lib/pluralCategory";
 import type { alliengllCopy } from "@/lib/alliengll/copy";
 import type { askTeacherCopy } from "@/lib/alliengll/askTeacherCopy";
 import type { contentsCopy } from "@/lib/alliengll/contentsCopy";
+import type { courseCompleteCopy } from "@/lib/alliengll/courseCompleteCopy";
+import type { signupOfferCopy } from "@/lib/alliengll/signupOfferCopy";
 import type { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import type { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
 import type { voiceCopy } from "@/lib/alliengll/voiceCopy";
@@ -27,7 +29,8 @@ export type LessonCopy = {
   player: WithPlurals<typeof alliengllCopy.player, "exercises" | "clips">;
   theory: Widen<typeof alliengllCopy.theory>;
   completion: Widen<typeof alliengllCopy.completion>;
-  signupOffer: Widen<typeof alliengllCopy.signupOffer>;
+  courseComplete: Widen<typeof courseCompleteCopy>;
+  signupOffer: Widen<typeof signupOfferCopy>;
   contents: Widen<typeof contentsCopy>;
   notebookLink: Widen<typeof notebookLinkCopy>;
   whatsNextLink: Widen<typeof whatsNextLinkCopy>;

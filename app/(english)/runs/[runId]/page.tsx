@@ -8,7 +8,7 @@ import { getFinalScreen } from "@/lib/finalScreen";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
 import { voiceAnalysisCopyRu } from "@/lib/alliengll/voiceAnalysisCopyRu";
-import { templateParts } from "@/lib/alliengll/fillTemplate";
+import { templateParts } from "@/lib/alliengll/templateParts";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import type { FinalAnalysisView } from "@/lib/voice/analysis/finalView";
 import { getFinalAnalysis } from "@/lib/voice/analysis/learnerRead";
@@ -18,7 +18,6 @@ import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/colum
 import { InlineContentView } from "@/app/components/lesson-player/InlineContent";
 import { FeedbackContentView } from "@/app/components/lesson-player/blocks/FeedbackContentView";
 import { SignedAudio } from "@/app/components/voice/SignedAudio";
-import { LessonCopyProvider } from "@/app/components/lesson-player/LessonCopyContext";
 import { AccountPill } from "../../AccountPill";
 import { BandTopBar } from "../../BandTopBar";
 import { LanguageToggle } from "../../LanguageToggle";
@@ -50,8 +49,7 @@ const READING_WIDTH_CLASS = "lg:max-w-[44rem]";
  * the "after" take beside the partner's final comment. In the saved EN/RU
  * choice, with the switch in the top bar (docs/decisions/0364); the tab title
  * stays English, and the AI's own text stays as written. The analysis view's
- * labels reach its client chunk through LessonCopyProvider, Russian only when
- * chosen. Every state is decided by lib/voice/beforeAfter.ts over reads
+ * labels reach its client chunk as a prop, Russian only when chosen. Every state is decided by lib/voice/beforeAfter.ts over reads
  * lib/finalScreen.ts makes under the caller's own session:
  *
  *   signed out            → a sign-in card, `next` = here
@@ -256,9 +254,13 @@ function AnalysisCard({
       {view.kind === "done" ? (
         <>
           {/* The view's labels in the page's language; only the Russian is sent, as on a lesson page. */}
-          <LessonCopyProvider lang={lang} copy={lang === "ru" ? { voiceAnalysis: voiceAnalysisCopyRu } : null}>
-            <AnalysisResult analysis={view.analysis} transcript={view.transcript} baseline={view.baseline} lang={lang} />
-          </LessonCopyProvider>
+          <AnalysisResult
+            analysis={view.analysis}
+            transcript={view.transcript}
+            baseline={view.baseline}
+            lang={lang}
+            copy={lang === "ru" ? voiceAnalysisCopyRu : undefined}
+          />
           <p className="text-xs text-muted-foreground">{c.disclaimer}</p>
         </>
       ) : (

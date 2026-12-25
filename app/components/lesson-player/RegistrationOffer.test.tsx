@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { alliengllCopy } from "@/lib/alliengll/copy";
 import { ATTEMPT_STORAGE_KEY } from "@/lib/lessonPlayer/attemptStore";
 import { RegistrationOffer } from "./RegistrationOffer";
+import { signupOfferCopy } from "@/lib/alliengll/signupOfferCopy";
 
 /**
  * ANON-004 — covers the parts of the offer that don't need a real Supabase
@@ -43,29 +43,29 @@ afterEach(() => {
 describe("RegistrationOffer", () => {
   it("renders the collapsed offer with a CTA and a dismiss control", () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    expect(screen.getByText(alliengllCopy.signupOffer.title)).toBeDefined();
-    expect(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta })).toBeDefined();
-    expect(screen.getByRole("button", { name: alliengllCopy.signupOffer.dismiss })).toBeDefined();
+    expect(screen.getByText(signupOfferCopy.title)).toBeDefined();
+    expect(screen.getByRole("button", { name: signupOfferCopy.cta })).toBeDefined();
+    expect(screen.getByRole("button", { name: signupOfferCopy.dismiss })).toBeDefined();
   });
 
   it("dismissing renders nothing further", () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.dismiss }));
-    expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.dismiss }));
+    expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
   });
 
   it("expanding shows OAuth buttons and the email/password form on an ordinary browser", () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    expect(screen.getByText(alliengllCopy.signupOffer.oauthGoogle)).toBeDefined();
-    expect(screen.getByText(alliengllCopy.signupOffer.oauthTelegram)).toBeDefined();
-    expect(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    expect(screen.getByText(signupOfferCopy.oauthGoogle)).toBeDefined();
+    expect(screen.getByText(signupOfferCopy.oauthTelegram)).toBeDefined();
+    expect(screen.getByLabelText(signupOfferCopy.emailLabel)).toBeDefined();
   });
 
   it("Telegram (ANON-012) signs in through the custom provider and returns to the lesson", async () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.oauthTelegram }));
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.oauthTelegram }));
     await vi.waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
     const callArgs = signInWithOAuth.mock.calls[0][0] as {
       provider: string;
@@ -81,14 +81,14 @@ describe("RegistrationOffer", () => {
   it("hides OAuth buttons and shows a notice inside a detected in-app browser", () => {
     setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Instagram 302.0.0.23.114");
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    expect(screen.queryByText(alliengllCopy.signupOffer.oauthGoogle)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    expect(screen.queryByText(signupOfferCopy.oauthGoogle)).toBeNull();
     // Hidden until a device pass proves it there (docs/decisions/0098 Decision 1).
-    expect(screen.queryByText(alliengllCopy.signupOffer.oauthTelegram)).toBeNull();
-    expect(screen.queryByText(alliengllCopy.signupOffer.orDivider)).toBeNull();
-    expect(screen.getByText(alliengllCopy.signupOffer.inAppBrowserNotice)).toBeDefined();
+    expect(screen.queryByText(signupOfferCopy.oauthTelegram)).toBeNull();
+    expect(screen.queryByText(signupOfferCopy.orDivider)).toBeNull();
+    expect(screen.getByText(signupOfferCopy.inAppBrowserNotice)).toBeDefined();
     // The email/password form is still available.
-    expect(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel)).toBeDefined();
+    expect(screen.getByLabelText(signupOfferCopy.emailLabel)).toBeDefined();
   });
 
   it("stashes pre-existing local attempts through POST /api/pending-claims before signUp, and threads the token into emailRedirectTo", async () => {
@@ -115,15 +115,15 @@ describe("RegistrationOffer", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel), {
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.emailLabel), {
       target: { value: "learner@example.com" },
     });
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.passwordLabel), {
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.passwordLabel), {
       target: { value: "correct horse battery staple" },
     });
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.submit }));
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.submit }));
 
     await vi.waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
 
@@ -149,15 +149,15 @@ describe("RegistrationOffer", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel), {
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.emailLabel), {
       target: { value: "learner@example.com" },
     });
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.passwordLabel), {
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.passwordLabel), {
       target: { value: "correct horse battery staple" },
     });
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.submit }));
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.submit }));
 
     await vi.waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
     expect(fetchMock).not.toHaveBeenCalled();
@@ -167,19 +167,19 @@ describe("RegistrationOffer", () => {
 
   it("requires the consent checkbox before submitting (JS-level check, belt-and-braces over the checkbox's own `required`)", async () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel), {
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.emailLabel), {
       target: { value: "learner@example.com" },
     });
-    fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.passwordLabel), {
+    fireEvent.change(screen.getByLabelText(signupOfferCopy.passwordLabel), {
       target: { value: "correct horse battery staple" },
     });
     // Bypasses the checkbox's native `required` (which jsdom's own submit-time
     // constraint validation would otherwise enforce before any JS runs) by
     // submitting the form directly, to prove the JS-level check independently.
-    fireEvent.submit(screen.getByRole("button", { name: alliengllCopy.signupOffer.submit }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: signupOfferCopy.submit }).closest("form")!);
 
-    expect(await screen.findByText(alliengllCopy.signupOffer.consentRequired)).toBeDefined();
+    expect(await screen.findByText(signupOfferCopy.consentRequired)).toBeDefined();
     expect(signUp).not.toHaveBeenCalled();
   });
 
@@ -206,18 +206,18 @@ describe("RegistrationOffer", () => {
       blockStorage();
 
       render(<RegistrationOffer lessonPath="/courses/c/l" />);
-      fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-      fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.emailLabel), {
+      fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+      fireEvent.change(screen.getByLabelText(signupOfferCopy.emailLabel), {
         target: { value: "learner@example.com" },
       });
-      fireEvent.change(screen.getByLabelText(alliengllCopy.signupOffer.passwordLabel), {
+      fireEvent.change(screen.getByLabelText(signupOfferCopy.passwordLabel), {
         target: { value: "correct horse battery staple" },
       });
       fireEvent.click(screen.getByRole("checkbox"));
-      fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.submit }));
+      fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.submit }));
 
       await vi.waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
-      expect(screen.queryByText(alliengllCopy.signupOffer.genericError)).toBeNull();
+      expect(screen.queryByText(signupOfferCopy.genericError)).toBeNull();
       expect(fetchMock).not.toHaveBeenCalled();
       const callArgs = signUp.mock.calls[0][0] as { options: { emailRedirectTo: string } };
       const redirectUrl = new URL(callArgs.options.emailRedirectTo);
@@ -230,11 +230,11 @@ describe("RegistrationOffer", () => {
       blockStorage();
 
       render(<RegistrationOffer lessonPath="/courses/c/l" />);
-      fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-      fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.oauthGoogle }));
+      fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+      fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.oauthGoogle }));
 
       await vi.waitFor(() => expect(signInWithOAuth).toHaveBeenCalledTimes(1));
-      expect(screen.queryByText(alliengllCopy.signupOffer.genericError)).toBeNull();
+      expect(screen.queryByText(signupOfferCopy.genericError)).toBeNull();
       const callArgs = signInWithOAuth.mock.calls[0][0] as { options: { redirectTo: string } };
       const redirectUrl = new URL(callArgs.options.redirectTo);
       expect(redirectUrl.pathname).toBe("/auth/callback");
@@ -249,8 +249,8 @@ describe("RegistrationOffer — sign-in entry (ANON-016)", () => {
 
   it("links existing accounts to /login with the lesson path, collapsed and expanded", () => {
     render(<RegistrationOffer lessonPath="/courses/c/l" />);
-    expect(screen.getByRole("link", { name: alliengllCopy.signupOffer.signIn }).getAttribute("href")).toBe(href);
-    fireEvent.click(screen.getByRole("button", { name: alliengllCopy.signupOffer.cta }));
-    expect(screen.getByRole("link", { name: alliengllCopy.signupOffer.signIn }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name: signupOfferCopy.signIn }).getAttribute("href")).toBe(href);
+    fireEvent.click(screen.getByRole("button", { name: signupOfferCopy.cta }));
+    expect(screen.getByRole("link", { name: signupOfferCopy.signIn }).getAttribute("href")).toBe(href);
   });
 });

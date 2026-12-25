@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { copyRu } from "@/lib/alliengll/copyRu";
-import { templateParts } from "@/lib/alliengll/fillTemplate";
+import { templateParts } from "@/lib/alliengll/templateParts";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import type { TheoryBlock } from "@/lib/lessons";
 import type { NextLessonLink } from "@/lib/publicLesson";
@@ -17,7 +17,7 @@ import { TeaserBlock } from "./TeaserBlock";
 import { ImageCarouselView } from "@/app/components/lesson-player/blocks/ImageCarousel";
 import { groupImageRuns } from "@/lib/lessonPlayer/imageRuns";
 import { SUBMIT_BUTTON_CLASS } from "@/app/components/lesson-player/practice/practiceClasses";
-import { paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
+import { notAvailableCopy, paidCopy, scheduledCopy, signInCopy } from "./signInCopy";
 
 export type LessonUnavailableAccess =
   | { access: "needs_entitlement"; howToJoinUrl?: string | null }
@@ -104,7 +104,7 @@ export function LessonUnavailable({
       ) : state.access === "needs_entitlement" ? (
         <div className={`${LESSON_READING_FRAME_CLASS} py-10 sm:py-12`}>
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
-            <p className="max-w-sm text-base font-medium text-foreground">{chrome.notAvailable.body}</p>
+            <p className="max-w-sm text-base font-medium text-foreground">{notAvailableCopy[lang].body}</p>
             {buyHref && (
               <Link href={buyHref} className={SUBMIT_BUTTON_CLASS} data-testid="lesson-buy">
                 {paid.buyCourse}

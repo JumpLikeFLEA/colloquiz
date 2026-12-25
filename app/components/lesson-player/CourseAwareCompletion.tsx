@@ -6,6 +6,7 @@ import { ArrowRight, NotebookPen, Trophy } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import { whatsNextLinkCopy } from "@/lib/alliengll/whatsNextLinkCopy";
+import { courseCompleteCopy } from "@/lib/alliengll/courseCompleteCopy";
 import { formatPoints } from "@/lib/alliengll/formatPoints";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import type { LessonScoreResult } from "@/lib/items";
@@ -68,6 +69,7 @@ function CourseCompleteCard({
   lessonScore: LessonScoreResult | null;
 }) {
   const c = useLessonCopy("completion", alliengllCopy.completion);
+  const cc = useLessonCopy("courseComplete", courseCompleteCopy);
   const player = useLessonCopy("player", alliengllCopy.player);
   const notebookLink = useLessonCopy("notebookLink", notebookLinkCopy);
   const whatsNextLink = useLessonCopy("whatsNextLink", whatsNextLinkCopy);
@@ -77,34 +79,34 @@ function CourseCompleteCard({
   const next = course.whatsNextHref
     ? { href: course.whatsNextHref, label: whatsNextLink.label }
     : course.nextCourse
-      ? { href: `/courses/${course.nextCourse.slug}`, label: `${c.nextCourse}: ${course.nextCourse.title}` }
+      ? { href: `/courses/${course.nextCourse.slug}`, label: `${cc.nextCourse}: ${course.nextCourse.title}` }
       : null;
   return (
     <section className="flex flex-col items-center gap-2 rounded-3xl border-2 border-ink bg-highlight px-6 py-10 text-center text-highlight-foreground shadow-offset sm:px-10">
       <h2 className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3 py-1 text-sm font-semibold text-foreground">
         <Trophy className="size-4" aria-hidden="true" />
-        {c.courseComplete}
+        {cc.courseComplete}
       </h2>
       <p className="max-w-full break-words pt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-balance">
         {course.title}
       </p>
       <dl className="grid w-full max-w-sm grid-cols-2 gap-3 pt-4">
         <div className="flex flex-col-reverse gap-0.5 rounded-xl border-2 border-ink bg-card px-4 py-3 text-foreground">
-          <dt className="text-xs text-muted-foreground">{c.courseLessons}</dt>
+          <dt className="text-xs text-muted-foreground">{cc.courseLessons}</dt>
           <dd className="font-display text-xl font-extrabold tabular-nums">
             {progress.attempted} {c.scoreOf} {progress.total}
           </dd>
         </div>
         {progress.averagePercent !== null && (
           <div className="flex flex-col-reverse gap-0.5 rounded-xl border-2 border-ink bg-card px-4 py-3 text-foreground">
-            <dt className="text-xs text-muted-foreground">{c.courseAverage}</dt>
+            <dt className="text-xs text-muted-foreground">{cc.courseAverage}</dt>
             <dd className="font-display text-xl font-extrabold tabular-nums">{progress.averagePercent}%</dd>
           </div>
         )}
       </dl>
       {lessonScore?.status === "scored" && (
         <p className="pt-1 text-sm tabular-nums text-highlight-foreground/75">
-          {c.thisLesson}: {lessonScore.percent}% ({formatPoints(lessonScore.earned, lang)} {c.scoreOf}{" "}
+          {cc.thisLesson}: {lessonScore.percent}% ({formatPoints(lessonScore.earned, lang)} {c.scoreOf}{" "}
           {formatPoints(lessonScore.possible, lang)})
         </p>
       )}
@@ -118,9 +120,9 @@ function CourseCompleteCard({
         <ShareLinkButton
           path={`/completed/${courseSlug}`}
           title={course.title}
-          text={c.shareText}
-          label={c.share}
-          copiedLabel={c.shareCopied}
+          text={cc.shareText}
+          label={cc.share}
+          copiedLabel={cc.shareCopied}
           className={OUTLINE_CTA_CLASS}
         />
         <Link href={`/courses/${courseSlug}`} className={OUTLINE_CTA_CLASS}>

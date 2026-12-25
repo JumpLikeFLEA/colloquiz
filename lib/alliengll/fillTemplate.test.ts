@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fillTemplate, templateParts, templateSlots } from "./fillTemplate";
+import { fillTemplate } from "./fillTemplate";
+import { templateParts, templateSlots } from "./templateParts";
 
 describe("fillTemplate", () => {
   it("puts each value where its placeholder is, in either language's order", () => {

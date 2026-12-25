@@ -12,28 +12,3 @@
 export function fillTemplate(template: string, vars: Readonly<Record<string, string | number>>): string {
   return template.replace(/\{(\w+)\}/g, (whole, key: string) => (key in vars ? String(vars[key]) : whole));
 }
-
-/** One piece of a split template: literal text, or the name of a placeholder. */
-export type TemplatePart = { text: string } | { slot: string };
-
-/**
- * `template` cut at its placeholders, for a line whose slots are elements (a link, a date):
- * "I agree to the {terms} and {privacy}" is text, slot `terms`, text, slot `privacy`. Empty text
- * between two slots is dropped. A caller maps each slot to its node.
- */
-export function templateParts(template: string): TemplatePart[] {
-  const parts: TemplatePart[] = [];
-  let last = 0;
-  for (const m of template.matchAll(/\{(\w+)\}/g)) {
-    if (m.index > last) parts.push({ text: template.slice(last, m.index) });
-    parts.push({ slot: m[1] });
-    last = m.index + m[0].length;
-  }
-  if (last < template.length) parts.push({ text: template.slice(last) });
-  return parts;
-}
-
-/** Every placeholder name in `template`, in order, without repeats. */
-export function templateSlots(template: string): string[] {
-  return [...new Set([...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
-}

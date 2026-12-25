@@ -2,6 +2,8 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { askTeacherCopyRu } from "@/lib/alliengll/askTeacherCopyRu";
 import { contentsCopyRu } from "@/lib/alliengll/contentsCopyRu";
 import { copyRu } from "@/lib/alliengll/copyRu";
+import { courseCompleteCopyRu } from "@/lib/alliengll/courseCompleteCopyRu";
+import { signupOfferCopyRu } from "@/lib/alliengll/signupOfferCopyRu";
 import { notebookLinkCopyRu } from "@/lib/alliengll/notebookLinkCopyRu";
 import { voiceAnalysisCopyRu } from "@/lib/alliengll/voiceAnalysisCopyRu";
 import { voiceCopyRu } from "@/lib/alliengll/voiceCopyRu";
@@ -34,13 +36,14 @@ export type LessonCopyNeeds = {
  */
 export function lessonCopyPayload(lang: SurfaceLang, needs: LessonCopyNeeds): LessonCopyPayload | null {
   if (lang === "en") return null;
-  const { player, theory, completion, signupOffer } = copyRu;
+  const { player, theory, completion } = copyRu;
   return {
     player,
     theory,
     completion,
+    courseComplete: courseCompleteCopyRu,
     contents: contentsCopyRu,
-    ...(needs.signedIn ? {} : { signupOffer }),
+    ...(needs.signedIn ? {} : { signupOffer: signupOfferCopyRu }),
     ...(needs.signedIn || needs.voice ? { notebookLink: notebookLinkCopyRu } : {}),
     ...(needs.whatsNext ? { whatsNextLink: whatsNextLinkCopyRu } : {}),
     ...(needs.voice ? { voice: voiceCopyRu, voiceAnalysis: voiceAnalysisCopyRu } : {}),

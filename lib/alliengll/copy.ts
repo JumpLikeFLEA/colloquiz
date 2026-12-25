@@ -151,46 +151,11 @@ export const alliengllCopy = {
     // and the body while a clip is still to be heard.
     remainingAnd: "and",
     remainingClipsBody: "Answer every exercise and listen to every clip to finish the lesson.",
-    // PROG-008 (docs/decisions/0209): the course-complete card. Two numbers,
-    // never blended; the share text carries no score (0209 Decision 5).
-    courseComplete: "Course complete",
-    courseLessons: "Lessons completed",
-    courseAverage: "Average score",
-    thisLesson: "This lesson",
-    nextCourse: "Next course",
-    share: "Share",
-    shareCopied: "Link copied",
-    shareText: "I finished this course on Floyd",
+    // The course-complete card's strings live in ./courseCompleteCopy.ts, in its lazy chunk (0364).
   },
 
-  signupOffer: {
-    title: "Save your progress",
-    body: "Sign up so your results aren’t lost.",
-    cta: "Sign up",
-    signIn: "Already have an account? Sign in",
-    dismiss: "Not now",
-    emailLabel: "Email",
-    passwordLabel: "Password",
-    submit: "Create account",
-    submitting: "Creating account…",
-    orDivider: "or",
-    oauthGoogle: "Google",
-    oauthTelegram: "Continue with Telegram",
-    // ANON-012: Telegram is hidden here too until a device pass proves it
-    // (docs/decisions/0098 Decision 1), so this names all three.
-    inAppBrowserNotice:
-      "Telegram and Google sign-in aren’t offered in the Instagram or Telegram in-app browser. Sign up with email, or open this page in your regular browser.",
-    // The Colloquiz sign-up form's existing consent wording
-    // (app/(colloquiz)/(auth)/AuthScreen.tsx), not new legal copy. `{terms}`
-    // and `{privacy}` are the two links.
-    consent: "I am 13 or over and agree to the {terms} and {privacy}",
-    termsLink: "Terms of Service",
-    privacyLink: "Privacy Policy",
-    consentRequired: "Confirm that you are 13 or over and agree to the terms.",
-    checkEmailTitle: "Check your email",
-    checkEmailBody: "We sent you a confirmation link. Open it to finish signing up.",
-    genericError: "Something went wrong. Please try again.",
-  },
+  // The signup offer's strings live in ./signupOfferCopy.ts, loaded only with the offer's own lazy
+  // chunk (docs/decisions/0364 "Budget").
 
   // ── Russian, fixed ────────────────────────────────────────────────────
   notFound: {
@@ -199,13 +164,8 @@ export const alliengllCopy = {
     backHome: "На главную",
   },
 
-  // PLAY-006: a lesson whose metadata is visible (per docs/handoff.md,
-  // "preview, precisely") but whose content the caller isn't entitled to —
-  // paid, not bought. Plain state only; the real preview screen is M3.
-  // The lesson page's English; its Russian is in ./copyRu.ts (0364).
-  notAvailable: {
-    body: "This lesson opens when you buy the course.",
-  },
+  // The paid lesson's notice (PLAY-006) is in app/(english)/courses/[courseSlug]/[lessonSlug]/
+  // signInCopy.ts since docs/decisions/0364: only that Server Component shows it.
 
   // PLAY-006's error boundary strings moved to lib/alliengll/errorCopy.ts
   // (docs/decisions/0079, "Budget"): the boundary is a Client Component that

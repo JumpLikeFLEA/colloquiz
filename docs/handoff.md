@@ -253,14 +253,19 @@ first lesson has to start before they lose interest.
     (`app/(english)/courses/catalogueCopy.ts`) (0080, 0277), every My learning page (`/my`,
     the Notebook, the Quiz and its modes, Settings, Messages; 0362), and `/start`, `/dino`,
     `/practice/a2|b1`, the course and package checkout and return pages, What's next,
-    `/completed`, `/join`, `/pass` and `/invite`, which now has Russian copy (0363). Still to come,
-    in two more runs (the owner split 0361's next run in three, 2026-12-25): lessons, the lesson
-    preview and `/runs`, which stay English (below), then sign-in, sign-up and reset. Saving the
-    choice in the account is a later run (a `profiles` column).
-  - **Lesson chrome is English** (0080 Decision 5; 0361 reverses it in a later run, run 2 of the
-    three in 0363, with the switch on the lesson page): player buttons, the lesson band, the progress
-    strip, the completion card, the signup offer, the paid-lesson notice, whatever the saved
-    choice. Authored lesson content is unaffected.
+    `/completed`, `/join`, `/pass` and `/invite`, which now has Russian copy (0363), and every
+    lesson page, the author's lesson preview and its Visitor view, and `/runs` (0364). Still to
+    come (the owner split 0361's next run in three, 2026-12-25): sign-in, sign-up and reset.
+    Saving the choice in the account is a later run (a `profiles` column).
+  - **Lesson chrome follows the saved choice** (docs/decisions/0364, reversing 0080 Decision 5 as
+    0361 recorded), with the switch in the lesson band: player buttons and hints, the band, the
+    progress strip, the completion card, the signup offer, the paid, sign-in and scheduled
+    screens, the voice and writing blocks and their AI feedback panels. Authored lesson content,
+    course and lesson titles, the AI's own text, the tab title and share cards never change; the
+    preview's and Visitor view's Studio bars stay English. English stays the client default:
+    Russian reaches the browser in the server render (`LessonCopyProvider`), never as a second
+    copy in a lesson's JS. The A2 writing result box stays Russian under either choice (0313
+    D17); at B1/B2 it follows the choice.
   - The 404 and the error boundary stay Russian. The error boundary's strings live in
     `lib/alliengll/errorCopy.ts`, not `copy.ts`: `error.tsx` is a Client Component that ships
     with every page, and importing copy.ts there shipped the whole strings object (~2.2 KB gzip)
