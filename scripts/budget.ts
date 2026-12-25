@@ -111,6 +111,12 @@ type RouteBudget = {
 
 const ROUTES: RouteBudget[] = [
   { path: "/login", budgetKB: 380, guardForbiddenSignatures: false },
+  // docs/decisions/0365: the Floyd entry to sign-in (the landing header's "Log in"), which has the
+  // EN/RU switch. Measured at the base commit 5affdd9 with only this entry added, on the local stack
+  // (http://127.0.0.1:54321): 292.3 KB (299,299 B), the same as plain /login. budgetKB is that plus
+  // ~4.5%, rounded up (the PLAY-012 precedent, docs/decisions/0057). A Colloquiz-shell route: no
+  // signature guard, as /login.
+  { path: "/login?next=/", budgetKB: 306, guardForbiddenSignatures: false },
   // SHELL-010: the English landing page — the reel-to-lesson entry point
   // docs/handoff.md's performance boundary is written for. Measured against
   // the hosted project (no local-seed dependency: it lists whatever is

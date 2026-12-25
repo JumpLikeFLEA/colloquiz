@@ -14,11 +14,15 @@ import { GoogleIcon, TelegramIcon } from "@/app/components/ProviderIcons";
 import { authDest, isEnglishSurfaceEntry, oauthCallbackUrl, oauthQueryParams, signupEmailRedirectTo, type OAuthProvider } from "@/lib/authRedirect";
 import { postSignInDest, signInDestDependsOnRole } from "@/lib/postSignInDest";
 import { getCurrentFunnelSource } from "@/lib/funnelSource";
+import { authErrorText, type AuthErrorState } from "@/lib/authErrorText";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { PAPER_LINK_CLASS, PAPER_LINK_INLINE_CLASS, PAPER_PANEL_CLASS } from "@/app/(english)/surfaceClasses";
 import {
   PAPER_AUTH_CARD_CLASS, PAPER_OAUTH_BUTTON_CLASS, PAPER_PRIMARY_BUTTON_CLASS,
   PaperAuthFrame, PaperHeading, PaperMailSticker,
 } from "./PaperAuthFrame";
+import { authCopy, type AuthCopy, type AuthErrorKey, type LoginQueryError } from "./authCopy";
+import { templateNodes } from "./authTemplate";
 
 // ─── Shared primitives ────────────────────────────────────────────────────────
 
@@ -186,12 +190,36 @@ export function AuthLeftPanel() {
 
 interface AuthScreenProps {
   initialMode: "login" | "register";
-  initialError?: string | null;
+  /** A `?error=` the login page accepted, by name (docs/decisions/0365). */
+  initialError?: LoginQueryError | null;
+  /** Already in the screen's language: the page words it (lib/loginNotice.ts). */
   initialNotice?: string | null;
   redirectTo?: string;
+  /**
+   * docs/decisions/0365, the Floyd entry only: the saved EN/RU choice, the strings for it (the
+   * page hands the Russian copy for "ru"; English is the default) and the page's `LanguageToggle`.
+   * The Colloquiz entry gets none of them and stays English.
+   */
+  lang?: SurfaceLang;
+  copy?: AuthCopy;
+  toggle?: React.ReactNode;
 }
 
-export function AuthScreen({ initialMode, initialError, initialNotice, redirectTo }: AuthScreenProps) {
+const EMPTY_FORM: AuthFormState = { email: "", password: "", name: "", confirmPassword: "", city: "" };
+
+/** /login or /signup, with `next` kept when there is one: the toggle's and "Back to sign in"'s URL. */
+function authUrl(mode: "login" | "register", redirectTo: string | undefined): string {
+  const query = redirectTo ? `?${new URLSearchParams({ next: redirectTo }).toString()}` : "";
+  return `${mode === "login" ? "/login" : "/signup"}${query}`;
+}
+
+/** Supabase's error, kept by its code so the copy can word it. */
+function supabaseError(error: { code?: string; message: string }): AuthErrorState<AuthErrorKey> {
+  return { code: error.code, text: error.message };
+}
+
+export function AuthScreen({ initialMode, initialError, initialNotice, redirectTo, lang = "en", copy = authCopy, toggle }: AuthScreenProps) {
+  const c = copy;
   const router = useRouter();
   // Where to land after auth. Kept relative + single-slash to prevent open redirects.
   const dest = authDest(redirectTo);
@@ -201,8 +229,9 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
   const englishEntry = isEnglishSurfaceEntry(redirectTo);
   const funnelSource = () => (englishEntry ? getCurrentFunnelSource() : null);
   const [mode, setMode] = useState<"login" | "register" | "forgot">(initialMode);
-  const [form, setForm] = useState<AuthFormState>({ email: "", password: "", name: "", confirmPassword: "", city: "" });
-  const [error, setError] = useState<string | null>(initialError ?? null);
+  const [form, setForm] = useState<AuthFormState>(EMPTY_FORM);
+  // By name, not by text (0365), so a switch re-renders it in the new language.
+  const [error, setError] = useState<AuthErrorState<AuthErrorKey> | null>(initialError ? { key: initialError } : null);
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState<string | null>(null);
   const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
@@ -226,13 +255,12 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
   const handleToggle = () => {
     const next = mode === "login" ? "register" : "login";
     setMode(next);
-    setForm({ email: "", password: "", name: "", confirmPassword: "", city: "" });
+    setForm(EMPTY_FORM);
     setAgreed(false);
     setError(null);
     // Keep `next` in the URL so a reload doesn't lose the destination (and,
     // for an English entry, the attribution).
-    const query = redirectTo ? `?${new URLSearchParams({ next: redirectTo }).toString()}` : "";
-    window.history.replaceState(null, "", `${next === "login" ? "/login" : "/signup"}${query}`);
+    window.history.replaceState(null, "", authUrl(next, redirectTo));
   };
 
   async function handleSubmit(e: React.FormEvent) {
@@ -240,12 +268,12 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
     setError(null);
 
     if (mode === "register" && form.password !== form.confirmPassword) {
-      setError("Passwords do not match");
+      setError({ key: "passwordsMismatch" });
       return;
     }
 
     if (mode === "register" && !agreed) {
-      setError("Please confirm you are 13 or over and accept the Terms and Privacy Policy.");
+      setError({ key: "consentRequired" });
       return;
     }
 
@@ -259,7 +287,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
         });
 
         if (error) {
-          setError(error.message);
+          setError(supabaseError(error));
           setLoading(false);
           return;
         }
@@ -278,7 +306,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
         });
 
         if (error) {
-          setError(error.message);
+          setError(supabaseError(error));
           setLoading(false);
           return;
         }
@@ -293,7 +321,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
         });
 
         if (error) {
-          setError(error.message);
+          setError(supabaseError(error));
           setLoading(false);
           return;
         }
@@ -322,7 +350,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
       router.push(postSignInDest(dest, false));
       router.refresh();
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError({ key: "generic" });
       setLoading(false);
     }
   }
@@ -340,7 +368,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
     });
     // On success the browser navigates away; only failures land here.
     if (error) {
-      setError(error.message);
+      setError(supabaseError(error));
       setOauthLoading(null);
     }
   }
@@ -365,6 +393,8 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
   const dividerLine = paper ? "flex-1 border-t-2 border-dashed border-ink/40" : "flex-1 h-px bg-border";
   const heading = (text: string) =>
     paper ? <PaperHeading text={text} /> : <h1 className="text-foreground">{text}</h1>;
+  const errorText = error ? authErrorText(error, c) : null;
+  const email = <span className="font-medium text-foreground">{emailSent}</span>;
 
   const content = emailSent ? (
     <>
@@ -378,21 +408,9 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
       )}
 
       <div>
-        {heading("Check your email")}
+        {heading(c.checkEmailTitle)}
         <p className="text-muted-foreground mt-1.5 text-sm">
-          {mode === "forgot" ? (
-            <>
-              We sent a password reset link to{" "}
-              <span className="font-medium text-foreground">{emailSent}</span>.
-              Click it to choose a new password.
-            </>
-          ) : (
-            <>
-              We sent a confirmation link to{" "}
-              <span className="font-medium text-foreground">{emailSent}</span>.
-              Click it to activate your account.
-            </>
-          )}
+          {templateNodes(mode === "forgot" ? c.checkEmailForgot : c.checkEmailRegister, { email })}
         </p>
       </div>
 
@@ -401,32 +419,30 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
         onClick={() => {
           setEmailSent(null);
           setMode("login");
-          setForm({ email: "", password: "", name: "", confirmPassword: "", city: "" });
+          setForm(EMPTY_FORM);
           setError(null);
-          window.history.replaceState(null, "", "/login");
+          // `next` kept, as the toggle keeps it (0365): on the Floyd entry a later
+          // switch keeps the paper look. A bare Colloquiz /login stays /login.
+          window.history.replaceState(null, "", authUrl("login", redirectTo));
         }}
         className={primaryButton}
       >
-        <span>Back to sign in</span>
+        <span>{c.backToSignIn}</span>
       </button>
 
       <p className="text-center text-sm text-muted-foreground">
-        Wrong email?{" "}
+        {c.wrongEmail}{" "}
         <button type="button" onClick={() => setEmailSent(null)} className={textButton}>
-          Try again
+          {c.tryAgain}
         </button>
       </p>
     </>
   ) : (
     <>
       <div>
-        {heading(mode === "login" ? "Welcome back" : mode === "register" ? "Create account" : "Reset password")}
+        {heading(mode === "login" ? c.loginHeading : mode === "register" ? c.registerHeading : c.forgotHeading)}
         <p className="text-muted-foreground mt-1.5 text-sm">
-          {mode === "login"
-            ? "Sign in to continue your learning journey"
-            : mode === "register"
-            ? "Start mastering new subjects today"
-            : "Enter your email and we'll send you a reset link"}
+          {mode === "login" ? c.loginSub : mode === "register" ? c.registerSub : c.forgotSub}
         </p>
       </div>
 
@@ -437,26 +453,26 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
           <div className="flex flex-col gap-3">
             <button type="button" onClick={() => handleOAuthLogin("custom:telegram")} disabled={loading || oauthLoading !== null} className={oauthButton}>
               <TelegramIcon size={18} />
-              <span className="text-sm font-medium text-foreground">Continue with Telegram</span>
+              <span className="text-sm font-medium text-foreground">{c.oauthTelegram}</span>
             </button>
             <button type="button" onClick={() => handleOAuthLogin("google")} disabled={loading || oauthLoading !== null} className={oauthButton}>
               <GoogleIcon size={18} />
-              <span className="text-sm font-medium text-foreground">Google</span>
+              <span className="text-sm font-medium text-foreground">{c.oauthGoogle}</span>
             </button>
           </div>
 
           {mode === "register" && (
             <p className="text-xs text-muted-foreground text-center">
-              Signing up with Telegram or Google also confirms you are 13 or over and accept our{" "}
-              <Link href="/terms" target="_blank" rel="noreferrer" className={paper ? legalLink : "text-brand-text hover:underline"}>Terms</Link>{" "}
-              and{" "}
-              <Link href="/privacy" target="_blank" rel="noreferrer" className={paper ? legalLink : "text-brand-text hover:underline"}>Privacy Policy</Link>.
+              {templateNodes(c.oauthConsent, {
+                terms: <Link href="/terms" target="_blank" rel="noreferrer" className={paper ? legalLink : "text-brand-text hover:underline"}>{c.oauthTermsLink}</Link>,
+                privacy: <Link href="/privacy" target="_blank" rel="noreferrer" className={paper ? legalLink : "text-brand-text hover:underline"}>{c.oauthPrivacyLink}</Link>,
+              })}
             </p>
           )}
 
           <div className="flex items-center gap-3">
             <div className={dividerLine} />
-            <span className="text-xs text-muted-foreground">or</span>
+            <span className="text-xs text-muted-foreground">{c.orDivider}</span>
             <div className={dividerLine} />
           </div>
         </>
@@ -473,13 +489,13 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <Field paper={paper} label="Full Name" placeholder="Alex Johnson" icon={<User size={16} />}
+              <Field paper={paper} label={c.nameLabel} placeholder={c.namePlaceholder} icon={<User size={16} />}
                 id="name" name="name" required autoComplete="name"
                 value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} />
             </motion.div>
           )}
         </AnimatePresence>
-        <Field paper={paper} label="Email" type="email" placeholder="you@example.com" icon={<Mail size={16} />}
+        <Field paper={paper} label={c.emailLabel} type="email" placeholder={c.emailPlaceholder} icon={<Mail size={16} />}
           id="email" name="email" required autoComplete="email"
           value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} />
         <AnimatePresence initial={false}>
@@ -491,7 +507,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <Field paper={paper} label="City" placeholder="New York" icon={<MapPin size={16} />}
+              <Field paper={paper} label={c.cityLabel} placeholder={c.cityPlaceholder} icon={<MapPin size={16} />}
                 id="city" name="city" required autoComplete="address-level2"
                 value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} />
             </motion.div>
@@ -506,7 +522,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <Field paper={paper} label="Password" type="password" placeholder="" icon={<Lock size={16} />}
+              <Field paper={paper} label={c.passwordLabel} type="password" placeholder="" icon={<Lock size={16} />}
                 id="password" name="password" required
                 minLength={mode === "register" ? 8 : undefined}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
@@ -523,7 +539,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <Field paper={paper} label="Confirm Password" type="password" placeholder="" icon={<Lock size={16} />}
+              <Field paper={paper} label={c.confirmPasswordLabel} type="password" placeholder="" icon={<Lock size={16} />}
                 id="confirmPassword" name="confirmPassword" required autoComplete="new-password"
                 value={form.confirmPassword} onChange={v => setForm(f => ({ ...f, confirmPassword: v }))} />
             </motion.div>
@@ -548,10 +564,10 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
               className="mt-0.5 h-4 w-4 shrink-0 accent-brand cursor-pointer"
             />
             <span>
-              I am 13 or over and agree to the{" "}
-              <Link href="/terms" target="_blank" rel="noreferrer" className={legalLink}>Terms of Service</Link>{" "}
-              and{" "}
-              <Link href="/privacy" target="_blank" rel="noreferrer" className={legalLink}>Privacy Policy</Link>.
+              {templateNodes(c.consent, {
+                terms: <Link href="/terms" target="_blank" rel="noreferrer" className={legalLink}>{c.termsLink}</Link>,
+                privacy: <Link href="/privacy" target="_blank" rel="noreferrer" className={legalLink}>{c.privacyLink}</Link>,
+              })}
             </span>
           </motion.label>
         )}
@@ -563,7 +579,7 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
           onClick={() => { setMode("forgot"); setError(null); }}
           className={forgotButton}
         >
-          Forgot password?
+          {c.forgotLink}
         </button>
       )}
 
@@ -573,17 +589,17 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
         </p>
       )}
 
-      {error && (
+      {errorText && (
         <p className="text-xs text-destructive-text bg-destructive-subtle border border-destructive-border rounded-lg px-3 py-2">
-          {error}
+          {errorText}
         </p>
       )}
 
       <button type="submit" disabled={loading || oauthLoading !== null} className={primaryButton}>
         <span>
           {loading
-            ? (mode === "login" ? "Signing in…" : mode === "register" ? "Creating account…" : "Sending…")
-            : (mode === "login" ? "Sign In" : mode === "register" ? "Create Account" : "Send reset link")}
+            ? (mode === "login" ? c.loginSubmitting : mode === "register" ? c.registerSubmitting : c.forgotSubmitting)
+            : (mode === "login" ? c.loginSubmit : mode === "register" ? c.registerSubmit : c.forgotSubmit)}
         </span>
         <ArrowRight size={16} />
       </button>
@@ -591,20 +607,20 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
 
       {mode === "forgot" ? (
         <p className="text-center text-sm text-muted-foreground">
-          Remember your password?{" "}
+          {c.rememberPassword}{" "}
           <button
             type="button"
             onClick={() => { setMode("login"); setError(null); }}
             className={textButton}
           >
-            Back to sign in
+            {c.backToSignIn}
           </button>
         </p>
       ) : (
         <p className="text-center text-sm text-muted-foreground">
-          {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+          {mode === "login" ? c.noAccount : c.haveAccount}
           <button type="button" onClick={handleToggle} className={textButton}>
-            {mode === "login" ? "Sign up" : "Sign in"}
+            {mode === "login" ? c.toRegister : c.toLogin}
           </button>
         </p>
       )}
@@ -614,11 +630,13 @@ export function AuthScreen({ initialMode, initialError, initialNotice, redirectT
   if (paper) {
     return (
       <PaperAuthFrame
+        lang={lang}
+        toggle={toggle}
         footnote={
           !emailSent && mode !== "forgot" ? (
             <p className="mt-5 flex items-start gap-2 font-accent text-lg leading-tight text-foreground sm:text-xl">
               <Brain className="mt-0.5 size-5 flex-none text-brand-text" aria-hidden="true" />
-              Sign in to save your progress and pick up where you left off.
+              {c.footnote}
             </p>
           ) : null
         }

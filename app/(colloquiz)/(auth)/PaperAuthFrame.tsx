@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { bodyFont } from "@/app/bodyFont";
 import { caveat, unbounded } from "@/app/displayFonts";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
@@ -26,14 +29,42 @@ import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClas
  * column centres with `my-auto`, not `items-center`: auto margins drop to 0
  * when the form is taller than the screen, so its top stays reachable by
  * scrolling (0139).
+ *
+ * docs/decisions/0365: the Floyd entry follows the saved EN/RU choice. `lang` goes on the root
+ * element, and while the frame is mounted on `<html>` too, since the Colloquiz root layout these
+ * routes sit under writes `lang="en"`; the old value is put back on unmount. `toggle` is the shared
+ * `LanguageToggle`, made by the page: one row, the logo on the left where it always was, the switch
+ * on the right, at every width. Without one the header
+ * is the logo alone.
  */
-export function PaperAuthFrame({ children, footnote }: { children: ReactNode; footnote?: ReactNode }) {
+export function PaperAuthFrame({
+  children,
+  footnote,
+  lang = "en",
+  toggle,
+}: {
+  children: ReactNode;
+  footnote?: ReactNode;
+  lang?: SurfaceLang;
+  toggle?: ReactNode;
+}) {
+  useEffect(() => {
+    const html = document.documentElement;
+    const before = html.lang;
+    html.lang = lang;
+    return () => {
+      html.lang = before;
+    };
+  }, [lang]);
+
   return (
     <div
+      lang={lang}
       className={`surface-alina ${bodyFont.variable} ${unbounded.variable} ${caveat.variable} grid-paper flex h-full flex-col overflow-y-auto font-sans`}
     >
-      <header className={`${LESSON_HEADER_COLUMN_CLASS} w-full pt-4 sm:pt-5`}>
+      <header className={`${LESSON_HEADER_COLUMN_CLASS} flex w-full items-center justify-between gap-3 pt-4 sm:pt-5`}>
         <FloydLogo variant="full" href="/" />
+        {toggle}
       </header>
       <div className="mx-auto my-auto w-full max-w-md px-4 py-8">
         {children}

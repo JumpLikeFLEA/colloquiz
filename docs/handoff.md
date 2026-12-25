@@ -254,9 +254,10 @@ first lesson has to start before they lose interest.
     the Notebook, the Quiz and its modes, Settings, Messages; 0362), and `/start`, `/dino`,
     `/practice/a2|b1`, the course and package checkout and return pages, What's next,
     `/completed`, `/join`, `/pass` and `/invite`, which now has Russian copy (0363), and every
-    lesson page, the author's lesson preview and its Visitor view, and `/runs` (0364). Still to
-    come (the owner split 0361's next run in three, 2026-12-25): sign-in, sign-up and reset.
-    Saving the choice in the account is a later run (a `profiles` column).
+    lesson page, the author's lesson preview and its Visitor view, and `/runs` (0364), and
+    sign-in, sign-up and reset on the Floyd entry (`/login` and `/signup` with a `next` outside
+    `/app`, and `/reset-password`; 0365). The Colloquiz entry to sign-in stays English with no
+    switch (0135). Saving the choice in the account is a later run (a `profiles` column).
   - **Lesson chrome follows the saved choice** (docs/decisions/0364, reversing 0080 Decision 5 as
     0361 recorded), with the switch in the lesson band: player buttons and hints, the band, the
     progress strip, the completion card, the signup offer, the paid, sign-in and scheduled

@@ -5578,3 +5578,33 @@ one of them is pointing there.
   Not measured: WebKit recording a take, a Russian AI feedback panel or B1 writing result in a
   browser (render-tested), the scheduled screen in a browser, a real phone; screen-reader-only
   English left in the drag and carousel controls (0364 "Not verified").
+- Sign-in, sign-up and password reset in the saved language, with the EN/RU switch (2026-12-25, factory run `factory/auth-language-switch`, docs/decisions/0365, 0361).
+  SUPERSEDES, for the Floyd entry only, "Sign-in from the English surface" (0135: English, fixed,
+  no cookie read) and extends "Sign-in screens in the landing's paper look" (0222). The Floyd entry
+  (`/login` or `/signup` with a `next` outside `/app`, and `/reset-password` for everyone) follows
+  the saved EN/RU choice; the Colloquiz entry (no `next`, or one under `/app`) stays English with
+  no switch and its form panel's HTML unchanged.
+  - `PaperAuthFrame`'s header is one row: the Floyd logo on the left where it was (x 144, y 20 at
+    1280), the shared `LanguageToggle` ("Language" / «Язык», `tall`, 44px) on the right, at every
+    width. No pill, gear or back link.
+  - What follows the choice: every heading, sub-line, label, placeholder (the Russian examples are
+    «Анна Смирнова» and «Берлин»), button and loading label, both consent lines, the toggle and
+    forgot lines, the footnote, "Check your email" and its two buttons, the `?error=` and
+    `?notice=` messages, the screens' own errors and seven Supabase errors (any other shows
+    Supabase's English), and both `/reset-password` states. `<html lang>` follows it.
+  - Switching keeps the mode, every typed field, the consent tick, the forgot view, "Check your
+    email" with its address, a shown error or notice and the reset form. `/signup` is served by the
+    login route (a `next.config.ts` rewrite) so "Sign up" then a switch keeps the fields (0365 D8).
+  - "Back to sign in" after "Check your email" keeps `next`.
+  - Strings in `app/(colloquiz)/(auth)/authCopy.ts` (English, the default) and `authCopyRu.ts`
+    (server only, pending the partner's review, «вы»). No new class, token, colour or hex value.
+
+  Measured (local stack, `http://127.0.0.1:54321`): header slack at 360px 93 (EN and RU, the four
+  routes, `e2e/authLanguage.spec.ts`, WebKit and Chromium, "30 passed"); `npm run viewport360`
+  360/360 on 14 route and language runs; plain `/login` and `/signup`'s form panel byte-identical
+  to the base build at 360 and 1280, with and without `ru`. Budget: `/login` +1,680 B and the free
+  lesson +187 B against the base, over the spec's 1,024 B and 100 B (0365 "Budget", reported to the
+  owner). Screenshots at 360 and 1280 in `.factory/auth-language-switch/shots/`.
+  Not measured: a real phone, OAuth in Russian past the button. Do not draw the Floyd entry's
+  strings from `authCopyRu.ts` in a client module (it must stay out of `.next/static`), and do not
+  give `/signup` its own page again without re-running 8(b).

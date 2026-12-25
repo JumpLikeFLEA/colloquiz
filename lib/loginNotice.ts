@@ -1,3 +1,4 @@
+import type { SurfaceLang } from "./alliengll/surfaceLang";
 import { isEnglishSurfaceEntry } from "./authRedirect";
 
 const NOTICE_MESSAGES: Record<string, string> = {
@@ -16,11 +17,24 @@ const ENGLISH_ENTRY_NOTICES: Record<string, string> = {
 };
 
 /**
- * The notice /login shows for `?notice=`, or null for an unknown one. Own
- * keys only: `?notice=toString` must not find Object.prototype's.
+ * The Floyd entry in Russian (docs/decisions/0365), pending the partner's review. This module is
+ * imported by the login page only (a Server Component), so these never reach a static chunk.
  */
-export function loginNotice(notice: string | undefined, next: string | undefined): string | null {
+const RUSSIAN_ENTRY_NOTICES: Record<string, string> = {
+  confirmed_sign_in: "Email подтверждён. Войдите со своим паролем.",
+  account_deleted: "Ваш аккаунт закрыт, личные данные удалены.",
+};
+
+/**
+ * The notice /login shows for `?notice=`, or null for an unknown one. Own
+ * keys only: `?notice=toString` must not find Object.prototype's. `lang` is the
+ * saved EN/RU choice; it counts only on the Floyd entry (0365): the Colloquiz
+ * entry stays English whatever the cookie says.
+ */
+export function loginNotice(notice: string | undefined, next: string | undefined, lang: SurfaceLang = "en"): string | null {
   if (!notice) return null;
-  if (isEnglishSurfaceEntry(next) && Object.hasOwn(ENGLISH_ENTRY_NOTICES, notice)) return ENGLISH_ENTRY_NOTICES[notice];
+  const floyd = isEnglishSurfaceEntry(next);
+  if (floyd && lang === "ru") return Object.hasOwn(RUSSIAN_ENTRY_NOTICES, notice) ? RUSSIAN_ENTRY_NOTICES[notice] : null;
+  if (floyd && Object.hasOwn(ENGLISH_ENTRY_NOTICES, notice)) return ENGLISH_ENTRY_NOTICES[notice];
   return Object.hasOwn(NOTICE_MESSAGES, notice) ? NOTICE_MESSAGES[notice] : null;
 }

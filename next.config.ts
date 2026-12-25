@@ -208,6 +208,17 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // docs/decisions/0365: /signup is served by the login route, so /login and /signup are one
+  // route segment. AuthScreen swaps the two URLs with history.replaceState (0222 D1), which keeps
+  // the router's tree; the EN/RU switch's Server Action then re-renders whatever route the URL
+  // names. With a page of its own, "Sign up" from /login?next=/ followed by a switch rendered the
+  // signup segment fresh and dropped everything typed (e2e/authLanguage.spec.ts 8(b), failed on
+  // both engines without this). The visible URL stays /signup; the query passes through, so
+  // /signup?next=/ renders /login?mode=register&next=/. Runs after proxy.ts, which still sees
+  // /signup and bounces a signed-in visitor as before.
+  async rewrites() {
+    return [{ source: "/signup", destination: "/login?mode=register" }];
+  },
 };
 
 export default nextConfig;
