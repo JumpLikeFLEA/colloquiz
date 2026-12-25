@@ -36,8 +36,8 @@ import { FloydLogo } from "./FloydLogo";
  * label for screen readers. Signed-out bars are
  * unchanged, except where a page passes `backIconOnPhone` (docs/decisions/0363):
  * a signed-out bar with the toggle and a long back label (/start, /dino, What's
- * next) measured under 8px of slack at 360px, so its back link drops its label
- * below `sm` by the same rule. The stacked bar ignores it: its row 2 has room. The look is the Alina Cher grid paper
+ * next; from 0364 the lesson band and /runs, -25px in English) measured under 8px
+ * of slack at 360px, so its back link drops its label below `sm` by the same rule. The stacked bar ignores it: its row 2 has room. The look is the Alina Cher grid paper
  * (SHELL-028): the wordmark in the display face, ink links; the white-on-gradient
  * tone is gone (SHELL-035, docs/decisions/0196). A Server Component: on the lesson page it's rendered
  * by page.tsx and handed to the client `LessonPageClient` as a node, so the

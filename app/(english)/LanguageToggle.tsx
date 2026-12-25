@@ -8,11 +8,12 @@ import { setSurfaceLang } from "./setSurfaceLang";
  * The EN/RU switch shared by the landing page, the catalogue, the course pages
  * (docs/decisions/0080), every My learning page (MyHeader, docs/decisions/0361),
  * and /start, /dino, /practice, checkout and its return page, What's next,
- * /completed, /join, /pass and /invite (0363; lessons and sign-in follow in later
- * runs). It sits on the page ground (the Alina Cher grid paper).
+ * /completed, /join, /pass and /invite (0363), and every lesson page, the lesson
+ * preview and its Visitor view, and /runs (0364; sign-in follows in a later run).
+ * It sits on the page ground (the Alina Cher grid paper).
  *
  * `tall` (0361) makes the switch 44px high, like every other control in the My
- * learning header; the 0363 pages pass it too. The landing, catalogue and course
+ * learning header; the 0363 and 0364 pages pass it too. The landing, catalogue and course
  * headers keep their size.
  *
  * Saving goes through the `setSurfaceLang` Server Action, which re-renders

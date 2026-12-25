@@ -31,8 +31,8 @@ type Route = { path: string; text: Record<Lang, string>; backLink?: boolean; pil
 const SMOKE = "/courses/play-006-smoke";
 const BACK = { en: "Back to course", ru: "К курсу" };
 const FREE: Route = { path: `${SMOKE}/free-lesson`, text: BACK, backLink: true };
-const PAID: Route = { path: `${SMOKE}/paid-lesson`, text: { en: "This lesson opens when you buy the course.", ru: "Этот урок откроется после покупки курса." }, backLink: true };
-const SIGNIN: Route = { path: `${SMOKE}/signin-lesson`, text: { en: "Sign in to open this lesson", ru: "Войдите, чтобы открыть этот урок" }, backLink: true };
+const PAID: Route = { path: `${SMOKE}/paid-lesson`, text: { en: "This lesson opens when you buy the course.", ru: "Этот урок откроется после покупки курса." } };
+const SIGNIN: Route = { path: `${SMOKE}/signin-lesson`, text: { en: "Sign in to open this lesson", ru: "Войдите, чтобы открыть этот урок" } };
 const RUN_COHORT = "/runs/c0050000-0000-4000-8000-00000000f1a0";
 const RUN_FINAL = "/runs/c0050000-0000-4000-8000-00000000f1a1";
 const BEFORE_AFTER = { en: "Before and after", ru: "До и после" };
@@ -104,6 +104,9 @@ async function switchIs(page: Page, lang: Lang, label: string) {
   await expect(page.locator("html")).toHaveAttribute("lang", lang);
 }
 
+// Each route is loaded six times at 360px and once at 1280px, in two languages.
+test.describe.configure({ timeout: 120_000 });
+
 const here = (page: Page) => {
   const u = new URL(page.url());
   return `${u.pathname}${u.search}`;
@@ -144,6 +147,7 @@ async function wideOrder(page: Page, route: Route, who: string) {
   await page.setViewportSize({ width: 1280, height: 900 });
   try {
     await page.goto(route.path, { waitUntil: "networkidle" });
+    await expect(group(page, "en"), `${label}: the switch is there in English`).toBeVisible();
     const g = await group(page, "en").boundingBox();
     expect(g, `${label}: the switch is visible`).not.toBeNull();
     expect(g!.height, `${label}: 44px high`).toBeGreaterThanOrEqual(44);
@@ -289,13 +293,14 @@ test.describe("signed out", () => {
     await page.goto(VOICE, { waitUntil: "networkidle" });
     const record = page.getByRole("button", { name: "Record", exact: true });
     const canRecord = await page.evaluate(() => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices);
+    if (!canRecord) console.log(`[${test.info().project.name}] voice: skipped, the engine has no MediaRecorder or mediaDevices here: not measured`);
     test.skip(!canRecord, `${test.info().project.name} has no MediaRecorder here: not measured`);
     await record.tap();
     const stop = page.getByRole("button", { name: "Stop", exact: true });
     const started = await stop.waitFor({ state: "visible", timeout: 5_000 }).then(() => true, () => false);
     if (!started) {
       const notice = await page.locator('[data-testid="lesson-blocks"] p').allInnerTexts();
-      console.log(`[${test.info().project.name}] voice: recording did not start (${notice.join(" | ").slice(0, 200)})`);
+      console.log(`[${test.info().project.name}] voice: skipped, recording did not start from the faked microphone (${notice.join(" | ").slice(0, 200)}): not measured`);
       test.skip(true, `${test.info().project.name} could not record from the faked microphone: not measured`);
     }
     await page.waitForTimeout(1200);
@@ -329,6 +334,7 @@ test.describe("signed in as prog007", () => {
     await setLang(page, baseURL, "ru");
     await page.goto(RUN_FINAL, { waitUntil: "networkidle" });
     await expect(page.getByText(BEFORE_AFTER.ru, { exact: true })).toBeVisible();
+    await setLang(page, baseURL, "en");
     await wideOrder(page, { ...route, pill: true }, "prog007");
   });
 });

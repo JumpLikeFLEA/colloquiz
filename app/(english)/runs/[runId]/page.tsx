@@ -96,6 +96,8 @@ export default async function FinalScreenPage({ params }: { params: Promise<{ ru
             back={{ href: `/courses/${screen.courseSlug}`, label: f.backToCourse }}
             toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
             account={signedIn && <AccountPill account={signedIn} lang={lang} />}
+            // The lesson band's row, measured -25px signed out in English at 360px (0364).
+            backIconOnPhone
           />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{f.eyebrow}</span>

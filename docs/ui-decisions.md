@@ -5540,3 +5540,41 @@ one of them is pointing there.
   Not measured: What's next signed in and its recordings (no local fixture has finished
   `no-way`), a pending return page, the invite's non-404 states in a browser (render-tested in
   `invite/[token]/page.test.tsx`), a real phone.
+- Lesson chrome in the saved language, with the EN/RU switch on lessons, the lesson preview and /runs (2026-12-25, factory run `factory/lesson-language-switch`, docs/decisions/0364, 0361).
+  SUPERSEDES "Lesson chrome is English" (2026-10-07, 0080 Decision 5): every interface string on
+  `/courses/<c>/<lesson>`, the author's preview `/preview/lessons/<id>` and its Visitor view, and
+  `/runs/<run>` follows the saved EN/RU choice, and each of them has the switch.
+  - `LessonBand` and `/runs` pass the shared `LanguageToggle` ("Language" / «Язык», `tall`, 44px)
+    to `BandTopBar`. Signed in: the two-row phone bar (row 1 logo and pill, row 2 back link and
+    switch). Signed out, the preview and the Visitor view: one row, logo, switch, back link, with
+    `backIconOnPhone` (the back link is its arrow below `sm`): that row measured -25px of slack in
+    English at 360px without it. From `sm`: logo, switch, back link, pill. The Visitor view's
+    "can't reach this lesson" state, which has no band, gets a bar with the switch alone.
+  - What follows the choice: the player's buttons and hints, "Exercise N of M", the band's
+    "Lesson N of M · K min · J exercises" (Russian plurals), the strip's names, the completion and
+    course-complete cards (points `ru-RU`, "1,5 из 2"), the sign-up offer, the paid, sign-in and
+    scheduled screens (the date in `ru-RU`), the voice and writing cards and their AI feedback
+    panels, the sidebar, the Save chip, its panel and the "Add a phrase" dialog, the voice task's
+    limit ("До 2 мин"). The writing result box is Russian at A2 under either choice (0313 D17)
+    and follows the choice at B1/B2, its headline too. The Notebook's Russian empty Vocabulary
+    line names «В словарь».
+  - What never changes: authored content, course and lesson titles, the AI's own text, the tab
+    title and share cards, the 404 and error boundary, the preview's and Visitor view's Studio
+    bars and editor cards, the ask-the-teacher attachment card, `LessonPlayerError`.
+  - Switching keeps the lesson as it was: typed and checked answers, the strip and completion
+    numbers, a writing draft, voice takes on the device, the sign-up offer's typed email; no
+    second `lesson_start` (the player keeps its first attempt per lesson version, 0364 D6).
+  - Russian is sent with the server render and read through `LessonCopyProvider`; English stays
+    each component's default, so Studio and the lesson-player demo are unchanged. No new class,
+    token, colour or hex value.
+
+  Measured (local stack, `http://127.0.0.1:54321`, seeded): header slack at 360px 84 signed out
+  (EN and RU, lesson, `/runs`, preview, Visitor view), 69 EN / 119 RU signed in; the switch 44px
+  high, at 1280px left of the back link and the pill (`e2e/lessonLanguage.spec.ts`, WebKit and
+  Chromium). `npm run viewport360` 360/360 on 22 route, language and account runs. `npm run
+  budget:local`: "All routes within budget."; the free lesson signed out 234,979 B against the
+  base commit's 234,190 B. Screenshots at 360 and 1280 in
+  `.factory/lesson-language-switch/shots/`.
+  Not measured: WebKit recording a take, a Russian AI feedback panel or B1 writing result in a
+  browser (render-tested), the scheduled screen in a browser, a real phone; screen-reader-only
+  English left in the drag and carousel controls (0364 "Not verified").
