@@ -1,11 +1,12 @@
 import "server-only";
 import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fixRows } from "@/lib/notebook/fixes";
 import { parseNotebook } from "@/lib/notebook/parseNotebook";
-import type { FixEntry } from "@/lib/notebook/types";
-import { parseVocabularyPage, type VocabWord } from "@/lib/notebook/vocabulary";
+import { parseVocabularyPage } from "@/lib/notebook/vocabulary";
 import { greetingName } from "./greeting";
+import { PREVIEW_WORDS, previewFrom, type NotebookPreview } from "./preview";
+
+export type { NotebookPreview } from "./preview";
 
 /**
  * /my's two reads of its own (docs/decisions/0362), both under the learner's own session and both
@@ -23,15 +24,9 @@ export async function getGreetingName(): Promise<string | null> {
   return greetingName(data?.full_name as string | null, data?.display_name as string | null);
 }
 
-/** Words the Notebook block lists, newest first, and fixes. */
-export const PREVIEW_WORDS = 4;
-export const PREVIEW_FIXES = 3;
-
-export type NotebookPreview = { words: VocabWord[]; fixes: FixEntry[] };
-
 /**
  * The Notebook block's preview: the 4 newest Vocabulary entries (`my_vocabulary`, 136, one page of 4)
- * and the 3 newest fixes (`my_notebook`, 112, through the Fixes tab's own rule, lib/notebook/fixes).
+ * and the 3 newest fixes (`my_notebook`, 112), shaped by the pure previewFrom (./preview, tested there).
  * Throws on a failed or unreadable answer; the page then shows the block without its tabs.
  */
 export async function getNotebookPreview(): Promise<NotebookPreview | null> {
@@ -48,5 +43,5 @@ export async function getNotebookPreview(): Promise<NotebookPreview | null> {
   if (!vocab) throw new Error("my_vocabulary returned an unexpected shape");
   const notebook = parseNotebook(notebookRes.data, () => console.error("/my: a my_notebook row does not read"));
   if (!notebook) throw new Error("my_notebook returned an unexpected shape");
-  return { words: vocab.words.slice(0, PREVIEW_WORDS), fixes: fixRows(notebook.entries).slice(0, PREVIEW_FIXES) };
+  return previewFrom(vocab.words, notebook.entries);
 }

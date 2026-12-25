@@ -5501,5 +5501,6 @@ one of them is pointing there.
     Continue in dark mode.
   Not measured: course covers on the local stack (the image optimiser refuses `127.0.0.1`, "resolved
   to private ip", so every local cover is a broken frame; hosted covers are unaffected), a real
-  phone, an in-app browser, a Notebook preview with more than 3 fixes (no fixture has more than 1),
-  the landing, catalogue and course headers beyond the pill's avatar-only change (their e2e passed).
+  phone, an in-app browser, a Notebook preview with more than 3 fixes on screen (no fixture has more
+  than 1; the 3-fix and 4-word caps and the newest-first order are proven by
+  `lib/myLearning/preview.test.ts`, which fails with either `.slice` removed), the landing, catalogue and course headers beyond the pill's avatar-only change (their e2e passed).
