@@ -8308,6 +8308,25 @@ export const CARDS = [
     ],
     notes: 'Ranked last on purpose; the owner may park it in Hold until the MVP has users.',
   },
+  {
+    key: 'PROG-031',
+    title: 'Keep Talking: the small fixes left open by run 1',
+    milestone: 'M4',
+    epic: 'PROG',
+    type: 'task',
+    rank: 4659.7,
+    dependsOn: [],
+    goal:
+      'Run 1 of Keep Talking (#458, docs/decisions/0366) shipped with minor notes from its UX, UI and code reviews left open. Fix them in one pass, on the game page /my/keep-talking, without changing the flow or the look beyond what each line names.',
+    acceptance: [
+      'A tapped button no longer keeps its hover grey on a touch screen: the panel buttons\' `hover:bg-muted` (KeepTalkingPlayer.tsx BUTTON_CLASS) applies only where hover exists (`[@media(hover:hover)]:hover:bg-muted` or the repo\'s existing pattern); "Finish" during rec and "Another question" after a tap look like the other enabled panel buttons, shown by viewport360 screenshots of think and rec after a tap.',
+      'A take the browser refuses to play shows a line saying so (in EN and RU, from the game\'s copy module) instead of silently going back to Play (TakeResult.tsx); a test or e2e step covers the refused play.',
+      'The locked page\'s intro no longer describes controls that are not on it: it gets its own locked wording in EN and RU, or the intro is left out on the locked page; decided at the plan.',
+      'getBonusWords\' docblock says a list longer than 1,000 words is truncated on purpose (its siblings throw).',
+      'A docs/ui-decisions.md entry for the visible changes, with the index regenerated; viewport360 printed for each state touched, EN and RU; `npm run check && npm test` exit 0.',
+    ],
+    notes: 'Filed by the owner on 2026-12-25 after #458. Run 2 ("Get feedback", the bonus words lighting up) is a separate card once its open questions are answered.',
+  },
 ];
 
 export function rankOf(key) {
