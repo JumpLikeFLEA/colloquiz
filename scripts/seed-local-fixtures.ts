@@ -106,6 +106,11 @@ const USERS = {
   mylStart: "myl-start@example.com",
   mylDone: "myl-done@example.com",
   mylThree: "myl-three@example.com",
+  // docs/decisions/0366: Keep Talking. A live grant on Small Talk (A2) opened last, with three
+  // English Vocabulary phrases and one Cyrillic one (the bonus words); and a learner whose only
+  // grant is revoked (the locked page and block).
+  ktPlayer: "kt-player@example.com",
+  ktRevoked: "kt-revoked@example.com",
 } as const;
 
 const VALID_DOCUMENT = [
@@ -1678,4 +1683,35 @@ async function seedMyLearningFixture(editorId: string): Promise<void> {
   }
 
   console.log("My learning fixture:", [USERS.mylFree, USERS.mylStart, USERS.mylDone, USERS.mylThree].join(", "));
+
+  // docs/decisions/0366: Keep Talking's two learners. kt-player: a live grant on Small Talk (A2)
+  // and a lesson_opens row on it, so A2 is preselected; three English phrases and one Cyrillic
+  // phrase (inside the word rule, so only the Cyrillic filter keeps it out of the bonus words).
+  const player = await upsertUser(USERS.ktPlayer);
+  await grant(player, "myl-small-talk");
+  await opened(player, "myl-small-talk", "lesson-1", "2026-12-24T10:00:00Z");
+  const smallTalk = await publishedVersionId("myl-small-talk", "lesson-1");
+  const st = { course_id: smallTalk.courseId, course_title: "Small Talk Basics", lesson_id: null, lesson_title: null };
+  const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+  await insertMissingWords(
+    player,
+    [
+      { phrase: "get lost", translation: "заблудиться" },
+      { phrase: "on purpose", translation: "нарочно" },
+      { phrase: "a shame", translation: "жаль" },
+      { phrase: "привет", translation: "hello" },
+    ].map((w, i) => ({
+      id: vocabId(40 + i), user_id: player, ...st, phrase: w.phrase, origin: "typed",
+      translation: w.translation, translation_source: "learner", created_at: minutesAgo(60 - i),
+    })),
+  );
+  // kt-revoked: its only grant is revoked, so Keep Talking stays locked.
+  const revoked = await upsertUser(USERS.ktRevoked);
+  const travel = await supabase.from("courses").select("id").eq("slug", "myl-travel").single();
+  if (travel.error) throw new Error(`course lookup failed (myl-travel): ${travel.error.message}`);
+  const rev = await supabase
+    .from("course_entitlements")
+    .upsert({ user_id: revoked, course_id: travel.data.id, source: "grant", revoked_at: "2026-12-20T10:00:00Z" }, { onConflict: "user_id,course_id" });
+  if (rev.error) throw new Error(`keep talking revoked grant failed: ${rev.error.message}`);
+  console.log("Keep Talking fixture:", [USERS.ktPlayer, USERS.ktRevoked].join(", "));
 }

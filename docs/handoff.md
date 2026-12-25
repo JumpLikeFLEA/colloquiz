@@ -124,7 +124,8 @@ in production is not recorded here: check, don't assume.
 **The learner home `/my` (0120, redesigned by 0362)** is on the English surface, under its
 budget, reusing Studio's components but not its shell. It opens with a greeting and one main
 block (start for free, continue the course opened last, start a bought course, or choose the next
-one), then a "Coming soon" Keep Talking block (open with a purchase, locked without), Notebook and
+one), then the Keep Talking block (open with a purchase and linking to the speaking game at
+`/my/keep-talking`, where nothing leaves the device, 0366; locked without), Notebook and
 Quiz blocks with a preview and the four modes, and My courses; the next call, homework, messages,
 teachers, reminders and written-answer feedback follow. Course progress stays two numbers: the
 lesson count on `/my`, the average on the course page. One tap from the "My learning" /

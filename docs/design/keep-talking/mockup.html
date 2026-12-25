@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep Talking (Copy)</title>
+<meta name="claude:search" content="Keep Talking is a clickable mock-up of a speaking game for English learners. The player spins a random question, thinks for a few seconds, then talks for up to 90 seconds while a furry purple dinosaur flies and draws a rainbow that follows the voice. A second take is shown next to the first. The voice is simulated. A description of the rules and levels follows. Also: random question generator, one-minute talk, fluency practice.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1D1A38;--soft:#5C5B6B;--violet:#5740D1;--yellow:#FBE673;--night:#2A2160}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#FAF9FE;background-image:linear-gradient(#F0EFF4 1px,transparent 1px),linear-gradient(90deg,#F0EFF4 1px,transparent 1px);background-size:25px 25px;color:var(--ink);font:17px/1.5 Montserrat,sans-serif;overflow-x:clip}
+main{max-width:1168px;margin:0 auto;padding:30px clamp(16px,3vw,24px) 56px}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+button:focus{outline:none}button:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.chip{display:inline-block;padding:5px 13px;border:2px solid var(--ink);border-radius:16px;background:var(--yellow);font-size:13px;font-weight:600}
+h1{margin:12px 0 0;font:800 clamp(28px,4vw,38px)/1.2 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em;color:#0A0A0A}
+.lead{margin-top:8px;font-size:18px;color:var(--soft)}
+.lv{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;font-weight:600}#len{font-weight:500;font-size:16px;color:var(--soft)}
+.seg{display:flex;border:2px solid var(--ink);border-radius:16px;overflow:hidden}.seg button{min-width:68px;min-height:44px;padding:0 16px;border:0;border-left:2px solid var(--ink);background:#fff;font-weight:700}.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--yellow)}.seg button:focus-visible{outline-offset:-5px}.seg button:disabled{cursor:default}.seg button:disabled:not([aria-pressed=true]){color:#77738F}
+#scene{position:relative;margin-top:14px;width:100%;aspect-ratio:2/1;overflow:hidden;border-radius:24px;background:var(--night);container-type:inline-size;color:#fff}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#dino{position:absolute;left:0;top:0;aspect-ratio:3/2;will-change:transform}
+#dino img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#dino[data-pose=fly] .fly,#dino[data-pose=happy] .happy{opacity:1}
+#cloud{position:absolute;left:26%;top:3%;width:46%}#cloud svg{display:block;width:100%}
+#q{position:absolute;inset:27% 11% 12%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink);font-weight:700;font-size:clamp(15px,2.15cqw,24px);line-height:1.25;text-wrap:balance}#q.long{padding:0 4%;font-size:clamp(14px,1.9cqw,21px)}
+#words{position:absolute;right:3.5%;top:12%;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:15px}
+#words small{font-size:14px;color:#D9D1F7}
+#words span{padding:7px 14px;border-radius:18px;border:2px solid #8B78E6;background:var(--night);font-weight:600;transition:background .3s,color .3s,border-color .3s}
+#words span.said{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+#res{position:absolute;inset:0;background:rgba(42,33,96,.93);padding:4.5% 6%;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6cqw,30px)}
+#res h2{margin:0;font:800 clamp(18px,2.5cqw,28px)/1.2 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em;text-align:center;text-wrap:balance}
+#res>p{margin-top:-.5em;text-align:center;font-size:clamp(15px,1.7cqw,19px);color:#E4DCFF;text-wrap:balance}
+.take{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 18px;align-items:center}
+.take svg{display:block;width:100%;height:auto;overflow:visible}
+.take p{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;color:#E4DCFF}.take p b{color:#fff}
+.play{width:48px;height:48px;padding:0;border:0;border-radius:24px;background:#fff;color:var(--ink);display:grid;place-items:center}
+.play:focus-visible{outline-color:#fff}
+@media (max-width:640px){#scene{aspect-ratio:4/5}#cloud{left:4%;width:92%;top:2%}#q{font-size:clamp(15px,4.7cqw,22px)}#q.long{font-size:clamp(14px,4.1cqw,20px)}#words{left:4%;right:4%;top:auto;bottom:4%;flex-flow:row wrap;justify-content:center;gap:6px;font-size:14px}#words span{padding:5px 10px}#words small{width:100%;text-align:center}.take{grid-template-columns:44px minmax(0,1fr);column-gap:12px}.play{width:44px;height:44px}}
+</style>
+<span class="chip">Speaking game</span>
+<h1>Keep Talking</h1>
+<p class="lead">Choose your level, spin a question and talk about it. The dino flies while you speak and waits while you think.</p>
+<div class="lv"><span id="lvl">Your level</span><div class="seg" id="levels" role="group" aria-labelledby="lvl"></div><span id="len"></span></div>
+<div id="scene">
+<svg aria-hidden="true" viewBox="0 0 1120 560" preserveAspectRatio="xMinYMid slice"><circle cx="146" cy="136" r="240" fill="#30276B"/><circle cx="146" cy="136" r="166" fill="#392F7A"/><g fill="#fff"><circle cx="673" cy="87" r="2.2" opacity="0.9"/><circle cx="108" cy="47" r="1" opacity="0.6"/><circle cx="128" cy="269" r="1.3" opacity="0.4"/><circle cx="186" cy="232" r="2.2" opacity="0.4"/><circle cx="502" cy="56" r="2.2" opacity="0.4"/><circle cx="263" cy="124" r="1" opacity="0.9"/><circle cx="822" cy="35" r="1.3" opacity="0.4"/><circle cx="282" cy="158" r="2.2" opacity="0.4"/><circle cx="251" cy="302" r="1.6" opacity="0.9"/><circle cx="380" cy="62" r="1.3" opacity="0.6"/><circle cx="209" cy="290" r="1" opacity="0.9"/><circle cx="132" cy="326" r="1.3" opacity="0.6"/><circle cx="1098" cy="228" r="1.6" opacity="0.6"/><circle cx="938" cy="195" r="1.6" opacity="0.4"/><circle cx="378" cy="367" r="1.3" opacity="0.4"/><circle cx="624" cy="278" r="2.2" opacity="0.6"/><circle cx="929" cy="157" r="1" opacity="0.4"/><circle cx="1058" cy="224" r="1.3" opacity="0.6"/><circle cx="321" cy="260" r="2.2" opacity="0.4"/><circle cx="168" cy="401" r="1.6" opacity="0.6"/><circle cx="727" cy="314" r="2.2" opacity="0.9"/><circle cx="944" cy="45" r="1" opacity="0.6"/><circle cx="980" cy="366" r="1" opacity="0.4"/><circle cx="644" cy="341" r="2.2" opacity="0.6"/><circle cx="800" cy="352" r="1.6" opacity="0.4"/><circle cx="955" cy="191" r="1.3" opacity="0.9"/><circle cx="249" cy="262" r="1" opacity="0.4"/><circle cx="598" cy="76" r="1.3" opacity="0.6"/><circle cx="810" cy="264" r="1" opacity="0.4"/><circle cx="929" cy="215" r="1.6" opacity="0.4"/><circle cx="891" cy="291" r="1.6" opacity="0.9"/><circle cx="860" cy="193" r="2.2" opacity="0.4"/><circle cx="319" cy="52" r="1.3" opacity="0.4"/><circle cx="485" cy="347" r="1.3" opacity="0.4"/><circle cx="1003" cy="311" r="1.3" opacity="0.6"/><circle cx="587" cy="12" r="1.3" opacity="0.6"/><circle cx="1104" cy="199" r="1.6" opacity="0.4"/><circle cx="1065" cy="326" r="1" opacity="0.6"/><circle cx="813" cy="213" r="2.2" opacity="0.6"/><circle cx="222" cy="256" r="2.2" opacity="0.4"/><circle cx="400" cy="44" r="1.3" opacity="0.6"/><circle cx="342" cy="66" r="1.6" opacity="0.9"/><circle cx="117" cy="62" r="1" opacity="0.9"/><circle cx="319" cy="284" r="1" opacity="0.6"/><circle cx="62" cy="46" r="1.3" opacity="0.9"/><circle cx="780" cy="86" r="1.6" opacity="0.6"/><circle cx="755" cy="252" r="1" opacity="0.4"/><circle cx="1009" cy="248" r="2.2" opacity="0.6"/><circle cx="648" cy="53" r="1.3" opacity="0.4"/><circle cx="711" cy="389" r="1.6" opacity="0.6"/><circle cx="340" cy="274" r="1" opacity="0.4"/><circle cx="1091" cy="195" r="1.3" opacity="0.9"/><circle cx="65" cy="398" r="1.6" opacity="0.9"/><circle cx="196" cy="366" r="1.6" opacity="0.9"/><circle cx="761" cy="95" r="1.6" opacity="0.4"/><circle cx="1100" cy="287" r="1.6" opacity="0.9"/><circle cx="466" cy="323" r="1.3" opacity="0.4"/><circle cx="830" cy="388" r="1.3" opacity="0.4"/><circle cx="1070" cy="262" r="1.6" opacity="0.9"/><circle cx="69" cy="24" r="1.6" opacity="0.6"/><circle cx="540" cy="109" r="1.6" opacity="0.6"/><circle cx="725" cy="196" r="1" opacity="0.4"/><circle cx="219" cy="126" r="2.2" opacity="0.4"/><circle cx="701" cy="114" r="2.2" opacity="0.9"/><circle cx="13" cy="255" r="1.6" opacity="0.9"/><circle cx="183" cy="348" r="1" opacity="0.6"/><circle cx="418" cy="254" r="1.3" opacity="0.6"/><circle cx="690" cy="54" r="2.2" opacity="0.6"/><circle cx="832" cy="390" r="1" opacity="0.9"/><circle cx="335" cy="97" r="1.3" opacity="0.4"/></g><circle cx="146" cy="136" r="92" fill="#EDE7FF"/><g fill="#D8CEF8" transform="translate(-355 -3.5) scale(.821)"><circle cx="572" cy="136" r="22"/><circle cx="648" cy="196" r="30"/><circle cx="640" cy="112" r="11"/><circle cx="580" cy="218" r="14"/><circle cx="544" cy="184" r="8"/></g><g id="hillA"><path fill="#43388D" d="M0,560 L0,478.0 L28,464.6 L56,454.1 L84,448.3 L112,447.9 L140,452.0 L168,458.6 L196,465.6 L224,471.4 L252,475.3 L280,478.0 L308,480.7 L336,484.6 L364,490.4 L392,497.4 L420,504.0 L448,508.1 L476,507.7 L504,501.9 L532,491.4 L560,478.0 L588,464.6 L616,454.1 L644,448.3 L672,447.9 L700,452.0 L728,458.6 L756,465.6 L784,471.4 L812,475.3 L840,478.0 L868,480.7 L896,484.6 L924,490.4 L952,497.4 L980,504.0 L1008,508.1 L1036,507.7 L1064,501.9 L1092,491.4 L1120,478.0 L1148,464.6 L1176,454.1 L1204,448.3 L1232,447.9 L1260,452.0 L1288,458.6 L1316,465.6 L1344,471.4 L1372,475.3 L1400,478.0 L1428,480.7 L1456,484.6 L1484,490.4 L1512,497.4 L1540,504.0 L1568,508.1 L1596,507.7 L1624,501.9 L1652,491.4 L1680,478.0 L1708,464.6 L1736,454.1 L1764,448.3 L1792,447.9 L1820,452.0 L1848,458.6 L1876,465.6 L1904,471.4 L1932,475.3 L1960,478.0 L1988,480.7 L2016,484.6 L2044,490.4 L2072,497.4 L2100,504.0 L2128,508.1 L2156,507.7 L2184,501.9 L2212,491.4 L2240,478.0 L2240,560 Z"/></g><g id="hillB"><path fill="#584AAE" d="M0,560 L0,506.9 L28,499.0 L56,499.2 L84,508.1 L112,521.1 L140,532.1 L168,537.1 L196,536.5 L224,534.0 L252,532.4 L280,531.7 L308,528.9 L336,521.5 L364,510.5 L392,500.9 L420,498.1 L448,504.4 L476,516.7 L504,529.0 L532,536.2 L560,537.1 L588,534.8 L616,532.8 L644,532.0 L672,530.3 L700,524.5 L728,514.3 L756,503.6 L784,498.0 L812,501.4 L840,512.3 L868,525.3 L896,534.5 L924,537.4 L952,535.7 L980,533.3 L1008,532.2 L1036,531.2 L1064,527.0 L1092,518.0 L1120,506.9 L1148,499.0 L1176,499.2 L1204,508.1 L1232,521.1 L1260,532.1 L1288,537.1 L1316,536.5 L1344,534.0 L1372,532.4 L1400,531.7 L1428,528.9 L1456,521.5 L1484,510.5 L1512,500.9 L1540,498.1 L1568,504.4 L1596,516.7 L1624,529.0 L1652,536.2 L1680,537.1 L1708,534.8 L1736,532.8 L1764,532.0 L1792,530.3 L1820,524.5 L1848,514.3 L1876,503.6 L1904,498.0 L1932,501.4 L1960,512.3 L1988,525.3 L2016,534.5 L2044,537.4 L2072,535.7 L2100,533.3 L2128,532.2 L2156,531.2 L2184,527.0 L2212,518.0 L2240,506.9 L2240,560 Z"/></g></svg>
+<svg id="ribbon" aria-hidden="true"></svg>
+<div id="dino" data-pose="fly"><img class="fly" src="fly.webp" alt=""><img class="happy" src="happy.webp" alt=""></div>
+<div id="cloud"><svg aria-hidden="true" viewBox="0 0 380 190" preserveAspectRatio="none"><path fill="#fff" stroke="#A78BEA" stroke-width="3" d="M70 172a52 52 0 01-10-103 62 62 0 0194-37 74 74 0 01124 16 50 50 0 0144 40 43 43 0 01-10 84z"/></svg><div id="q" aria-live="polite"></div></div>
+<div id="words"></div>
+<div id="res" hidden></div>
+</div>
+
+<style>
+#panel{margin-top:16px;min-height:96px;padding:18px 22px;border:2px solid var(--ink);border-radius:20px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+#panel .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.b{min-height:52px;padding:0 22px;border:2px solid var(--ink);border-radius:16px;background:#fff;font-weight:700}
+.b.main{background:var(--violet);border-color:var(--violet);color:#fff}
+.b.rec{display:inline-flex;align-items:center;gap:10px;background:#fff}.b.rec::before{content:"";width:16px;height:16px;border-radius:8px;background:#E8705F}.b.stop::before{border-radius:3px}
+.time{font:800 26px/1 Unbounded,Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.track{flex:1 1 220px;height:12px;border-radius:6px;background:#E8E5F3;overflow:hidden}.track i{display:block;height:100%;width:0;border-radius:6px;background:var(--violet)}
+#fb{margin-top:16px;padding:22px 24px;border-radius:20px;background:#ECE7FC;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 40px}
+#fb h3{margin:0 0 4px;font-size:17px}#fb p{font-size:16px}#fb small{grid-column:1/-1;font-size:14px;color:var(--soft)}
+#mock{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:14px;color:var(--soft)}
+#mock button{min-height:44px;padding:0 14px;border:2px dashed #A9A4C6;border-radius:12px;background:none;font-weight:600;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+@media (max-width:640px){#panel{padding:16px}#panel .row,.lv .seg{width:100%}.seg button{flex:1;padding:0 6px}#panel .b{flex:1 1 auto;padding:0 14px;justify-content:center}#fb{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="panel"></div>
+<div id="fb" hidden><div><h3>What worked</h3><p>You answered the question and gave an example. Your story is easy to follow.</p></div><div><h3>Try this next time</h3><p>Many of your sentences start with “and”. Try “so”, “because” or “after that”.</p></div><small>Sample feedback. The real one would come from the recording.</small></div>
+<div id="mock"><span>Mock-up: nothing is recorded, the voice is simulated.</span><button type="button" id="hold" hidden>Hold to pause the voice</button><button type="button" id="skip" hidden>Skip to the end</button></div>
+<style>
+.about{margin-top:72px}
+.about h2{margin:0;font:800 clamp(24px,3vw,32px)/1.2 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em}
+.about>p{margin-top:14px;max-width:68ch}
+.about h3{margin:0;font:800 18px/1.35 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px;margin-top:32px}
+.cards figure{margin:0 0 18px;border-radius:20px;background:var(--night);aspect-ratio:3/2;display:flex;flex-direction:column;justify-content:center;gap:12px;overflow:hidden}
+.cards figure svg{display:block;width:100%}
+.cards .fl{position:relative}.cards .fl svg{position:absolute;left:0;top:0;width:48%;height:100%}.fl img{position:absolute;left:22%;top:12%;width:72%}
+.cards p,.two p{margin-top:8px;font-size:16px}
+.levels{width:100%;margin-top:20px;border-collapse:collapse;font-size:16px}
+.levels th{padding:10px 16px 10px 0;text-align:left;font-size:15px;font-weight:600;color:var(--soft);border-bottom:2px solid var(--ink)}
+.levels td{padding:14px 16px 14px 0;vertical-align:top;border-bottom:1px solid #D9D5E8}.levels td:first-child{font-weight:700;white-space:nowrap}
+.sub{margin-top:56px!important}.about .same{margin-top:8px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px;margin-top:56px}
+@media (max-width:760px){.cards,.two{grid-template-columns:minmax(0,1fr)}.levels thead{display:none}.levels tr{display:block;padding:14px 0;border-bottom:1px solid #D9D5E8}.levels td{display:block;padding:0;border:0}.levels td:nth-child(2){font-weight:600}}
+</style>
+<section class="about">
+<h2>How the game works</h2>
+<p>Keep Talking helps learners who understand English but freeze when they have to speak. They choose a level, get a random question and answer it out loud. A dino on a jetpack flies for as long as they talk, and its rainbow trail follows their voice.</p>
+<div class="cards">
+<article><figure class="fl"><svg data-rb="talk" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"></svg><img src="happy.webp" alt="The dino flying with its mouth open"></figure><h3>Talking</h3><p>The dino flies high and the rainbow is wide. A progress bar shows how much time is left.</p></article>
+<article><figure><svg data-rb="pause" viewBox="0 0 300 120" role="img" aria-label="A rainbow that gets thin in the middle"></svg></figure><h3>Stopping to think</h3><p>The rainbow gets thin and the dino drops lower, but it never falls. Looking for a word is a normal part of speaking, so a pause costs nothing.</p></article>
+<article><figure><svg data-rb="one" viewBox="0 0 300 64" role="img" aria-label="First take with three pauses"></svg><svg data-rb="two" viewBox="0 0 300 64" role="img" aria-label="Second take with one pause"></svg></figure><h3>Seeing the result</h3><p>The rainbow becomes a picture of the recording, and each thin part is a pause. Two takes on the same question appear one under the other.</p></article>
+</div>
+<h3 class="sub">What changes with the level</h3>
+<p class="same">Every level has up to 90 seconds to talk. The questions and the bonus words are different.</p>
+<table class="levels"><thead><tr><th>Level</th><th>What the learner does</th><th>Example</th></tr></thead><tbody>
+<tr><td>A2</td><td>Talks about their life and gives simple opinions</td><td>Can money make people happy?</td></tr>
+<tr><td>B1</td><td>Tells a short story or describes an experience</td><td>Tell me about a trip that didn’t go to plan.</td></tr>
+<tr><td>B1+</td><td>Gives an opinion and explains it</td><td>Is it better to travel alone or with friends?</td></tr>
+<tr><td>B2</td><td>Discusses an idea from more than one side</td><td>What do we lose when everything becomes convenient?</td></tr>
+<tr><td>C1</td><td>Explores an abstract question and weighs up different arguments</td><td>Is there such a thing as a truly selfless act?</td></tr>
+</tbody></table>
+<div class="two">
+<article><h3>One round, step by step</h3><p>The learner spins a question and has 15 seconds to think. The recording never starts by itself: they press “Start talking” when they are ready. They can finish at any moment or ask for another question, and no question repeats until the level runs out. Each level mixes six kinds: life, stories, opinions, choices, “what if” and explaining something to someone.</p></article>
+<article><h3>Why there is a second take</h3><p>The first time, most of the effort goes into what to say. The second time, the ideas are already there, so there is more attention left for how to say it. The second take is optional, but its button is the most visible one.</p></article>
+<article><h3>Bonus words</h3><p>Three words from the learner’s notebook stay on the screen. When the learner uses one, it lights up. Nothing happens if they don’t, so the words invite rather than test.</p></article>
+<article><h3>Feedback</h3><p>AI feedback opens only when the learner asks for it. That keeps the game from feeling like an exam and keeps costs down. It names one thing that worked and one thing to try next time.</p></article>
+</div>
+</section>
+</main>
+<script>
+{
+const RB=['#EF6F6C','#F59F5B','#F8DB6C','#7BCB8F','#6CAFE6','#A78BEA'];
+const LEVELS=[
+ {sec:90,name:'A2',words:['together','cheap','tired'],qs:[
+  {k:"life",t:"What does a normal morning look like for you?"},
+  {k:"life",t:"What makes you laugh?"},
+  {k:"life",t:"Which people are important in your life, and why?"},
+  {k:"life",t:"What do you like about your city, and what don’t you like?"},
+  {k:"life",t:"What music do you listen to when you are happy or sad?"},
+  {k:"life",t:"What did you love doing as a child?"},
+  {k:"life",t:"What can you do well?"},
+  {k:"life",t:"What do you do when you have a bad day?"},
+  {k:"story",t:"Tell me about a good day you remember."},
+  {k:"story",t:"Tell me about your best holiday."},
+  {k:"story",t:"Tell me about a funny thing that happened to you."},
+  {k:"story",t:"Tell me about a day when everything went wrong."},
+  {k:"story",t:"How did you meet your best friend?"},
+  {k:"story",t:"Tell me about a present you really liked."},
+  {k:"story",t:"Tell me about a time when you were very tired but happy."},
+  {k:"story",t:"What was your first day at school or at work like?"},
+  {k:"opinion",t:"Can money make people happy?"},
+  {k:"opinion",t:"Are phones good or bad for us?"},
+  {k:"opinion",t:"What makes a good friend?"},
+  {k:"opinion",t:"What is a good life for you?"},
+  {k:"opinion",t:"Is it good to have a lot of free time?"},
+  {k:"opinion",t:"Is it important to learn languages? Why?"},
+  {k:"opinion",t:"Do people need a lot of things?"},
+  {k:"opinion",t:"What can children do better than adults?"},
+  {k:"opinion",t:"Is it OK to eat alone in a restaurant? Why?"},
+  {k:"choose",t:"A big city or a small town: where is it better to live?"},
+  {k:"choose",t:"Summer or winter: which is better, and why?"},
+  {k:"choose",t:"A film at home or at the cinema: what do you like more?"},
+  {k:"choose",t:"Do you like surprises, or do you like plans?"},
+  {k:"choose",t:"By train, by car or by plane: how do you like to travel?"},
+  {k:"choose",t:"Cook at home or eat out: what do you like more?"},
+  {k:"choose",t:"A quiet evening at home or a big party?"},
+  {k:"choose",t:"One very good friend or many friends: which is better?"},
+  {k:"imagine",t:"You have one free day and a lot of money. What do you do?"},
+  {k:"imagine",t:"You can have any animal at home. Which one, and why?"},
+  {k:"imagine",t:"You are going to live on an island for a month. What do you take?"},
+  {k:"imagine",t:"You can have dinner with a famous person. Who? What do you ask?"},
+  {k:"imagine",t:"You can live in any country for a year. Where do you go?"},
+  {k:"imagine",t:"Your phone doesn’t work for a week. What do you do?"},
+  {k:"imagine",t:"What will life be like in fifty years?"},
+  {k:"imagine",t:"You can open your own café. What is it like?"},
+  {k:"imagine",t:"You wake up and you are ten years old again. What do you do?"},
+  {k:"explain",t:"A friend is in your city for one day. What do you show them?"},
+  {k:"explain",t:"Your friend is sad. How can you help?"},
+  {k:"explain",t:"How do you make your favourite food?"},
+  {k:"explain",t:"Someone wants to learn English. What should they do?"},
+  {k:"explain",t:"How can you make friends in a new city?"},
+  {k:"explain",t:"How can you have a good holiday with very little money?"},
+  {k:"explain",t:"Your friend can’t sleep. What should they do?"},
+  {k:"explain",t:"Tell me about your favourite place, but don’t say its name."}
+ ]},
+ {sec:90,name:'B1',words:['a shame','get lost','on purpose'],qs:[
+  {k:"life",t:"What small thing made you happy this week?"},
+  {k:"life",t:"What do people often get wrong about you?"},
+  {k:"life",t:"What always puts you in a good mood?"},
+  {k:"life",t:"How has your city changed since you were a child?"},
+  {k:"life",t:"What is something you can’t throw away, and why?"},
+  {k:"life",t:"What do you find difficult about learning English?"},
+  {k:"life",t:"What is a tradition in your family or with your friends?"},
+  {k:"life",t:"What are you looking forward to, and why?"},
+  {k:"story",t:"Tell me about a trip that didn’t go to plan."},
+  {k:"story",t:"Tell me about something you were afraid to try."},
+  {k:"story",t:"Who has helped you a lot in your life, and how?"},
+  {k:"story",t:"What did you believe as a child that wasn’t true?"},
+  {k:"story",t:"Tell me about a mistake that taught you something."},
+  {k:"story",t:"Tell me about a time when you laughed at the wrong moment."},
+  {k:"story",t:"Tell me about the strangest place you’ve ever slept."},
+  {k:"story",t:"Tell me about a stranger you still remember."},
+  {k:"opinion",t:"What makes someone easy to live with?"},
+  {k:"opinion",t:"Should children have their own phones?"},
+  {k:"opinion",t:"Can you be friends with your boss?"},
+  {k:"opinion",t:"Do adults need to celebrate their birthdays?"},
+  {k:"opinion",t:"Is watching TV series a waste of time?"},
+  {k:"opinion",t:"Are people kinder in small towns than in big cities?"},
+  {k:"opinion",t:"Should everyone learn to cook?"},
+  {k:"opinion",t:"Can you judge a person by their clothes?"},
+  {k:"opinion",t:"What should schools teach that they don’t teach now?"},
+  {k:"choose",t:"Would you rather work four long days or five short ones?"},
+  {k:"choose",t:"Would you rather know the future or change the past?"},
+  {k:"choose",t:"Would you rather live by the sea or in the mountains?"},
+  {k:"choose",t:"Is it better to buy things or to spend money on experiences?"},
+  {k:"choose",t:"Would you rather be an hour early or ten minutes late?"},
+  {k:"choose",t:"Is it better to learn from a teacher or on your own?"},
+  {k:"choose",t:"Would you rather be famous or have a famous friend?"},
+  {k:"choose",t:"After an argument, is it better to say sorry first or to wait?"},
+  {k:"imagine",t:"What would you do with a free day tomorrow?"},
+  {k:"imagine",t:"If you had a superpower, what would you do with it first?"},
+  {k:"imagine",t:"What would you do if you found a wallet full of money?"},
+  {k:"imagine",t:"If your phone could talk, what would it say about you?"},
+  {k:"imagine",t:"If you were invisible for a day, where would you go?"},
+  {k:"imagine",t:"If you opened a shop, what would you sell?"},
+  {k:"imagine",t:"What would you do if you got stuck in a lift with a famous person?"},
+  {k:"imagine",t:"If someone made a film about your life, what would it be like?"},
+  {k:"imagine",t:"If you could learn any skill in one day, what would it be?"},
+  {k:"explain",t:"How would you explain your job or studies to a five-year-old?"},
+  {k:"explain",t:"What advice would you give to someone moving to your city?"},
+  {k:"explain",t:"How do you usually make a big decision?"},
+  {k:"explain",t:"How can you learn something that you find boring?"},
+  {k:"explain",t:"Explain a game or sport to someone who has never seen it."},
+  {k:"explain",t:"How do you plan a party that people will remember?"},
+  {k:"explain",t:"What is the best way to calm down when you’re angry?"},
+  {k:"explain",t:"Convince me to visit your favourite place."}
+ ]},
+ {sec:90,name:'B1+',words:['make sense','in the end','regret'],qs:[
+  {k:"life",t:"What have you changed your mind about recently?"},
+  {k:"life",t:"What do you wish more people understood about you?"},
+  {k:"life",t:"What makes a place feel like home?"},
+  {k:"life",t:"What is something everyone seems to love but you don’t?"},
+  {k:"life",t:"Which habit has made the biggest difference to your life?"},
+  {k:"life",t:"What kind of help do you find hardest to ask for?"},
+  {k:"life",t:"How do you deal with people who complain a lot?"},
+  {k:"life",t:"What do you do now that you thought you would never do?"},
+  {k:"story",t:"What small decision ended up changing your life?"},
+  {k:"story",t:"Tell me about a time when you said yes and then regretted it."},
+  {k:"story",t:"Tell me about a time when you had to stand up for yourself."},
+  {k:"story",t:"Tell me about a compliment you’ve never forgotten."},
+  {k:"story",t:"What did a difficult time teach you about yourself?"},
+  {k:"story",t:"Tell me about a friendship that surprised you."},
+  {k:"story",t:"Tell me about a time when a stranger made your day."},
+  {k:"story",t:"When did you last do something for the first time?"},
+  {k:"opinion",t:"When is it all right to break a promise?"},
+  {k:"opinion",t:"Are first impressions usually right?"},
+  {k:"opinion",t:"Do you think people can really change?"},
+  {k:"opinion",t:"Is it harder to make friends as an adult? Why?"},
+  {k:"opinion",t:"Is being alone the same as being lonely?"},
+  {k:"opinion",t:"Do people have to like their job to do it well?"},
+  {k:"opinion",t:"Should friends lend each other money?"},
+  {k:"opinion",t:"Do children today have an easier life than you did?"},
+  {k:"opinion",t:"Is it rude to look at your phone during a conversation?"},
+  {k:"choose",t:"Is it better to travel alone or with friends?"},
+  {k:"choose",t:"Would you rather have more money or more free time?"},
+  {k:"choose",t:"Is it better to plan everything or leave room for surprises?"},
+  {k:"choose",t:"Is it more important to be kind or to be honest?"},
+  {k:"choose",t:"Would you rather be the best in a small group or average in a great one?"},
+  {k:"choose",t:"A quiet life or an exciting one: which would you choose?"},
+  {k:"choose",t:"Would you rather have a job you love or a job that pays well?"},
+  {k:"choose",t:"Is it better to live near your family or far away?"},
+  {k:"imagine",t:"What would you do if you had to start again in a new country?"},
+  {k:"imagine",t:"What would happen if nobody could lie for a day?"},
+  {k:"imagine",t:"If you could swap lives with someone for a week, who would it be?"},
+  {k:"imagine",t:"What would you do if you didn’t need to sleep?"},
+  {k:"imagine",t:"If you could call yourself ten years ago, what would you say?"},
+  {k:"imagine",t:"If you ran your city for a year, what would you change first?"},
+  {k:"imagine",t:"If there were a museum of your life, what would be in it?"},
+  {k:"imagine",t:"What would you do if the internet disappeared for a month?"},
+  {k:"imagine",t:"What would you bring back from your childhood if you could?"},
+  {k:"explain",t:"What is the best way to say no without hurting someone?"},
+  {k:"explain",t:"How do you know when it’s time to give up on something?"},
+  {k:"explain",t:"What would you tell someone who is afraid of speaking English?"},
+  {k:"explain",t:"Explain a tradition from your country to someone from another planet."},
+  {k:"explain",t:"How can you disagree with a friend and still stay close?"},
+  {k:"explain",t:"Convince me to give up something that most people enjoy."},
+  {k:"explain",t:"How do you recover from a really embarrassing moment?"},
+  {k:"explain",t:"How do you decide what is worth paying more for?"}
+ ]},
+ {sec:90,name:'B2',words:['take for granted','downside','biased'],qs:[
+  {k:"life",t:"What have you had to unlearn as an adult?"},
+  {k:"life",t:"What do most people take too seriously, in your view?"},
+  {k:"life",t:"Which of your opinions do your friends disagree with most?"},
+  {k:"life",t:"What does your choice of clothes say about you, if anything?"},
+  {k:"life",t:"What are you surprisingly bad at, and does it bother you?"},
+  {k:"life",t:"Does speaking another language change the way you come across?"},
+  {k:"life",t:"Which of your habits would drive a flatmate mad?"},
+  {k:"life",t:"What do you tend to put off, and what’s behind it?"},
+  {k:"story",t:"Tell me about a time when you were convinced you were right, but weren’t."},
+  {k:"story",t:"Tell me about a risk you took that didn’t pay off."},
+  {k:"story",t:"Tell me about a conversation that changed how you see something."},
+  {k:"story",t:"What is the most valuable thing you’ve learned by failing?"},
+  {k:"story",t:"Tell me about a time when you had to win someone over."},
+  {k:"story",t:"Tell me about an awkward situation you handled well, or badly."},
+  {k:"story",t:"Tell me about bad luck that turned out to be good luck."},
+  {k:"story",t:"Tell me about a time when you walked away from something."},
+  {k:"opinion",t:"Does travel really change people, or do we just like to think so?"},
+  {k:"opinion",t:"Is being busy something people are secretly proud of?"},
+  {k:"opinion",t:"What do we lose when everything becomes convenient?"},
+  {k:"opinion",t:"Is it fair to judge people by the way they speak?"},
+  {k:"opinion",t:"Can you be close to someone you completely disagree with?"},
+  {k:"opinion",t:"Are traditions worth keeping if nobody remembers why they exist?"},
+  {k:"opinion",t:"Has working from home done us more good than harm?"},
+  {k:"opinion",t:"Should adults spend more time playing?"},
+  {k:"opinion",t:"Why do we enjoy watching other people’s mistakes?"},
+  {k:"choose",t:"Should we follow our passion or our strengths?"},
+  {k:"choose",t:"Would you rather be respected or liked?"},
+  {k:"choose",t:"Is it better to regret something you did or something you didn’t do?"},
+  {k:"choose",t:"Would you rather face an uncomfortable truth or stay happily unaware?"},
+  {k:"choose",t:"Would you hire someone brilliant but difficult, or nice but average?"},
+  {k:"choose",t:"Would you rather read minds or never be misunderstood?"},
+  {k:"choose",t:"Is it wiser to share your plans early or keep them to yourself?"},
+  {k:"choose",t:"Too much choice or too little: which is harder to live with?"},
+  {k:"imagine",t:"If you could relive one year of your life, what would you do differently?"},
+  {k:"imagine",t:"What would change if everyone’s salary were public?"},
+  {k:"imagine",t:"What if nobody were allowed to own more than a hundred things?"},
+  {k:"imagine",t:"If you had to give a talk right now, what would it be about?"},
+  {k:"imagine",t:"What would you do if you found out a close friend had lied to you?"},
+  {k:"imagine",t:"What would change if the working week were three days long?"},
+  {k:"imagine",t:"If an alien studied your daily life, what would puzzle it most?"},
+  {k:"imagine",t:"What would you miss most if your life suddenly became perfect?"},
+  {k:"imagine",t:"If you could ask everyone in the world one question, what would it be?"},
+  {k:"explain",t:"What makes an apology feel genuine?"},
+  {k:"explain",t:"How would you talk a friend out of a bad decision?"},
+  {k:"explain",t:"How do you criticise someone’s work without putting them off?"},
+  {k:"explain",t:"Convince me that something most people hate is actually great."},
+  {k:"explain",t:"How would you explain social media to someone from the year 1900?"},
+  {k:"explain",t:"What makes some people so much easier to talk to than others?"},
+  {k:"explain",t:"Pick an ordinary object near you and sell it to me."},
+  {k:"explain",t:"How can you tell when someone is just being polite?"}
+ ]},
+ {sec:90,name:'C1',words:['by and large','trade-off','nuance'],qs:[
+  {k:"life",t:"Which of your values would you struggle to give up under pressure?"},
+  {k:"life",t:"How reliable is the story you tell about your own past?"},
+  {k:"life",t:"What does the way you spend your money reveal about you?"},
+  {k:"life",t:"What do you find harder to forgive in others than in yourself?"},
+  {k:"life",t:"How much uncertainty can you comfortably live with?"},
+  {k:"life",t:"Which of your beliefs have you never really questioned?"},
+  {k:"life",t:"What do you pretend not to care about?"},
+  {k:"life",t:"In what ways are you a product of your generation?"},
+  {k:"story",t:"Tell me about a belief you held firmly and then abandoned."},
+  {k:"story",t:"Describe a moment when you realised you had misjudged someone."},
+  {k:"story",t:"Tell me about a time when doing the right thing came at a cost."},
+  {k:"story",t:"Tell me about something you understood only in hindsight."},
+  {k:"story",t:"Describe an occasion when silence said more than words."},
+  {k:"story",t:"Tell me about getting what you wanted and realising you didn’t want it."},
+  {k:"story",t:"Tell me about a piece of advice you’re glad you ignored."},
+  {k:"story",t:"Describe a small event that somehow captures who you are."},
+  {k:"opinion",t:"Is there such a thing as a truly selfless act?"},
+  {k:"opinion",t:"At what point does ambition start to do more harm than good?"},
+  {k:"opinion",t:"Do we choose our values, or do we simply inherit them?"},
+  {k:"opinion",t:"Can art be separated from the person who made it?"},
+  {k:"opinion",t:"Do we romanticise hard work?"},
+  {k:"opinion",t:"Is loyalty always a virtue?"},
+  {k:"opinion",t:"Why are we drawn to stories that make us sad?"},
+  {k:"opinion",t:"What is lost when a language dies out?"},
+  {k:"opinion",t:"When does healthy scepticism turn into cynicism?"},
+  {k:"choose",t:"Are we defined more by what we do or by what we refuse to do?"},
+  {k:"choose",t:"Is nostalgia a comfort or a trap?"},
+  {k:"choose",t:"Does having a routine free us or confine us?"},
+  {k:"choose",t:"Would you rather be remembered fondly or accurately?"},
+  {k:"choose",t:"Is it better to be underestimated or overestimated?"},
+  {k:"choose",t:"Would you sooner live without music or without books?"},
+  {k:"choose",t:"Which gets more credit than it deserves: talent or persistence?"},
+  {k:"choose",t:"Would you rather be proved right or be at peace?"},
+  {k:"imagine",t:"What would we stand to lose if we could live for two hundred years?"},
+  {k:"imagine",t:"Would we behave any differently if nobody could ever find out?"},
+  {k:"imagine",t:"Suppose everyone spoke the same language. What would we gain and lose?"},
+  {k:"imagine",t:"If you could erase one memory, would you? What might it cost you?"},
+  {k:"imagine",t:"Imagine a society with no concept of ownership. How would it work?"},
+  {k:"imagine",t:"If your life had a narrator, what would they get wrong?"},
+  {k:"imagine",t:"Suppose you could find out what others really think of you. Would you?"},
+  {k:"imagine",t:"What would a world without small talk be like?"},
+  {k:"imagine",t:"If you could pass one law that everyone had to obey, what would it be?"},
+  {k:"explain",t:"How would you go about changing a deeply held belief?"},
+  {k:"explain",t:"How would you explain irony to someone who takes everything literally?"},
+  {k:"explain",t:"Make the case for an opinion you personally disagree with."},
+  {k:"explain",t:"Defend a habit that most people look down on."},
+  {k:"explain",t:"How would you comfort someone without resorting to clichés?"},
+  {k:"explain",t:"How would you tell confidence from self-deception?"},
+  {k:"explain",t:"How can you spot a convincing fake expert?"},
+  {k:"explain",t:"Convince me that boredom is worth protecting."}
+ ]}
+];
+// simulated voice: silent parts and the moments when notebook words are said, as a share of the time
+const VOICE=[{gaps:[[.18,.22],[.46,.51],[.74,.775]],words:[.4]},{gaps:[[.56,.59]],words:[.2,.48,.8]}];
+const THINK=15;
+const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width: 640px)');
+let st={lvl:1,phase:'start',q:'',takes:[]},think=THINK,rec=null,speed=1,held=false,playing=null,spinT=0;
+const L=()=>LEVELS[st.lvl],mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+// six coloured bands along points {x,y,s}; s is how full the voice is
+function bands(pts,h){
+  return RB.map((c,i)=>{
+    const e=k=>pts.map(p=>p.x.toFixed(1)+' '+(p.y+(i+k-3)*p.s*h).toFixed(1));
+    return `<path fill="${c}" d="M${e(0).join('L')}L${e(1.04).reverse().join('L')}Z"/>`;
+  }).join('');
+}
+function takeHtml(t,i){
+  const n=t.pts.length,step=Math.max(1,Math.floor(n/240)),p=t.pts.filter((_,k)=>k%step===0||k===n-1);
+  const w=small.matches?380:900,pts=p.map((v,k)=>({x:k/Math.max(1,p.length-1)*w,y:26+(1-v.a)*44,s:v.s}));
+  return `<div class="take"><button type="button" class="play" data-play="${i}" aria-label="Play take ${i+1}"><svg style="width:18px" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4 1.500v15l12-7.500z"/></svg></button><svg viewBox="0 0 ${w} 88" aria-hidden="true">${bands(pts,7)}<line data-head="${i}" x1="0" x2="0" y1="0" y2="88" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0"/></svg><p><b>Take ${i+1}</b><span>${plural(Math.round(t.sec),'second')}</span><span>${plural(t.gaps,'long pause')}</span><span>${plural(t.words,'bonus word')}</span></p></div>`;
+}
+function ui(focus){
+  const p=st.phase,done=p==='done',l=L();
+  $('q').textContent=st.q||'Your question will land here';$('q').classList.toggle('long',st.q.length>52);
+  $('cloud').hidden=done;$('dino').hidden=done;$('ribbon').style.display=done?'none':'';
+  $('dino').dataset.pose=p==='rec'?'happy':'fly';
+  $('words').hidden=!(p==='think'||p==='rec');
+  $('words').innerHTML='<small>Bonus words</small>'+l.words.map((w,i)=>`<span class="${rec&&i<rec.words?'said':''}">${w}</span>`).join('');
+  $('levels').innerHTML=LEVELS.map((x,i)=>`<button type="button" data-lvl="${i}" aria-pressed="${i===st.lvl}"${p==='spin'||p==='rec'?' disabled':''}>${x.name}</button>`).join('');
+  $('len').textContent=`Up to ${l.sec} seconds to talk`;
+  $('res').hidden=!done;$('hold').hidden=$('skip').hidden=p!=='rec';
+  if(!done)$('fb').hidden=true;
+  if(done)$('res').innerHTML=`<h2>${st.takes.length>1?'Two takes, one question':'That was your voice'}</h2><p>${st.q}</p>`+st.takes.map(takeHtml).join('');
+  $('panel').innerHTML={
+    start:()=>'<span>A random question for your level</span><button type="button" class="b main" data-do="spin">Spin a question</button>',
+    spin:()=>'<span>Spinning…</span>',
+    think:()=>`<span id="think"></span><div class="row"><button type="button" class="b" data-do="spin">Another question</button><button type="button" class="b rec" data-do="rec">Start talking</button></div>`,
+    rec:()=>`<span class="time" id="time">0:00</span><div class="track"><i id="fill"></i></div><button type="button" class="b rec stop" data-do="stop">Finish</button>`,
+    done:()=>`<div class="row"><button type="button" class="b main" data-do="again">Say it again, better</button><button type="button" class="b" data-do="spin">New question</button></div><div class="row"><button type="button" class="b" data-do="fb">Get feedback</button></div>`
+  }[p]();
+  if(p==='think')tickThink();
+  if(focus)$('panel').querySelector('.main,.rec')?.focus({preventScroll:true});
+}
+function tickThink(){const e=$('think');if(e)e.textContent=think>0?`Think for a moment: ${Math.ceil(think)}`:'Ready when you are'}
+let kind=''; // the same kind of question never comes twice in a row
+const bags=[]; // no question repeats until the level runs out
+function spin(){
+  playing=null;rec=null;st.takes=[];st.phase='spin';
+  if(!bags[st.lvl]?.length)bags[st.lvl]=L().qs.filter(q=>q.t!==st.q);
+  const bag=bags[st.lvl],other=bag.filter(q=>q.k!==kind),left={};
+  bag.forEach(q=>left[q.k]=(left[q.k]||0)+1);
+  const top=Object.keys(left).find(k=>left[k]*2>bag.length&&k!==kind); // use up a kind that would pile up at the end
+  const from=top?bag.filter(q=>q.k===top):other.length?other:bag;
+  const got=from[Math.floor(Math.random()*from.length)],pick=got.t;
+  bag.splice(bag.indexOf(got),1);kind=got.k;
+  let n=calm.matches?0:11;clearInterval(spinT);ui();
+  const end=()=>{clearInterval(spinT);st.q=pick;st.phase='think';think=THINK;ui(true)};
+  if(!n)return end();
+  spinT=setInterval(()=>{if(!--n)return end();$('q').textContent=L().qs[n*7%L().qs.length].t},100);
+}
+function startRec(){rec={t:0,pts:[],words:0,run:0,gaps:0};speed=1;held=false;st.phase='rec';ui(true)}
+function finish(){
+  if(!rec)return;
+  const t={sec:rec.t,pts:rec.pts,gaps:rec.gaps,words:rec.words};
+  st.takes=st.takes.length>1?[st.takes[0],t]:[...st.takes,t];
+  rec=null;speed=1;st.phase='done';ui(true);
+}
+function level(t){
+  if(held)return 0;
+  const v=VOICE[Math.min(1,st.takes.length)],f=t/L().sec;
+  if(v.gaps.some(([a,b])=>f>a&&f<b))return 0;
+  return .72+.28*Math.sin(t*5.1)*Math.sin(t*2.3);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lvl){if(+b.dataset.lvl!==st.lvl)st={lvl:+b.dataset.lvl,phase:'start',q:'',takes:[]};playing=null;ui();$('levels').querySelector(`[data-lvl="${st.lvl}"]`).focus();return}
+  if(b.dataset.play){const i=+b.dataset.play;playing=playing&&playing.i===i?null:{i,t:0};return}
+  const f={spin,rec:startRec,stop:finish,again(){playing=null;st.phase='think';think=THINK;ui(true)},fb(){$('fb').hidden=!$('fb').hidden;if(!$('fb').hidden)$('fb').scrollIntoView({block:'nearest',behavior:calm.matches?'auto':'smooth'})}}[b.dataset.do];
+  if(f)f();
+});
+const hold=v=>()=>{held=v};
+$('hold').addEventListener('pointerdown',hold(true));for(const x of['pointerup','pointercancel'])addEventListener(x,hold(false));
+$('hold').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();held=true}});$('hold').addEventListener('keyup',hold(false));$('hold').addEventListener('blur',hold(false));
+$('hold').addEventListener('contextmenu',e=>e.preventDefault());
+$('skip').addEventListener('click',()=>{speed=12});
+
+small.addEventListener('change',()=>ui());
+let last=0,clock=0,acc=0,run=0,alt=.6,full=.75;
+const hist=Array.from({length:240},(_,i)=>({a:.62+.14*Math.sin(-i*.065),s:.75}));
+const STEP=.05;
+function advance(){
+  clock+=STEP;
+  let v=.8,target=.62+.14*Math.sin(clock*1.3);
+  if(st.phase==='rec'&&rec){
+    v=level(rec.t);rec.t+=STEP;target=v?.72+.28*Math.sin(clock*1.7):.05;
+    if(v)rec.run=0;else{rec.run+=STEP;if(rec.run>=1&&rec.run-STEP<1)rec.gaps++}
+    const due=VOICE[Math.min(1,st.takes.length)].words.filter(f=>rec.t>=f*L().sec).length;
+    if(due>rec.words&&v){rec.words=due;[...$('words').querySelectorAll('span')].forEach((el,i)=>el.classList.toggle('said',i<due))}
+  }
+  alt+=(target-alt)*(v?.06:.05);full+=((v?.55+.45*v:.12)-full)*.14;
+  hist.unshift({a:alt,s:full});hist.pop();
+  if(rec){rec.pts.push({a:alt,s:full});if(rec.t>=L().sec){rec.t=L().sec;finish();return false}}
+  return true;
+}
+function drawScene(frac){
+  const W=$('scene').clientWidth,H=$('scene').clientHeight,n=small.matches;
+  const dw=W*(n?.52:.29),dx=W*(n?.34:.36),lo=H*(n?.56:.57),hi=H*(n?.4:.42),y=a=>lo-(lo-hi)*a;
+  $('dino').style.width=dw+'px';
+  $('dino').style.transform=`translate(${dx}px,${y(alt)}px) rotate(${(st.phase==='rec'&&full<.3?5:-2).toFixed(1)}deg)`;
+  const nx=dx+dw*.35,ny=dw*2/3*.375,step=W*(n?.011:.0066),pts=[{x:nx,y:y(alt)+ny,s:full*.35}];
+  for(let i=0;i<hist.length;i++){const x=nx-(i+frac)*step;pts.push({x,y:y(hist[i].a)+ny,s:hist[i].s*Math.min(1,.35+i/14)});if(x<-step*2)break}
+  $('ribbon').setAttribute('viewBox',`0 0 ${W} ${H}`);
+  $('ribbon').innerHTML=bands(pts,n?7:W*.0095);
+}
+function frame(now){
+  const dt=Math.min(.1,(now-(last||now))/1000);last=now;
+  if(st.phase==='think'&&think>0){think=Math.max(0,think-dt);tickThink()}
+  if(st.phase!=='done'){
+    acc+=dt*(st.phase==='rec'?speed:1);
+    if(!(calm.matches&&st.phase!=='rec'))while(acc>=STEP){acc-=STEP;if(!advance()){acc=0;break}}else acc=0;
+    if(st.phase!=='done'){
+      drawScene(acc/STEP);
+      if(!calm.matches){run+=dt*(st.phase==='rec'&&full<.3?12:45);$('hillA').setAttribute('transform',`translate(${-(run*.4%1120)} 0)`);$('hillB').setAttribute('transform',`translate(${-(run%1120)} 0)`)}
+    }
+    if(rec&&$('time')){$('time').textContent=mmss(rec.t);$('fill').style.width=rec.t/L().sec*100+'%'}
+  }
+  document.querySelectorAll('[data-head]').forEach(el=>{
+    const on=playing&&playing.i===+el.dataset.head;
+    if(on){const t=st.takes[playing.i];playing.t+=dt;if(playing.t>=t.sec){playing=null;el.setAttribute('opacity',0);return}const x=playing.t/t.sec*el.ownerSVGElement.viewBox.baseVal.width;el.setAttribute('x1',x);el.setAttribute('x2',x)}
+    el.setAttribute('opacity',on?1:0);
+  });
+  requestAnimationFrame(frame);
+}
+// small rainbows for the description: thin where the voice stops
+function sample(gaps,w,mid,amp,h,waves){
+  let q=1;
+  return bands(Array.from({length:151},(_,i)=>{const f=i/150,on=!gaps.some(([a,b])=>f>a&&f<b);q+=((on?1:.1)-q)*.22;return{x:f*w,y:mid+amp*(1-q)*1.2+Math.sin(f*waves)*amp*.5*q,s:q}}),h);
+}
+const pics={talk:[[],300,92,14,10,7],pause:[[[.4,.62]],300,52,16,11,12],one:[[[.18,.26],[.46,.55],[.74,.81]],300,28,10,6,34],two:[[[.56,.63]],300,28,10,6,34]};
+for(const el of document.querySelectorAll('[data-rb]'))el.innerHTML=sample(...pics[el.dataset.rb]);
+function start(d){
+  if(d&&LEVELS[d.lvl]&&Array.isArray(d.takes))st={lvl:d.lvl,q:d.q||'',takes:d.takes,phase:d.takes.length?'done':d.q?'think':'start'};
+  ui();requestAnimationFrame(frame);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({lvl:st.lvl,q:st.q,takes:st.takes}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

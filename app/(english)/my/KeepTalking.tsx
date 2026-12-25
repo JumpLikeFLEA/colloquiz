@@ -4,7 +4,9 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { OUTLINE_CTA_CLASS } from "../surfaceClasses";
 import { MY_BLOCK_CLASS } from "./MainBlock";
 import { myCopy } from "./myCopy";
-import { quizCopy } from "./quiz/quizCopy";
+
+/** The game (docs/decisions/0366). */
+export const KEEP_TALKING_PATH = "/my/keep-talking";
 
 /** The record button's ring: six arcs of the owner's mockup (docs/design/my-learning/Learning.dc.html). */
 const ARCS = [
@@ -33,10 +35,16 @@ function Bars({ side, locked }: { side: "left" | "right"; locked: boolean }) {
   );
 }
 
-/** The record visual: a ring of six arcs, a centre, a microphone (open) or a lock (locked). Decorative. */
+const RECORD_VISUAL_CLASS = "mx-auto flex w-full max-w-[420px] flex-[1_1_260px] items-center gap-3.5";
+
+/**
+ * The record visual: a ring of six arcs, a centre, a microphone (open) or a lock (locked). Open, it
+ * is a second link to the game, taken out of the tab order and hidden from screen readers, so
+ * keyboard and screen-reader users meet one link ("Start talking"); locked it is decorative.
+ */
 function RecordVisual({ locked }: { locked: boolean }) {
-  return (
-    <div aria-hidden="true" data-my-art="record" className="mx-auto flex w-full max-w-[420px] flex-[1_1_260px] items-center gap-3.5">
+  const art = (
+    <>
       <Bars side="left" locked={locked} />
       <span className={`relative flex size-[132px] flex-none items-center justify-center rounded-full ${locked ? "bg-card" : "bg-night-white"}`}>
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full">
@@ -50,21 +58,34 @@ function RecordVisual({ locked }: { locked: boolean }) {
         {locked ? <Lock className="relative size-9 text-card" strokeWidth={2.5} /> : <Mic className="relative size-9 text-night-white" strokeWidth={2.5} />}
       </span>
       <Bars side="right" locked={locked} />
-    </div>
+    </>
+  );
+  if (locked) {
+    return (
+      <div aria-hidden="true" data-my-art="record" className={RECORD_VISUAL_CLASS}>
+        {art}
+      </div>
+    );
+  }
+  return (
+    <Link href={KEEP_TALKING_PATH} prefetch={false} tabIndex={-1} aria-hidden="true" data-my-art="record" className={RECORD_VISUAL_CLASS}>
+      {art}
+    </Link>
   );
 }
 
 /**
- * Keep Talking on /my (docs/decisions/0362). The game itself is a later run, so neither look links to
- * it and neither checks access: there is no route.
- * - Open, for a learner with a purchased course: full width, `night-sky` with `night-text`, and a
- *   "Coming soon" label where "Start talking" will go. Nothing in it is a link or a button.
- * - Locked, for everyone else: the same layout in `muted` with a `muted-foreground` outline, two
- *   pills, a grey ring with a lock, and "Choose a course" to the catalogue, its only link.
+ * Keep Talking on /my (docs/decisions/0362, 0366). `open` is lib/keepTalking/server.ts's
+ * getKeepTalkingAccess, the same read the game's page makes.
+ * - Open, for a learner with a purchased course: full width, `night-sky` with `night-text`, and
+ *   "Start talking" (`highlight`, an `ink` border, 44px high) linking to the game; the record visual
+ *   links there too, out of the tab order.
+ * - Locked, for everyone else: the same layout in `muted` with a `muted-foreground` outline, the
+ *   "Opens with any course" pill, a grey ring with a lock, and "Choose a course" to the catalogue,
+ *   its only link.
  */
 export function KeepTalking({ lang, open }: { lang: SurfaceLang; open: boolean }) {
   const m = myCopy[lang];
-  const soon = quizCopy[lang].comingSoon;
   const pill = "inline-flex items-center rounded-full border-2 px-3 py-1 text-xs font-semibold";
 
   if (open) {
@@ -75,7 +96,14 @@ export function KeepTalking({ lang, open }: { lang: SurfaceLang; open: boolean }
             Keep Talking
           </h2>
           <p className="max-w-md text-base text-night-text sm:text-lg">{m.keepTalkingText}</p>
-          <span className={`${pill} mt-1 border-ink bg-highlight text-highlight-foreground`}>{soon}</span>
+          <Link
+            href={KEEP_TALKING_PATH}
+            prefetch={false}
+            data-my-keep-talking-link
+            className="mt-1 inline-flex min-h-11 items-center rounded-full border-2 border-ink bg-highlight px-5 text-sm font-bold text-highlight-foreground outline-none focus-visible:ring-2 focus-visible:ring-night-white focus-visible:ring-offset-2 focus-visible:ring-offset-night-sky"
+          >
+            {m.keepTalkingStart}
+          </Link>
         </div>
         <RecordVisual locked={false} />
       </section>
@@ -89,10 +117,7 @@ export function KeepTalking({ lang, open }: { lang: SurfaceLang; open: boolean }
       className="flex flex-wrap-reverse items-center gap-x-10 gap-y-6 rounded-[20px] border-2 border-muted-foreground bg-muted p-5 sm:px-8 sm:py-7"
     >
       <div className="flex min-w-0 flex-[1_1_320px] flex-col items-start gap-3">
-        <div className="flex flex-wrap gap-2">
-          <span className={`${pill} border-muted-foreground bg-card text-muted-foreground`}>{soon}</span>
-          <span className={`${pill} border-muted-foreground bg-card text-muted-foreground`}>{m.keepTalkingOpensWith}</span>
-        </div>
+        <span className={`${pill} border-muted-foreground bg-card text-muted-foreground`}>{m.keepTalkingOpensWith}</span>
         <h2 lang="en" className="font-display text-2xl font-extrabold leading-tight tracking-tight text-muted-foreground">
           Keep Talking
         </h2>

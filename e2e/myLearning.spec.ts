@@ -306,11 +306,14 @@ test.describe("/my's main block and its order", () => {
         expect(at("main")).toBe(0);
         if (kt === "open") expect(at("keep-talking"), "the dark block right after the main block").toBe(1);
         else expect(at("keep-talking"), "the grey block after Notebook + Quiz").toBeGreaterThan(Math.max(at("notebook"), at("quiz")));
-        // The only focusable element in either look is "Choose a course".
+        // One element in the tab order in either look: "Start talking" to the game (0366; the record
+        // visual links there too, with tabIndex -1), or "Choose a course".
         const focusable = await page
           .locator('[data-my="keep-talking"]')
-          .evaluate((el) => [...el.querySelectorAll<HTMLElement>("a, button, [tabindex], input, summary")].map((e) => e.textContent?.trim()));
-        expect(focusable).toEqual(kt === "open" ? [] : [lang === "en" ? "Choose a course" : "Выбрать курс"]);
+          .evaluate((el) => [...el.querySelectorAll<HTMLElement>("a, button, [tabindex], input, summary")].filter((e) => e.tabIndex >= 0).map((e) => e.textContent?.trim()));
+        expect(focusable).toEqual(
+          kt === "open" ? [lang === "en" ? "Start talking" : "Начать говорить"] : [lang === "en" ? "Choose a course" : "Выбрать курс"],
+        );
         await measure(page, `/my ${email} ${lang}`);
       }
     });

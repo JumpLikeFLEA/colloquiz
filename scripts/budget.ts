@@ -331,6 +331,12 @@ const ROUTES: RouteBudget[] = [
   // 166.6 KB (0341) and a game player with an animation loop carries more than Match's. Signs in as
   // the quiz fixture learner, the one with six or more words, so the player itself is measured.
   { path: "/my/quiz/doors", budgetKB: 178, guardForbiddenSignatures: true, signInAs: "voc010-quiz@example.com" },
+  // docs/decisions/0366: Keep Talking, the speaking game, as the fixture learner with a live grant
+  // (kt-player), so the player itself is measured; myl-free would get the locked page. Measured
+  // 177.4 KB (181,696 B) on the local stack; plus ~4.5% is 185.4, so budgetKB is the spec's ceiling,
+  // 184, never above it. It measured 203.3 KB while the player imported lib/voice/recorder, which
+  // reaches the schema library through ./recording; lib/voice/recorderMime is the import now.
+  { path: "/my/keep-talking", budgetKB: 184, guardForbiddenSignatures: true, signInAs: "kt-player@example.com" },
   // PROG-007 (docs/decisions/0191): the before/after screen SIGNED IN, as the fixture learner of
   // a run that started 23 days ago (scripts/seed-local-fixtures.ts): both takes recorded and
   // analysed, a published final comment. With VOICE_ANALYSIS_MODE=on it draws the final AI

@@ -46,8 +46,9 @@ type MyStrings = {
   /** The Quiz block: the learner's playable words. */
   quizLine: (n: number) => string;
   openQuiz: string;
-  /** Keep Talking, open (a "Coming soon" block in this run) and locked. */
+  /** Keep Talking, open (its "Start talking" link to the game, 0366) and locked. */
   keepTalkingText: string;
+  keepTalkingStart: string;
   keepTalkingOpensWith: string;
   keepTalkingLockedText: string;
   chooseCourse: string;
@@ -130,6 +131,7 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     quizLine: (n) => (n === 1 ? "Потренируйте своё слово" : `Потренируйте свои ${n} ${wordsRu(n)}`),
     openQuiz: "Открыть Quiz",
     keepTalkingText: "Случайный вопрос вашего уровня, и можно говорить. Заходите, когда захочется потренировать речь.",
+    keepTalkingStart: "Начать говорить",
     keepTalkingOpensWith: "Открывается с любым курсом",
     keepTalkingLockedText: "Случайный вопрос и ваш голос в любое время. Купите любой курс, и Keep Talking сразу откроется.",
     chooseCourse: "Выбрать курс",
@@ -204,6 +206,7 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     quizLine: (n) => `Practise the ${n} ${wordsEn(n)} you saved`,
     openQuiz: "Open the Quiz",
     keepTalkingText: "Get a random question for your level and talk about it. Come back any time you want to speak.",
+    keepTalkingStart: "Start talking",
     keepTalkingOpensWith: "Opens with any course",
     keepTalkingLockedText: "A random question and your voice, any time you like. Get any course to open Keep Talking.",
     chooseCourse: "Choose a course",

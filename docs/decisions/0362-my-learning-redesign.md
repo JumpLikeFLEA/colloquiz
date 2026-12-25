@@ -102,6 +102,7 @@ Copied from printed output (local stack `http://127.0.0.1:54321`):
 
 ## What would make us revisit it
 
-The Keep Talking run (the block then links to the game and its server access check), the
-sample-words run (the Quiz block's empty state), a Studio field for "where you stopped", or a
+The Keep Talking run (the block then links to the game and its server access check; done by
+docs/decisions/0366, run 1 of 2: the block links to `/my/keep-talking` and both read
+`getKeepTalkingAccess`), the sample-words run (the Quiz block's empty state), a Studio field for "where you stopped", or a
 measured budget overrun on `/my` from the Notebook island.
