@@ -30,6 +30,8 @@ export function TakeResult({ takes, text, lang }: { takes: readonly Take[]; text
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
   const width = narrow ? RESULT_WIDTH.narrow : RESULT_WIDTH.wide;
   const [playing, setPlaying] = useState<number | null>(null);
+  /** The takes whose last play the browser refused. */
+  const [failed, setFailed] = useState<readonly number[]>([]);
   const audios = useRef<(HTMLAudioElement | null)[]>([]);
   const heads = useRef<(SVGLineElement | null)[]>([]);
 
@@ -67,7 +69,12 @@ export function TakeResult({ takes, text, lang }: { takes: readonly Take[]; text
     });
     if (a.paused) {
       if (a.ended) a.currentTime = 0;
-      a.play().catch(() => setPlaying(null));
+      // A refused play (an unsupported format, a decode error) says so under the take (PROG-031)
+      // instead of quietly showing Play again.
+      a.play().catch(() => {
+        setPlaying((p) => (p === i ? null : p));
+        setFailed((f) => (f.includes(i) ? f : [...f, i]));
+      });
       setPlaying(i);
     } else {
       a.pause();
@@ -110,6 +117,11 @@ export function TakeResult({ takes, text, lang }: { takes: readonly Take[]; text
               <span>{countText(text.seconds, lang, t.seconds)}</span>
               <span>{countText(text.pauses, lang, t.pauses)}</span>
             </p>
+            {failed.includes(i) && (
+              <p className="kt-play-failed" role="status" data-kt="play-failed">
+                {text.playFailed}
+              </p>
+            )}
             <audio
               ref={(el) => {
                 audios.current[i] = el;
@@ -117,7 +129,10 @@ export function TakeResult({ takes, text, lang }: { takes: readonly Take[]; text
               src={t.url}
               preload="auto"
               data-kt="audio"
-              onPlay={() => setPlaying(i)}
+              onPlay={() => {
+                setPlaying(i);
+                setFailed((f) => (f.includes(i) ? f.filter((j) => j !== i) : f));
+              }}
               onPause={() => setPlaying((p) => (p === i ? null : p))}
               onEnded={() => setPlaying((p) => (p === i ? null : p))}
             />

@@ -161,6 +161,10 @@ test.describe("access", () => {
         await page.goto(PATH, { waitUntil: "networkidle" });
         const locked = page.locator("[data-kt=locked]");
         await expect(locked).toContainText(lang === "en" ? "Keep Talking opens with any course." : "Keep Talking открывается с покупкой любого курса.");
+        // PROG-031: the locked intro names no control the page lacks.
+        const intro = page.locator("main h1 + p");
+        await expect(intro).toHaveText(lang === "en" ? /^A speaking game: a random question/ : /^Разговорная игра: случайный вопрос/);
+        await expect(intro).not.toContainText(lang === "en" ? /Choose your level|spin a question/ : /Выберите уровень/);
         await expect(locked.getByRole("link")).toHaveAttribute("href", "/courses");
         await expect(locked.getByRole("link")).toHaveText(lang === "en" ? "Choose a course" : "Выбрать курс");
         await expect(page.getByRole("button", { name: /Spin a question|Получить вопрос/ })).toHaveCount(0);
@@ -217,6 +221,24 @@ test.describe("the round, without a microphone", () => {
     await page.waitForTimeout(3_000);
     await expect(phase(page)).toHaveAttribute("data-kt-phase", "think");
     await measure(page, `${PATH} think en`);
+  });
+
+  test("PROG-031: a tapped panel button keeps the card's background; no hover on a touch screen", async ({ page, baseURL }) => {
+    await openGame(page, baseURL);
+    await page.getByRole("button", { name: "Spin a question" }).tap();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "think", { timeout: 2_000 });
+    await page.getByRole("button", { name: "Another question" }).tap();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "think", { timeout: 2_000 });
+    const m = await page.getByRole("button", { name: "Another question" }).evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      card: getComputedStyle(el.closest("[data-kt=panel]")!).backgroundColor,
+      hoverMedia: matchMedia("(hover: hover)").matches,
+    }));
+    console.log(`[${test.info().project.name}] think after a tap: ${JSON.stringify(m)}`);
+    expect(m.hoverMedia).toBe(false);
+    expect(m.bg).toBe(m.card);
+    await page.locator("[data-kt=panel]").screenshot({ path: test.info().outputPath("think-after-tap.png") });
+    await measure(page, `${PATH} think after a tap en`);
   });
 
   test("Another question gives another id and type; after a reload the next pick is neither", async ({ page, baseURL }) => {
@@ -552,6 +574,50 @@ test.describe("recording (Chromium, fake microphone)", () => {
     await measure(page, `${PATH} done two takes ru`);
     await page.getByRole("button", { name: "Слушать попытку 2" }).click();
     await expect(page.getByRole("button", { name: "Остановить попытку 2" })).toBeVisible();
+    }));
+
+  test("PROG-031: Finish after a tap looks enabled; a refused play says so, in EN and RU", async ({ playwright, baseURL }) =>
+    withMic(playwright, baseURL, VOICE_WAV, async (page) => {
+    test.setTimeout(60_000);
+    await openGame(page, baseURL);
+    await page.getByRole("button", { name: "Spin a question" }).tap();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "think", { timeout: 2_000 });
+    await page.getByRole("button", { name: "Start talking" }).tap();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "rec");
+    const finish = page.getByRole("button", { name: "Finish" });
+    await expect(finish).toBeEnabled();
+    const m = await finish.evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundColor,
+      card: getComputedStyle(el.closest("[data-kt=panel]")!).backgroundColor,
+      opacity: getComputedStyle(el).opacity,
+    }));
+    console.log(`[${test.info().project.name}] rec after a tap: ${JSON.stringify(m)}`);
+    expect(m.bg).toBe(m.card);
+    expect(m.opacity).toBe("1");
+    await page.locator("[data-kt=panel]").screenshot({ path: test.info().outputPath("rec-after-tap.png") });
+    await page.waitForTimeout(3_000);
+    await finish.tap();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "done");
+
+    // Positive control first: an unstubbed play plays and shows no line.
+    const take = page.locator("[data-kt=take]").first();
+    await page.getByRole("button", { name: "Play take 1" }).click();
+    await expect.poll(() => take.locator("audio").evaluate((a) => (a as HTMLAudioElement).paused)).toBe(false);
+    await page.getByRole("button", { name: "Pause take 1" }).click();
+    await expect(take.locator("[data-kt=play-failed]")).toHaveCount(0);
+
+    // The browser refuses: play() rejects as an unsupported format does.
+    await page.evaluate(() => {
+      HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("refused", "NotSupportedError"));
+    });
+    await page.getByRole("button", { name: "Play take 1" }).click();
+    await expect(take.locator("[data-kt=play-failed]")).toHaveText("Your browser couldn't play this take.");
+    await expect(page.getByRole("button", { name: "Play take 1" })).toBeVisible();
+    await measure(page, `${PATH} done play refused en`);
+    await page.getByRole("button", { name: "RU", exact: true }).click();
+    await expect(take.locator("[data-kt=play-failed]")).toHaveText("Браузер не смог воспроизвести эту попытку.");
+    await measure(page, `${PATH} done play refused ru`);
+    await page.locator("[data-kt=result]").screenshot({ path: test.info().outputPath("play-refused-ru.png") });
     }));
 
   test("reduced motion: the trail still follows the voice during rec", async ({ playwright, baseURL }) =>

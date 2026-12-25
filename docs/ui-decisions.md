@@ -5653,3 +5653,22 @@ one of them is pointing there.
   Measured: see docs/decisions/0366, "Measured" (the e2e, `npm run viewport360` and the budget, on
   the local stack). Screenshots in `.factory/keep-talking/shots/` at 360 and 1280. Not measured: a
   real phone, a real room's noise, a screen reader, Safari's recorder.
+- Keep Talking's small fixes after run 1 (2026-12-25, PROG-031 #459, docs/decisions/0367).
+  - The locked page's intro is its own line, naming no control the page lacks: "A speaking game: a
+    random question for your level, up to 90 seconds to answer it out loud, and a dino that flies
+    while you speak." / «Разговорная игра: случайный вопрос для вашего уровня, до 90 секунд на ответ
+    вслух и динозавр, который летит, пока вы говорите.» The open page keeps "Choose your level, spin
+    a question…".
+  - A take whose `play()` the browser refuses shows "Your browser couldn't play this take." /
+    «Браузер не смог воспроизвести эту попытку.» under its facts, in `night-white` semibold (the
+    take's bold name colour), `role="status"`; Play stays Play, and a later successful play clears
+    the line. No new class beyond `.kt-play-failed`, no token, colour or hex value.
+  - Panel buttons' `hover:bg-muted` is unchanged and is NOT a touch-screen bug: Tailwind v4's
+    `hover:` compiles inside `@media (hover:hover)` (the built CSS, 0367). Do not add
+    `[@media(hover:hover)]:` to it; it would emit the same rule twice.
+
+  Measured (local stack, `http://127.0.0.1:54321`): `npm run viewport360` 360/360 on
+  `/my/keep-talking` locked (myl-free) and open (kt-player), EN and RU, each with `--expect` on its
+  intro; in `e2e/keepTalking.spec.ts` (35 passed, 7 skipped: WebKit's microphone tests) think after
+  a tap 360/360 on WebKit and Chromium, the play-refused result 360/360 EN and RU on Chromium.
+  Not measured: a real phone, an Android phone that reports `hover: hover`.

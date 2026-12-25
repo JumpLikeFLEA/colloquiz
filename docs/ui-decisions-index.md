@@ -7,7 +7,7 @@ One line per entry, oldest first. Before changing how a surface looks or
 behaves, find its entries here, then read each one in full in
 `docs/ui-decisions.md` (`rg -n "<words from the line>" docs/ui-decisions.md`).
 
-280 entries.
+281 entries.
 
 - Body font: Geist via next/font (Figma export had no font loaded; this is a deliberate choice, do not remove)
 - AuthScreen: the apostrophe in "won't be here" is written `won&apos;t` (2026-07-27)
@@ -289,3 +289,4 @@ behaves, find its entries here, then read each one in full in
 - Lesson chrome in the saved language, with the EN/RU switch on lessons, the lesson preview and /runs (2026-12-25, factory run `factory/lesson-language-switch`, docs/decisions/0364, 0361)
 - Sign-in, sign-up and password reset in the saved language, with the EN/RU switch (2026-12-25, factory runs `factory/auth-language-switch` …
 - Keep Talking at `/my/keep-talking`, and the `/my` block's "Start talking" link (2026-12-25, factory run `factory/keep-talking`, …
+- Keep Talking's small fixes after run 1 (2026-12-25, PROG-031 #459, docs/decisions/0367)

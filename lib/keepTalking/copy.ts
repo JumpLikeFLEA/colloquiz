@@ -13,6 +13,8 @@ export type KeepTalkingStrings = {
   metaTitle: string;
   pill: string;
   intro: string;
+  /** The locked page's intro: what the game is, naming no control the locked page lacks (PROG-031). */
+  introLocked: string;
   level: string;
   time: string;
   emptyCloud: string;
@@ -34,6 +36,8 @@ export type KeepTalkingStrings = {
   newQuestion: string;
   play: string;
   pause: string;
+  /** Under a take whose `play()` the browser refused (PROG-031). */
+  playFailed: string;
   noMic: string;
   silence: string;
   locked: string;
@@ -46,6 +50,7 @@ export const keepTalkingCopy: Record<SurfaceLang, KeepTalkingStrings> = {
     metaTitle: "Keep Talking — Floyd",
     pill: "Speaking game",
     intro: "Choose your level, spin a question and talk about it. The dino flies while you speak and waits while you think.",
+    introLocked: "A speaking game: a random question for your level, up to 90 seconds to answer it out loud, and a dino that flies while you speak.",
     level: "Your level",
     time: "Up to 90 seconds to talk",
     emptyCloud: "Your question will land here",
@@ -67,6 +72,7 @@ export const keepTalkingCopy: Record<SurfaceLang, KeepTalkingStrings> = {
     newQuestion: "New question",
     play: "Play take {n}",
     pause: "Pause take {n}",
+    playFailed: "Your browser couldn't play this take.",
     noMic: "We can't hear you. Allow the microphone in your browser and try again.",
     silence: "We didn't catch any sound. Check your microphone and try again.",
     locked: "Keep Talking opens with any course.",
@@ -77,6 +83,8 @@ export const keepTalkingCopy: Record<SurfaceLang, KeepTalkingStrings> = {
     pill: "Разговорная игра",
     intro:
       "Выберите уровень, получите случайный вопрос и ответьте на него вслух. Динозавр летит, пока вы говорите, и ждёт, пока вы думаете.",
+    introLocked:
+      "Разговорная игра: случайный вопрос для вашего уровня, до 90 секунд на ответ вслух и динозавр, который летит, пока вы говорите.",
     level: "Ваш уровень",
     time: "До 90 секунд на ответ",
     emptyCloud: "Здесь появится ваш вопрос",
@@ -98,6 +106,7 @@ export const keepTalkingCopy: Record<SurfaceLang, KeepTalkingStrings> = {
     newQuestion: "Новый вопрос",
     play: "Слушать попытку {n}",
     pause: "Остановить попытку {n}",
+    playFailed: "Браузер не смог воспроизвести эту попытку.",
     noMic: "Мы вас не слышим. Разрешите доступ к микрофону в браузере и попробуйте ещё раз.",
     silence: "Звука не было. Проверьте микрофон и попробуйте ещё раз.",
     locked: "Keep Talking открывается с покупкой любого курса.",

@@ -73,8 +73,12 @@ export const getKeepTalkingAccess = cache(async (): Promise<KeepTalkingAccess | 
 
 /**
  * The bonus-word pool: up to 50 of the learner's Vocabulary phrases at random, inside the word rule
- * and with no Cyrillic (`my_vocabulary`, 136, the whole list in one page of up to 1,000). The page
- * wraps it in failSoft: a failure means no words.
+ * and with no Cyrillic (`my_vocabulary`, 136, one page of up to 1,000). A list longer than 1,000
+ * words is truncated on purpose: the reply's `next` is ignored, because the pool is a random 50 and
+ * the first 1,000 serve that as well as the whole list. Its siblings differ deliberately: the
+ * account export (`vocabularyExportRows`, lib/accountExport.ts) rejects a reply with a next page,
+ * since a partial export is worse than none (0250). The page wraps this in failSoft: a failure
+ * means no words.
  */
 export async function getBonusWords(): Promise<string[]> {
   const supabase = await createClient();

@@ -1494,6 +1494,8 @@ html[data-paper-live] .grid-paper[data-landing-paper] {
   color: var(--night-text);
 }
 .kt-take p b { color: var(--night-white); }
+/* PROG-031: a refused play, under the take's facts. */
+.kt-take p.kt-play-failed { color: var(--night-white); font-weight: 600; }
 .kt-take audio { display: none; }
 .kt-play {
   width: 48px;

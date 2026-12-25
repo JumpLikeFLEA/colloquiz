@@ -60,7 +60,7 @@ export default async function KeepTalkingPage() {
             <h1 lang="en" className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
               Keep Talking
             </h1>
-            <p className="max-w-3xl text-base text-muted-foreground sm:text-lg">{k.intro}</p>
+            <p className="max-w-3xl text-base text-muted-foreground sm:text-lg">{access.open ? k.intro : k.introLocked}</p>
           </div>
         </div>
       </section>
