@@ -115,6 +115,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
     tips: [
       "Check it at a phone's width too. Most learners arrive from a phone.",
       "Links in the lesson (Back to course, Next lesson) open the public pages, as they do for a learner.",
+      "The **EN** / **RU** switch at the top shows the lesson's buttons and messages in English or Russian, as a learner can choose. Your lesson text stays as you wrote it.",
     ],
     goTo: { label: "Open your courses", path: "/studio/courses" },
     audience: "all",

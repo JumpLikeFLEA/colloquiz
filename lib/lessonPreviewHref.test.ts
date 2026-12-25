@@ -19,7 +19,9 @@ describe("lessonVisitorViewHref", () => {
     expect(lessonVisitorViewHref("a/b")).toBe("/preview/lessons/a%2Fb/visitor");
   });
 
-  it("lands on a path that gets English lesson chrome", () => {
-    expect(pageLangForPath(lessonVisitorViewHref(id), "ru")).toBe("en");
+  // docs/decisions/0364: the Visitor view's lesson chrome follows the saved choice, as a lesson's does.
+  it("lands on a path whose lesson chrome follows the saved choice", () => {
+    expect(pageLangForPath(lessonVisitorViewHref(id), "ru")).toBe("ru");
+    expect(pageLangForPath(lessonVisitorViewHref(id), "en")).toBe("en");
   });
 });

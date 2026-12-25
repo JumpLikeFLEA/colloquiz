@@ -1,7 +1,7 @@
 /**
- * The voice task's strings (VOICE-003, VOICE-005; docs/decisions/0111).
- * English, like the rest of the lesson chrome (docs/decisions/0080
- * Decision 5). Kept out of lib/alliengll/copy.ts on purpose: copy.ts ships
+ * The voice task's strings (VOICE-003, VOICE-005; docs/decisions/0111), in
+ * English; the Russian is ./voiceCopyRu.ts, sent by the server when the saved
+ * choice is Russian (docs/decisions/0364). Kept out of lib/alliengll/copy.ts on purpose: copy.ts ships
  * with every lesson, and this module ships only in the voice block's own
  * chunk, which a lesson without a voice task never downloads.
  */

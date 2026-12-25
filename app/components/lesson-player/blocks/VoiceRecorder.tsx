@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { Link2, Mic, Square, Trash2 } from "lucide-react";
-import { voiceCopy } from "@/lib/alliengll/voiceCopy";
+import { voiceCopy as voiceCopyEn } from "@/lib/alliengll/voiceCopy";
+import { useLessonCopy } from "../LessonCopyContext";
+import type { LessonCopy } from "../lessonCopy";
 import { isSingleCheckVoiceTask, type VoiceTaskBlock } from "@/lib/lessons";
 import {
   VOICE_RECORDER_BITS_PER_SECOND,
@@ -72,7 +74,9 @@ const ERROR_NOTICE_CLASS = "rounded-xl bg-destructive-subtle px-3 py-2 text-sm t
 
 type Take = { id: string; url: string; blob: Blob; mime: VoiceMimeType | null; submissionId: string };
 type Phase = "idle" | "starting" | "recording" | "sending" | "send_failed";
-type Notice = { text: string; error: boolean };
+// A notice is kept as how to say it, so a switch of language re-renders it in the new one
+// (docs/decisions/0364).
+type Notice = { say: (c: LessonCopy["voice"]) => string; error: boolean };
 
 const NO_SUBSCRIBE = () => () => {};
 function detectSupport() {
@@ -83,6 +87,7 @@ function detectSupport() {
 }
 
 export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; context: VoiceTasksContext }) {
+  const voiceCopy = useLessonCopy("voice", voiceCopyEn);
   // The server can't detect a browser feature, so it renders "supported" and
   // the client corrects it after hydration (no mismatch).
   const support = useSyncExternalStore(NO_SUBSCRIBE, detectSupport, () => "supported" as const);
@@ -132,7 +137,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
 
   async function startRecording() {
     if (takesFull(takes)) {
-      setNotice({ text: voiceCopy.takesFull, error: false });
+      setNotice({ say: (c) => c.takesFull, error: false });
       return;
     }
     setNotice(null);
@@ -143,10 +148,8 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
     } catch (err) {
       const name = err instanceof DOMException ? err.name : "";
       setPhase("idle");
-      setNotice({
-        text: name === "NotAllowedError" || name === "SecurityError" ? voiceCopy.denied : voiceCopy.micError,
-        error: true,
-      });
+      const blocked = name === "NotAllowedError" || name === "SecurityError";
+      setNotice({ say: (c) => (blocked ? c.denied : c.micError), error: true });
       return;
     }
     streamRef.current = stream;
@@ -190,7 +193,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
     setElapsed(0);
     timersRef.current.tick = setInterval(() => setElapsed((Date.now() - startedAt) / 1000), 250);
     timersRef.current.limit = setTimeout(() => {
-      setNotice({ text: voiceCopy.timeLimit, error: false });
+      setNotice({ say: (c) => c.timeLimit, error: false });
       stopRecording();
     }, block.maxSeconds * 1000);
     recorder.start();
@@ -220,7 +223,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
     const take = findTake(takes, id);
     if (!take || context.mode !== "send") return;
     if (!take.mime) {
-      setNotice({ text: voiceCopy.noContainer, error: true });
+      setNotice({ say: (c) => c.noContainer, error: true });
       return;
     }
     setNotice(null);
@@ -273,28 +276,28 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
         return;
       case "practice":
         setMode("practice");
-        setNotice({ text: voiceCopy.refused, error: false });
+        setNotice({ say: (c) => c.refused, error: false });
         setSendingId(null);
         setPhase("idle");
         return;
       case "locked":
-        setNotice({ text: voiceCopy.lockedMeanwhile, error: false });
+        setNotice({ say: (c) => c.lockedMeanwhile, error: false });
         setSendingId(null);
         setPhase("idle");
         return;
       case "checked":
         // 114: the exercise was checked meanwhile (another tab, or a lost answer).
-        setNotice({ text: voiceCopy.alreadyChecked, error: false });
+        setNotice({ say: (c) => c.alreadyChecked, error: false });
         setCheckedElsewhere(true);
         setSendingId(null);
         setPhase("idle");
         return;
       case "capped":
         // The take stays in the list, unsent; retrying now would be refused again.
-        setNotice({
-          text: capRef.current ? capNoticeText(capRef.current, formatCapTime) : voiceCopy.capNotSent,
-          error: false,
-        });
+        {
+          const cap = capRef.current;
+          setNotice({ say: (c) => (cap ? capNoticeText(cap, formatCapTime, c) : c.capNotSent), error: false });
+        }
         setSendingId(null);
         setPhase("idle");
         return;
@@ -470,7 +473,7 @@ export function VoiceRecorder({ block, context }: { block: VoiceTaskBlock; conte
       )}
 
       {phase === "send_failed" && <p className={ERROR_NOTICE_CLASS}>{voiceCopy.uploadFailed}</p>}
-      {notice && <p className={notice.error ? ERROR_NOTICE_CLASS : NOTICE_CLASS}>{notice.text}</p>}
+      {notice && <p className={notice.error ? ERROR_NOTICE_CLASS : NOTICE_CLASS}>{notice.say(voiceCopy)}</p>}
 
       {/* A checked exercise steps aside until its check comes back (0261); practice never does. */}
       {!locked && (mode === "practice" || checkOpen) && (

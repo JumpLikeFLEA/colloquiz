@@ -10,8 +10,8 @@ import { FloydLogo } from "./FloydLogo";
  * (docs/decisions/0079 D9): the Floyd logo, compact (VIS-012, docs/decisions/0352), linking home
  * (`wordmarkHref`: `/` signed out; `/` for a learner, where the landing sends one with a course on to
  * `/my` and keeps one with none, 0353; `/my` for an editor, so they stay on this surface, 0308), then on
- * the right an optional `toggle` (the course page's EN/RU `LanguageToggle`,
- * docs/decisions/0080; lesson pages pass none) and an optional back link
+ * the right an optional `toggle` (the EN/RU `LanguageToggle`, docs/decisions/0080;
+ * every page that uses this bar passes one since 0364) and an optional back link
  * (to the catalogue, or to the course).
  * No login link (registration is offered after a lesson,
  * never before one). A signed-in learner's `account` chip (SHELL-019,
@@ -30,9 +30,10 @@ import { FloydLogo } from "./FloydLogo";
  * what is seen; the `sm:order-*` classes rebuild the one row from `sm` up,
  * exactly as before. Since docs/decisions/0363 that includes every page with the
  * EN/RU switch (/start, /dino, /practice, checkout, What's next, /join, /pass,
- * /invite); with no back link, row 2 holds the switch alone at the right. Every
- * other bar with the pill (lesson, /runs) stays one row, and there the back link
- * shows only its arrow below `sm`, keeping the label for screen readers. Signed-out bars are
+ * /invite), and since 0364 the lesson pages and /runs; with no back link, row 2
+ * holds the switch alone at the right. A bar with the pill and nothing else stays
+ * one row, and there the back link shows only its arrow below `sm`, keeping the
+ * label for screen readers. Signed-out bars are
  * unchanged, except where a page passes `backIconOnPhone` (docs/decisions/0363):
  * a signed-out bar with the toggle and a long back label (/start, /dino, What's
  * next) measured under 8px of slack at 360px, so its back link drops its label

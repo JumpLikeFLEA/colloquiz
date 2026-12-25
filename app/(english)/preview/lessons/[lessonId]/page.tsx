@@ -7,10 +7,11 @@ import { getStudioWriteState } from "@/lib/studioWriteState";
 import { writeLockFor } from "@/lib/studioWriteLock";
 import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { parseVoiceAnalysisMode, type VoiceTasksContext } from "@/lib/voice/taskContext";
-import { getWritingCheckContext } from "@/lib/writingCheckContext";
+import { getWritingCheckContext, hasWritingTask } from "@/lib/writingCheckContext";
 import { LessonBand } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonBand";
 import { LessonPageClient } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonPageClient";
 import { StripBackLink } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/StripBackLink";
+import { lessonCopyPayload } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/lessonCopyPayload";
 import { PreviewBar } from "./PreviewBar";
 
 /**
@@ -28,6 +29,10 @@ import { PreviewBar } from "./PreviewBar";
  * While WRITING_ANALYSIS_MODE is on, a writing task shows a visitor's sign-in
  * line for the AI check and the example after it is hidden (WRITE-010,
  * docs/decisions/0313 Decision 4), as on the lesson page.
+ *
+ * The lesson's chrome follows the saved EN/RU choice, with the switch in the
+ * band, as a visitor's does (docs/decisions/0364). The PreviewBar above it is
+ * Studio's and stays English.
  *
  * Gate: the lesson must be readable under the caller's session, then
  * `canEditCourse` on ITS course; anything else is the surface's 404, so the
@@ -55,6 +60,7 @@ export default async function LessonPreviewPage({ params, searchParams }: Params
   if (!body) notFound();
 
   const publicPath = `/courses/${head.courseSlug}/${head.lessonSlug}`;
+  const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
   const hasVoiceTask = body.document.some(
     (block) => typeof block === "object" && block !== null && (block as { kind?: unknown }).kind === "task" &&
       (block as { type?: unknown }).type === "voice",
@@ -66,12 +72,12 @@ export default async function LessonPreviewPage({ params, searchParams }: Params
     ? {
         mode: "practice",
         analysis,
-        lang: parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value),
+        lang,
         ...(analysis ? { signInNext: publicPath } : {}),
       }
     : undefined;
   // WRITE-010: what a visitor who isn't signed in gets; no read is made for one.
-  const writingCheck = await getWritingCheckContext(head.lessonId, body.document, false, publicPath);
+  const writingCheck = await getWritingCheckContext(head.lessonId, body.document, false, publicPath, lang);
 
   return (
     <>
@@ -93,9 +99,18 @@ export default async function LessonPreviewPage({ params, searchParams }: Params
             estimatedMinutes={head.estimatedMinutes}
             itemCount={body.itemCount}
             account={null}
+            lang={lang}
           />
         }
-        backLink={<StripBackLink courseSlug={head.courseSlug} />}
+        backLink={<StripBackLink courseSlug={head.courseSlug} lang={lang} />}
+        lang={lang}
+        copy={lessonCopyPayload(lang, {
+          voice: hasVoiceTask,
+          writing: hasWritingTask(body.document),
+          askTeacher: false,
+          signedIn: false,
+          whatsNext: Boolean(body.course?.whatsNextHref),
+        })}
         document={body.document}
         lessonTitle={head.title}
         attemptId={crypto.randomUUID()}

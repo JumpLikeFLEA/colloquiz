@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { checkResultCopy, writingCopy } from "@/lib/alliengll/writingCopy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { useLessonCopy, useLessonLang } from "../../LessonCopyContext";
 import { writingAnchorId } from "@/lib/writing/cardAnchor";
 import { normaliseWritingBody } from "@/lib/writing/answer";
 import { checkSignInHref, readCheckPost } from "@/lib/writing/analysis/cardRequest";
@@ -33,7 +35,6 @@ import { fetchCheckStatus, useCheckStatus, type CheckFetcher } from "./useCheckS
  * a grade (Decision 5, privacy policy 1.17).
  */
 
-const copy = writingCopy.check;
 const BOX = "rounded-xl border border-border bg-card p-3 sm:p-4";
 const NOTICE = "rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground";
 const ERROR_NOTICE = "rounded-xl bg-destructive-subtle px-3 py-2 text-sm text-destructive-text";
@@ -63,6 +64,7 @@ function Label({ text }: { text: string }) {
 }
 
 function SignIn({ href }: { href: string }) {
+  const copy = useLessonCopy("writing", writingCopy).check;
   return (
     <div className="flex flex-col items-start gap-2 rounded-xl bg-brand-subtle px-3 py-2.5 text-sm text-brand-text" data-testid="writing-check-sign-in">
       <p className="break-words font-medium">{copy.signInBody}</p>
@@ -80,6 +82,7 @@ function capTime(retryAt: string | null): string | null {
 }
 
 export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fetchStatus = fetchCheckStatus }: Props) {
+  const copy = useLessonCopy("writing", writingCopy).check;
   const [check, setCheck] = useState<{ id: string; initial: WritingCheckView | null } | null>(
     initial ? { id: initial.id, initial } : null,
   );
@@ -131,7 +134,10 @@ export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fet
 
   const hasText = normaliseWritingBody(text).length > 0;
   let notice = null;
-  if (refusal?.kind === "daily_cap") notice = <p className={NOTICE}>{copy.dailyCap(capTime(refusal.retryAt))}</p>;
+  if (refusal?.kind === "daily_cap") {
+    const time = capTime(refusal.retryAt);
+    notice = <p className={NOTICE}>{time ? fillTemplate(copy.dailyCap, { time }) : copy.dailyCapLater}</p>;
+  }
   else if (refusal?.kind === "off") notice = <p className={NOTICE}>{copy.off}</p>;
   else if (refusal?.kind === "error") notice = <p className={ERROR_NOTICE}>{copy.error}</p>;
 
@@ -164,9 +170,12 @@ function CheckView({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const copy = useLessonCopy("writing", writingCopy).check;
+  const lang = useLessonLang();
   const { view, stalled } = useCheckStatus(checkId, initial, fetchStatus);
   // Russian for a result checked at A2 (0313 Decision 17); English while there is no result.
-  const box = checkResultCopy(view?.status === "done" ? (view.result?.level ?? null) : null);
+  // At A2 the box is Russian whatever was saved; at B1/B2 it follows the page (0313 D17, 0364).
+  const box = checkResultCopy(view?.status === "done" ? (view.result?.level ?? null) : null, lang);
 
   let content;
   if (view?.status === "done" && view.result) {

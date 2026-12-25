@@ -1,7 +1,10 @@
+import type { SurfaceLang } from "./surfaceLang";
+
 /**
- * The writing task's strings (WRITE-001, WRITE-002, docs/decisions/0225).
- * English, like the rest of the lesson chrome (docs/decisions/0080
- * Decision 5). Kept out of lib/alliengll/copy.ts for the voice task's reason:
+ * The writing task's strings (WRITE-001, WRITE-002, docs/decisions/0225), in
+ * English; the Russian is ./writingCopyRu.ts, sent by the server when the saved
+ * choice is Russian (docs/decisions/0364). `{name}` is a placeholder
+ * (./fillTemplate.ts). Kept out of lib/alliengll/copy.ts for the voice task's reason:
  * this module ships only in the writing card's own chunk, which a lesson
  * without a writing task never downloads.
  */
@@ -10,7 +13,7 @@ export const writingCopy = {
   answerLabel: "Your answer",
   placeholder: "Write your answer here…",
   practiceNote: "Practice: your answer stays on this device.",
-  counter: (n: number, max: number) => `${n} / ${max}`,
+  counter: "{n} / {max}",
   // WRITE-002: sending.
   sendNoteCohort: "Your answer goes to the authors of this course. You can edit it and send again until you get feedback.",
   sendNoteLinked: "Your answer goes to your teacher. You can edit it and send again until you get feedback.",
@@ -34,8 +37,8 @@ export const writingCopy = {
     unreadable: "We couldn't show this feedback.",
     retry: "Try again",
     error: "Couldn't start the check. Check your connection and try again.",
-    dailyCap: (time: string | null) =>
-      time ? `You've used today's AI checks. You can check again after ${time}.` : "You've used today's AI checks. Try again tomorrow.",
+    dailyCap: "You've used today's AI checks. You can check again after {time}.",
+    dailyCapLater: "You've used today's AI checks. Try again tomorrow.",
     off: "AI feedback is off right now. Your text stays on this device.",
     signInBody: "Sign in to check your text and get AI feedback on it.",
     signInCta: "Sign in to check",
@@ -46,10 +49,11 @@ export const writingCopy = {
 /**
  * The finished check's own strings (WRITE-010; check-v2, docs/decisions/0313 Decision 17). At A2
  * the model writes its feedback in Russian, and the box it sits in follows it (owner, 2026-12-12):
- * the label, the headings and the disclaimer are Russian for a result stored with level A2, an
- * exception to the English lesson chrome of 0080 Decision 5 inside that one box. The button and
- * the states before a result stay English: the level is not known until the check is done. The
- * result's headline is not here: it is worded on the server (writingHeadlineCopy.ts, WRITE-012).
+ * the label, the headings and the disclaimer are Russian for a result stored with level A2 under
+ * either saved choice. At B1 and B2 the box follows the saved choice (docs/decisions/0364): Russian
+ * on a lesson page in Russian, English otherwise, Studio included (it passes no language). The
+ * button and the states before a result are writingCopy's. The result's headline is not here: it
+ * is worded on the server (writingHeadlineCopy.ts, WRITE-012).
  */
 export type CheckResultCopy = {
   label: string;
@@ -111,7 +115,7 @@ const RESULT_RU: CheckResultCopy = {
   goalHeading: "Цель на следующий текст",
 };
 
-/** Russian for a result checked at A2, English otherwise. */
-export function checkResultCopy(level: string | null): CheckResultCopy {
-  return level === "A2" ? RESULT_RU : RESULT_EN;
+/** Russian for a result checked at A2, or on a page in Russian; English otherwise (Studio passes no `lang`). */
+export function checkResultCopy(level: string | null, lang?: SurfaceLang): CheckResultCopy {
+  return level === "A2" || lang === "ru" ? RESULT_RU : RESULT_EN;
 }

@@ -11,6 +11,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Check, GripVertical, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, OrderingItem } from "@/lib/items";
@@ -53,6 +54,7 @@ export function OrderingRenderer({
   /** PLAY-025 (docs/decisions/0298): start checked, in this order. */
   restored?: Restored<"ordering">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const elementIds = useMemo(() => item.payload.elements.map((element) => element.id), [item]);
   const elementsById = useMemo(
     () => new Map(item.payload.elements.map((element) => [element.id, element])),
@@ -103,7 +105,7 @@ export function OrderingRenderer({
     <div>
       <p className={`mb-1 ${PROMPT_TEXT_CLASS}`}><LineBreaks text={item.payload.prompt} /></p>
       {!submitted && (
-        <p className="mb-3 text-xs text-muted-foreground">{alliengllCopy.player.dragReorderHint}</p>
+        <p className="mb-3 text-xs text-muted-foreground">{player.dragReorderHint}</p>
       )}
       <DndContext
         id={`ordering-${attemptId}:${item.id}`}
@@ -149,7 +151,7 @@ export function OrderingRenderer({
           onClick={submit}
           className={`mt-4 ${SUBMIT_BUTTON_CLASS}`}
         >
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>
@@ -173,6 +175,7 @@ function OrderingRow({
   correct: boolean | undefined;
   explanation: string | undefined;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled: submitted,
@@ -203,7 +206,7 @@ function OrderingRow({
       </div>
       {submitted && !correct && correctPosition !== undefined && (
         <span className="pl-1 text-xs text-muted-foreground">
-          {alliengllCopy.player.correctPositionPrefix}: {correctPosition + 1}
+          {player.correctPositionPrefix}: {correctPosition + 1}
         </span>
       )}
       {explanation && <ExplanationDisclosure explanation={explanation} />}

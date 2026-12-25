@@ -2,8 +2,8 @@ import { saveRefusals } from "./selectionSaveCopy";
 import type { WordFormStrings } from "./WordForm";
 
 /**
- * PROG-022 (docs/decisions/0248) — the lesson's "Add a phrase" dialog. English, like the rest of
- * the lesson chrome (docs/decisions/0080 Decision 5), with no toggle. Only NotebookStripDialog
+ * PROG-022 (docs/decisions/0248) — the lesson's "Add a phrase" dialog. In English; the Russian is
+ * ./lessonNoteCopyRu.ts (docs/decisions/0364). Only NotebookStripDialog
  * imports this, so it ships in the chunk fetched on the first tap, never on the lesson's first
  * load.
  *

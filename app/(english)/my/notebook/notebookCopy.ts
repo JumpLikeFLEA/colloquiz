@@ -100,7 +100,8 @@ export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
       vocabulary: "Словарь пока пуст.",
     },
     vocabEmptyTitle: "Словарь пока пуст",
-    vocabEmptyBody: "Выделите слово или короткую фразу в любом уроке и нажмите Save to Vocabulary. Оно появится здесь с переводом.",
+    // The lesson's chip is «В словарь» in Russian since docs/decisions/0364.
+    vocabEmptyBody: "Выделите слово или короткую фразу в любом уроке и нажмите „В словарь“. Оно появится здесь с переводом.",
     trPending: "Перевод скоро появится",
     trNone: "Перевода пока нет",
     notInQuiz: "Не в квизе: больше 5 слов",

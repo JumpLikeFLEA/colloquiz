@@ -1,4 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
+import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { shouldReclaim } from "@/lib/voice/analysis/staging";
@@ -15,9 +16,12 @@ import { CHECK_VIEW_COLUMNS, toCheckView } from "@/lib/writing/analysis/view";
  * It is also how a stalled run is picked up again, as for voice: a row still in progress that has
  * not moved for 30 s is offered to the pipeline. writing_check_claim is atomic and refuses while a
  * lease is live, so a poll that arrives while a run works changes nothing.
+ *
+ * The headline is worded in the reader's saved EN/RU choice, as the lesson page words it
+ * (docs/decisions/0364): the card that polls sits on a lesson page in that language.
  */
 
-export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const headers = { "Cache-Control": "no-store" };
   const supabase = await createClient();
@@ -32,7 +36,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   }
   const view = toCheckView(data);
   if (!view) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404, headers });
-  const check = withHeadline(view);
+  const check = withHeadline(view, parseSurfaceLang(req.cookies.get(SURFACE_LANG_COOKIE)?.value));
 
   const updatedAt = (data as { updated_at?: string } | null)?.updated_at ?? "";
   if (

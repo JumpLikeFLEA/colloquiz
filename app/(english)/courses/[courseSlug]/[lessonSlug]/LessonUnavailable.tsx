@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { copyRu } from "@/lib/alliengll/copyRu";
+import { templateParts } from "@/lib/alliengll/fillTemplate";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import type { TheoryBlock } from "@/lib/lessons";
 import type { NextLessonLink } from "@/lib/publicLesson";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
@@ -52,7 +55,9 @@ const BACK_BUTTON_CLASS =
  * so does the Visitor view (AUTH-029, docs/decisions/0324), now on this
  * surface at /preview/lessons/<id>/visitor. No
  * min-h-svh (the root layout's full-height wrapper sizes the page,
- * docs/ui-decisions.md 2026-09-28). A Server Component, and so is
+ * docs/ui-decisions.md 2026-09-28). Every string is in `lang`, the saved
+ * choice the page read (docs/decisions/0364); the band carries the switch.
+ * A Server Component, and so is
  * everything it renders except `next/link` and `next/image`, which the
  * route already ships.
  */
@@ -62,6 +67,7 @@ export function LessonUnavailable({
   lessonPath,
   state,
   buyHref = null,
+  lang,
 }: {
   band: ReactNode;
   courseSlug: string;
@@ -71,29 +77,37 @@ export function LessonUnavailable({
   /** PAY-006 (docs/decisions/0317): the checkout (or the sign-in before it) on a paid lesson
    * whose course is on sale in the app; null leaves the PAY-001 card as it was. */
   buyHref?: string | null;
+  lang: SurfaceLang;
 }) {
+  const chrome = lang === "ru" ? copyRu : alliengllCopy;
+  const back = chrome.player.backToCourse;
+  const signIn = signInCopy[lang];
+  const scheduled = scheduledCopy[lang];
+  const paid = paidCopy[lang];
   return (
     <div className="grid-paper" data-access={state.access}>
       {band}
       {state.access === "scheduled" ? (
         <div className={`${LESSON_READING_FRAME_CLASS} py-10 sm:py-12`}>
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
-            <h2 className="text-lg font-semibold text-foreground">{scheduledCopy.title}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{scheduled.title}</h2>
             <p className="max-w-sm text-base text-muted-foreground">
-              {scheduledCopy.opensOn} <LocalDateTime iso={state.opensAt} locale="en-GB" />.
+              {templateParts(scheduled.opensOn).map((part, i) =>
+                "text" in part ? part.text : <LocalDateTime key={i} iso={state.opensAt} locale={lang === "ru" ? "ru-RU" : "en-GB"} />,
+              )}
             </p>
             <Link href={`/courses/${courseSlug}`} className={BACK_BUTTON_CLASS}>
-              {alliengllCopy.player.backToCourse}
+              {back}
             </Link>
           </section>
         </div>
       ) : state.access === "needs_entitlement" ? (
         <div className={`${LESSON_READING_FRAME_CLASS} py-10 sm:py-12`}>
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
-            <p className="max-w-sm text-base font-medium text-foreground">{alliengllCopy.notAvailable.body}</p>
+            <p className="max-w-sm text-base font-medium text-foreground">{chrome.notAvailable.body}</p>
             {buyHref && (
               <Link href={buyHref} className={SUBMIT_BUTTON_CLASS} data-testid="lesson-buy">
-                {paidCopy.buyCourse}
+                {paid.buyCourse}
               </Link>
             )}
             {state.howToJoinUrl && (
@@ -103,11 +117,11 @@ export function LessonUnavailable({
                 rel="noopener noreferrer"
                 className={buyHref ? BACK_BUTTON_CLASS : SUBMIT_BUTTON_CLASS}
               >
-                {paidCopy.getAccess}
+                {paid.getAccess}
               </a>
             )}
             <Link href={`/courses/${courseSlug}`} className={BACK_BUTTON_CLASS}>
-              {alliengllCopy.player.backToCourse}
+              {back}
             </Link>
           </section>
         </div>
@@ -120,28 +134,28 @@ export function LessonUnavailable({
                 // without arrows (no client entry on this Server Component).
                 entry.kind === "carousel" ? (
                   <div key={entry.id} className={READING_WIDTH_CLASS}>
-                    <ImageCarouselView images={entry.images} />
+                    <ImageCarouselView images={entry.images} label={chrome.theory.carouselLabel} />
                   </div>
                 ) : (
                   <div
                     key={entry.block.id}
                     className={entry.block.type === "heading" ? HEADING_WIDTH_CLASS : READING_WIDTH_CLASS}
                   >
-                    <TeaserBlock block={entry.block} />
+                    <TeaserBlock block={entry.block} lang={lang} />
                   </div>
                 ),
               )}
             </div>
           )}
           <section className="flex flex-col items-center gap-4 rounded-2xl border-2 border-ink bg-card px-6 py-10 text-center shadow-offset">
-            <h2 className="text-lg font-semibold text-foreground">{signInCopy.title}</h2>
-            <p className="max-w-sm text-sm text-muted-foreground sm:text-base">{signInCopy.body}</p>
+            <h2 className="text-lg font-semibold text-foreground">{signIn.title}</h2>
+            <p className="max-w-sm text-sm text-muted-foreground sm:text-base">{signIn.body}</p>
             <Link href={`/login?${new URLSearchParams({ next: lessonPath }).toString()}`} className={SUBMIT_BUTTON_CLASS}>
-              {signInCopy.cta}
+              {signIn.cta}
             </Link>
             {state.openLesson && (
               <p className="max-w-sm text-sm text-muted-foreground">
-                {signInCopy.openLessonLead}{" "}
+                {signIn.openLessonLead}{" "}
                 <Link
                   href={`/courses/${courseSlug}/${state.openLesson.slug}`}
                   className="font-medium text-brand-text underline underline-offset-2 hover:text-foreground"
@@ -151,7 +165,7 @@ export function LessonUnavailable({
               </p>
             )}
             <Link href={`/courses/${courseSlug}`} className={BACK_BUTTON_CLASS}>
-              {alliengllCopy.player.backToCourse}
+              {back}
             </Link>
           </section>
         </div>

@@ -22,17 +22,20 @@ export type CarouselStepProps = { direction: "previous" | "next" };
 export function ImageCarouselView({
   images,
   StepButton,
+  label = alliengllCopy.theory.carouselLabel,
 }: {
   images: ImageBlock[];
   StepButton?: ComponentType<CarouselStepProps>;
+  /** The region's name in the page's language (docs/decisions/0364): the player passes its
+   * context's, the sign-in teaser its server's; English by default. */
+  label?: string;
 }) {
-  const copy = alliengllCopy.theory;
   const total = images.length;
   return (
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label={copy.carouselLabel}
+      aria-label={label}
       tabIndex={0}
       className={`flex snap-x snap-mandatory items-start overflow-x-auto overscroll-x-contain rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand ${
         StepButton ? "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""

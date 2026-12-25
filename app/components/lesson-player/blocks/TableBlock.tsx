@@ -26,7 +26,15 @@ import { InlineContentView } from "../InlineContent";
  * invisible. Inner row and column lines are `ink/30`, the calendar's inner-line
  * precedent (0193); the column lines are what separate an EN column from RU.
  */
-export function TableBlockView({ block }: { block: z.infer<typeof TableBlockSchema> }) {
+export function TableBlockView({
+  block,
+  copy = alliengllCopy.theory,
+}: {
+  block: z.infer<typeof TableBlockSchema>;
+  /** The show/hide labels in the page's language (docs/decisions/0364); a Server Component here,
+   * so the caller passes them (the player from its context, the sign-in teaser from the server). */
+  copy?: { tableShow: string; tableHide: string };
+}) {
   const table = (
     <figure className="space-y-1">
       <div className="overflow-x-auto rounded-xl border-2 border-ink bg-card">
@@ -69,8 +77,8 @@ export function TableBlockView({ block }: { block: z.infer<typeof TableBlockSche
         <span aria-hidden="true" className="text-xs transition-transform group-open:rotate-180 motion-reduce:transition-none">
           ▼
         </span>
-        <span className="group-open:hidden">{alliengllCopy.theory.tableShow}</span>
-        <span className="hidden group-open:inline">{alliengllCopy.theory.tableHide}</span>
+        <span className="group-open:hidden">{copy.tableShow}</span>
+        <span className="hidden group-open:inline">{copy.tableHide}</span>
       </summary>
       {table}
     </details>

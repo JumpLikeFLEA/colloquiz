@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, SelectionItem } from "@/lib/items";
@@ -41,6 +42,7 @@ export function SelectionRenderer({
   /** PLAY-025 (docs/decisions/0298): start checked, with this answer. */
   restored?: Restored<"selection">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const options = useMemo(() => shuffleForItem(item.payload.options, attemptId, item.id), [item, attemptId]);
   const [selected, setSelected] = useState<string[]>(() => restored?.state ?? []);
   const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
@@ -103,7 +105,7 @@ export function SelectionRenderer({
           onClick={submit}
           className={`mt-4 ${SUBMIT_BUTTON_CLASS}`}
         >
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>

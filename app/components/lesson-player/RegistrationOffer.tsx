@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, Lock } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { templateParts } from "@/lib/alliengll/fillTemplate";
+import { useLessonCopy } from "./LessonCopyContext";
 import { isInAppBrowser, isOAuthProviderAvailable } from "@/lib/inAppBrowser";
 import { createAttemptStore, PENDING_CLAIM_PAYLOAD_MAX_BYTES } from "@/lib/lessonPlayer/attemptStore";
 import { readAnonListens } from "@/lib/lessonPlayer/anonListens";
@@ -25,13 +27,16 @@ import { GoogleIcon, TelegramIcon } from "@/app/components/ProviderIcons";
  * `LessonPlayer`'s own `recordSignedInAttempt`.
  */
 export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
+  const signup = useLessonCopy("signupOffer", alliengllCopy.signupOffer);
   const [dismissed, setDismissed] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState<"email" | OAuthProvider | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // Our own messages are kept by name, so a switch of language re-renders them in the new one
+  // (docs/decisions/0364); an error from Supabase is its text.
+  const [error, setError] = useState<{ copy: "consentRequired" | "genericError" } | { text: string } | null>(null);
   const [emailSent, setEmailSent] = useState(false);
 
   if (dismissed) return null;
@@ -90,7 +95,7 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
     e.preventDefault();
     setError(null);
     if (!agreed) {
-      setError(alliengllCopy.signupOffer.consentRequired);
+      setError({ copy: "consentRequired" });
       return;
     }
     setLoading("email");
@@ -104,14 +109,14 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
         options: { emailRedirectTo: buildEmailRedirectTo(claimToken) },
       });
       if (signUpError) {
-        setError(signUpError.message);
+        setError({ text: signUpError.message });
         setLoading(null);
         return;
       }
       setEmailSent(true);
       setLoading(null);
     } catch {
-      setError(alliengllCopy.signupOffer.genericError);
+      setError({ copy: "genericError" });
       setLoading(null);
     }
   }
@@ -137,12 +142,12 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
         },
       });
       if (oauthError) {
-        setError(oauthError.message);
+        setError({ text: oauthError.message });
         setLoading(null);
       }
       // On success the browser navigates away; nothing further to do here.
     } catch {
-      setError(alliengllCopy.signupOffer.genericError);
+      setError({ copy: "genericError" });
       setLoading(null);
     }
   }
@@ -150,26 +155,26 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
   if (!expanded) {
     return (
       <div className="rounded-xl border border-brand-border bg-brand-subtle p-4 flex flex-col gap-2">
-        <h3 className="text-sm font-semibold text-brand-text">{alliengllCopy.signupOffer.title}</h3>
-        <p className="text-sm text-brand-text">{alliengllCopy.signupOffer.body}</p>
+        <h3 className="text-sm font-semibold text-brand-text">{signup.title}</h3>
+        <p className="text-sm text-brand-text">{signup.body}</p>
         <div className="flex items-center gap-3 mt-1">
           <button
             type="button"
             onClick={() => setExpanded(true)}
             className="px-4 py-2 rounded-xl bg-brand text-white hover:bg-brand-hover transition-colors text-sm font-medium cursor-pointer"
           >
-            {alliengllCopy.signupOffer.cta}
+            {signup.cta}
           </button>
           <button
             type="button"
             onClick={() => setDismissed(true)}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            {alliengllCopy.signupOffer.dismiss}
+            {signup.dismiss}
           </button>
         </div>
         <Link href={signInHref} className="text-sm font-medium text-brand-text hover:underline">
-          {alliengllCopy.signupOffer.signIn}
+          {signup.signIn}
         </Link>
       </div>
     );
@@ -178,17 +183,17 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
   if (emailSent) {
     return (
       <div className="rounded-xl border border-brand-border bg-brand-subtle p-4 flex flex-col gap-1.5">
-        <h3 className="text-sm font-semibold text-brand-text">{alliengllCopy.signupOffer.checkEmailTitle}</h3>
-        <p className="text-sm text-brand-text">{alliengllCopy.signupOffer.checkEmailBody}</p>
+        <h3 className="text-sm font-semibold text-brand-text">{signup.checkEmailTitle}</h3>
+        <p className="text-sm text-brand-text">{signup.checkEmailBody}</p>
       </div>
     );
   }
 
   return (
     <div className="rounded-xl border border-brand-border bg-brand-subtle p-4 flex flex-col gap-4">
-      <h3 className="text-sm font-semibold text-brand-text">{alliengllCopy.signupOffer.title}</h3>
+      <h3 className="text-sm font-semibold text-brand-text">{signup.title}</h3>
 
-      {inAppBrowser && <p className="text-xs text-brand-text">{alliengllCopy.signupOffer.inAppBrowserNotice}</p>}
+      {inAppBrowser && <p className="text-xs text-brand-text">{signup.inAppBrowserNotice}</p>}
       {(showTelegram || showGoogle) && (
         <>
           <div className="flex flex-col gap-3">
@@ -200,7 +205,7 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border bg-card hover:bg-accent transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <TelegramIcon size={16} />
-                <span className="text-sm font-medium text-foreground">{alliengllCopy.signupOffer.oauthTelegram}</span>
+                <span className="text-sm font-medium text-foreground">{signup.oauthTelegram}</span>
               </button>
             )}
             {showGoogle && (
@@ -211,13 +216,13 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-border bg-card hover:bg-accent transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <GoogleIcon size={16} />
-                <span className="text-sm font-medium text-foreground">{alliengllCopy.signupOffer.oauthGoogle}</span>
+                <span className="text-sm font-medium text-foreground">{signup.oauthGoogle}</span>
               </button>
             )}
           </div>
           <div className="flex items-center gap-3">
             <div className="flex-1 h-px bg-border" />
-            <span className="text-xs text-muted-foreground">{alliengllCopy.signupOffer.orDivider}</span>
+            <span className="text-xs text-muted-foreground">{signup.orDivider}</span>
             <div className="flex-1 h-px bg-border" />
           </div>
         </>
@@ -226,7 +231,7 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="registration-offer-email" className="text-sm font-medium text-foreground">
-            {alliengllCopy.signupOffer.emailLabel}
+            {signup.emailLabel}
           </label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -246,7 +251,7 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="registration-offer-password" className="text-sm font-medium text-foreground">
-            {alliengllCopy.signupOffer.passwordLabel}
+            {signup.passwordLabel}
           </label>
           <div className="relative">
             <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
@@ -275,21 +280,28 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
             className="mt-0.5 h-4 w-4 shrink-0 accent-brand cursor-pointer"
           />
           <span>
-            {alliengllCopy.signupOffer.consentPrefix}{" "}
-            <Link href="/terms" target="_blank" rel="noreferrer" className="font-medium hover:underline">
-              {alliengllCopy.signupOffer.termsLink}
-            </Link>{" "}
-            {alliengllCopy.signupOffer.consentJoiner}{" "}
-            <Link href="/privacy" target="_blank" rel="noreferrer" className="font-medium hover:underline">
-              {alliengllCopy.signupOffer.privacyLink}
-            </Link>
+            {templateParts(signup.consent).map((part, i) =>
+              "text" in part ? (
+                part.text
+              ) : (
+                <Link
+                  key={i}
+                  href={part.slot === "terms" ? "/terms" : "/privacy"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium hover:underline"
+                >
+                  {part.slot === "terms" ? signup.termsLink : signup.privacyLink}
+                </Link>
+              ),
+            )}
             .
           </span>
         </label>
 
         {error && (
           <p className="text-xs text-destructive-text bg-destructive-subtle border border-destructive-border rounded-lg px-3 py-2">
-            {error}
+            {"copy" in error ? signup[error.copy] : error.text}
           </p>
         )}
 
@@ -299,19 +311,19 @@ export function RegistrationOffer({ lessonPath }: { lessonPath: string }) {
             disabled={loading !== null}
             className="px-4 py-2.5 rounded-xl bg-brand text-white hover:bg-brand-hover transition-colors text-sm font-medium cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading === "email" ? alliengllCopy.signupOffer.submitting : alliengllCopy.signupOffer.submit}
+            {loading === "email" ? signup.submitting : signup.submit}
           </button>
           <button
             type="button"
             onClick={() => setDismissed(true)}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            {alliengllCopy.signupOffer.dismiss}
+            {signup.dismiss}
           </button>
         </div>
       </form>
         <Link href={signInHref} className="text-sm font-medium text-brand-text hover:underline">
-          {alliengllCopy.signupOffer.signIn}
+          {signup.signIn}
         </Link>
     </div>
   );

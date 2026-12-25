@@ -1,6 +1,6 @@
 /**
- * VOC-005 (docs/decisions/0338) — the Save chip's strings. English lesson chrome (docs/decisions/
- * 0080 Decision 5), no toggle. Its own small module because it ships on the signed-in learner's
+ * VOC-005 (docs/decisions/0338) — the Save chip's strings. English; the Russian is
+ * ./selectionSaveCopyRu.ts (docs/decisions/0364). Its own small module because it ships on the signed-in learner's
  * first load; the dialog's strings stay in lessonNoteCopy, in the dialog's lazy chunk.
  *
  * The wording is the VIS-009 design canvas's (docs/ui-decisions.md, "Vocabulary and Quiz design
@@ -32,4 +32,6 @@ export const selectionSaveCopy = {
     unauthenticated: "Your session has ended, so the phrase wasn't removed.",
     failed: "Couldn't remove it. Try again.",
   },
+  /** The strip's "Add a phrase" door (NotebookStripButton), here because it ships on the same first load. */
+  addPhrase: "Add a phrase",
 };

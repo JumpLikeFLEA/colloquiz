@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { voiceAnalysisCopy as copy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { useLessonCopy } from "../../LessonCopyContext";
 import {
   MARK_LABELS,
   buildSegments,
@@ -35,6 +36,7 @@ const MARK_BASE =
   "cursor-pointer rounded px-0.5 py-0.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand";
 
 export function MarkedTranscript({ analysis, transcript }: { analysis: ViewAnalysis; transcript: string }) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   const detailId = useId();
   const [selected, setSelected] = useState<string | null>(null);
   const segments = useMemo(() => buildSegments(transcript, marksOf(analysis)), [analysis, transcript]);

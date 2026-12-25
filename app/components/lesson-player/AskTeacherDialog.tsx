@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import { CircleCheck } from "lucide-react";
 import { buildAttachment } from "@/lib/askTeacher/snapshot";
 import type { AskTeacherConfig } from "@/lib/askTeacher/options";
-import { askTeacherCopy as copy, attachmentLabelsEn } from "@/lib/alliengll/askTeacherCopy";
+import { askTeacherCopy, attachmentLabelsEn } from "@/lib/alliengll/askTeacherCopy";
+import { useLessonCopy } from "./LessonCopyContext";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { AttachmentCard } from "@/app/components/messages/AttachmentCard";
 import { MessageComposer } from "@/app/components/messages/MessageComposer";
@@ -62,6 +63,7 @@ function AskBody({
   response?: unknown;
   onClose: () => void;
 }) {
+  const copy = useLessonCopy("askTeacher", askTeacherCopy);
   const radioName = useId();
   // Frozen when the dialog opens: the body mounts with it and unmounts on
   // close, so each opening takes the answer as it stands then.

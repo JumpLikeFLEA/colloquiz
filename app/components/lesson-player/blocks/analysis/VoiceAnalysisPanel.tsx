@@ -4,7 +4,9 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
-import { voiceAnalysisCopy as copy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { useLessonCopy } from "../../LessonCopyContext";
+import type { LessonCopy } from "../../lessonCopy";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { parseStoredAnalysis } from "@/lib/voice/analysis/parseStored";
@@ -42,6 +44,7 @@ type Props = {
 const BOX = "mt-1 rounded-xl border border-border bg-card p-3 sm:p-4";
 
 function Label() {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   return (
     <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-brand-subtle px-2.5 py-1 text-xs font-medium text-brand-text">
       <Sparkles className="size-3.5" aria-hidden="true" />
@@ -59,13 +62,15 @@ function Message({ title, body }: { title?: string; body?: string }) {
   );
 }
 
-function progressText(status: AnalysisStatus): string {
+function progressText(status: AnalysisStatus, copy: LessonCopy["voiceAnalysis"]): string {
   if (status === "transcribing") return copy.transcribing;
   if (status === "analysing") return copy.analysing;
   return copy.pending;
 }
 
 export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onStatus, fetchStatus }: Props) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
+  const notebookLink = useLessonCopy("notebookLink", notebookLinkCopy);
   const { body, loadFailed, stalled } = useAnalysisStatus(submissionId, fetchStatus);
   const answered = body?.status ?? null;
   useEffect(() => {
@@ -101,7 +106,7 @@ export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onSt
                 href={NOTEBOOK_PATH}
                 className="inline-flex min-h-11 items-center gap-1 rounded font-medium text-brand-text underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
               >
-                {notebookLinkCopy.open}
+                {notebookLink.open}
                 <span aria-hidden="true">›</span>
               </Link>
             </p>
@@ -127,7 +132,7 @@ export function VoiceAnalysisPanel({ submissionId, cohort, listenFor, lang, onSt
     ) : (
       <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
         <span className="size-2 shrink-0 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden="true" />
-        {progressText(status)}
+        {progressText(status, copy)}
       </div>
     );
   } else {

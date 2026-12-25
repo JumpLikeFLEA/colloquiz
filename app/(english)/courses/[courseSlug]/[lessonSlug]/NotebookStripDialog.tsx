@@ -6,7 +6,8 @@ import { CheckCircle2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/app/components/ui/dialog";
 import { notebookHref } from "@/lib/notebook/href";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS, PAPER_LINK_CLASS, PAPER_LINK_INLINE_CLASS } from "../../../surfaceClasses";
-import { lessonNoteCopy as t } from "./lessonNoteCopy";
+import { lessonNoteCopy } from "./lessonNoteCopy";
+import { useLessonCopy } from "@/app/components/lesson-player/LessonCopyContext";
 import type { LessonNoteTarget } from "./NotebookStripButton";
 import { WordForm } from "./WordForm";
 
@@ -38,6 +39,7 @@ export function NotebookStripDialog({
   target: LessonNoteTarget;
   returnFocus: () => void;
 }) {
+  const t = useLessonCopy("lessonNote", lessonNoteCopy);
   const [added, setAdded] = useState<"added" | "existing" | null>(null);
   // Remounts the form for "Add another", so it starts empty.
   const [formKey, setFormKey] = useState(0);

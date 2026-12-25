@@ -111,12 +111,16 @@ export type VoiceTaskBlock = z.infer<typeof VoiceTaskBlockSchema>;
 export type WritingTaskBlock = z.infer<typeof WritingTaskBlockSchema>;
 export type TaskBlock = z.infer<typeof TaskBlockSchema>;
 
+const DURATION_UNITS = { en: { min: "min", s: "s" }, ru: { min: "мин", s: "с" } } as const;
+
 /** "3 min", "45 s", "2 min 30 s" — a voice task's limit as the learner and
- * the plain-text export read it. English, like the rest of the lesson
- * chrome (docs/decisions/0080 Decision 5). */
-export function formatVoiceDuration(seconds: number): string {
+ * the plain-text export read it. In English unless `lang` is "ru" ("3 мин",
+ * "2 мин 30 с"): the lesson page passes the saved choice (docs/decisions/0364);
+ * Studio and the export keep English. */
+export function formatVoiceDuration(seconds: number, lang: "en" | "ru" = "en"): string {
+  const u = DURATION_UNITS[lang];
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
-  if (minutes === 0) return `${rest} s`;
-  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`;
+  if (minutes === 0) return `${rest} ${u.s}`;
+  return rest === 0 ? `${minutes} ${u.min}` : `${minutes} ${u.min} ${rest} ${u.s}`;
 }

@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { HeadingBlock } from "@/lib/lessons/chapterGroups";
 import { chapterAnchorId } from "@/lib/lessonPlayer/anchors";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "./LessonCopyContext";
 import { HeadingBlockView } from "./blocks/HeadingBlock";
 import { LESSON_GAP_CLASS, READING_WIDTH_CLASS } from "./columnLayout";
 
@@ -34,7 +35,7 @@ export function ChapterSection({
   total: number;
   children: ReactNode;
 }) {
-  const c = alliengllCopy.player;
+  const c = useLessonCopy("player", alliengllCopy.player);
   const allAnswered = total > 0 && answered === total;
   return (
     <details open data-chapter={heading.id} className="w-full">

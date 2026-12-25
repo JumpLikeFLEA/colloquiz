@@ -126,6 +126,13 @@ describe("articles", () => {
     }
   });
 
+  // docs/decisions/0364: the preview carries the learner's EN/RU switch, so its article says what it does.
+  it("the Preview article explains the EN / RU switch and that the lesson text stays as written", () => {
+    const tips = findArticle("preview")?.tips.join(" ") ?? "";
+    expect(tips).toContain("**EN** / **RU** switch");
+    expect(tips).toContain("Your lesson text stays as you wrote it.");
+  });
+
   it("**bold** markers are balanced", () => {
     for (const a of GUIDE_ARTICLES) {
       for (const t of [a.purpose, ...a.steps, ...a.tips]) {

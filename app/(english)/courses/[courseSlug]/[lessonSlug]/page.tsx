@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 import { getPublicLesson } from "@/lib/publicLesson";
 import { getPublicCourse } from "@/lib/coursePage";
 import { getNextCatalogueCourse } from "@/lib/publicCatalogue";
@@ -11,7 +13,7 @@ import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
 import { bestScoreForLesson, lessonNav, type AttemptsByLessonSlug } from "@/lib/coursePageProgress";
 import { getVoiceTasksContext } from "@/lib/voiceTaskContext";
 import { getWritingTasksContext } from "@/lib/writingTaskContext";
-import { getWritingCheckContext } from "@/lib/writingCheckContext";
+import { getWritingCheckContext, hasWritingTask } from "@/lib/writingCheckContext";
 import { getAskTeacherOptions } from "@/lib/askTeacher/askTeacherServer";
 import { homeworkForLesson, homeworkPillText } from "@/lib/homework/homework";
 import { getMyHomework } from "@/lib/homework/homeworkServer";
@@ -24,6 +26,7 @@ import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
 import { whatsNextPath } from "@/lib/whatsNext/entry";
 import { SignedInLesson } from "./SignedInLesson";
 import { StripBackLink } from "./StripBackLink";
+import { lessonCopyPayload } from "./lessonCopyPayload";
 
 /**
  * PLAY-006 — the first genuinely public read path. Replaces SHELL-007's
@@ -37,7 +40,15 @@ import { StripBackLink } from "./StripBackLink";
  * caller-specific entitlement result.
  *
  * attemptId is generated here, per request, server-side (docs/decisions/0029
- * Decision 1) — never derived from anything the client sends.
+ * Decision 1) — never derived from anything the client sends. The player keeps
+ * the first one it gets for the life of its mount, so the EN/RU switch's
+ * re-render does not start a second attempt (docs/decisions/0364).
+ *
+ * The saved EN/RU choice is read once here and handed to everything that
+ * speaks: the band and its switch, the denied screens, the strip's back link,
+ * the pill, the voice context, the writing check's headline, and the player,
+ * which gets the Russian strings it can draw as plain JSON
+ * (`lessonCopyPayload`, docs/decisions/0364).
  */
 // SHELL-009 — title/description visible for every lesson regardless of
 // entitlement (docs/handoff.md, "Preview, precisely"), so this reads the
@@ -71,14 +82,16 @@ export default async function LessonPage({
   // come from the course page's own read (cached per request), which replaces
   // getLessonNav's lessons read here: the same published lessons in the same
   // ordinal-then-slug order, so "Lesson N of M" is unchanged. SHELL-019
-  // (docs/decisions/0086): the account chip, always English here (lesson chrome,
-  // docs/decisions/0080 Decision 5). The cost: a request for a lesson slug that
+  // (docs/decisions/0086): the account chip, in the saved language since
+  // docs/decisions/0364. The cost: a request for a lesson slug that
   // does not exist now also reads the course and the account before its 404.
-  const [lesson, course, signedIn] = await Promise.all([
+  const [lesson, course, signedIn, cookieStore] = await Promise.all([
     getPublicLesson(courseSlug, lessonSlug),
     getPublicCourse(courseSlug),
     getSignedInAccount(),
+    cookies(),
   ]);
+  const lang = parseSurfaceLang(cookieStore.get(SURFACE_LANG_COOKIE)?.value);
 
   if (lesson.state === "not_found") notFound();
 
@@ -99,7 +112,8 @@ export default async function LessonPage({
       estimatedMinutes={lesson.estimatedMinutes}
       itemCount={lesson.itemCount}
       homework={homework}
-      account={signedIn && <AccountPill account={signedIn} lang="en" />}
+      account={signedIn && <AccountPill account={signedIn} lang={lang} />}
+      lang={lang}
     />
   );
 
@@ -131,6 +145,7 @@ export default async function LessonPage({
           lessonPath={lessonPath}
           state={lesson}
           buyHref={buyHref}
+          lang={lang}
         />
       </main>
     );
@@ -171,7 +186,7 @@ export default async function LessonPage({
       : null,
     // PROG-028: a course the spec lists offers "What's next?" instead, so it needs no catalogue read.
     whatsNext ? null : getNextCatalogueCourse(courseSlug),
-    hasVoiceTask ? getVoiceTasksContext(lesson.lessonId, lesson.courseId, lesson.state === "ok", lessonPath) : undefined,
+    hasVoiceTask ? getVoiceTasksContext(lesson.lessonId, lesson.courseId, lesson.state === "ok", lessonPath, lang) : undefined,
     // WRITE-002 (docs/decisions/0225): only a signed-in visitor on a lesson with a ticked writing task.
     signedIn ? getWritingTasksContext(lesson.lessonId, lesson.document) : undefined,
     signedIn
@@ -179,7 +194,7 @@ export default async function LessonPage({
       : ([] as string[]),
     // WRITE-010 (docs/decisions/0313): undefined while WRITING_ANALYSIS_MODE is off or the lesson
     // has no writing task; a visitor gets the sign-in line and no read.
-    getWritingCheckContext(lesson.lessonId, lesson.document, Boolean(signedIn), lessonPath),
+    getWritingCheckContext(lesson.lessonId, lesson.document, Boolean(signedIn), lessonPath, lang),
   ]);
   const band = bandFor(homework);
   const previousBestPercent = summary ? bestScoreForLesson(lessonSlug, summary) : null;
@@ -209,7 +224,16 @@ export default async function LessonPage({
 
   const pageProps = {
     header: band,
-    backLink: <StripBackLink courseSlug={courseSlug} />,
+    backLink: <StripBackLink courseSlug={courseSlug} lang={lang} />,
+    lang,
+    // Only the sections this page can draw travel, and only in Russian (null for English).
+    copy: lessonCopyPayload(lang, {
+      voice: hasVoiceTask,
+      writing: hasWritingTask(lesson.document),
+      askTeacher: Boolean(ask),
+      signedIn: lesson.isSignedIn,
+      whatsNext: Boolean(courseContext?.whatsNextHref),
+    }),
     document: lesson.document,
     lessonTitle: lesson.title,
     attemptId,

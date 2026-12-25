@@ -2,6 +2,7 @@
 
 import { ArrowRight, Check, Pencil, Target } from "lucide-react";
 import { checkResultCopy, type CheckResultCopy } from "@/lib/alliengll/writingCopy";
+import { useLessonLang } from "../../LessonCopyContext";
 import { changedWords } from "@/lib/voice/analysis/changedWords";
 import { markRuns } from "@/lib/writing/analysis/marks";
 import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
@@ -36,7 +37,8 @@ const MARK_CLASS = {
 } as const;
 
 export function WritingCheckResult({ body, result: r, headline: h }: { body: string; result: StoredWritingCheck; headline: HeadlineParts | null }) {
-  const copy = checkResultCopy(r.level);
+  const lang = useLessonLang();
+  const copy = checkResultCopy(r.level, lang);
   if (r.taskFit === "off_task") {
     return (
       <div className="flex flex-col gap-4" data-testid="writing-check-off-task">

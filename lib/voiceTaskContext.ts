@@ -1,5 +1,4 @@
-import { cookies } from "next/headers";
-import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { authUserFrom } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signVoicePlaybackUrl } from "@/lib/voice/storage";
@@ -35,11 +34,12 @@ export async function getVoiceTasksContext(
   courseId: string,
   lessonOpen: boolean,
   lessonPath: string,
+  /** The saved choice, read once by the page (docs/decisions/0364). */
+  lang: SurfaceLang,
 ): Promise<VoiceTasksContext> {
   const analysisMode = parseVoiceAnalysisMode(process.env.VOICE_ANALYSIS_MODE);
   // VOICE-014: the view and the "Try to use" list exist only while the analysis is switched on.
   const analysis = analysisMode !== "off";
-  const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
   try {
     const supabase = await createClient();
     const user = await authUserFrom(supabase);

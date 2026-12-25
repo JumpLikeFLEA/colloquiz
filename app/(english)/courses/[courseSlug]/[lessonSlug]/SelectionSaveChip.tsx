@@ -14,7 +14,8 @@ import { LESSON_SCOPE_ATTR, readLessonSelection, SELECTION_CHIP_ATTR } from "./l
 import type { LessonNoteTarget } from "./NotebookStripButton";
 import { CHIP_BUTTON } from "./chipClasses";
 import { saveSelectedPhrase, translateSavedWord, undoSelectedPhrase } from "./selectionSaveAction";
-import { selectionSaveCopy as t } from "./selectionSaveCopy";
+import { selectionSaveCopy } from "./selectionSaveCopy";
+import { useLessonCopy } from "@/app/components/lesson-player/LessonCopyContext";
 
 /**
  * PROG-024 (docs/decisions/0255, 0256) — the Save chip: select a phrase anywhere in the lesson, tap
@@ -103,6 +104,7 @@ export function SelectionSaveChip({
   /** The strip's notebook dialog is open: the idle timer waits. */
   dialogOpen: boolean;
 }) {
+  const t = useLessonCopy("selectionSave", selectionSaveCopy);
   const [state, setState] = useState<State>({ s: "hidden" });
   const [anchor, setAnchor] = useState<ChipAnchor | null>(null);
   const [resizeTick, setResizeTick] = useState(0);

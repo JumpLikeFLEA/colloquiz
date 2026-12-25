@@ -1,3 +1,4 @@
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { failSoft } from "@/lib/failSoft";
 import { createClient } from "@/lib/supabase/server";
 import { withHeadline } from "@/lib/writing/analysis/headlineText";
@@ -23,6 +24,8 @@ export async function getWritingCheckContext(
   document: readonly unknown[],
   signedIn: boolean,
   lessonPath: string,
+  /** The page's saved choice: a B1/B2 result's headline follows it (docs/decisions/0364). */
+  lang: SurfaceLang = "en",
 ): Promise<WritingCheckContext | undefined> {
   if (parseWritingAnalysisMode(process.env.WRITING_ANALYSIS_MODE) !== "on" || !hasWritingTask(document)) return undefined;
   if (!signedIn) return { lessonId: null, signInNext: lessonPath, checks: {} };
@@ -41,7 +44,7 @@ export async function getWritingCheckContext(
   const blockIds = new Set(rows.map((r) => (r as { block_id?: unknown }).block_id).filter((x): x is string => typeof x === "string"));
   for (const id of blockIds) {
     const view = checkForBlock(rows, id);
-    if (view) checks[id] = withHeadline(view);
+    if (view) checks[id] = withHeadline(view, lang);
   }
   return { lessonId, signInNext: lessonPath, checks };
 }

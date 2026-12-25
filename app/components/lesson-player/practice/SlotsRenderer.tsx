@@ -13,6 +13,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { Check, RotateCcw, X } from "lucide-react";
 import { OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, SlotsItem } from "@/lib/items";
@@ -114,6 +115,7 @@ function GapLayout({
    * the instruction when there is one, else above the whole prompt. */
   bank?: ReactNode;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   if (segments) {
     const { lead, segments: body } = splitSlotsLead(segments);
     return (
@@ -144,7 +146,7 @@ function GapLayout({
         {Array.from({ length: gapCount }, (_, index) => (
           <div key={index} className="flex items-center gap-2">
             <span className="w-16 shrink-0 text-xs text-muted-foreground">
-              {alliengllCopy.player.gapLabel} {index + 1}
+              {player.gapLabel} {index + 1}
             </span>
             {renderGap(index)}
           </div>
@@ -170,6 +172,7 @@ function GapExplanations({
   subResultById: SubResultById;
   explanationByGapId: ReadonlyMap<string, string>;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   // PLAY-015: every wrong gap is listed with an accepted answer, whether or
   // not it also has an explanation.
   const wrongGaps: Array<{ id: string; index: number; answer: string; explanation: string | undefined }> = [];
@@ -191,7 +194,7 @@ function GapExplanations({
       {wrongGaps.map(({ id, index, answer, explanation }) => (
         <div key={id} className="flex items-start gap-2 text-xs text-muted-foreground">
           <span className="mt-4 shrink-0">
-            {alliengllCopy.player.gapLabel} {index + 1}: {alliengllCopy.player.correctAnswerPrefix}: {answer}
+            {player.gapLabel} {index + 1}: {player.correctAnswerPrefix}: {answer}
           </span>
           {explanation !== undefined && <ExplanationDisclosure explanation={explanation} />}
         </div>
@@ -280,6 +283,7 @@ function TypedSlots({
   segments: string[] | null;
   restored?: Restored<"slots">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { gaps, prompt } = item.payload;
   const [answers, setAnswers] = useState<Map<string, string>>(() => restored?.state ?? new Map());
   const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
@@ -335,7 +339,7 @@ function TypedSlots({
       )}
       {!submitted && (
         <button type="button" onClick={submit} className={submitButtonClassName()}>
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>
@@ -382,6 +386,7 @@ function DragSlots({
   segments: string[] | null;
   restored?: Restored<"slots">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { gaps, prompt } = item.payload;
   const gapIds = useMemo(() => gaps.map((gap) => gap.id), [gaps]);
   const chips = useMemo(() => gaps.map((gap) => ({ id: gap.id, text: gap.acceptedAnswers[0] })), [gaps]);
@@ -519,7 +524,7 @@ function DragSlots({
         // placed, so the row keeps its shape.
         <div className="mt-2 flex items-center justify-between gap-3">
           <button type="button" onClick={submit} className={SUBMIT_BUTTON_CLASS}>
-            {alliengllCopy.player.submit}
+            {player.submit}
           </button>
           <button
             type="button"
@@ -528,7 +533,7 @@ function DragSlots({
             className={`${OUTLINE_CTA_CLASS} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50`}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
-            {alliengllCopy.player.clearAll}
+            {player.clearAll}
           </button>
         </div>
       )}
@@ -665,6 +670,7 @@ function ChipBank({
   submitted: boolean;
   onTapChip: (chipId: string) => void;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { setNodeRef, isOver } = useDroppable({ id: BANK_DROPPABLE_ID, disabled: submitted });
   const available = chips.filter((chip) => !usedChipIds.has(chip.id));
 
@@ -676,7 +682,7 @@ function ChipBank({
       }`}
     >
       {available.length === 0 && submitted === false && (
-        <span className="px-1 text-xs text-muted-foreground">{alliengllCopy.player.allWordsPlaced}</span>
+        <span className="px-1 text-xs text-muted-foreground">{player.allWordsPlaced}</span>
       )}
       {available.map((chip) => (
         <BankChip key={chip.id} id={chip.id} text={chip.text} submitted={submitted} onTap={() => onTapChip(chip.id)} />

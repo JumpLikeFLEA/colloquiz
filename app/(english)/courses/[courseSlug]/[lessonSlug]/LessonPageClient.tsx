@@ -1,6 +1,7 @@
 "use client";
 
 import { practiceRenderer } from "@/app/components/lesson-player";
+import { LessonCopyProvider } from "@/app/components/lesson-player/LessonCopyContext";
 import { LessonFrame, type LessonPageProps } from "./LessonFrame";
 
 /**
@@ -12,8 +13,13 @@ import { LessonFrame, type LessonPageProps } from "./LessonFrame";
  * owns the props' documentation (PLAY-020) and the page frame: the grid
  * paper, the band `header` and the sticky progress strip (docs/decisions/0079
  * D5). Invalid-document handling (an author error, not a crash) lives inside
- * LessonPlayer itself.
+ * LessonPlayer itself. `lang` and `copy` (docs/decisions/0364) go into the
+ * lesson's string context, which every client component under it reads.
  */
 export function LessonPageClient(props: LessonPageProps) {
-  return <LessonFrame {...props} practiceRenderer={practiceRenderer} />;
+  return (
+    <LessonCopyProvider lang={props.lang} copy={props.copy}>
+      <LessonFrame {...props} practiceRenderer={practiceRenderer} />
+    </LessonCopyProvider>
+  );
 }

@@ -66,6 +66,8 @@ const common = {
   lessonVersionId: "11111111-1111-4111-8111-111111111111",
   lessonPath: "/courses/course-a/lesson-1",
   previousBestPercent: null,
+  lang: "en" as const,
+  copy: null,
 };
 const notebook = { lessonId: "les-1", courseId: "c-1", courseTitle: "Course A", lessonTitle: "Lesson 1", lessonPath: common.lessonPath };
 

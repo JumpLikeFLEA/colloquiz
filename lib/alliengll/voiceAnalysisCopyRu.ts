@@ -1,0 +1,61 @@
+import type { LessonCopy } from "@/app/components/lesson-player/lessonCopy";
+
+/**
+ * The Russian twin of voiceAnalysisCopy.ts (docs/decisions/0364): the AI feedback view's own
+ * labels. The feedback's text is the model's and stays in the language it was written in. Formal
+ * «вы», pending partner review. SERVER ONLY by use: sent with a lesson that has a voice task
+ * (lessonCopyPayload.ts) and with /runs's analysis; no Client Component imports it.
+ */
+export const voiceAnalysisCopyRu: LessonCopy["voiceAnalysis"] = {
+  label: "ИИ-разбор",
+  disclaimer: "Этот разбор сделан ИИ по вашей записи. Он может ошибаться. Это не оценка.",
+  pending: "Готовим вашу запись…",
+  transcribing: "Слушаем вашу запись…",
+  analysing: "Разбираем, что вы сказали…",
+  stalled: "Это занимает больше времени, чем обычно. Загляните сюда через несколько минут: разбор будет здесь.",
+  loadFailed: "Не удалось проверить, готов ли разбор. Пробуем ещё раз…",
+  failedTitle: "Не получилось сделать разбор этой записи",
+  failedBody: "Это не считается в ваш лимит. Запишите и отправьте ещё раз, чтобы попробовать снова.",
+  withdrawnTitle: "Разбор отозван — отправьте ещё раз",
+  withdrawnBody: "Автор убрал этот разбор, потому что он мог быть неверным. Запишите и отправьте ещё раз, чтобы получить новый.",
+  pausedTitle: "ИИ-разбор приостановлен",
+  pausedBody: "Ваша запись сохранена, но ИИ-разбора у неё нет. Запишите и отправьте её снова, когда разбор вернётся.",
+  limit: "Лимит ИИ исчерпан; преподаватель всё равно ответит.",
+  limitSelf: "У этой записи нет ИИ-разбора: лимит для этого задания исчерпан.",
+  headlines: {
+    goodStart: "Хорошее начало!",
+    niceWork: "Отличная работа!",
+    finishTask: "Хорошее начало! Теперь закончите задание",
+    bigStep: "Большой шаг вперёд!",
+    gettingThere: "У вас получается!",
+    progress: "Ваш прогресс",
+    finalRecording: "Ваша итоговая запись",
+  },
+  offTaskHeading: "Эта запись не отвечает на задание",
+  whatWeHeard: "Что мы услышали",
+  yourWords: "Что вы сказали",
+  tapHint: "Нажмите на выделенную фразу, чтобы узнать почему.",
+  legend: "Обозначения",
+  expressionsHeading: "Фразы из урока",
+  expressionExact: "есть",
+  expressionClose: "почти",
+  notUsedYet: "пока нет",
+  tryDashed: "В следующий раз попробуйте одну из фраз с пунктиром.",
+  mainErrorHeading: "Что исправить",
+  youSaid: "Вы сказали",
+  better: "Лучше",
+  allErrors: "Все ошибки ({n})",
+  seeMore: "Ещё исправления: {n}",
+  howItSounds: "Как это звучит",
+  goalHeading: "Ваша цель на следующий раз",
+  goalReachedHeading: "Ваша цель после первой записи",
+  thenNowHeading: "Тогда и сейчас",
+  then: "Тогда",
+  now: "Сейчас",
+  nextStepHeading: "Следующий шаг",
+  day1: "Разбор первого дня",
+  inThisCourse: "В этом курсе",
+  lessonWord: "Урок",
+  was: "было",
+  truncated: "Этот разбор охватывает первые 3 минуты вашей записи.",
+};

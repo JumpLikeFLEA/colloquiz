@@ -1,14 +1,16 @@
 /**
- * Learner-facing chrome strings for the English (Floyd) surface that
- * have ONE fixed language each. The lesson page (player buttons, lesson
- * band, completion card, signup offer, paid-lesson notice) is ENGLISH
- * (owner, 2026-10-07, docs/decisions/0080 Decision 5, reversing the
- * 2026-09-24 Russian-chrome rule for lessons); the 404 and the page
- * metadata stay Russian (docs/handoff.md, "Audience and language"). Not an
- * i18n layer: no locale selection, no library, no fallback. The landing page (app/(english)/landingCopy.ts) and the course page
- * (courses/[courseSlug]/courseCopy.ts) follow
- * the shared EN/RU toggle instead and keep their strings beside the page
- * (docs/decisions/0080).
+ * Learner-facing chrome strings for the English (Floyd) surface. The lesson
+ * page's sections here (player buttons, lesson band, completion card, signup
+ * offer, paid-lesson notice) are the ENGLISH half of the lesson chrome, which
+ * follows the saved EN/RU choice since docs/decisions/0364 (reversing 0080
+ * Decision 5). Their Russian twins are in ./copyRu.ts, which no client module
+ * imports: the page passes the Russian to the browser in its server render
+ * (app/components/lesson-player/LessonCopyContext.tsx), so English stays the
+ * client default and the free lesson's JS carries one language. The 404 and the
+ * page metadata stay Russian (docs/handoff.md, "Audience and language"). Not an
+ * i18n layer: no library, no locale negotiation. The landing page
+ * (app/(english)/landingCopy.ts) and the course page
+ * (courses/[courseSlug]/courseCopy.ts) keep their strings beside the page.
  *
  * Colloquiz's own chrome (0018 Decision 5) is untouched and stays English —
  * nothing here is imported outside app/(english)/.
@@ -50,11 +52,12 @@ export const alliengllCopy = {
     freeSampleBadge: "Бесплатно",
   },
 
-  // ── Lesson page: English, fixed (docs/decisions/0080 Decision 5) ──────
+  // ── Lesson page, English (the Russian is ./copyRu.ts, docs/decisions/0364) ──
   // Pending owner/partner review. Where SHELL-011 (a02dc32) had replaced an
   // earlier English label with Russian, the earlier wording is reused. The
   // course page's strings live in app/(english)/courses/[courseSlug]/
-  // courseCopy.ts and follow the EN/RU toggle instead.
+  // courseCopy.ts. `{name}` is a placeholder (lib/alliengll/fillTemplate.ts):
+  // the page sends the Russian as JSON, which carries no function.
 
   player: {
     submit: "Check",
@@ -62,18 +65,16 @@ export const alliengllCopy = {
     retry: "Try again",
     backToCourse: "Back to course",
     // docs/decisions/0079 D6: the pill above every exercise, "Exercise 3 of 8".
-    exerciseLabel: "Exercise",
-    exerciseOf: "of",
+    exercise: "Exercise {n} of {m}",
     // The lesson band's size line ("12 min · 8 exercises") and the
     // completion card's countdown ("3 exercises left").
     exercises: { one: "exercise", other: "exercises" },
     // PLAY-027: the completion card's "N audio clips left" (0310).
     clips: { one: "audio clip", other: "audio clips" },
-    minutesLabel: "min",
+    minutes: "min",
     // docs/decisions/0079 D5: the lesson band's "Lesson 2 of 8" and the
     // sticky progress strip's accessible name.
-    lessonLabel: "Lesson",
-    lessonOf: "of",
+    lesson: "Lesson {n} of {m}",
     progressLabel: "Lesson progress",
     why: "Why?",
     hide: "Hide",
@@ -109,6 +110,11 @@ export const alliengllCopy = {
     // PLAY-027 (0310 Decision 8): under a clip once it counts as listened.
     listened: "Listened",
     chapterToggle: "Show or hide this chapter",
+    // The strip's contents door (docs/decisions/0265) and the matching slot's two buttons, which
+    // were literals in ContentsLoader and MatchingRenderer until 0364.
+    contentsDoor: "Contents",
+    clearAnswer: "Clear this answer",
+    emptySlot: "Empty answer slot — tap to select",
     // The voice task's strings live in lib/alliengll/voiceCopy.ts, loaded
     // only with a voice block (VOICE-005, docs/decisions/0111).
   },
@@ -139,7 +145,7 @@ export const alliengllCopy = {
     // docs/decisions/0079 D7: "17 of 20" under the score, and the card shown
     // until every exercise is answered ("3 exercises left").
     scoreOf: "of",
-    remainingSuffix: "left",
+    remaining: "{items} left",
     remainingBody: "Answer every exercise and your score will appear here.",
     // PLAY-027 (docs/decisions/0310): "2 exercises and 1 audio clip left",
     // and the body while a clip is still to be heard.
@@ -175,9 +181,9 @@ export const alliengllCopy = {
     inAppBrowserNotice:
       "Telegram and Google sign-in aren’t offered in the Instagram or Telegram in-app browser. Sign up with email, or open this page in your regular browser.",
     // The Colloquiz sign-up form's existing consent wording
-    // (app/(colloquiz)/(auth)/AuthScreen.tsx), not new legal copy.
-    consentPrefix: "I am 13 or over and agree to the",
-    consentJoiner: "and",
+    // (app/(colloquiz)/(auth)/AuthScreen.tsx), not new legal copy. `{terms}`
+    // and `{privacy}` are the two links.
+    consent: "I am 13 or over and agree to the {terms} and {privacy}",
     termsLink: "Terms of Service",
     privacyLink: "Privacy Policy",
     consentRequired: "Confirm that you are 13 or over and agree to the terms.",
@@ -196,7 +202,7 @@ export const alliengllCopy = {
   // PLAY-006: a lesson whose metadata is visible (per docs/handoff.md,
   // "preview, precisely") but whose content the caller isn't entitled to —
   // paid, not bought. Plain state only; the real preview screen is M3.
-  // English: it renders on the lesson page (0080 Decision 5).
+  // The lesson page's English; its Russian is in ./copyRu.ts (0364).
   notAvailable: {
     body: "This lesson opens when you buy the course.",
   },

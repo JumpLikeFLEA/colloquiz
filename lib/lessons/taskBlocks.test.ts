@@ -234,6 +234,16 @@ describe("formatVoiceDuration", () => {
     [600, "10 min"],
   ])("%i s reads as %s", (seconds, expected) => {
     expect(formatVoiceDuration(seconds)).toBe(expected);
+    expect(formatVoiceDuration(seconds, "en")).toBe(expected);
+  });
+
+  // docs/decisions/0364: a lesson page in Russian.
+  it.each([
+    [45, "45 с"],
+    [60, "1 мин"],
+    [150, "2 мин 30 с"],
+  ])("%i s reads as %s in Russian", (seconds, expected) => {
+    expect(formatVoiceDuration(seconds, "ru")).toBe(expected);
   });
 });
 

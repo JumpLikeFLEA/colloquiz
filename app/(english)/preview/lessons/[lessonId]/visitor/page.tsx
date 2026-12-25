@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canEditCourse } from "@/lib/courseAccess";
@@ -11,11 +12,15 @@ import { buyPath } from "@/lib/payments/checkout";
 import { getActiveOffers, paymentsOn } from "@/lib/payments/checkoutServer";
 import { readPublicLesson } from "@/lib/publicLesson";
 import { createAnonClient } from "@/lib/supabase/anon";
+import { parseSurfaceLang, SURFACE_LANG_COOKIE } from "@/lib/alliengll/surfaceLang";
 // Direct paths, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { SUBMIT_BUTTON_CLASS } from "@/app/components/lesson-player/practice/practiceClasses";
 import { LessonBand } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonBand";
 import { LessonUnavailable } from "@/app/(english)/courses/[courseSlug]/[lessonSlug]/LessonUnavailable";
+import { BandTopBar } from "@/app/(english)/BandTopBar";
+import { LanguageToggle } from "@/app/(english)/LanguageToggle";
+import { LANGUAGE_LABEL } from "@/app/(english)/languageLabel";
 import { VisitorBar } from "./VisitorBar";
 
 /**
@@ -36,6 +41,11 @@ import { VisitorBar } from "./VisitorBar";
  * 404. proxy.ts sends a signed-out caller to /login first. No player is
  * rendered, so no attempt, open or funnel event can be sent, and
  * EntryViewBeacon skips /preview/.
+ *
+ * The lesson's own screens follow the saved EN/RU choice, with the switch in
+ * the band, as the lesson page does (docs/decisions/0364); with no band (the
+ * lesson out of a visitor's reach) the switch sits alone in a top bar. The
+ * VisitorBar and the editor's cards here are Studio's and stay English.
  */
 
 type Params = { params: Promise<{ lessonId: string }> };
@@ -66,6 +76,8 @@ export default async function LessonVisitorViewPage({ params }: Params) {
     }),
   ]);
   const lessonPath = `/courses/${ref.courseSlug}/${ref.lessonSlug}`;
+  const lang = parseSurfaceLang((await cookies()).get(SURFACE_LANG_COOKIE)?.value);
+  const toggle = <LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />;
   const bar = <VisitorBar courseId={ref.courseId} accessLabel={LESSON_ACCESS_LEVEL_LABELS[ref.accessLevel]} />;
 
   if (visitor.state === "not_found") {
@@ -73,6 +85,9 @@ export default async function LessonVisitorViewPage({ params }: Params) {
       <>
         {bar}
         <main className="grid-paper flex-1">
+          <div className={`${LESSON_READING_FRAME_CLASS} pt-5 lg:pt-6`}>
+            <BandTopBar toggle={toggle} />
+          </div>
           <div className={`${LESSON_READING_FRAME_CLASS} py-10 sm:py-12`}>
             <section className={CARD_CLASS}>
               <p className="max-w-sm text-base font-medium text-foreground">
@@ -97,6 +112,7 @@ export default async function LessonVisitorViewPage({ params }: Params) {
       estimatedMinutes={visitor.estimatedMinutes}
       itemCount={visitor.itemCount}
       account={null}
+      lang={lang}
     />
   );
 
@@ -135,7 +151,7 @@ export default async function LessonVisitorViewPage({ params }: Params) {
     <>
       {bar}
       <main className="grid-paper flex-1">
-        <LessonUnavailable band={band} courseSlug={ref.courseSlug} lessonPath={lessonPath} state={visitor} buyHref={buyHref} />
+        <LessonUnavailable band={band} courseSlug={ref.courseSlug} lessonPath={lessonPath} state={visitor} buyHref={buyHref} lang={lang} />
       </main>
     </>
   );

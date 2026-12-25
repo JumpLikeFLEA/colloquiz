@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { practiceRenderer } from "@/app/components/lesson-player";
+import { LessonCopyProvider } from "@/app/components/lesson-player/LessonCopyContext";
 import type { PracticeRendererProps } from "@/app/components/lesson-player/LessonPlayer";
 import { AskTeacher } from "@/app/components/lesson-player/AskTeacher";
 import type { AskTeacherConfig } from "@/lib/askTeacher/options";
@@ -32,16 +33,20 @@ export function SignedInLessonPageClient({
   ...page
 }: LessonPageProps & { askTeacher?: AskTeacherConfig; notebook: LessonNoteTarget }) {
   const stripAction = <NotebookStripButton />;
+  // docs/decisions/0364: outside the dialog host, so the "Add a phrase" dialog and the Save chip
+  // read the lesson's language too.
   return (
-    <NotebookDialogHost target={notebook}>
-      <LessonScope>
-        {askTeacher ? (
-          <AskLesson {...page} askTeacher={askTeacher} stripAction={stripAction} />
-        ) : (
-          <LessonFrame {...page} practiceRenderer={practiceRenderer} stripAction={stripAction} />
-        )}
-      </LessonScope>
-    </NotebookDialogHost>
+    <LessonCopyProvider lang={page.lang} copy={page.copy}>
+      <NotebookDialogHost target={notebook}>
+        <LessonScope>
+          {askTeacher ? (
+            <AskLesson {...page} askTeacher={askTeacher} stripAction={stripAction} />
+          ) : (
+            <LessonFrame {...page} practiceRenderer={practiceRenderer} stripAction={stripAction} />
+          )}
+        </LessonScope>
+      </NotebookDialogHost>
+    </LessonCopyProvider>
   );
 }
 

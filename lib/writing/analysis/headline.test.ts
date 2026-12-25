@@ -199,6 +199,29 @@ describe("the headline's words, in both languages", () => {
     expect(checkHeadline(idFor(0), body, check(body, { ...one, level: "A2" }))).toEqual({ lead: "Отлично!", rest: "Осталось исправить одну мелочь." });
   });
 
+  // docs/decisions/0364: a B1/B2 headline follows the page's saved choice; an A2 one is Russian under
+  // either; no language (Studio) is English at B1.
+  it("follows the page's language at B1 and stays Russian at A2 under either choice", () => {
+    const body = "Yesterday I go to the park.";
+    const one = { errors: [err(body, "I go", "I went")], improved: "Yesterday I went to the park." };
+    const ru = { lead: "Отлично!", rest: "Осталось исправить одну мелочь." };
+    const en = { lead: "Great job!", rest: "There's just one small thing to fix." };
+    expect(checkHeadline(idFor(0), body, check(body, one), "ru")).toEqual(ru);
+    expect(checkHeadline(idFor(0), body, check(body, one), "en")).toEqual(en);
+    expect(checkHeadline(idFor(0), body, check(body, one))).toEqual(en);
+    expect(checkHeadline(idFor(0), body, check(body, { ...one, level: "A2" }), "en")).toEqual(ru);
+    expect(checkHeadline(idFor(0), body, check(body, { ...one, level: "A2" }), "ru")).toEqual(ru);
+    const view = { id: idFor(0), status: "done" as const, body, result: check(body, one), headline: null };
+    expect(withHeadline(view, "ru").headline).toEqual(ru);
+    expect(withHeadline(view).headline).toEqual(en);
+    for (const kind of HEADLINE_KINDS) {
+      for (const variant of [0, 1, 2] as const) {
+        expect(headlineLine("B2", { kind, variant }, "ru")).toBe(headlineLine("A2", { kind, variant }));
+        expect(headlineLine("B2", { kind, variant }, "en")).toBe(headlineLine("B2", { kind, variant }));
+      }
+    }
+  });
+
   it("off task replaces the old 'doesn't answer the task' line, in both languages", () => {
     const off = check("My cat is grey.", { taskFit: "off_task", improved: "" });
     expect(checkHeadline(idFor(2), "My cat is grey.", off)).toEqual({
