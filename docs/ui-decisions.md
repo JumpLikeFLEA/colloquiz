@@ -5504,3 +5504,39 @@ one of them is pointing there.
   phone, an in-app browser, a Notebook preview with more than 3 fixes on screen (no fixture has more
   than 1; the 3-fix and 4-word caps and the newest-first order are proven by
   `lib/myLearning/preview.test.ts`, which fails with either `.slice` removed), the landing, catalogue and course headers beyond the pill's avatar-only change (their e2e passed).
+- EN/RU switch on /start, /dino, /practice, checkout, What's next, /completed, /join, /pass and /invite; the invite page in Russian (2026-12-25, factory run `factory/language-switch-pages`, docs/decisions/0363, 0361).
+  SUPERSEDES the "Cohort invites" entry's "English, no toggle" for `/invite/<token>` (0107), and
+  the "no toggle" of `/start` (0257), `/dino` (0278), `/practice` and What's next (0354), the
+  checkout and return pages (0317, 0327, 0355), `/completed` (0209) and `/join`, `/pass`.
+  - Each page's `BandTopBar` gets the shared `LanguageToggle` ("Language" / «Язык», from the new
+    `app/(english)/languageLabel.ts`) with `tall` (44px, as My learning; the course page,
+    catalogue and landing keep their size). Placement is the course page's: from `sm`, logo,
+    switch, back link, pill.
+  - Signed in: the existing two-row phone bar (row 1 logo and pill; row 2 the back link and the
+    switch, or the switch alone at the right where the page has no back link: checkout, return
+    pages, `/join`, `/pass`, `/invite`). Signed out: one row, logo, switch, back link.
+    `/completed` has no pill.
+  - New `BandTopBar` prop `backIconOnPhone`: below `sm` the signed-out row's back link is its
+    arrow only, the label kept as `aria-label`. Passed by `/start`, `/dino` and What's next only,
+    whose rows measured under 8px of slack at 360px (0363 Decision 3). Do not add it where the row
+    fits: `/practice` measured exactly 8 and keeps its label.
+  - `/invite/<token>` follows the saved choice in all eight states, with new Russian copy
+    (pending partner review); the pill and `LinkStatementCard` follow it. The tab title, link
+    preview and share card stay English. `<html lang>` now follows the choice on `/invite`,
+    `/join` and `/pass`.
+  - Switching keeps the page as it was: the URL, `/start`'s unsent Q1 ticks, a `/dino` run, the
+    buy form's consent tick and currency (all uncontrolled or ref-held state; nothing keyed by
+    language). Course titles and content never change.
+  - No new class, token, colour or hex value.
+
+  Measured (local stack, `http://127.0.0.1:54321`, seeded): header slack at 360px signed out
+  `/start`, `/dino`, What's next 84 (EN and RU), `/practice` 8 EN / 23 RU, `/completed`,
+  `/join`, `/pass`, `/invite` 122; as prog002 every row 60 or more; the switch 44px high; at
+  1280px left of the back link and the pill (`e2e/languageSwitch.spec.ts`, WebKit and Chromium).
+  `npm run viewport360` 360/360 on every route, EN and RU, signed out, as prog002 and as the
+  buyer (42 runs). `npm run budget:local`: "All routes within budget." (`/dino` 171.8 KB of 189,
+  every other route here 167.2 or 167.6 of 174 to 184). Screenshots at 360 and 1280 in
+  `.factory/language-switch-pages/shots/`.
+  Not measured: What's next signed in and its recordings (no local fixture has finished
+  `no-way`), a pending return page, the invite's non-404 states in a browser (render-tested in
+  `invite/[token]/page.test.tsx`), a real phone.

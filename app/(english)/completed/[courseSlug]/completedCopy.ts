@@ -2,7 +2,7 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 
 /**
  * PROG-008 (docs/decisions/0209) — the page a course-complete share link opens.
- * Follows the saved EN/RU choice with no toggle, like /my (0120). The share
+ * Follows the saved EN/RU choice, with the top bar's switch (0363). The share
  * card (`opengraph-image.tsx`) is English: Telegram caches one preview per URL,
  * so it cannot follow the reader's cookie.
  */

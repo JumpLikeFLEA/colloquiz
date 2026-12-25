@@ -15,6 +15,8 @@ import { readQuizLiveState } from "@/lib/onboarding/liveRead";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../AccountPill";
 import { BandTopBar } from "../BandTopBar";
+import { LanguageToggle } from "../LanguageToggle";
+import { LANGUAGE_LABEL } from "../languageLabel";
 import { BranchStep, GoalsStep, LevelStep, type Q1Carry } from "./StartSteps";
 import { StartResult } from "./StartResult";
 import { startCopy } from "./startCopy";
@@ -48,7 +50,9 @@ function toParams(raw: SearchParams): URLSearchParams {
  * A Q1 submission (`s=1`) is validated here: zero or three picks re-render Q1
  * with the picks kept and the error; a good one redirects to the canonical URL
  * with the Q3 answers that still apply (`withGoals`). The language is the saved
- * landing choice, with no toggle of its own (the /my rule, 0120).
+ * landing choice, switched from the top bar's EN/RU toggle (docs/decisions/0363). Its Server
+ * Action re-renders this page in place: the URL keeps every answer, and Q1's checkboxes are
+ * uncontrolled with unchanged keys, so a tick not yet submitted survives the switch.
  *
  * Proxy: `proxy.ts` gates only /app, /studio and /my (`isProtectedRoute`); /start
  * is none of them, so it passes through signed in or out.
@@ -120,6 +124,8 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-10 pt-5 lg:pt-6`}>
           <BandTopBar
             back={{ href: "/", label: copy.backHome }}
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
+            backIconOnPhone
             account={signedIn ? <AccountPill account={signedIn} lang={lang} /> : undefined}
           />
           <div className={`w-full ${position.step.kind === "done" ? "max-w-4xl" : "max-w-2xl"}`}>{body}</div>

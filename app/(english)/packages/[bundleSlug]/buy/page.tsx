@@ -13,6 +13,8 @@ import { initialCurrency, preferredCurrency } from "@/lib/payments/preferredCurr
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
+import { LanguageToggle } from "../../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -36,8 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * A bundle's checkout page (PAY-011, docs/decisions/0355): /packages/[bundleSlug]/buy, where
  * the slug is the package key (p1..p6). The course buy page's shape and payment panel
  * (BuyForm), with the package's courses in place of the course summary. Nothing on the English
- * surface links here yet; the What's next page (PROG-028) will. A Server Component with no
- * client JS of its own.
+ * surface links here yet; the What's next page (PROG-028) will. A Server Component whose only
+ * client JS of its own is the top bar's EN/RU toggle (0363).
  *
  * The price is `bundle_quote` (145), the same SQL rule create_bundle_payment_order charges by
  * (0355 Decision 6): the offer for the number of the package's courses the buyer owns.
@@ -92,7 +94,7 @@ export default async function BundleBuyPage({
       <main className="grid-paper flex flex-1 flex-col" data-checkout-state={closed.state}>
         <section>
           <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-            <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+            <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
             <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
               <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{b.eyebrow}</span>
               <h1 className="text-balance break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
@@ -140,7 +142,7 @@ export default async function BundleBuyPage({
   return (
     <main className="grid-paper flex flex-1 flex-col" data-checkout-state="form">
       <div className={`${FORM_FRAME_CLASS} relative flex flex-col gap-4 pb-10 pt-5 sm:pb-12 lg:pt-6`}>
-        <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+        <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
         <div>
           <Link href="/courses" className={`${PAPER_LINK_CLASS} -ml-1`}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 flex-none">

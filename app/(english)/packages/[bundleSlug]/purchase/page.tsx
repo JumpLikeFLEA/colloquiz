@@ -10,6 +10,8 @@ import { getBundleTitles, getMyOrder } from "@/lib/payments/checkoutServer";
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
+import { LanguageToggle } from "../../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -77,7 +79,7 @@ export default async function BundlePurchasePage({
       {state === "pending" && <meta httpEquiv="refresh" content={String(PENDING_REFRESH_SECONDS)} />}
       <section>
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-          <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+          <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{checkoutCopy[lang].purchase.eyebrow}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">

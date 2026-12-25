@@ -9,6 +9,8 @@ import { getSignedInAccount } from "@/lib/signedInAccount";
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../AccountPill";
 import { BandTopBar } from "../BandTopBar";
+import { LanguageToggle } from "../LanguageToggle";
+import { LANGUAGE_LABEL } from "../languageLabel";
 import { PAPER_EMPTY_BOX_CLASS, PAPER_LINK_CLASS } from "../surfaceClasses";
 import Link from "next/link";
 import { DinoGame } from "./DinoGame";
@@ -25,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * The secret dino game at `/dino` (docs/decisions/0278), reached from the landing's talking
  * dino (three presses, 0277 step 7). The things to collect are the listed courses' signature
  * phrases (their chip labels), read live; with none, the page says to come back. The saved
- * EN/RU choice, no toggle (the /start rule, 0257). `proxy.ts` gates only /app, /studio, /my
+ * EN/RU choice, with the top bar's toggle (docs/decisions/0363): its re-render keeps DinoGame
+ * mounted, and the loop reads the run from a ref, so a run goes on. `proxy.ts` gates only /app, /studio, /my
  * and /preview, so /dino passes signed in or out.
  */
 export default async function DinoPage() {
@@ -39,6 +42,8 @@ export default async function DinoPage() {
       <div className={`${LESSON_HEADER_COLUMN_CLASS} flex w-full flex-col gap-6 pb-16 pt-5 sm:gap-8 lg:pb-24 lg:pt-6`}>
         <BandTopBar
           back={{ href: "/courses", label: t.back }}
+          toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
+          backIconOnPhone
           account={signedIn ? <AccountPill account={signedIn} lang={lang} /> : undefined}
         />
         <header className="flex flex-col gap-2">

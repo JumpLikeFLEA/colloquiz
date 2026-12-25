@@ -28,10 +28,15 @@ import { FloydLogo } from "./FloydLogo";
  * row 1 the wordmark and the pill, row 2 the back link with its label and the
  * toggle or action. DOM order is the phone's order, so focus order matches
  * what is seen; the `sm:order-*` classes rebuild the one row from `sm` up,
- * exactly as before. Every other bar with the pill (lesson, /runs,
- * join, invite) stays one row, and there the back link shows only its arrow
- * below `sm`, keeping the label for screen readers. Signed-out bars are
- * unchanged. The look is the Alina Cher grid paper
+ * exactly as before. Since docs/decisions/0363 that includes every page with the
+ * EN/RU switch (/start, /dino, /practice, checkout, What's next, /join, /pass,
+ * /invite); with no back link, row 2 holds the switch alone at the right. Every
+ * other bar with the pill (lesson, /runs) stays one row, and there the back link
+ * shows only its arrow below `sm`, keeping the label for screen readers. Signed-out bars are
+ * unchanged, except where a page passes `backIconOnPhone` (docs/decisions/0363):
+ * a signed-out bar with the toggle and a long back label (/start, /dino, What's
+ * next) measured under 8px of slack at 360px, so its back link drops its label
+ * below `sm` by the same rule. The stacked bar ignores it: its row 2 has room. The look is the Alina Cher grid paper
  * (SHELL-028): the wordmark in the display face, ink links; the white-on-gradient
  * tone is gone (SHELL-035, docs/decisions/0196). A Server Component: on the lesson page it's rendered
  * by page.tsx and handed to the client `LessonPageClient` as a node, so the
@@ -42,12 +47,16 @@ export async function BandTopBar({
   toggle,
   action,
   account,
+  backIconOnPhone = false,
 }: {
   back?: { href: string; label: string };
   toggle?: ReactNode;
   /** PROG-019: one icon control before the back link (the notebook's download). Crowds like the toggle. */
   action?: ReactNode;
   account?: ReactNode;
+  /** 0363: below `sm` the one-row bar's back link shows only its arrow, the label kept as its
+   * accessible name, as beside the pill. For a page whose signed-out row measured under 8px. */
+  backIconOnPhone?: boolean;
 }) {
   const backClass =
     "min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand";
@@ -80,8 +89,8 @@ export async function BandTopBar({
     );
   }
 
-  // One row. With the pill, the back link shows only its arrow below `sm`.
-  const crowded = Boolean(account);
+  // One row. With the pill, or where the page asks (0363), the back link shows only its arrow below `sm`.
+  const crowded = Boolean(account) || backIconOnPhone;
   return (
     <header className="flex items-center justify-between gap-3">
       {wordmark}

@@ -4,7 +4,7 @@ import { getPublicCourse } from "@/lib/coursePage";
 import { getInvitePreview } from "@/lib/runInvitesServer";
 import { OgImageCard } from "../../courses/ogImageCard";
 import { landingShareText } from "../../landingCopy";
-import { inviteCopy } from "./inviteCopy";
+import { inviteMeta } from "./inviteCopy";
 
 // The invite link's share card (docs/decisions/0137): the course's cover,
 // level, title and short summary (the course hero's lead) under a "You're invited" pill. The same for every invite
@@ -37,7 +37,7 @@ export default async function Image({ params }: { params: Promise<{ token: strin
 
   return new ImageResponse(
     <OgImageCard
-      eyebrow={inviteCopy.ogEyebrow}
+      eyebrow={inviteMeta.ogEyebrow}
       title={course.title}
       description={course.subtitle ?? course.description}
       level={course.level}

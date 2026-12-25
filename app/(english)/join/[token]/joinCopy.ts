@@ -3,8 +3,8 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 
 /**
  * TCH-001 — the join page's strings (docs/decisions/0148). Both languages:
- * the page follows the saved EN/RU choice with no toggle of its own, the
- * /my precedent (docs/decisions/0120). Imported only by the Server
+ * the page follows the saved EN/RU choice, with the top bar's switch
+ * (docs/decisions/0363). Imported only by the Server
  * Component page.
  *
  * New copy, pending owner/partner review.

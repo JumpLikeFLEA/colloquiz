@@ -250,12 +250,15 @@ first lesson has to start before they lose interest.
     reload or the next page is already in that language; it changes the interface only, never
     course content, and switching keeps the learner's place and progress. Built so far: `/`
     (`app/(english)/landingCopy.ts`), the course page (`courseCopy.ts`), `/courses`
-    (`app/(english)/courses/catalogueCopy.ts`) (0080, 0277), and every My learning page (`/my`,
-    the Notebook, the Quiz and its modes, Settings, Messages; 0362). The other pages follow in
-    the order 0361 lists; until then they follow the saved choice (`/start`, 0257) or are
-    English (below). Saving the choice in the account is a later run (a `profiles` column).
-  - **Lesson chrome is English** (0080 Decision 5; 0361 reverses it in its next run, with the
-    switch on the lesson page): player buttons, the lesson band, the progress
+    (`app/(english)/courses/catalogueCopy.ts`) (0080, 0277), every My learning page (`/my`,
+    the Notebook, the Quiz and its modes, Settings, Messages; 0362), and `/start`, `/dino`,
+    `/practice/a2|b1`, the course and package checkout and return pages, What's next,
+    `/completed`, `/join`, `/pass` and `/invite`, which now has Russian copy (0363). Still to come,
+    in two more runs (the owner split 0361's next run in three, 2026-12-25): lessons, the lesson
+    preview and `/runs`, which stay English (below), then sign-in, sign-up and reset. Saving the
+    choice in the account is a later run (a `profiles` column).
+  - **Lesson chrome is English** (0080 Decision 5; 0361 reverses it in a later run, run 2 of the
+    three in 0363, with the switch on the lesson page): player buttons, the lesson band, the progress
     strip, the completion card, the signup offer, the paid-lesson notice, whatever the saved
     choice. Authored lesson content is unaffected.
   - The 404 and the error boundary stay Russian. The error boundary's strings live in

@@ -5,7 +5,7 @@ import type { CheckoutError, PurchaseState } from "@/lib/payments/checkout";
 /**
  * The bundle checkout and return pages' own strings (PAY-011, docs/decisions/0355). The payment
  * panel's strings are the course checkout's (`checkoutCopy`); these are the ones that name a
- * package instead of a course. Both languages, the saved EN/RU choice with no toggle (0317).
+ * package instead of a course. Both languages, the saved EN/RU choice (0317), with the switch (0363).
  * Imported only by Server Components. New copy, pending owner/partner review.
  */
 type State = { title: string; body: string; cta: string };

@@ -18,6 +18,8 @@ import { SignedAudio } from "@/app/components/voice/SignedAudio";
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
+import { LanguageToggle } from "../../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -40,8 +42,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * "What's next?" (PROG-028, docs/decisions/0354): the page one tap from the course-complete card
  * and the course hero, after a course the spec lists. Server-rendered in the saved RU/EN choice
- * (Decision 1), with no toggle (handoff: "Do not extend the toggle"). Its only client JS is
- * SignedAudio, and only when both recordings are drawn.
+ * (Decision 1), with the top bar's toggle (docs/decisions/0363). Its client JS is that toggle and
+ * SignedAudio, only when both recordings are drawn; SignedAudio keeps its first URL in state, so a
+ * recording that is playing goes on through the switch's re-render.
  *
  * Which screen is lib/whatsNext's (resolve.ts over SQL's lesson states, server.ts):
  *   course   the learner's two recordings, the next course in the package's cycle, the package
@@ -163,6 +166,8 @@ export default async function WhatsNextPage({ params }: { params: Promise<{ cour
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-6 pt-5 sm:pb-8 lg:pt-6`}>
           <BandTopBar
             back={{ href: `/courses/${courseSlug}`, label: c.backToCourse }}
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
+            backIconOnPhone
             account={signedIn && <AccountPill account={signedIn} lang={lang} />}
           />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>

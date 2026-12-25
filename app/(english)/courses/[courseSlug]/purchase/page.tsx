@@ -12,6 +12,8 @@ import { getMyOrder } from "@/lib/payments/checkoutServer";
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
+import { LanguageToggle } from "../../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -33,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Where lava sends the buyer back (PAY-006, docs/decisions/0317):
  * /courses/[courseSlug]/purchase?order=<id>. The state is read from the buyer's OWN order row
  * (131's "buyer read" policy), never from anything lava put in the URL, so a hand-edited return
- * link shows nothing it shouldn't. A Server Component with no client JS.
+ * link shows nothing it shouldn't. A Server Component; its only client JS is the EN/RU toggle (0363).
  *
  *   paid (or partially refunded) -> "The course is open" and its first open lesson
  *   created / pending            -> "Waiting for confirmation"; the page reloads itself every
@@ -83,7 +85,7 @@ export default async function PurchasePage({
       {state === "pending" && <meta httpEquiv="refresh" content={String(PENDING_REFRESH_SECONDS)} />}
       <section>
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-          <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+          <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.purchase.eyebrow}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">

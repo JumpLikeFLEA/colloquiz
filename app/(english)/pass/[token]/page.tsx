@@ -10,6 +10,8 @@ import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/colum
 import { AccountPill } from "../../AccountPill";
 import { SignOutLine } from "../../SignOutLine";
 import { BandTopBar } from "../../BandTopBar";
+import { LanguageToggle } from "../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -41,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
  *   used / expired / revoked / not_found -> what to do next
  *
  * The admin's note is never shown: the preview never returns it. A Server
- * Component with no client JS of its own.
+ * Component with no client JS of its own but the top bar's EN/RU toggle (0363).
  */
 export default async function PassPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -54,7 +56,10 @@ export default async function PassPage({ params }: { params: Promise<{ token: st
     <main className="grid-paper flex flex-1 flex-col" data-pass-state={preview.state}>
       <section>
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-          <BandTopBar account={signedIn && <AccountPill account={signedIn} lang={lang} />} />
+          <BandTopBar
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
+            account={signedIn && <AccountPill account={signedIn} lang={lang} />}
+          />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.eyebrow}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">

@@ -1,7 +1,7 @@
 /**
  * The before/after screen's strings (COH-005, docs/decisions/0115). English,
- * no toggle, like the rest of the cohort learner chrome (the invite page,
- * 0107; lesson chrome, 0080 Decision 5). Pending partner review.
+ * no toggle, like lesson chrome (0080 Decision 5); the invite page left this
+ * rule in 0363, and this page follows in a later run (0361). Pending partner review.
  */
 export const finalCopy = {
   metaTitle: "Your before and after",

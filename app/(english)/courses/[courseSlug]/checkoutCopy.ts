@@ -4,8 +4,8 @@ import type { CheckoutError, PurchaseState } from "@/lib/payments/checkout";
 
 /**
  * The checkout and return pages' strings (PAY-006, docs/decisions/0317), and the course hero's
- * buy link. Both languages: the two pages follow the saved EN/RU choice with no toggle of their
- * own, the pass and join pages' way (0307, 0148). Imported only by Server Components, so it
+ * buy link. Both languages: the two pages follow the saved EN/RU choice, with the top bar's
+ * switch (0363), the pass and join pages' way (0307, 0148). Imported only by Server Components, so it
  * ships to no client bundle.
  *
  * New copy, pending owner/partner review. The consent line is a DRAFT pending the adviser's
