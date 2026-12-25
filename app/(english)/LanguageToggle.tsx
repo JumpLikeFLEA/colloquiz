@@ -9,7 +9,8 @@ import { setSurfaceLang } from "./setSurfaceLang";
  * (docs/decisions/0080), every My learning page (MyHeader, docs/decisions/0361),
  * and /start, /dino, /practice, checkout and its return page, What's next,
  * /completed, /join, /pass and /invite (0363), and every lesson page, the lesson
- * preview and its Visitor view, and /runs (0364; sign-in follows in a later run).
+ * preview and its Visitor view, and /runs (0364), and the sign-in, sign-up and reset screens'
+ * paper frame on the Floyd entry (0365).
  * It sits on the page ground (the Alina Cher grid paper).
  *
  * `tall` (0361) makes the switch 44px high, like every other control in the My

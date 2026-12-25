@@ -5,10 +5,12 @@ import { motion } from "framer-motion";
 import { Lock, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { authErrorText, type AuthErrorState } from "@/lib/authErrorText";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { PAPER_PANEL_CLASS } from "@/app/(english)/surfaceClasses";
 import { Field } from "../AuthScreen";
 import { PAPER_AUTH_CARD_CLASS, PAPER_PRIMARY_BUTTON_CLASS, PaperAuthFrame, PaperHeading } from "../PaperAuthFrame";
-import { RECOVERY_EXPIRED_MESSAGE } from "../recoveryExpiredMessage";
+import { authCopy, type AuthCopy, type AuthErrorKey } from "../authCopy";
 
 interface ResetPasswordScreenProps {
   // Whether ANY session exists server-side at page load — not recovery-
@@ -18,12 +20,22 @@ interface ResetPasswordScreenProps {
   // this way needs no reauthentication), not something this card fixes —
   // see the proposed follow-up card in this issue's closing comment.
   hasSession: boolean;
+  /**
+   * docs/decisions/0365: this page always draws the Floyd frame (0222 D1), so it always follows
+   * the saved EN/RU choice and carries the page's `LanguageToggle`. The page hands the Russian
+   * copy for "ru"; English is the default.
+   */
+  lang?: SurfaceLang;
+  copy?: AuthCopy;
+  toggle?: React.ReactNode;
 }
 
-export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
+export function ResetPasswordScreen({ hasSession, lang = "en", copy = authCopy, toggle }: ResetPasswordScreenProps) {
+  const c = copy;
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  // By name, not by text (0365), so a switch re-renders it in the new language.
+  const [error, setError] = useState<AuthErrorState<AuthErrorKey> | null>(null);
   const [loading, setLoading] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(!hasSession);
 
@@ -32,7 +44,7 @@ export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError({ key: "passwordsMismatch" });
       return;
     }
 
@@ -49,7 +61,7 @@ export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
         if (error.name === "AuthSessionMissingError") {
           setSessionExpired(true);
         } else {
-          setError(error.message);
+          setError({ code: error.code, text: error.message });
         }
         setLoading(false);
         return;
@@ -59,13 +71,13 @@ export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
       // /studio (docs/decisions/0308). A route handler, hence a full navigation.
       window.location.assign("/auth/after-sign-in?next=/");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError({ key: "generic" });
       setLoading(false);
     }
   }
 
   return (
-    <PaperAuthFrame>
+    <PaperAuthFrame lang={lang} toggle={toggle}>
       <motion.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -76,50 +88,50 @@ export function ResetPasswordScreen({ hasSession }: ResetPasswordScreenProps) {
         {sessionExpired ? (
           <>
             <div>
-              <PaperHeading text="Link expired" />
+              <PaperHeading text={c.reset.expiredHeading} />
               <p className="text-muted-foreground mt-1.5 text-sm">
-                This password reset link is no longer valid.
+                {c.reset.expiredSub}
               </p>
             </div>
 
             <p className="text-xs text-destructive-text bg-destructive-subtle border border-destructive-border rounded-lg px-3 py-2">
-              {RECOVERY_EXPIRED_MESSAGE}
+              {c.errors.recovery_expired}
             </p>
 
             {/* `next=/` keeps the sign-in screen in the paper look (VIS-006):
                 it is where a sign-in without `next` already lands. */}
             <Link href="/login?error=recovery_expired&next=/" className={PAPER_PRIMARY_BUTTON_CLASS}>
-              <span>Back to sign in</span>
+              <span>{c.backToSignIn}</span>
               <ArrowRight size={16} />
             </Link>
           </>
         ) : (
           <>
             <div>
-              <PaperHeading text="Set a new password" />
+              <PaperHeading text={c.reset.formHeading} />
               <p className="text-muted-foreground mt-1.5 text-sm">
-                Choose a new password for your account
+                {c.reset.formSub}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="contents">
             <div className="flex flex-col gap-4">
-              <Field paper label="New Password" type="password" placeholder="••••••••" icon={<Lock size={16} />}
+              <Field paper label={c.reset.newPasswordLabel} type="password" placeholder="••••••••" icon={<Lock size={16} />}
                 id="password" name="password" required minLength={8} autoComplete="new-password"
                 value={password} onChange={setPassword} />
-              <Field paper label="Confirm Password" type="password" placeholder="••••••••" icon={<Lock size={16} />}
+              <Field paper label={c.reset.confirmPasswordLabel} type="password" placeholder="••••••••" icon={<Lock size={16} />}
                 id="confirmPassword" name="confirmPassword" required autoComplete="new-password"
                 value={confirmPassword} onChange={setConfirmPassword} />
             </div>
 
             {error && (
               <p className="text-xs text-destructive-text bg-destructive-subtle border border-destructive-border rounded-lg px-3 py-2">
-                {error}
+                {authErrorText(error, c)}
               </p>
             )}
 
             <button type="submit" disabled={loading} className={PAPER_PRIMARY_BUTTON_CLASS}>
-              <span>{loading ? "Updating…" : "Update password"}</span>
+              <span>{loading ? c.reset.submitting : c.reset.submit}</span>
               <ArrowRight size={16} />
             </button>
             </form>

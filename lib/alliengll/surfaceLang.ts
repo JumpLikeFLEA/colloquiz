@@ -3,8 +3,10 @@
  * saved choice, shared by the landing, the catalogue, the course page, every My
  * learning page (0361), from 0363 /start, /dino, /practice, checkout, its
  * return page, What's next, /completed, /join, /pass and /invite, and from 0364
- * every lesson page, the lesson preview and its Visitor view, and /runs. The
- * 404 and the error boundary stay Russian.
+ * every lesson page, the lesson preview and its Visitor view, and /runs, and
+ * from 0365 sign-in, sign-up and reset on the Floyd entry (those sit under the
+ * Colloquiz layout, so `pageLangForPath` does not cover them: the paper frame
+ * sets `<html lang>` itself). The 404 and the error boundary stay Russian.
  *
  * Pure, so it is unit-tested and safe to import from a Client Component
  * (HtmlLangSync). Reading the cookie itself (`next/headers`) stays in
