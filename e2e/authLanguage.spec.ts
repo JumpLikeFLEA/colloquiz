@@ -335,6 +335,22 @@ test.describe("signed out", () => {
     expect(here(page), "Sign up still changes the URL").toBe("/signup");
   });
 
+  test("17 /signup?next=/app/s/x (the share page's link) with the cookie at ru: the Colloquiz entry, sign up, English", async ({ page, baseURL }) => {
+    // app/(colloquiz)/(main)/app/s/[token]/page.tsx links here; the rewrite (next.config.ts) must
+    // still give the Colloquiz entry in sign-up mode, with the URL the visitor followed.
+    const path = "/signup?next=/app/s/x";
+    await setLang(page, baseURL, "ru");
+    await page.goto(path, { waitUntil: "networkidle" });
+    expect(here(page), "the URL stays").toBe(path);
+    await expect(page.getByText(HEADING.register.en, { exact: true }).first(), "Create account").toBeVisible();
+    await expect(field(page, "name"), "sign-up mode: the name field").toBeVisible();
+    await expect(field(page, "confirmPassword"), "sign-up mode: the confirm field").toBeVisible();
+    await expect(page.getByRole("button", { name: "Create Account", exact: true })).toBeVisible();
+    await expect(anyGroup(page), "no switch").toHaveCount(0);
+    await expect(page.locator(".grid-paper"), "not the paper look").toHaveCount(0);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
   test("12 /reset-password signed out in RU: «Вернуться ко входу» opens the Russian recovery_expired", async ({ page, baseURL }) => {
     await setLang(page, baseURL, "ru");
     await page.goto(RESET, { waitUntil: "networkidle" });
@@ -352,6 +368,17 @@ test.describe("signed out", () => {
 
 test.describe("signed in as prog002", () => {
   test.use({ storageState: storageStatePath("prog002") });
+
+  test("17 signed in, /signup still bounces: with next=/my to /my, without next off the auth routes", async ({ page }) => {
+    // proxy.ts runs before the /signup rewrite, so it still sees /signup in authRoutes and sends a
+    // signed-in visitor on (its `user && isAuthRoute` branch).
+    await page.goto("/signup?next=/my", { waitUntil: "networkidle" });
+    expect(new URL(page.url()).pathname, "/signup?next=/my lands on /my").toBe("/my");
+    await page.goto("/signup", { waitUntil: "networkidle" });
+    const landed = new URL(page.url()).pathname;
+    console.log(`[${test.info().project.name}] signed in /signup landed on ${landed}`);
+    expect(["/signup", "/login"], "/signup leaves the auth routes").not.toContain(landed);
+  });
 
   test(`the switch on ${RESET}`, async ({ page, baseURL }) => {
     const route = { path: RESET, heading: HEADING.reset };

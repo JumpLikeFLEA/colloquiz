@@ -2,11 +2,12 @@
  * The sign-in, sign-up and reset screens' strings (docs/decisions/0365). English, moved verbatim
  * from AuthScreen and ResetPasswordScreen, which import this as their default; so the Colloquiz
  * entry and Studio's sign-in read exactly what they read before. The Russian twin is
- * `authCopyRu.ts`, imported only by the three server pages and handed down as a prop on the Floyd
+ * `authCopyRu.ts`, imported only by `floydAuthProps.tsx` (the login and reset-password pages'
+ * server helper; /signup is the login route, rewritten) and handed down as a prop on the Floyd
  * entry (the 0364 D4 pattern), so no client chunk carries a Russian string.
  *
  * Plain JSON, no functions: it travels in the server render. A line with a link or the email in it
- * is a `{slot}` template cut by `templateParts`.
+ * is a `{slot}` template drawn by `authTemplate.tsx`'s `templateNodes`.
  */
 
 /** An error the screens raise themselves, or a `?error=` the login page accepts. Kept by name in

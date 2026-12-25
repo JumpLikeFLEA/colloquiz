@@ -3,8 +3,9 @@ import type { AuthCopy } from "./authCopy";
 
 /**
  * The Russian twin of authCopy.ts (docs/decisions/0365). Formal «вы» throughout, pending the
- * partner's review. SERVER ONLY by use: imported by the login, signup and reset-password pages,
- * which hand it to the screen as a prop on the Floyd entry only, so it travels in the server
+ * partner's review. SERVER ONLY by use: imported by `floydAuthProps.tsx`, which the login and
+ * reset-password pages call (/signup is the login route, rewritten in next.config.ts); they hand
+ * it to the screen as a prop on the Floyd entry only, so it travels in the server
  * render and never in a static chunk. The lines the lesson's sign-up offer already words are
  * taken from it (`signupOfferCopyRu`), so the two cannot drift apart.
  */

@@ -5578,7 +5578,7 @@ one of them is pointing there.
   Not measured: WebKit recording a take, a Russian AI feedback panel or B1 writing result in a
   browser (render-tested), the scheduled screen in a browser, a real phone; screen-reader-only
   English left in the drag and carousel controls (0364 "Not verified").
-- Sign-in, sign-up and password reset in the saved language, with the EN/RU switch (2026-12-25, factory run `factory/auth-language-switch`, docs/decisions/0365, 0361).
+- Sign-in, sign-up and password reset in the saved language, with the EN/RU switch (2026-12-25, factory runs `factory/auth-language-switch` and `factory/auth-language-switch-2`, docs/decisions/0365, 0361).
   SUPERSEDES, for the Floyd entry only, "Sign-in from the English surface" (0135: English, fixed,
   no cookie read) and extends "Sign-in screens in the landing's paper look" (0222). The Floyd entry
   (`/login` or `/signup` with a `next` outside `/app`, and `/reset-password` for everyone) follows
@@ -5600,11 +5600,12 @@ one of them is pointing there.
     (server only, pending the partner's review, «вы»). No new class, token, colour or hex value.
 
   Measured (local stack, `http://127.0.0.1:54321`): header slack at 360px 93 (EN and RU, the four
-  routes, `e2e/authLanguage.spec.ts`, WebKit and Chromium, "30 passed"); `npm run viewport360`
-  360/360 on 14 route and language runs; plain `/login` and `/signup`'s form panel byte-identical
-  to the base build at 360 and 1280, with and without `ru`. Budget: `/login` +1,680 B and the free
-  lesson +187 B against the base, over the spec's 1,024 B and 100 B (0365 "Budget", reported to the
-  owner). Screenshots at 360 and 1280 in `.factory/auth-language-switch/shots/`.
+  routes, `e2e/authLanguage.spec.ts`, WebKit and Chromium, all 32 passing in the full e2e run);
+  `npm run viewport360` 360/360 on 14 route and language runs; plain `/login` and `/signup`'s form
+  panel byte-identical to the base build at 360 and 1280, with and without `ru`. Budget: `/login`
+  +1,680 B (300,979 B) and the signed-out free lesson +187 B (235,167 B) against the base, `/`
+  unchanged; the owner accepted these figures (2026-12-25, 0365 "Budget"). Screenshots at 360 and
+  1280 in `.factory/auth-language-switch-2/shots/`.
   Not measured: a real phone, OAuth in Russian past the button. Do not draw the Floyd entry's
   strings from `authCopyRu.ts` in a client module (it must stay out of `.next/static`), and do not
   give `/signup` its own page again without re-running 8(b).
