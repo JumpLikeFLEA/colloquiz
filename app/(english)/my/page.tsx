@@ -93,7 +93,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
     getLearnerHome(new Date()),
     getMyTeachers(),
     // docs/decisions/0366: Keep Talking's access, strict, the game page's own read: a live grant or
-    // run enrolment on any course. The main block keeps reading the listed courses (isPurchased).
+    // run enrolment on a published course, the same set as the main block's isPurchased.
     getKeepTalkingAccess(),
     failSoft("/my: message_threads failed", () => getThreads("student"), [] as Thread[]),
     failSoft("/my: my_homework failed", () => getMyHomework(), [] as MyHomework[]),

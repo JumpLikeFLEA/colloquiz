@@ -32,7 +32,7 @@ const KT_COLUMN_CLASS = "mx-auto max-w-5xl px-4";
  * rainbow follows their voice. Nothing leaves the device in this run: the takes live in the
  * browser's memory, and the used questions and the level in localStorage.
  *
- * Open for a learner with a live grant or run enrolment on any course (getKeepTalkingAccess, the
+ * Open for a learner with a live grant or run enrolment on a published course (getKeepTalkingAccess, the
  * same read /my's block makes); everyone else signed in gets the locked line and the catalogue.
  * Signed out: proxy.ts sends `/my/…` to /login?next=…; the redirect below is the same rule for a
  * session that lapses in between.

@@ -14,7 +14,7 @@ import { bonusPool } from "./bonusWords";
 
 export type KeepTalkingAccess = {
   userId: string;
-  /** A live grant (any source) or a live run enrolment, on any course. An access pass does not count (0362 Decision 4). */
+  /** A live grant (any source) or a live run enrolment on a published course, as /my's `isPurchased`. An access pass does not count (0362 Decision 4). */
   open: boolean;
   /** `courses.level` of the course in the learner's latest `lesson_opens` row, or null. */
   courseLevel: string | null;
@@ -33,9 +33,22 @@ export const getKeepTalkingAccess = cache(async (): Promise<KeepTalkingAccess | 
   const user = await authUserFrom(supabase);
   if (!user) return null;
   const [grants, enrolments, courseLevel] = await Promise.all([
-    // 058: "revoked_at IS NULL is the one rule everywhere". Any course, published or not.
-    supabase.from("course_entitlements").select("course_id").eq("user_id", user.id).is("revoked_at", null).limit(1),
-    supabase.from("run_enrolments").select("run_id").eq("user_id", user.id).is("revoked_at", null).limit(1),
+    // 058: "revoked_at IS NULL is the one rule everywhere". Published courses only, the set /my's
+    // main block lists (lib/learnerHomeData.ts, `status = 'published'`), so the two never disagree.
+    supabase
+      .from("course_entitlements")
+      .select("course_id, courses!inner(status)")
+      .eq("user_id", user.id)
+      .is("revoked_at", null)
+      .eq("courses.status", "published")
+      .limit(1),
+    supabase
+      .from("run_enrolments")
+      .select("run_id, course_runs!inner(courses!inner(status))")
+      .eq("user_id", user.id)
+      .is("revoked_at", null)
+      .eq("course_runs.courses.status", "published")
+      .limit(1),
     failSoft(
       "keep-talking: lesson_opens level failed",
       async () => {

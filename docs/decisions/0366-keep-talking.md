@@ -18,10 +18,11 @@ a purchased course, because it is a reason to buy.
 
 1. **Who may open it: one read, `getKeepTalkingAccess()`** (`lib/keepTalking/server.ts`), under
    the learner's session, `cache()`d per request. `open` is a live `course_entitlements` row (any
-   source) or a live `run_enrolments` row, `revoked_at IS NULL` (058), on any course, published or
-   not; an access pass does not count (0362 Decision 4). `/my` reads it for both looks of its
-   block, the game page for its two states; `/my`'s main block keeps `isPurchased` over the listed
-   courses. The grant and enrolment reads are strict (a failure is the error page, never a locked
+   source) or a live `run_enrolments` row, `revoked_at IS NULL` (058), on a published course
+   (`courses.status = 'published'`), the set `/my`'s main block lists, so the game and the main
+   block's `isPurchased` agree (owner, 2026-12-25, narrowing "any course, published or not");
+   an access pass does not count (0362 Decision 4). `/my` reads it for both looks of its block,
+   the game page for its two states. The grant and enrolment reads are strict (a failure is the error page, never a locked
    game for a paying learner); `courseLevel` (the level of the course in the learner's latest
    `lesson_opens` row) is a courtesy and is null on a failure. This decides who may open a game,
    not a lesson: lesson access stays in `_lesson_access_at`, untouched.
