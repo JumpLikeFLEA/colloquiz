@@ -4,6 +4,7 @@ import { failSoft } from "@/lib/failSoft";
 import { getPublicCourse } from "@/lib/coursePage";
 import { getLastOpenedLessonSlug } from "@/lib/courseAttempts";
 import { needsLastOpened, pickContinueLesson } from "@/lib/continueLesson";
+import { latestOpenByCourse, type OpenRow } from "@/lib/myLearning/lastOpened";
 import { attemptsFromSummaryRows, courseProgress, type AttemptsByLessonSlug, type CourseProgress } from "@/lib/coursePageProgress";
 import {
   feedbackItems,
@@ -49,6 +50,10 @@ export type HomeCourseCard = {
   progress: CourseProgress;
   /** PROG-003: where "Continue" opens; null until the learner is engaged with the course. */
   continueLesson: { slug: string; title: string } | null;
+  /** docs/decisions/0362: the latest `lesson_opens.last_opened_at` over the course; null when none. */
+  lastOpenedAt: string | null;
+  /** docs/decisions/0362: the published lessons in course order, complete per 0143, open per SQL (055). */
+  lessons: { slug: string; title: string; complete: boolean; open: boolean }[];
 };
 
 export type LearnerHome = {
@@ -102,7 +107,7 @@ export async function getLearnerHome(now: Date): Promise<LearnerHome | null> {
     format: c.format === "cohort" ? "cohort" : "self_paced",
   }));
 
-  const [summaries, enrolmentsRes, grantsRes, voiceRes, finalRes, writingRows] = await Promise.all([
+  const [summaries, enrolmentsRes, grantsRes, voiceRes, finalRes, writingRows, lastOpenedAt] = await Promise.all([
     Promise.all(
       published.map(async (c) => {
         const { data, error } = await supabase.rpc("get_course_attempt_summary", { p_course_id: c.id });
@@ -115,7 +120,9 @@ export async function getLearnerHome(now: Date): Promise<LearnerHome | null> {
       .select("run_id, tier, course_runs!inner(title, starts_at, course_id)")
       .eq("user_id", user.id)
       .is("revoked_at", null),
-    supabase.from("course_entitlements").select("course_id").eq("user_id", user.id),
+    // 058: "revoked_at IS NULL is the one rule everywhere". A refunded or revoked grant is not a
+    // purchase on /my's main block or Keep Talking (docs/decisions/0362).
+    supabase.from("course_entitlements").select("course_id").eq("user_id", user.id).is("revoked_at", null),
     supabase
       .from("voice_submissions")
       .select("id, lessons(slug, title), courses(slug, title), voice_feedback!inner(body, published_at)")
@@ -141,6 +148,22 @@ export async function getLearnerHome(now: Date): Promise<LearnerHome | null> {
       },
       [] as WritingRow[],
     ),
+    // docs/decisions/0362: which course was opened last, for the main block. One read over the
+    // learner's own `lesson_opens` (056, owner-read RLS); a courtesy, so a failure only leaves the
+    // courses in the home's order.
+    failSoft(
+      "/my: lesson_opens failed",
+      async () => {
+        const { data, error } = await supabase
+          .from("lesson_opens")
+          .select("last_opened_at, lessons!inner(course_id)")
+          .eq("user_id", user.id)
+          .order("last_opened_at", { ascending: false });
+        if (error) throw new Error(error.message);
+        return latestOpenByCourse((data ?? []) as unknown as OpenRow[]);
+      },
+      new Map<string, string>(),
+    ),
   ]);
   if (enrolmentsRes.error) throw new Error(enrolmentsRes.error.message);
   if (grantsRes.error) throw new Error(grantsRes.error.message);
@@ -165,12 +188,19 @@ export async function getLearnerHome(now: Date): Promise<LearnerHome | null> {
         const course = await getPublicCourse(l.course.slug);
         if (course.state === "not_found") return null;
         const attempts = attemptsByCourse.get(l.course.id) ?? {};
-        const lastOpened = needsLastOpened(course.lessons, attempts)
+        const lastOpenedSlug = needsLastOpened(course.lessons, attempts)
           ? await getLastOpenedLessonSlug(supabase, l.course.id)
           : null;
-        const pick = pickContinueLesson(course.lessons, attempts, lastOpened);
+        const pick = pickContinueLesson(course.lessons, attempts, lastOpenedSlug);
         return {
           continueLesson: pick ? { slug: pick.slug, title: pick.title } : null,
+          lastOpenedAt: lastOpenedAt.get(l.course.id) ?? null,
+          lessons: course.lessons.map((lesson) => ({
+            slug: lesson.slug,
+            title: lesson.title,
+            complete: attempts[lesson.slug]?.complete === true,
+            open: lesson.state === "open",
+          })),
           course: l.course,
           enrolments: l.enrolments,
           granted: l.granted,

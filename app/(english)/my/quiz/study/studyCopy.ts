@@ -41,8 +41,8 @@ const en = (n: number) => pluralize(n, "en", { one: "word", other: "words" });
 
 export const studyCopy: Record<SurfaceLang, StudyStrings> = {
   ru: {
-    metaTitle: "Карточки — Floyd",
-    title: "Карточки",
+    metaTitle: "Study — Floyd",
+    title: "Study",
     lead: "Переверните карточку, потом отметьте, знаете ли слово. Те, что ещё учите, вернутся в следующем круге.",
     flipHint: "Нажмите на карточку или пробел, чтобы перевернуть",
     flipLabel: "Перевернуть карточку",

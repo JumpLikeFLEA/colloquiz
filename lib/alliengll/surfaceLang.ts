@@ -35,8 +35,10 @@ const LESSON_PAGE = /^\/courses\/[^/]+\/[^/]+$/;
 const INVITE_PAGE = /^\/invite\/[^/]+$/;
 const RUN_PAGE = /^\/runs\/[^/]+$/;
 // /my and the learner pages under it, which follow the saved choice the same way:
-// /my/settings (docs/decisions/0181), /my/notebook (0240), /my/messages and a thread (0151).
-const MY_PAGE = /^\/my(\/settings|\/notebook|\/messages(\/[^/]+)?)?$/;
+// /my/settings (docs/decisions/0181), /my/notebook (0240), /my/messages and a thread (0151), and
+// the Quiz hub with its four modes (0341..0344, 0357; from docs/decisions/0361 every My learning page
+// carries the switch).
+const MY_PAGE = /^\/my(\/settings|\/notebook|\/messages(\/[^/]+)?|\/quiz(\/(study|test|match|doors))?)?$/;
 // PROG-008 (docs/decisions/0209): a course-complete share link's page.
 const COMPLETED_PAGE = /^\/completed\/[^/]+$/;
 // ONB-002 (docs/decisions/0257): the onboarding quiz follows the saved choice, no toggle; so
@@ -72,9 +74,11 @@ function trimPath(pathname: string): string {
  *   /courses                → the saved choice (the catalogue has the toggle, 0277)
  *   /courses/<course>       → the saved choice (the page has the toggle)
  *   /my, /my/settings, /my/notebook,
- *   /my/messages[/<teacher>] → the saved choice, with no toggle of its own
- *                             (PROG-002, owner 2026-10-11, docs/decisions/0120;
- *                             the pages under it, 0151, 0181 and 0240)
+ *   /my/messages[/<teacher>],
+ *   /my/quiz[/study|test|match|doors]
+ *                           → the saved choice, with the toggle in the My learning header
+ *                             (PROG-002, docs/decisions/0120; the pages under it, 0151, 0181,
+ *                             0240, 0341; the switch on every page, 0361)
  *   /completed/<course>     → the saved choice, no toggle (PROG-008, 0209)
  *   /start, /dino           → the saved choice, no toggle (ONB-002, owner 2026-11-28, 0257;
  *                             the secret game, 0278)

@@ -53,3 +53,31 @@ describe.each(["en", "ru"] as const)("teacher copy, %s", (lang) => {
     expect(myCopy[lang].teachersLead).toContain(OWN_NOTES[lang]);
   });
 });
+
+// docs/decisions/0362: the Quiz block's line, with the owner's plural forms (spec section 10).
+describe("quizLine", () => {
+  it.each([
+    [0, "Practise the 0 words you saved", "Потренируйте свои 0 слов"],
+    [1, "Practise the 1 word you saved", "Потренируйте своё слово"],
+    [2, "Practise the 2 words you saved", "Потренируйте свои 2 слова"],
+    [5, "Practise the 5 words you saved", "Потренируйте свои 5 слов"],
+    [21, "Practise the 21 words you saved", "Потренируйте свои 21 слово"],
+    [22, "Practise the 22 words you saved", "Потренируйте свои 22 слова"],
+  ])("%i words", (n, en, ru) => {
+    expect(myCopy.en.quizLine(n)).toBe(en);
+    expect(myCopy.ru.quizLine(n)).toBe(ru);
+  });
+});
+
+describe("greeting", () => {
+  it("says Hi with no course and Welcome back with one, with or without a name", () => {
+    expect(myCopy.en.greeting("hi", "Chloe")).toBe("Hi, Chloe!");
+    expect(myCopy.en.greeting("hi", null)).toBe("Hi!");
+    expect(myCopy.en.greeting("welcome_back", "Chloe")).toBe("Welcome back, Chloe!");
+    expect(myCopy.en.greeting("welcome_back", null)).toBe("Welcome back!");
+    expect(myCopy.ru.greeting("hi", "Хлоя")).toBe("Привет, Хлоя!");
+    expect(myCopy.ru.greeting("hi", null)).toBe("Привет!");
+    expect(myCopy.ru.greeting("welcome_back", "Хлоя")).toBe("С возвращением, Хлоя!");
+    expect(myCopy.ru.greeting("welcome_back", null)).toBe("С возвращением!");
+  });
+});

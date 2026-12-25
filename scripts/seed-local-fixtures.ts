@@ -99,6 +99,13 @@ const USERS = {
   // docs/decisions/0353: a learner with no course, kept that way (no spec plays a lesson as it), so
   // their `/` stays the landing. e2e/signedInHome.spec.ts signs in as it.
   newLearner: "onb-new-learner@example.com",
+  // docs/decisions/0362: the My learning page's states. A free lesson only (Continue, Keep Talking
+  // locked); a purchased course not started (Start); every course finished (Choose); and three
+  // courses at once, in progress, not started and finished (Continue and My courses).
+  mylFree: "myl-free@example.com",
+  mylStart: "myl-start@example.com",
+  mylDone: "myl-done@example.com",
+  mylThree: "myl-three@example.com",
 } as const;
 
 const VALID_DOCUMENT = [
@@ -506,6 +513,7 @@ async function main() {
   await seedPaymentsFixture(courseId, await upsertUser(USERS.buyer));
   await seedStaffFixture(courseId);
   await seedBundleFixture(courseId, await upsertUser(USERS.buyer));
+  await seedMyLearningFixture(editorId);
 
   console.log("Done.");
 }
@@ -1546,4 +1554,128 @@ async function seedStaffFixture(courseId: string): Promise<void> {
     purchasedLearnerPage: `/studio/learners/${purchasedId}`,
     grantedLearnerPage: `/studio/learners/${grantedId}`,
   });
+}
+
+// docs/decisions/0362: three published, UNLISTED courses (so the catalogue's counts and the landing
+// are unchanged) and four learners, one per state of /my's main block. Every lesson is one selection
+// exercise (VALID_DOCUMENT), so one attempt on q1 completes it (0143). Attempts carry fixed ids and
+// `lesson_opens` fixed times, so a re-run changes nothing and the "opened last" order is stable.
+const MYL_COURSES = [
+  { slug: "myl-small-talk", title: "Small Talk Basics", level: "A2", lessons: 4 },
+  { slug: "myl-travel", title: "Travel Phrases", level: "B1", lessons: 3 },
+  { slug: "myl-phrasal", title: "Phrasal Verbs in a Week", level: "B1", lessons: 2 },
+] as const;
+
+const MYL_HOMEWORK_ID = "f0362000-0000-4000-8000-0000000000f1";
+
+async function seedMyLearningFixture(editorId: string): Promise<void> {
+  for (const c of MYL_COURSES) {
+    const { data, error } = await supabase
+      .from("courses")
+      .upsert(
+        {
+          slug: c.slug,
+          title: c.title,
+          subtitle: "A fixture course for the My learning page",
+          subject: "english",
+          status: "published",
+          listed: false,
+          level: c.level,
+          cover_image_url: `${url}/storage/v1/object/public/lesson-images/fixture-cover.png`,
+          author_id: editorId,
+        },
+        { onConflict: "slug" },
+      )
+      .select("id")
+      .single();
+    if (error) throw new Error(`my learning course upsert failed (${c.slug}): ${error.message}`);
+    await upsertLessons(
+      data.id as string,
+      Array.from({ length: c.lessons }, (_, i) => ({
+        slug: `lesson-${i + 1}`,
+        title: `Lesson ${i + 1}`,
+        description: "A one-question fixture lesson.",
+        accessLevel: "anyone" as const,
+        ordinal: i + 1,
+        document: VALID_DOCUMENT,
+        archived: false,
+      })),
+    );
+  }
+
+  let n = 0;
+  const complete = async (userId: string, courseSlug: string, lessonSlug: string) => {
+    n += 1;
+    const v = await publishedVersionId(courseSlug, lessonSlug);
+    const id = `f0362000-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+    const { error } = await supabase
+      .from("lesson_attempts")
+      .upsert({ id, user_id: userId, lesson_version_id: v.versionId, block_id: "q1", earned: 1, possible: 1 }, { onConflict: "id", ignoreDuplicates: true });
+    if (error) throw new Error(`my learning attempt failed (${courseSlug}/${lessonSlug}): ${error.message}`);
+  };
+  const opened = async (userId: string, courseSlug: string, lessonSlug: string, at: string) => {
+    const v = await publishedVersionId(courseSlug, lessonSlug);
+    const { error } = await supabase.from("lesson_opens").upsert({ user_id: userId, lesson_id: v.lessonId, first_opened_at: at, last_opened_at: at }, { onConflict: "user_id,lesson_id" });
+    if (error) throw new Error(`my learning lesson_opens failed (${courseSlug}/${lessonSlug}): ${error.message}`);
+  };
+  const grant = async (userId: string, courseSlug: string) => {
+    const { data, error } = await supabase.from("courses").select("id").eq("slug", courseSlug).single();
+    if (error) throw new Error(`course lookup failed (${courseSlug}): ${error.message}`);
+    const res = await supabase
+      .from("course_entitlements")
+      .upsert({ user_id: userId, course_id: data.id, source: "grant", revoked_at: null }, { onConflict: "user_id,course_id" });
+    if (res.error) throw new Error(`my learning grant failed (${courseSlug}): ${res.error.message}`);
+  };
+
+  // A free lesson only: the first lesson of the PLAY-006 course, nothing purchased.
+  const free = await upsertUser(USERS.mylFree);
+  await complete(free, COURSE_SLUG, "free-lesson");
+  await opened(free, COURSE_SLUG, "free-lesson", "2026-12-20T10:00:00Z");
+
+  // A purchased course, not started.
+  const start = await upsertUser(USERS.mylStart);
+  await grant(start, "myl-travel");
+
+  // Every course finished (and purchased, so Keep Talking is the open block).
+  const done = await upsertUser(USERS.mylDone);
+  await grant(done, "myl-phrasal");
+  await complete(done, "myl-phrasal", "lesson-1");
+  await complete(done, "myl-phrasal", "lesson-2");
+  await opened(done, "myl-phrasal", "lesson-2", "2026-12-21T10:00:00Z");
+
+  // Three states at once: Small Talk in progress and opened last (the main block), the PLAY-006
+  // course in progress and opened earlier, Travel purchased and not started, Phrasal finished.
+  const three = await upsertUser(USERS.mylThree);
+  await complete(three, "myl-small-talk", "lesson-1");
+  await complete(three, "myl-small-talk", "lesson-2");
+  await opened(three, "myl-small-talk", "lesson-2", "2026-12-22T10:00:00Z");
+  await complete(three, COURSE_SLUG, "free-lesson");
+  await opened(three, COURSE_SLUG, "free-lesson", "2026-12-10T10:00:00Z");
+  await grant(three, "myl-travel");
+  await complete(three, "myl-phrasal", "lesson-1");
+  await complete(three, "myl-phrasal", "lesson-2");
+  await opened(three, "myl-phrasal", "lesson-2", "2026-12-23T10:00:00Z");
+  // Linked to the staff teacher, with one homework on the PLAY-006 course: /my then draws Homework
+  // and Messages, which must come after My courses (e2e/myLearning.spec.ts).
+  const teacherId = await upsertUser(USERS.teacher);
+  const link = await supabase.from("teacher_student_links").select("id").eq("teacher_id", teacherId).eq("student_id", three).is("ended_at", null).maybeSingle();
+  if (link.error) throw new Error(`my learning link read failed: ${link.error.message}`);
+  if (!link.data) {
+    const ins = await supabase.from("teacher_student_links").insert({ teacher_id: teacherId, student_id: three, source: "join_link" });
+    if (ins.error) throw new Error(`my learning link insert failed: ${ins.error.message}`);
+  }
+  const smoke = await supabase.from("courses").select("id").eq("slug", COURSE_SLUG).single();
+  if (smoke.error) throw new Error(`course lookup failed (${COURSE_SLUG}): ${smoke.error.message}`);
+  const hw = await supabase
+    .from("homework_assignments")
+    .upsert({ id: MYL_HOMEWORK_ID, teacher_id: teacherId, course_id: smoke.data.id, note: "Finish the course this week." }, { onConflict: "id", ignoreDuplicates: true });
+  if (hw.error) throw new Error(`my learning homework failed: ${hw.error.message}`);
+  const target = await supabase.from("homework_targets").select("id").eq("assignment_id", MYL_HOMEWORK_ID).eq("student_id", three).maybeSingle();
+  if (target.error) throw new Error(`my learning homework target read failed: ${target.error.message}`);
+  if (!target.data) {
+    const ins = await supabase.from("homework_targets").insert({ assignment_id: MYL_HOMEWORK_ID, teacher_id: teacherId, student_id: three });
+    if (ins.error) throw new Error(`my learning homework target failed: ${ins.error.message}`);
+  }
+
+  console.log("My learning fixture:", [USERS.mylFree, USERS.mylStart, USERS.mylDone, USERS.mylThree].join(", "));
 }

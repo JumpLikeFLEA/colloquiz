@@ -5433,3 +5433,73 @@ one of them is pointing there.
   `/login?next=%2Fcourses%2Fplay-006-smoke%2Fbuy`; `pay006-buyer@` on the same crafted URL saw
   the form and no deleted text. Not measured: the bundle page (migration 145 is not on the local
   stack), dark mode, a real phone, a production build.
+- My learning redesign: one header with the EN/RU switch and a Settings gear, a greeting and one main block (2026-12-25, factory run `factory/my-learning-redesign`, docs/decisions/0361, 0362; owner: "The language switch on every page is approved").
+  SUPERSEDES the "Tabs across the personal area" entry (0251), the "My learning" / «Кабинет» pill
+  entry's never-hidden label and its "no `<details>`" (0252), the editor's Studio row on `/my`,
+  the "Learner home" layout (0120, 0179's Continue row on `/my`, 0242's notebook link row), and the
+  "Quiz entry on `/my`" card (0341). The owner's spec and mockups are in `docs/design/my-learning/`.
+  - Header on every My learning page (`/my`, the Notebook, the Quiz hub and its four modes,
+    Settings, Messages, a thread), `MyHeader.tsx`: the compact Floyd logo; on the right "All
+    courses" (from `sm`), the shared `LanguageToggle` ("Language" / «Язык», 44px high through its
+    new `tall` prop, this header only), the pill, and a 44px round gear link (`border-2 border-ink
+    bg-card`, lucide `Settings`) to `/my/settings`, named "Settings" / «Настройки», filled
+    `bg-highlight` with `aria-current="page"` on Settings. One row at 360px. The tab row is gone.
+    Back links move under the header as plain links: the hub "← My learning", a mode "← Quiz", a
+    thread "← Messages". The Notebook's download icon moves to its title row.
+  - The pill on every English page: "My learning" / «Моё обучение»; below `sm` the circle only
+    (now `size-9` in a 44px frame); an editor's pill is a `<details>` menu (`border-2 border-ink
+    bg-card shadow-offset` panel) with "My learning" and "Studio".
+  - `/my`, a column of at most 1040px: the greeting h1 ("Hi, {name}!" / "Welcome back, {name}!"),
+    then the main block, a lilac `bg-night-cloud` block (2px ink outline, `rounded-[20px]`, the
+    offset shadow): New (title, line, "Start for free" + "Browse courses", the flying dino with a
+    rainbow trail on a `brand-subtle-hover` disc), Continue (the 4:3 cover, "Lesson n of N", the
+    title, one segment per lesson: complete `bg-brand`, current `bg-highlight`, the rest `bg-card`,
+    "Continue the lesson"), Start (cover, title, "Start the course"), Choose ("Choose your next
+    course", the dino, "Browse courses").
+  - Keep Talking: open (`bg-night-sky`, white title, `text-night-text`, a "Coming soon" pill in
+    `bg-highlight`, the record visual: six rainbow arcs, a `destructive-text` centre, a white mic,
+    rainbow bars) right after the main block for a learner with a purchase; locked (`bg-muted`,
+    `border-muted-foreground`, two outlined pills "Coming soon" and "Opens with any course", grey
+    ring with a `Lock`, "Choose a course" `OUTLINE_CTA_CLASS`) after Notebook + Quiz otherwise.
+    Nothing in the open block is focusable.
+  - Notebook (`bg-highlight`) and Quiz (`bg-card`) side by side from 860px: the Notebook's page
+    (`bg-card`, four ring holes) under two tabs (Vocabulary on `night-cloud`, Fixes on
+    `--door-wrong-fill`, the selected one `bg-card`), 4 newest words (phrase left, translation
+    right) or 3 newest fixes (the quote struck in `text-muted-foreground`, the correction's changed
+    words on `bg-success-subtle` with a 3px `border-success` underline); "Open Notebook". The Quiz:
+    Dino Doors' sky in an outlined frame with the floating dino (New: a `night-white` cloud with a
+    `rainbow-6` stroke and "hello"), four mode links 2×2 on `bg-brand-subtle-hover`, "Open the
+    Quiz". With 0 words only the invitation text.
+  - My courses: a 150px-minimum grid (two per row at 360), each card a 4:3 cover, the title, a
+    thin bar (`bg-brand` / `bg-muted`) and "Lesson n of N", "Not started" or "Finished". The
+    average score is not on `/my` any more (it stays on the course page).
+  - Then Up next (no Continue row), Next call, Homework, Calendar, Messages, Teachers, Reminders,
+    Feedback, unchanged.
+  - Russian titles keep the names: Notebook, Quiz, Study, Test, Match, Dino Doors (page titles and
+    the hub's mode titles), Keep Talking. This changes the "Vocabulary and Quiz design picks"
+    copy for those titles only.
+  - Existing classes and tokens; no new token, keyframe or hex value. In dark mode the invariant
+    fills (`highlight`, `night-*`, `--door-wrong-fill`) keep `text-highlight-foreground`.
+
+  Measured (local stack, `http://127.0.0.1:54321`, seeded):
+  - `npm run viewport360` (dev server on the local keys): `/my` 360/360 in all five main-block
+    states (onb-new-learner, myl-free, myl-three, myl-start, myl-done), EN and RU, each with
+    `--expect` on its state's own text; `/my/quiz`, `/my/quiz/study`, `/my/quiz/test`,
+    `/my/quiz/match`, `/my/quiz/doors`, `/my/notebook`, `/my/settings`, `/my/messages` and a thread
+    360/360, EN and RU.
+  - `npm run e2e -- e2e/myLearning.spec.ts`: 56 passed (WebKit and Chromium at 360). The header in
+    order on all ten routes; every header row "need 302 / box 328, slack 26" (EN and RU); RU
+    pressed, reloaded, `<html lang="ru">` on each; Study kept "2 of N", Test "Question 2" and its
+    final score, Match "1 of 6 pairs", Doors "1 of 6" across the switch; the pill 44x44 at 360
+    (EN/RU, `/my`, `/courses`, `/my/notebook`); the editor's menu; locked Keep Talking text
+    contrast light 4.62:1, dark 5.86:1; the dino's `animation-name` `dd-bob`, and `none` under
+    reduced motion; the `/my` column 1040px at 1280. Full `npm run e2e`: 207 passed, 3 skipped.
+  - `npm run budget:local`: `/my` 171.4 KB (budgets 180/182/182), `/my/notebook` 174.2 (180),
+    `/my/quiz` 167.2 (174), study 171.0, test 170.2, match 171.0 (174), doors 174.6 (178),
+    `/my/messages` 167.2 (184), `/my/settings` 200.4 (208); "All routes within budget."
+  - Screenshots at 1280 EN and 360 RU in `.factory/my-learning-redesign/shots/`, and `/my`
+    Continue in dark mode.
+  Not measured: course covers on the local stack (the image optimiser refuses `127.0.0.1`, "resolved
+  to private ip", so every local cover is a broken frame; hosted covers are unaffected), a real
+  phone, an in-app browser, a Notebook preview with more than 3 fixes (no fixture has more than 1),
+  the landing, catalogue and course headers beyond the pill's avatar-only change (their e2e passed).

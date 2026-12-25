@@ -9,8 +9,7 @@ import { getQuizHub } from "@/lib/quizData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 // Direct path, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { AccountPill } from "../../AccountPill";
-import { BandTopBar } from "../../BandTopBar";
+import { MyBackLink, MyHeader } from "../MyHeader";
 import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_EMPTY_BOX_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../surfaceClasses";
 import { quizCopy } from "./quizCopy";
 
@@ -51,7 +50,8 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
     <main className="grid-paper flex-1">
       <section>
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
-          <BandTopBar back={{ href: "/my", label: m.backToMy }} account={<AccountPill account={signedIn} lang={lang} />} />
+          <MyHeader lang={lang} />
+          <MyBackLink href="/my" label={m.backToMy} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.backToMy}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{m.title}</h1>

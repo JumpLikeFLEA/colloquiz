@@ -7,14 +7,9 @@ import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import { translationState } from "@/lib/notebook/vocabulary";
 import { getNotebookView } from "@/lib/notebookData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-import { failSoft } from "@/lib/failSoft";
-import type { Thread } from "@/lib/messages/messages";
-import { getThreads } from "@/lib/messages/messagesServer";
 // Direct path, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { AccountPill } from "../../AccountPill";
-import { BandTopBar } from "../../BandTopBar";
-import { MyTabs } from "../MyTabs";
+import { MyHeader } from "../MyHeader";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../surfaceClasses";
 import { AddNote, EmptyNotebook, ListSection, RecordingsSection, RecordRow, SummarySection } from "./NotebookSections";
 import { notebookCopy } from "./notebookCopy";
@@ -39,13 +34,7 @@ export default async function NotebookPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { tab, course, before } = await searchParams;
-  // SHELL-039 (0251): the thread read only decides the Messages tab; a failure hides it.
-  const [view, signedIn, cookieStore, threads] = await Promise.all([
-    getNotebookView({ tab, course, before }),
-    getSignedInAccount(),
-    cookies(),
-    failSoft("/my/notebook: message_threads failed", () => getThreads("student"), [] as Thread[]),
-  ]);
+  const [view, signedIn, cookieStore] = await Promise.all([getNotebookView({ tab, course, before }), getSignedInAccount(), cookies()]);
   if (!view || !signedIn) redirect(`/login?${new URLSearchParams({ next: NOTEBOOK_PATH }).toString()}`);
 
   const lang = parseSurfaceLang(cookieStore.get(SURFACE_LANG_COOKIE)?.value);
@@ -58,27 +47,25 @@ export default async function NotebookPage({
     <main className="grid-paper flex-1">
       <section>
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
-          <BandTopBar
-            action={
-              // PROG-019 (0243): the whole notebook as a text file, built on the server.
+          <MyHeader lang={lang} />
+          <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
+            <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.eyebrow}</span>
+            {/* 0362: the download moved from the bar to the title row. */}
+            <div className="flex w-full items-start justify-between gap-3">
+              <h1 lang="en" className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
+                {m.title}
+              </h1>
+              {/* PROG-019 (0243): the whole notebook as a text file, built on the server. */}
               <a
                 href="/api/notebook/download"
                 aria-label={m.downloadNotebook}
                 title={m.downloadNotebook}
                 data-download="notebook"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex min-h-11 min-w-11 flex-none items-center justify-center rounded-lg text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <Download className="size-5" aria-hidden="true" />
               </a>
-            }
-            account={<AccountPill account={signedIn} lang={lang} />}
-          />
-          <MyTabs current="notebook" lang={lang} messages={{ show: threads.length > 0, unread: signedIn.unreadMessages }} />
-          <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
-            <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.eyebrow}</span>
-            <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
-              {m.title}
-            </h1>
+            </div>
             <p className="max-w-xl text-base text-muted-foreground sm:text-lg">{m.lead}</p>
           </div>
         </div>

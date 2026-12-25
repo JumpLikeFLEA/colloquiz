@@ -5,9 +5,13 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { setSurfaceLang } from "./setSurfaceLang";
 
 /**
- * The EN/RU switch shared by the landing page and the course pages
- * (docs/decisions/0080). Lesson pages have none: their chrome is always
- * English. It sits on the page ground (the Alina Cher grid paper).
+ * The EN/RU switch shared by the landing page, the catalogue, the course pages
+ * (docs/decisions/0080) and every My learning page (MyHeader, docs/decisions/0361;
+ * the other pages follow in later runs). It sits on the page ground (the Alina
+ * Cher grid paper).
+ *
+ * `tall` (0361) makes the switch 44px high, like every other control in the My
+ * learning header; the landing, catalogue and course headers keep their size.
  *
  * Saving goes through the `setSurfaceLang` Server Action, which re-renders
  * the current page and the root layout in the new language. `useOptimistic`
@@ -20,11 +24,13 @@ export function LanguageToggle({
   lang,
   label,
   onChange,
+  tall = false,
 }: {
   lang: SurfaceLang;
   /** Accessible name of the group ("Language" / "Язык"). */
   label: string;
   onChange?: (lang: SurfaceLang) => void;
+  tall?: boolean;
 }) {
   const [shown, setShown] = useOptimistic(lang);
   const [, startTransition] = useTransition();
@@ -51,7 +57,7 @@ export function LanguageToggle({
           onClick={() => choose(code)}
           aria-pressed={shown === code}
           lang={code}
-          className={`min-w-11 cursor-pointer rounded-md px-2.5 py-2 text-xs font-semibold tracking-wide transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+          className={`min-w-11 ${tall ? "min-h-10 " : ""}cursor-pointer rounded-md px-2.5 py-2 text-xs font-semibold tracking-wide transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             shown === code ? "bg-brand text-white" : "text-muted-foreground hover:text-foreground"
           }`}
         >

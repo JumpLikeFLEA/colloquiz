@@ -9,8 +9,7 @@ import { getStudyData } from "@/lib/quizData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 // Direct path, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { AccountPill } from "../../../AccountPill";
-import { BandTopBar } from "../../../BandTopBar";
+import { MyBackLink, MyHeader } from "../../MyHeader";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../../surfaceClasses";
 import { quizCopy } from "../quizCopy";
 import { StudyPlayer } from "./StudyPlayer";
@@ -46,7 +45,8 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
     <main className="grid-paper flex-1">
       <section>
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
-          <BandTopBar back={{ href: quizHref(data.courseId), label: q.title }} account={<AccountPill account={signedIn} lang={lang} />} />
+          <MyHeader lang={lang} />
+          <MyBackLink href={quizHref(data.courseId)} label={q.title} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{q.title}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{m.title}</h1>

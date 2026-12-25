@@ -26,8 +26,8 @@ export type DoorsStrings = {
 
 export const doorsCopy: Record<SurfaceLang, DoorsStrings> = {
   ru: {
-    metaTitle: "Двери Дино — Floyd",
-    title: "Двери Дино",
+    metaTitle: "Dino Doors — Floyd",
+    title: "Dino Doors",
     lead: "Прочитайте слово на облаке и нажмите на дверь с его переводом. Не спешите, дино подождёт.",
     sceneLabel: "Игра «Двери Дино»",
     ask: "Какая дверь верная?",

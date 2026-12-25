@@ -1,7 +1,7 @@
 /**
- * SHELL-040 (docs/decisions/0252): the account pill is one tap into /my, the
- * personal area's tabs reach Notebook and Settings, and Sign out on Settings
- * lands on / signed out. Both phone engines at 360px with touch.
+ * SHELL-040 (docs/decisions/0252): the account pill is one tap into /my; since
+ * 0362 the Notebook block and the header's Settings gear replace the area's tabs,
+ * and Sign out on Settings lands on / signed out. Both phone engines at 360px with touch.
  *
  * Signs in through the real login form as play006-signedin, in this spec's own
  * context, and not as one of the shared FIXTURES: sign-out's default scope ends
@@ -41,7 +41,7 @@ async function barFits(page: Page, label: string) {
   for (const r of rows) expect(r.slack, `${label} row ${r.row} (${r.items})`).toBeGreaterThanOrEqual(MIN_SLACK);
 }
 
-test("pill → /my → Notebook → Settings → Sign out → / signed out", async ({ page, baseURL }) => {
+test("pill → /my → Notebook → the gear → Settings → Sign out → / signed out", async ({ page, baseURL }) => {
   await signInThroughForm(page, baseURL ?? "", LEARNER, `is missing on ${baseURL}: ${SEED_HINT}`);
 
   for (const lang of ["en", "ru"]) {
@@ -64,13 +64,12 @@ test("pill → /my → Notebook → Settings → Sign out → / signed out", asy
   await page.waitForURL((u) => u.pathname === "/my");
   await expect(page.getByRole("link", { name: /^My learning/ })).toHaveAttribute("aria-current", "page");
 
-  const tabs = page.getByRole("navigation", { name: "My learning" });
-  await tabs.getByRole("link", { name: "Notebook" }).tap();
+  await page.locator('[data-my="notebook"]').getByRole("link", { name: "Open Notebook" }).tap();
   await page.waitForURL((u) => u.pathname === "/my/notebook");
-  await expect(tabs.getByRole("link", { name: "Notebook" })).toHaveAttribute("aria-current", "page");
 
-  await tabs.getByRole("link", { name: "Settings" }).tap();
+  await page.getByRole("link", { name: "Settings", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my/settings");
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("aria-current", "page");
   await measure(page, "/my/settings");
 
   await page.getByRole("button", { name: "Sign out" }).tap();

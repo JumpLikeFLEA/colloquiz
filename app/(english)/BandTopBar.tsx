@@ -20,14 +20,15 @@ import { FloydLogo } from "./FloydLogo";
  * edge) only applies when nothing follows it.
  *
  * What yields at 360px once the chip became the labelled pill (SHELL-040,
- * docs/decisions/0252). The pill's label is never hidden. Measured: a bar
+ * docs/decisions/0252). Since 0362 the pill shows only its circle below `sm`, which
+ * leaves these rows more room than measured here; the layouts were kept. Measured: a bar
  * with the pill and a toggle or an action (the course page; the notebook)
  * does not fit on one row even with the back link removed, so below `sm`
  * that bar is two rows, in the landing header's phone grid (LandingHeader):
  * row 1 the wordmark and the pill, row 2 the back link with its label and the
  * toggle or action. DOM order is the phone's order, so focus order matches
  * what is seen; the `sm:order-*` classes rebuild the one row from `sm` up,
- * exactly as before. Every other bar with the pill (lesson, /my, /runs,
+ * exactly as before. Every other bar with the pill (lesson, /runs,
  * join, invite) stays one row, and there the back link shows only its arrow
  * below `sm`, keeping the label for screen readers. Signed-out bars are
  * unchanged. The look is the Alina Cher grid paper
