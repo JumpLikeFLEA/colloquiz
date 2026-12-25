@@ -10,6 +10,8 @@ import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/colum
 import { AccountPill } from "../../AccountPill";
 import { SignOutLine } from "../../SignOutLine";
 import { BandTopBar } from "../../BandTopBar";
+import { LanguageToggle } from "../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../languageLabel";
 import { LinkStatementCard } from "../../LinkStatementCard";
 import {
   HERO_ENTER_CLASS,
@@ -45,8 +47,8 @@ export async function generateMetadata(): Promise<Metadata> {
  *   not_found           -> an invalid or replaced token says so
  *
  * The teacher's only disclosed fact is their display name. Chrome follows
- * the saved EN/RU choice with no toggle of its own (the /my precedent). A
- * Server Component with no client JS of its own.
+ * the saved EN/RU choice, with the top bar's toggle (docs/decisions/0363). A
+ * Server Component with no client JS of its own beyond it.
  */
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -65,7 +67,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
       <section>
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
           <BandTopBar
-           
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
             account={signedIn && <AccountPill account={signedIn} lang={lang} />}
           />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>

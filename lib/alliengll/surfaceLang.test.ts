@@ -86,9 +86,20 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/preview/lessons/x/visitor/y", saved)).toBe("ru");
   });
 
-  it.each([["ru"], ["en"]] as const)("is always English on the invite claim page, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca", saved)).toBe("en");
-    expect(pageLangForPath("/invite/2f3ea82e286ca70dbcb775895b09d9ca/", saved)).toBe("en");
+  // docs/decisions/0363: the invite, join and pass pages carry the switch and follow the saved
+  // choice. Before, /invite was always English and /join, /pass fell through to the 404's Russian
+  // while their pages rendered the saved choice.
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the invite, join and pass pages (0363)", (saved) => {
+    for (const page of ["/invite", "/join", "/pass"]) {
+      expect(pageLangForPath(`${page}/2f3ea82e286ca70dbcb775895b09d9ca`, saved)).toBe(saved);
+      expect(pageLangForPath(`${page}/2f3ea82e286ca70dbcb775895b09d9ca/`, saved)).toBe(saved);
+    }
+  });
+
+  it.each([["ru"], ["en"]] as const)("keeps /runs, a lesson and the preview English after 0363, whatever was saved (%s)", (saved) => {
+    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe("en");
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
   });
 
   it.each([["ru"], ["en"]] as const)("is always English on the before/after screen, whatever was saved (%s)", (saved) => {
@@ -117,7 +128,7 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath(path, "en")).toBe("ru");
   });
 
-  it.each([["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
+  it.each([["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/join"], ["/join/a/b"], ["/pass"], ["/pass/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
     "stays Russian anywhere else (%s)",
     (path) => {
       expect(pageLangForPath(path, "en")).toBe("ru");

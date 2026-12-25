@@ -16,6 +16,8 @@ import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/colum
 import { PlainImage } from "@/app/components/PlainImage";
 import { AccountPill } from "../../../AccountPill";
 import { BandTopBar } from "../../../BandTopBar";
+import { LanguageToggle } from "../../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -39,7 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * The checkout page (PAY-006, docs/decisions/0317; redesigned by VIS-008, 0327):
  * /courses/[courseSlug]/buy. A Server Component with no client JS of its own; the form is a
  * plain POST to /api/payments/lava/checkout, which makes the order and the lava invoice and
- * sends the buyer to lava. EN/RU from the saved choice with no toggle.
+ * sends the buyer to lava. EN/RU from the saved choice, with the top bar's toggle (0363); the
+ * radios and the consent box are uncontrolled, so the switch's re-render keeps what was picked.
  *
  *   PAYMENTS_MODE off, no such course, a cohort course, no active offer -> 404
  *   signed out                       -> /login with `next` = here (no anonymous checkout)
@@ -102,7 +105,7 @@ export default async function BuyPage({
       <main className="grid-paper flex flex-1 flex-col" data-checkout-state={closed.state}>
         <section>
           <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-            <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+            <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
             <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
               <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.buy.eyebrow}</span>
               <h1 className="text-balance break-words font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
@@ -166,7 +169,7 @@ export default async function BuyPage({
   return (
     <main className="grid-paper flex flex-1 flex-col" data-checkout-state="form">
       <div className={`${FORM_FRAME_CLASS} relative flex flex-col gap-4 pb-10 pt-5 sm:pb-12 lg:pt-6`}>
-        <BandTopBar account={<AccountPill account={signedIn} lang={lang} />} />
+        <BandTopBar toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />} account={<AccountPill account={signedIn} lang={lang} />} />
         <div>
           <Link href={coursePath} className={`${PAPER_LINK_CLASS} -ml-1`}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-4 flex-none">

@@ -2,8 +2,8 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { pluralize } from "@/lib/pluralCategory";
 
 /**
- * The secret game's strings (docs/decisions/0278), in the saved EN/RU choice with no toggle
- * (the /start rule, 0257). The Russian says "ты" (0167). The hesitations the dino jumps are
+ * The secret game's strings (docs/decisions/0278), in the saved EN/RU choice (the /start
+ * rule, 0257), with the top bar's switch (0363). The Russian says "ты" (0167). The hesitations the dino jumps are
  * Russian in both languages and live in the engine (lib/dinoGame/engine.ts).
  */
 export type DinoCopy = {

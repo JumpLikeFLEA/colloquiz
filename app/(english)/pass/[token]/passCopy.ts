@@ -3,8 +3,8 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 
 /**
  * The free-access page's strings (docs/decisions/0307). Both languages: the
- * page follows the saved EN/RU choice with no toggle of its own, the join
- * page's way (docs/decisions/0148). Imported only by the Server Component
+ * page follows the saved EN/RU choice, with the top bar's switch, as the join
+ * page (docs/decisions/0148, 0363). Imported only by the Server Component
  * page, so it ships to no client bundle.
  *
  * New copy, pending owner/partner review.

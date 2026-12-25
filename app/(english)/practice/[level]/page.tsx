@@ -14,6 +14,8 @@ import { PlainImage } from "@/app/components/PlainImage";
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import { AccountPill } from "../../AccountPill";
 import { BandTopBar } from "../../BandTopBar";
+import { LanguageToggle } from "../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../languageLabel";
 import { HERO_ENTER_CLASS, OFFSET_CTA_CLASS, PAPER_LINK_CLASS, PAPER_PANEL_CLASS, PAPER_PILL_CLASS } from "../../surfaceClasses";
 import { whatsNextCopy, type WhatsNextCopy } from "../../courses/[courseSlug]/next/whatsNextCopy";
 import { PriceRow } from "../../courses/[courseSlug]/next/PriceRow";
@@ -28,7 +30,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * package screen's "I want more practice at A2/B1". One card per package of the level with a live
  * course the learner has not completed: the spec's text, the package price (the top-up when part of
  * it is owned, 0355), and "Try it for free" into the card's course. Public, in the saved RU/EN
- * choice with no toggle, a Server Component with no client JS of its own. A level other than a2/b1
+ * choice with the top bar's toggle (0363), a Server Component with no client JS of its own beyond
+ * it. A level other than a2/b1
  * is a 404; a level with nothing left goes to the catalogue.
  */
 export default async function PracticePage({ params }: { params: Promise<{ level: string }> }) {
@@ -50,6 +53,7 @@ export default async function PracticePage({ params }: { params: Promise<{ level
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-6 pt-5 sm:pb-8 lg:pt-6`}>
           <BandTopBar
             back={{ href: "/courses", label: c.catalogue }}
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
             account={signedIn && <AccountPill account={signedIn} lang={lang} />}
           />
           <h1

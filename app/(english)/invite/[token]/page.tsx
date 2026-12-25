@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { parseSurfaceLang, SURFACE_LANG_COOKIE, type SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { getSignedInAccount } from "@/lib/signedInAccount";
 import { invitePath, type InvitePreview } from "@/lib/runInvites";
 import { getInvitePreview } from "@/lib/runInvitesServer";
@@ -9,6 +11,8 @@ import { AccountPill } from "../../AccountPill";
 import { SignOutLine } from "../../SignOutLine";
 import { BandTopBar } from "../../BandTopBar";
 import { LinkStatementCard } from "../../LinkStatementCard";
+import { LanguageToggle } from "../../LanguageToggle";
+import { LANGUAGE_LABEL } from "../../languageLabel";
 import {
   HERO_ENTER_CLASS,
   OFFSET_CTA_CLASS,
@@ -17,24 +21,26 @@ import {
   PAPER_PILL_CLASS,
   PAPER_PILL_HIGHLIGHT_CLASS,
 } from "../../surfaceClasses";
-import { inviteCopy } from "./inviteCopy";
+import { inviteCopy, inviteMeta, type InviteCopy } from "./inviteCopy";
 
 // The title and description a link preview shows (docs/decisions/0137).
 // The same for every state but not_found, for the reason the share card is
-// (./opengraph-image.tsx): the preview is cached per URL.
+// (./opengraph-image.tsx): the preview is cached per URL. English whatever the saved choice
+// (docs/decisions/0363, the /completed precedent).
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
   const { token } = await params;
   const preview = await getInvitePreview(token);
-  if (preview.state === "not_found") return { title: inviteCopy.metaTitle };
+  if (preview.state === "not_found") return { title: inviteMeta.metaTitle };
   return {
-    title: inviteCopy.metaTitleFor(preview.courseTitle),
-    description: inviteCopy.metaDescriptionFor(preview.courseTitle),
+    title: inviteMeta.metaTitleFor(preview.courseTitle),
+    description: inviteMeta.metaDescriptionFor(preview.courseTitle),
   };
 }
 
 /**
- * COH-003 (docs/decisions/0107) — where an invite link lands. English, no
- * toggle. Every state comes from `run_invite_preview` (059); this page only
+ * COH-003 (docs/decisions/0107) — where an invite link lands. In the saved
+ * EN/RU choice, with the switch in its top bar (docs/decisions/0363; English
+ * only before). Every state comes from `run_invite_preview` (059); this page only
  * picks the copy and the one action that state allows:
  *
  *   pending, signed out          → sign in / create an account, `next` = here
@@ -50,12 +56,14 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
  *   not_found                    → a page, with a way home
  *
  * The contact label is never shown here: the preview never returns it.
- * A Server Component with no client JS of its own; the layout's and
- * `next/link`'s are all the route ships.
+ * A Server Component whose only client JS of its own is the top bar's EN/RU
+ * toggle (0363); beyond it, the layout's and `next/link`'s.
  */
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [preview, signedIn] = await Promise.all([getInvitePreview(token), getSignedInAccount()]);
+  const [preview, signedIn, cookieStore] = await Promise.all([getInvitePreview(token), getSignedInAccount(), cookies()]);
+  const lang = parseSurfaceLang(cookieStore.get(SURFACE_LANG_COOKIE)?.value);
+  const m = inviteCopy[lang];
   const here = invitePath(token);
 
   return (
@@ -63,12 +71,15 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
     <main className="grid-paper flex flex-1 flex-col" data-invite-state={preview.state}>
       <section>
         <div className={`${LESSON_READING_FRAME_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-          <BandTopBar account={signedIn && <AccountPill account={signedIn} lang="en" />} />
+          <BandTopBar
+            toggle={<LanguageToggle lang={lang} label={LANGUAGE_LABEL[lang]} tall />}
+            account={signedIn && <AccountPill account={signedIn} lang={lang} />}
+          />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
-            <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{inviteCopy.eyebrow}</span>
+            <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{m.eyebrow}</span>
             {preview.state === "not_found" ? (
               <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">
-                {inviteCopy.notFound.title}
+                {m.notFound.title}
               </h1>
             ) : (
               <>
@@ -77,7 +88,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 </h1>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {preview.runTitle && <span className={PAPER_PILL_CLASS}>{preview.runTitle}</span>}
-                  <span className={PAPER_PILL_CLASS}>{inviteCopy.tier[preview.tier]}</span>
+                  <span className={PAPER_PILL_CLASS}>{m.tier[preview.tier]}</span>
                 </div>
               </>
             )}
@@ -87,7 +98,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
       <div className={`${LESSON_READING_FRAME_CLASS} pb-10 pt-4 sm:pb-12`}>
         <section className={`${PAPER_PANEL_CLASS} flex flex-col items-center gap-4 px-6 py-10 text-center`}>
-          <InviteState preview={preview} signedIn={signedIn} token={token} here={here} />
+          <InviteState preview={preview} signedIn={signedIn} token={token} here={here} m={m} lang={lang} />
         </section>
       </div>
     </main>
@@ -99,18 +110,22 @@ function InviteState({
   signedIn,
   token,
   here,
+  m,
+  lang,
 }: {
   preview: InvitePreview;
   signedIn: { email: string | null } | null;
   token: string;
   here: string;
+  m: InviteCopy;
+  lang: SurfaceLang;
 }) {
   if (preview.state === "not_found") {
     return (
       <>
-        <Body>{inviteCopy.notFound.body}</Body>
+        <Body>{m.notFound.body}</Body>
         <Link href="/" className={OUTLINE_CTA_CLASS}>
-          {inviteCopy.home}
+          {m.home}
         </Link>
       </>
     );
@@ -118,7 +133,7 @@ function InviteState({
 
   const courseLink = (
     <Link href={`/courses/${preview.courseSlug}`} className={OUTLINE_CTA_CLASS}>
-      {inviteCopy.goToCourse}
+      {m.goToCourse}
     </Link>
   );
 
@@ -126,11 +141,11 @@ function InviteState({
     if (!signedIn) {
       return (
         <>
-          <Title>{inviteCopy.pending.title}</Title>
-          {preview.teacherName && <LinkStatementCard lang="en" teacherName={preview.teacherName} />}
-          <Body>{inviteCopy.pending.signedOutBody}</Body>
+          <Title>{m.pending.title}</Title>
+          {preview.teacherName && <LinkStatementCard lang={lang} teacherName={preview.teacherName} />}
+          <Body>{m.pending.signedOutBody}</Body>
           <Link href={`/login?${new URLSearchParams({ next: here }).toString()}`} className={OFFSET_CTA_CLASS}>
-            {inviteCopy.pending.signedOutCta}
+            {m.pending.signedOutCta}
           </Link>
         </>
       );
@@ -138,43 +153,43 @@ function InviteState({
     if (preview.alreadyEnrolled) {
       return (
         <>
-          <Title>{inviteCopy.alreadyEnrolled.title}</Title>
-          <Body>{inviteCopy.alreadyEnrolled.body}</Body>
+          <Title>{m.alreadyEnrolled.title}</Title>
+          <Body>{m.alreadyEnrolled.body}</Body>
           {courseLink}
         </>
       );
     }
     return (
       <>
-        <Title>{inviteCopy.pending.title}</Title>
+        <Title>{m.pending.title}</Title>
         {/* TCH-001: claiming also links the learner to the invite's creator
             (076), so the statement is shown before the button that does it. */}
-        {preview.teacherName && <LinkStatementCard lang="en" teacherName={preview.teacherName} />}
+        {preview.teacherName && <LinkStatementCard lang={lang} teacherName={preview.teacherName} />}
         <Body>
           {signedIn.email ? (
             <>
-              {inviteCopy.pending.joiningAs} <span className="font-medium text-foreground">{signedIn.email}</span>.
+              {m.pending.joiningAs} <span className="font-medium text-foreground">{signedIn.email}</span>.
             </>
           ) : (
-            inviteCopy.pending.joiningSignedIn
+            m.pending.joiningSignedIn
           )}
         </Body>
         <form action="/api/invites/claim" method="post">
           <input type="hidden" name="token" value={token} />
           <button type="submit" className={OFFSET_CTA_CLASS}>
-            {inviteCopy.pending.join}
+            {m.pending.join}
           </button>
         </form>
-        <SignOutLine copy={inviteCopy.pending.otherAccount} next={here} />
+        <SignOutLine copy={m.pending.otherAccount} next={here} />
       </>
     );
   }
 
   const copy = {
-    claimed_by_you: inviteCopy.claimedByYou,
-    used: inviteCopy.used,
-    expired: inviteCopy.expired,
-    revoked: inviteCopy.revoked,
+    claimed_by_you: m.claimedByYou,
+    used: m.used,
+    expired: m.expired,
+    revoked: m.revoked,
   }[preview.state];
 
   return (
@@ -185,7 +200,7 @@ function InviteState({
         courseLink
       ) : (
         <Link href="/" className={OUTLINE_CTA_CLASS}>
-          {inviteCopy.home}
+          {m.home}
         </Link>
       )}
     </>
