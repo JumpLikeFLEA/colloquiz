@@ -74,9 +74,9 @@ type NotebookStrings = {
 
 export const notebookCopy: Record<SurfaceLang, NotebookStrings> = {
   ru: {
-    metaTitle: "Блокнот",
+    metaTitle: "Notebook",
     eyebrow: "Ваш аккаунт",
-    title: "Блокнот",
+    title: "Notebook",
     lead: "Ваши слова и исправления из ваших записей.",
     summaryTitle: "Последний разбор",
     goal: "Цель",

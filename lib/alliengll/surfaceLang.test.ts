@@ -107,6 +107,16 @@ describe("pageLangForPath by route", () => {
     }
   });
 
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the Quiz hub and its four modes (0361)", (saved) => {
+    for (const path of ["/my/quiz", "/my/quiz/", "/my/quiz/study", "/my/quiz/test", "/my/quiz/match", "/my/quiz/doors", "/my/quiz/doors/"]) {
+      expect(pageLangForPath(path, saved)).toBe(saved);
+    }
+  });
+
+  it.each([["/my/quiz/x"], ["/my/quiz/study/x"], ["/my/quizzes"]])("does not claim another path under /my/quiz (%s)", (path) => {
+    expect(pageLangForPath(path, "en")).toBe("ru");
+  });
+
   it.each([["/courses/a/b/c"], ["/invite"], ["/invite/a/b"], ["/runs"], ["/runs/a/b"], ["/my/x"], ["/my/settings/x"], ["/my/notebook/x"], ["/my/messages/a/b"], ["/mya"], ["/privacy"], ["/no-such-page"]])(
     "stays Russian anywhere else (%s)",
     (path) => {

@@ -121,11 +121,17 @@ Markdown or text file and Claude drafts an unlisted draft course that the author
 publishes; the maintainer's PDF → JSON → import path stays. Whether `COURSE_IMPORT_MODE` is `on`
 in production is not recorded here: check, don't assume.
 
-**The learner home `/my` (0120)** is on the English surface, under its budget, reusing Studio's
-components but not its shell: the learner's courses with the two progress numbers, the next call
-for an extended enrolee, written-answer feedback, the way into the notebook. One tap from the
-"My learning" / «Кабинет» pill in every English top bar (0252); needs a sign-in. `/my/settings`
-(0181) carries the theme, sign-in methods, data export and account deletion. Name, city and
+**The learner home `/my` (0120, redesigned by 0362)** is on the English surface, under its
+budget, reusing Studio's components but not its shell. It opens with a greeting and one main
+block (start for free, continue the course opened last, start a bought course, or choose the next
+one), then a "Coming soon" Keep Talking block (open with a purchase, locked without), Notebook and
+Quiz blocks with a preview and the four modes, and My courses; the next call, homework, messages,
+teachers, reminders and written-answer feedback follow. Course progress stays two numbers: the
+lesson count on `/my`, the average on the course page. One tap from the "My learning" /
+«Моё обучение» pill in every English top bar (0252; avatar-only on phones, a `<details>` menu with
+Studio for an editor, 0362); needs a sign-in. Every My learning page shares one header with the
+EN/RU switch and a gear to `/my/settings` (0362), which carries the theme, sign-in methods, data
+export and account deletion. Name, city and
 picture stay on Colloquiz's `/app/settings`. The theme is one choice shared with Colloquiz and
 Studio.
 
@@ -239,12 +245,17 @@ first lesson has to start before they lose interest.
   - The English surface's learner chrome is **Russian** (owner, 2026-09-24), from one strings
     module, `lib/alliengll/copy.ts`. Russian is also the language of course content
     (explanations, instructions, theory).
-  - **The EN/RU toggle** is on `/` (`app/(english)/landingCopy.ts`), the course page
-    (`courseCopy.ts`) and `/courses` (`app/(english)/courses/catalogueCopy.ts`) (0080, 0277):
-    one toggle, one saved choice in a cookie read server-side, so a reload or the next page is
-    already in that language. `/my` (0120) and `/start` (0257) follow the saved choice with no
-    toggle. Every other route has no toggle. Do not extend the toggle without asking.
-  - **Lesson chrome is English** (0080 Decision 5): player buttons, the lesson band, the progress
+  - **The EN/RU toggle goes on every Floyd page (owner, 2026-12-25, docs/decisions/0361):** one
+    switch, in the same place and look, one saved choice in a cookie read server-side, so a
+    reload or the next page is already in that language; it changes the interface only, never
+    course content, and switching keeps the learner's place and progress. Built so far: `/`
+    (`app/(english)/landingCopy.ts`), the course page (`courseCopy.ts`), `/courses`
+    (`app/(english)/courses/catalogueCopy.ts`) (0080, 0277), and every My learning page (`/my`,
+    the Notebook, the Quiz and its modes, Settings, Messages; 0362). The other pages follow in
+    the order 0361 lists; until then they follow the saved choice (`/start`, 0257) or are
+    English (below). Saving the choice in the account is a later run (a `profiles` column).
+  - **Lesson chrome is English** (0080 Decision 5; 0361 reverses it in its next run, with the
+    switch on the lesson page): player buttons, the lesson band, the progress
     strip, the completion card, the signup offer, the paid-lesson notice, whatever the saved
     choice. Authored lesson content is unaffected.
   - The 404 and the error boundary stay Russian. The error boundary's strings live in

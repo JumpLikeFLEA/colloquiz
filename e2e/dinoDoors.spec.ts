@@ -294,7 +294,8 @@ test.describe("signed in as the quiz learner", () => {
   test("the saved Russian choice gives the Russian chrome", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "colloquiz_landing_lang", value: "ru", url: baseURL! }]);
     await page.goto("/my/quiz/doors", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "Двери Дино" })).toBeVisible();
+    // 0362: the mode's name is never translated.
+    await expect(page.getByRole("heading", { level: 1, name: "Dino Doors" })).toBeVisible();
     await waitForAsk(page);
     await expect(statusText(page)).toHaveText("Какая дверь верная?");
     await expect(count(page)).toHaveText("0 из 6");

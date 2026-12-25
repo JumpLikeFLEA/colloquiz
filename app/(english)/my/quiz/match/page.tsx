@@ -7,8 +7,7 @@ import { buildMatch } from "@/lib/quiz/match";
 import { QUIZ_MIN } from "@/lib/quiz/modes";
 import { getMatchData } from "@/lib/quizData";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-import { AccountPill } from "../../../AccountPill";
-import { BandTopBar } from "../../../BandTopBar";
+import { MyBackLink, MyHeader } from "../../MyHeader";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../../surfaceClasses";
 import { quizCopy } from "../quizCopy";
 import { MatchPlayer } from "./MatchPlayer";
@@ -51,7 +50,8 @@ export default async function MatchPage({ searchParams }: { searchParams: Promis
     <main className="grid-paper flex-1">
       <section>
         <div className={`${MATCH_COLUMN_CLASS} relative flex flex-col gap-8 pb-6 pt-5 lg:pt-6`}>
-          <BandTopBar back={{ href: quizHref(data.courseId), label: q.title }} account={<AccountPill account={signedIn} lang={lang} />} />
+          <MyHeader lang={lang} />
+          <MyBackLink href={quizHref(data.courseId)} label={q.title} />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{q.title}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{m.title}</h1>

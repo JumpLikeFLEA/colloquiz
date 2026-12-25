@@ -5,8 +5,8 @@ import type { QuizMode } from "@/lib/quiz/modes";
 /**
  * The Quiz's strings (VOC-007, docs/decisions/0341; Dino Doors, 0357): the entry on /my and the hub at /my/quiz. The
  * text is the design canvas's approved starting copy (docs/ui-decisions.md, "Vocabulary and Quiz
- * design picks"); the learner chrome follows the saved EN/RU choice with no toggle of its own, like
- * /my. Imported only by Server Components (docs/decisions/0079, "Budget").
+ * design picks"); the learner chrome follows the saved EN/RU choice, switched in the My learning
+ * header (0361). The mode names are never translated (0362). Imported only by Server Components (docs/decisions/0079, "Budget").
  */
 const words = {
   en: (n: number) => pluralize(n, "en", { one: "word", other: "words" }),
@@ -19,12 +19,7 @@ type QuizStrings = {
   metaTitle: string;
   backToMy: string;
   title: string;
-  /** "48 words": the learner's playable words, on the entry. */
-  wordsCount: (n: number) => string;
-  // The entry on /my.
-  entryLead: string;
-  openQuiz: string;
-  emptyTitle: string;
+  /** The Quiz block on /my with no playable words (0362; the rest of the block is myCopy's). */
   emptyBody: string;
   // The hub.
   hubLead: (n: number) => string;
@@ -45,13 +40,9 @@ type QuizStrings = {
 
 export const quizCopy: Record<SurfaceLang, QuizStrings> = {
   ru: {
-    metaTitle: "Квиз — Floyd",
-    backToMy: "Кабинет",
-    title: "Квиз",
-    wordsCount: (n) => `${n} ${words.ru(n)}`,
-    entryLead: "Тренируйте сохранённые слова: карточки, смешанный тест, пары или двери Дино.",
-    openQuiz: "Открыть квиз",
-    emptyTitle: "Здесь вы будете тренировать слова",
+    metaTitle: "Quiz — Floyd",
+    backToMy: "Моё обучение",
+    title: "Quiz",
     emptyBody: "Выделите слово или короткую фразу в любом уроке и нажмите Save. Когда слов станет несколько, здесь откроется квиз.",
     hubLead: (n) => `Все ${n} ${words.ru(n)}, или выберите курс`,
     hubLeadCourse: (n, course) => `${n} ${words.ru(n)} в курсе ${course}`,
@@ -59,10 +50,10 @@ export const quizCopy: Record<SurfaceLang, QuizStrings> = {
     allCourses: "Все курсы",
     untitledCourse: "Курс",
     modes: {
-      study: { title: "Карточки", body: "Карточки: отмечайте, знаете ли слово; те, что ещё учите, вернутся." },
-      test: { title: "Тест", body: "10 разных вопросов: выберите перевод, заполните пропуск в предложении, верно или нет." },
-      match: { title: "Пары", body: "12 плиток, 6 пар: нажмите слово, затем его перевод." },
-      doors: { title: "Двери Дино", body: "Слово на облаке и две двери с переводами: пролетите в верную." },
+      study: { title: "Study", body: "Карточки: отмечайте, знаете ли слово; те, что ещё учите, вернутся." },
+      test: { title: "Test", body: "10 разных вопросов: выберите перевод, заполните пропуск в предложении, верно или нет." },
+      match: { title: "Match", body: "12 плиток, 6 пар: нажмите слово, затем его перевод." },
+      doors: { title: "Dino Doors", body: "Слово на облаке и две двери с переводами: пролетите в верную." },
     },
     testMeta: "Результат не сохраняется",
     studyMeta: (n) => `${n} ${words.ru(n)}`,
@@ -76,10 +67,6 @@ export const quizCopy: Record<SurfaceLang, QuizStrings> = {
     metaTitle: "Quiz — Floyd",
     backToMy: "My learning",
     title: "Quiz",
-    wordsCount: (n) => `${n} ${words.en(n)}`,
-    entryLead: "Practise the words you saved: flip cards, a mixed test, match the pairs, or fly through the right door.",
-    openQuiz: "Open the Quiz",
-    emptyTitle: "Your words will be practised here",
     emptyBody: "Highlight a word or a short phrase in any lesson and tap Save. Once you have a few, the Quiz opens here.",
     hubLead: (n) => `All ${n} ${words.en(n)}, or pick a course`,
     hubLeadCourse: (n, course) => `${n} ${words.en(n)} in ${course}`,

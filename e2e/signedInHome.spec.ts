@@ -62,7 +62,9 @@ test("signed out: / is the landing, with no redirect", async ({ page }) => {
 
 test("learner: sign-in and every later visit land on /my; the landing is still there by name", async ({ page }) => {
   await logInFromLanding(page, LEARNER, "/my");
-  await expect(page.getByRole("heading", { level: 1, name: "My learning" })).toBeVisible();
+  // 0362: /my opens with the greeting; the pill names the place.
+  await expect(page.getByRole("heading", { level: 1, name: /^Welcome back/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My learning", exact: true })).toHaveAttribute("aria-current", "page");
 
   expect(await hops(page, "/")).toEqual(["307 /my"]);
   expect(await hops(page, "/?fbclid=abc&utm_source=instagram")).toEqual(["307 /my"]);
@@ -80,7 +82,7 @@ test("learner: sign-in and every later visit land on /my; the landing is still t
   await expectLanding(page);
 });
 
-test("editor: sign-in and later visits land on /studio; View site shows the landing; the wordmark goes to /my, whose empty box offers the quiz", async ({ page, baseURL }) => {
+test("editor: sign-in and later visits land on /studio; View site shows the landing; the wordmark goes to /my, whose main block offers the quiz", async ({ page, baseURL }) => {
   await logInFromLanding(page, EDITOR, "/studio");
   expect(await hops(page, "/")).toEqual(["307 /studio"]);
 
@@ -96,14 +98,14 @@ test("editor: sign-in and later visits land on /studio; View site shows the land
   await page.getByRole("link", { name: "Floyd", exact: true }).tap();
   await page.waitForURL((u) => u.pathname === "/my");
 
-  // This account has no course, so /my shows its empty box (the state a new learner lands on).
+  // This account has no course, so /my shows the New main block (the state a new learner lands on, 0362).
   for (const [lang, quiz, browse] of [
     ["en", "Start for free", "Browse courses"],
-    ["ru", "Начать бесплатно", "Выбрать курс"],
+    ["ru", "Начать бесплатно", "Все курсы"],
   ]) {
     await page.context().addCookies([{ name: "colloquiz_landing_lang", value: lang, url: baseURL ?? "" }]);
     await page.goto("/my", { waitUntil: "networkidle" });
-    const courses = page.locator('[data-my="courses"]');
+    const courses = page.locator('[data-my="main"][data-main="new"]');
     await expect(courses.getByRole("link", { name: quiz })).toHaveAttribute("href", "/start");
     await expect(courses.getByRole("link", { name: browse })).toHaveAttribute("href", "/courses");
     const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
@@ -126,7 +128,7 @@ test("new learner with no course: sign-in and later visits stay on the landing, 
 
   for (const [lang, quiz, pill] of [
     ["en", "Start for free", "My learning"],
-    ["ru", "Начать бесплатно", "Кабинет"],
+    ["ru", "Начать бесплатно", "Моё обучение"],
   ]) {
     await page.context().addCookies([{ name: "colloquiz_landing_lang", value: lang, url: baseURL ?? "" }]);
     await page.goto("/", { waitUntil: "networkidle" });
@@ -148,5 +150,5 @@ test("new learner with no course: sign-in and later visits stay on the landing, 
   await expect(wordmark).toHaveAttribute("href", "/");
   await wordmark.tap();
   await page.waitForURL((u) => u.pathname === "/" && u.search === "");
-  await expect(page.getByRole("link", { name: "Кабинет" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Моё обучение" }).first()).toBeVisible();
 });

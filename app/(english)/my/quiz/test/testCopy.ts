@@ -38,8 +38,8 @@ export type TestStrings = {
 
 export const testCopy: Record<SurfaceLang, TestStrings> = {
   ru: {
-    metaTitle: "Тест — Floyd",
-    title: "Тест",
+    metaTitle: "Test — Floyd",
+    title: "Test",
     lead: "До десяти вопросов по вашим словам. Результат нигде не сохраняется и не меняет ваши отметки в карточках.",
     progress: "Вопрос {n} из {m}",
     pickEnRu: "Что это значит?",

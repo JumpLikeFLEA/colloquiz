@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Новичок</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5740D1}a:hover{color:#1D1A38}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #5740D1;outline-offset:3px}
+.press{transition:transform .12s}
+.press:hover{transform:translate(-1px,-1px)}
+.press:active{transform:translate(2px,2px)}
+.gear svg{transition:transform .35s}
+.gear:hover svg{transform:rotate(45deg)}
+button.rec{transition:transform .2s}
+button.rec:hover{transform:scale(1.05)}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media (max-width:760px){.wide{display:none !important}.user{padding:0 4px !important}}
+@media (prefers-reduced-motion: reduce){.press,.gear svg{transition:none}.float{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 20px clamp(16px, 4vw, 48px) 64px; background-color: #FAF9FE; background-image: linear-gradient(#F0EFF4 1px, transparent 1px), linear-gradient(90deg, #F0EFF4 1px, transparent 1px); background-size: 25px 25px; color: #0A0A0A; font-family: 'Montserrat', sans-serif">
+  <div style="max-width: 1040px; margin: 0 auto">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <a href="#" aria-label="Floyd" style="display: flex; align-items: center; gap: 6px; font-family: 'Unbounded', 'Montserrat', sans-serif; font-size: clamp(18px, 2.200vw, 25px); line-height: 44px; font-weight: 800; letter-spacing: -0.02em; color: #0A0A0A; text-decoration: none"><img alt="" src="/_blob/e11539f9d5140703c741b90f135a8214" style="width: 40px; height: 27px"><span style="display: flex; align-items: center">Fl<svg aria-hidden="true" viewBox="0 0 100 100" style="width: 0.86em; height: 0.86em; margin: 0.1em 0.02em 0; display: block"><g fill="none" stroke-width="13"><path d="M43.4 12.6A38 38 0 0 1 75.4 21.8" stroke="#EF6F6C"></path><path d="M74.4 20.9A38 38 0 0 1 88.0 51.3" stroke="#F59F5B"></path><path d="M88.0 50.0A38 38 0 0 1 73.4 79.9" stroke="#F8DB6C"></path><path d="M74.4 79.1A38 38 0 0 1 42.1 87.2" stroke="#7BCB8F"></path><path d="M43.4 87.4A38 38 0 0 1 16.4 67.8" stroke="#6CAFE6"></path><path d="M17.1 69.0A38 38 0 0 1 14.3 37.0" stroke="#A78BEA"></path></g><circle cx="50" cy="50" r="10" fill="#E0457B"></circle></svg>yd</span></a>
+    <div style="display: flex; align-items: center; gap: clamp(6px, 1vw, 12px)">
+      <a class="wide" href="#" style="padding: 12px 8px; font-size: 14px; font-weight: 600; color: #1D1A38; text-decoration: none">{{ t.all }}</a>
+      <div role="group" aria-label="{{ t.langLabel }}" style="height: 44px; box-sizing: border-box; padding: 3px; border: 1px solid #D9D8E0; border-radius: 13px; background: #FFFFFF; display: flex">
+        <button type="button" onClick="{{ setEn }}" aria-pressed="{{ isEn }}" style="width: 44px; padding: 0; border: 0; border-radius: 10px; background: {{ enBg }}; color: {{ enFg }}; font-size: 13px; font-weight: 600">EN</button>
+        <button type="button" onClick="{{ setRu }}" aria-pressed="{{ isRu }}" style="width: 44px; padding: 0; border: 0; border-radius: 10px; background: {{ ruBg }}; color: {{ ruFg }}; font-size: 13px; font-weight: 600">RU</button>
+      </div>
+      <button type="button" class="press user" aria-label="{{ t.my }}" style="height: 44px; box-sizing: border-box; padding: 0 16px 0 4px; border: 2px solid #1D1A38; border-radius: 22px; background: #FFFFFF; color: #1D1A38; display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600">
+        <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #5740D1; color: #FFFFFF; line-height: 32px; text-align: center">C</span>
+        <span class="wide">{{ t.my }}</span>
+      </button>
+      <button type="button" class="press gear" aria-label="{{ t.settings }}" title="{{ t.settings }}" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; padding: 0; border: 2px solid #1D1A38; border-radius: 22px; background: #FFFFFF; color: #1D1A38; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-1.820-.33 1.650 1.650 0 0 0-1 1.510V21a2 2 0 1 1-4 0v-.09A1.650 1.650 0 0 0 9 19.400a1.650 1.650 0 0 0-1.820.33l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06a1.650 1.650 0 0 0 .33-1.820 1.650 1.650 0 0 0-1.510-1H3a2 2 0 1 1 0-4h.09A1.650 1.650 0 0 0 4.600 9a1.650 1.650 0 0 0-.33-1.820l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06a1.650 1.650 0 0 0 1.820.33H9a1.650 1.650 0 0 0 1-1.510V3a2 2 0 1 1 4 0v.09a1.650 1.650 0 0 0 1 1.510 1.650 1.650 0 0 0 1.820-.33l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06a1.650 1.650 0 0 0-.33 1.820V9a1.650 1.650 0 0 0 1.510 1H21a2 2 0 1 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"></path></svg></button>
+    </div>
+  </header>
+
+  <main style="margin-top: 36px; display: flex; flex-direction: column; gap: 32px">
+    <h1 style="margin: 0; font-family: 'Unbounded', 'Montserrat', sans-serif; font-size: clamp(26px, 3.400vw, 40px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">{{ t.hi }}</h1>
+
+    <section style="position: relative; box-sizing: border-box; margin-right: 5px; padding: clamp(20px, 3vw, 36px); border: 2px solid #1D1A38; border-radius: 22px; background: #CDC2F7; box-shadow: 5px 5px 0 #1D1A38; display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; overflow: hidden"><div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px"><h2 style="margin: 0; font-family: 'Unbounded', 'Montserrat', sans-serif; font-weight: 800; letter-spacing: -0.02em; font-size: clamp(24px, 3vw, 34px); line-height: 1.25; text-wrap: balance">{{ t.heroTitle }}</h2>
+        <p style="margin: 0; max-width: 460px; font-size: 18px; line-height: 1.5; color: #1D1A38">{{ t.heroText }}</p>
+        <div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 14px"><button type="button" class="press" style="min-height: 54px; padding: 8px 26px; border: 2px solid #1D1A38; border-radius: 16px; background: #5740D1; color: #FFFFFF; box-shadow: 4px 4px 0 #1D1A38; font-size: 17px; font-weight: 700">{{ t.heroBtn }}</button><button type="button" class="press" style="min-height: 54px; padding: 8px 26px; border: 2px solid #1D1A38; border-radius: 16px; background: #FFFFFF; color: #1D1A38; box-shadow: 4px 4px 0 #1D1A38; font-size: 17px; font-weight: 700">{{ t.heroBtn2 }}</button></div>
+      </div>
+      <div aria-hidden="true" style="flex: 1 1 300px; position: relative; max-width: 460px; aspect-ratio: 460 / 300">
+        <svg viewBox="0 0 460 300" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible"><circle cx="290" cy="150" r="146" fill="#E9E3FD"></circle><g fill="none" stroke-width="9.500"><path d="M-10 196C70 250 120 112 196 118" stroke="#EF6F6C"></path><path d="M-10 205C70 259 120 121 196 125" stroke="#F59F5B"></path><path d="M-10 214C70 268 120 130 196 132" stroke="#F8DB6C"></path><path d="M-10 223C70 277 120 139 196 139" stroke="#7BCB8F"></path><path d="M-10 232C70 286 120 148 196 146" stroke="#6CAFE6"></path><path d="M-10 241C70 295 120 157 196 153" stroke="#A78BEA"></path></g></svg>
+        <img class="float" alt="" src="/_blob/c7c23b92c25e2bda36c8d30b85981a4a" style="position: absolute; left: 22%; top: 8%; width: 78%">
+      </div>
+    </section>
+
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 32px; padding-right: 5px">
+
+      <section style="box-sizing: border-box; padding: clamp(18px, 2.200vw, 26px); border: 2px solid #1D1A38; border-radius: 20px; background: #FBE673; box-shadow: 5px 5px 0 #1D1A38; display: flex; flex-direction: column; gap: 18px">
+        <div>
+          <h2 style="margin: 0; font-family: 'Unbounded', 'Montserrat', sans-serif; font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em">Notebook</h2>
+          <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #1D1A38">{{ t.nbText }}</p>
+        </div>
+        <div style="flex: 1; display: flex; flex-direction: column">
+          <div role="group" aria-label="Notebook" style="padding: 0 14px; display: flex; gap: 6px">
+            <sc-for list="{{ tabs }}" as="b" hint-placeholder-count="3">
+              <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="position: relative; z-index: {{ b.z }}; flex: 1 1 0; min-width: 0; height: 46px; margin-bottom: -2px; padding: 0 4px; border: 2px solid #1D1A38; border-bottom-color: {{ b.edge }}; border-radius: 12px 12px 0 0; background: {{ b.bg }}; color: #1D1A38; font-size: 14px; font-weight: 700">{{ b.name }}</button>
+            </sc-for>
+          </div>
+          <div style="flex: 1; position: relative; min-height: 236px; box-sizing: border-box; padding: 16px 20px 16px 52px; border: 2px solid #1D1A38; border-radius: 16px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center">
+            <span aria-hidden="true" style="position: absolute; left: 16px; top: 22px; bottom: 22px; display: flex; flex-direction: column; justify-content: space-between"><span style="width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #1D1A38; border-radius: 7px; background: #FBE673"></span><span style="width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #1D1A38; border-radius: 7px; background: #FBE673"></span><span style="width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #1D1A38; border-radius: 7px; background: #FBE673"></span><span style="width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #1D1A38; border-radius: 7px; background: #FBE673"></span></span>
+<p style="margin: 0; font-size: 17px; line-height: 1.55; color: #45445A">{{ note }}</p>
+          </div>
+        </div>
+        <button type="button" class="press" style="align-self: flex-start; min-height: 50px; padding: 0 24px; border: 2px solid #1D1A38; border-radius: 15px; background: #FFFFFF; color: #1D1A38; box-shadow: 4px 4px 0 #1D1A38; font-size: 16px; font-weight: 700">{{ t.nbBtn }}</button>
+      </section>
+
+      <section style="box-sizing: border-box; padding: clamp(18px, 2.200vw, 26px); border: 2px solid #1D1A38; border-radius: 20px; background: #FFFFFF; box-shadow: 5px 5px 0 #1D1A38; display: flex; flex-direction: column; gap: 18px">
+        <div>
+          <h2 style="margin: 0; font-family: 'Unbounded', 'Montserrat', sans-serif; font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em">Quiz</h2>
+          <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #33323F">{{ t.quizText }}</p>
+        </div>
+        <div aria-hidden="true" style="flex: 1; position: relative; min-height: 170px; border: 2px solid #1D1A38; border-radius: 16px; overflow: hidden; background: #2A2160">
+          <svg viewBox="0 0 440 180" preserveAspectRatio="xMaxYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="70" cy="50" r="96" fill="#30276B"></circle><circle cx="70" cy="50" r="64" fill="#392F7A"></circle><circle cx="70" cy="50" r="32" fill="#EDE7FF"></circle><g fill="#FFFFFF"><circle cx="150" cy="26" r="1.800"></circle><circle cx="214" cy="52" r="1.300"></circle><circle cx="262" cy="20" r="2"></circle><circle cx="404" cy="30" r="1.800"></circle><circle cx="180" cy="86" r="1.200"></circle></g><path d="M0 160q55 -34 110 -8t110 -4t110 2t110 -8v40H0z" fill="#43388D"></path><path d="M0 172q70 -18 140 -4t150 -6t150 2v20H0z" fill="#584AAE"></path><g transform="translate(262 62)"><path d="M0 100V37a37.0 37.0 0 0 1 74 0V100z" fill="#FBE673"></path><path d="M4 100V37a33.0 33.0 0 0 1 66 0V100z" fill="#EF6F6C"></path><path d="M8 100V37a29.0 29.0 0 0 1 58 0V100z" fill="#F8DB6C"></path><path d="M12 100V37a25.0 25.0 0 0 1 50 0V100z" fill="#6CAFE6"></path><path d="M16 100V37a21.0 21.0 0 0 1 42 0V100z" fill="#FFFFFF"></path><circle cx="50" cy="70" r="3" fill="#1D1A38"></circle></g><g transform="translate(350 62)"><path d="M0 100V37a37.0 37.0 0 0 1 74 0V100z" fill="#FBE673"></path><path d="M4 100V37a33.0 33.0 0 0 1 66 0V100z" fill="#EF6F6C"></path><path d="M8 100V37a29.0 29.0 0 0 1 58 0V100z" fill="#F8DB6C"></path><path d="M12 100V37a25.0 25.0 0 0 1 50 0V100z" fill="#6CAFE6"></path><path d="M16 100V37a21.0 21.0 0 0 1 42 0V100z" fill="#FFFFFF"></path><circle cx="50" cy="70" r="3" fill="#1D1A38"></circle></g></svg>
+<svg class="float" viewBox="0 0 380 190" style="position: absolute; left: 5%; top: 28%; width: 38%"><path fill="#FFFFFF" stroke="#A78BEA" stroke-width="5" d="M70 172a52 52 0 01-10-103 62 62 0 0194-37 74 74 0 01124 16 50 50 0 0144 40 43 43 0 01-10 84z"></path><text x="192" y="132" text-anchor="middle" font-family="Unbounded, Montserrat, sans-serif" font-weight="800" font-size="50" fill="#1D1A38">towel</text></svg>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button type="button" class="press" style="min-height: 52px; padding: 0 12px; border: 2px solid #1D1A38; border-radius: 14px; background: #E9E3FD; color: #1D1A38; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="3" width="13" height="15" rx="2.500" fill="#FBE673"></rect><rect x="3" y="7" width="13" height="14" rx="2.500" fill="#FFFFFF"></rect></svg>Study</button>
+          <button type="button" class="press" style="min-height: 52px; padding: 0 12px; border: 2px solid #1D1A38; border-radius: 14px; background: #E9E3FD; color: #1D1A38; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="#FFFFFF"></circle><path d="M8 12.500l3 3 5.500-6"></path></svg>Test</button>
+          <button type="button" class="press" style="min-height: 52px; padding: 0 12px; border: 2px solid #1D1A38; border-radius: 14px; background: #E9E3FD; color: #1D1A38; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7.500h6v9"></path><rect x="2" y="3.500" width="8" height="8" rx="2" fill="#FFFFFF"></rect><rect x="14" y="13" width="8" height="8" rx="2" fill="#FBE673"></rect></svg>Match</button>
+          <button type="button" class="press" style="min-height: 52px; padding: 0 12px; border: 2px solid #1D1A38; border-radius: 14px; background: #E9E3FD; color: #1D1A38; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 21V11a8 8 0 0 1 16 0v10z" fill="#FBE673"></path><circle cx="15.500" cy="14" r="1" fill="currentColor"></circle></svg>Dino Doors</button>
+        </div>
+        <button type="button" class="press" style="align-self: flex-start; min-height: 50px; padding: 0 24px; border: 2px solid #1D1A38; border-radius: 15px; background: #5740D1; color: #FFFFFF; box-shadow: 4px 4px 0 #1D1A38; font-size: 16px; font-weight: 700">{{ t.quizBtn }}</button>
+      </section>
+    </div>
+    <section style="box-sizing: border-box; margin-right: 5px; padding: clamp(20px, 2.600vw, 30px) clamp(20px, 3vw, 36px); border: 2px solid #A5A3B1; border-radius: 20px; background: #ECEBF1;  display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 22px 40px"><div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><span style="padding: 5px 13px; border-radius: 15px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #45445A">{{ t.ktPill }}</span>
+        <h2 style="margin: 0; font-family: 'Unbounded', 'Montserrat', sans-serif; font-weight: 800; letter-spacing: -0.02em; font-size: 26px; line-height: 1.25; color: #5C5B6B">Keep Talking</h2>
+        <p style="margin: 0; max-width: 480px; font-size: 17px; line-height: 1.5; color: #5C5B6B">{{ t.ktLock }}</p>
+        <button type="button" class="press" style="margin-top: 6px; min-height: 50px; padding: 0 24px; border: 2px solid #1D1A38; border-radius: 15px; background: #FFFFFF; color: #1D1A38; font-size: 16px; font-weight: 700">{{ t.ktChoose }}</button>
+      </div><div style="flex: 1 1 280px; min-width: 0; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: 1 1 0; min-width: 0; height: 84px; overflow: hidden; display: flex; align-items: center; justify-content: flex-end; gap: 6px"><span style="flex: none; width: 6px; height: 12px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 22px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 38px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 64px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 30px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 52px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 78px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 40px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 60px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 34px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 18px; border-radius: 3px; background: #C4C2CE"></span></span><span style="flex: none; width: 132px; height: 132px; border-radius: 66px; background: #FFFFFF"><svg aria-hidden="true" viewBox="0 0 100 100" style="width: 132px; height: 132px; display: block"><g fill="none" stroke-width="8"><path d="M42.9 9.6A41 41 0 0 1 77.4 19.5" stroke="#A5A3B1"></path><path d="M76.4 18.6A41 41 0 0 1 91.0 51.4" stroke="#ADABB9"></path><path d="M91.0 50.0A41 41 0 0 1 75.2 82.3" stroke="#B5B3C0"></path><path d="M76.4 81.4A41 41 0 0 1 41.5 90.1" stroke="#BDBBC7"></path><path d="M42.9 90.4A41 41 0 0 1 13.8 69.2" stroke="#C4C2CE"></path><path d="M14.5 70.5A41 41 0 0 1 11.5 36.0" stroke="#CBC9D4"></path></g><circle cx="50" cy="50" r="26" fill="#8F8D9D"></circle><g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M43 48v-5a7 7 0 0 1 14 0v5"></path><rect x="38.500" y="48" width="23" height="16" rx="3.500" fill="#FFFFFF" stroke="none"></rect></g></svg></span><span aria-hidden="true" style="flex: 1 1 0; min-width: 0; height: 84px; overflow: hidden; display: flex; align-items: center; justify-content: flex-start; gap: 6px"><span style="flex: none; width: 6px; height: 18px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 34px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 60px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 40px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 78px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 52px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 30px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 64px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 38px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 22px; border-radius: 3px; background: #C4C2CE"></span><span style="flex: none; width: 6px; height: 12px; border-radius: 3px; background: #C4C2CE"></span></span></div></section>
+
+  </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1450}}'>
+const T = {"en": {"langLabel": "Interface language", "all": "All courses", "my": "My learning", "settings": "Settings", "tabs": ["Words", "Phrases", "Fixes"], "nbBtn": "Open Notebook", "nbText": "Your words, phrases and the fixes from your recordings", "quizBtn": "Open the Quiz", "courses": "My courses", "ktText": "Get a random question for your level and talk about it. Come back any time you want to speak.", "ktBtn": "Start talking", "ktPill": "Opens with any course", "ktLock": "A random question and your voice, any time you like. Get any course to open Keep Talking.", "ktChoose": "Choose a course", "hi": "Hi, Chloe!", "heroTitle": "Your first lesson is free", "heroText": "Record your voice at the start and at the end, and hear the difference in one lesson.", "heroBtn": "Start for free", "heroBtn2": "Browse courses", "quizText": "No saved words yet? Try the games with six of ours.", "notes": ["See a useful word in a lesson? Save it, and it will be waiting for you here.", "Save a whole phrase from a lesson, and you will find it here.", "Record your voice in a lesson, and your fixes will appear here."]}, "ru": {"langLabel": "Язык интерфейса", "all": "Все курсы", "my": "Моё обучение", "settings": "Настройки", "tabs": ["Слова", "Фразы", "Ошибки"], "nbBtn": "Открыть Notebook", "nbText": "Ваши слова, фразы и исправления из записей", "quizBtn": "Открыть Quiz", "courses": "Мои курсы", "ktText": "Случайный вопрос вашего уровня, и можно говорить. Заходите, когда захочется потренировать речь.", "ktBtn": "Начать говорить", "ktPill": "Открывается с любым курсом", "ktLock": "Случайный вопрос и ваш голос в любое время. Купите любой курс, и Keep Talking сразу откроется.", "ktChoose": "Выбрать курс", "hi": "Привет, Хлоя!", "heroTitle": "Первый урок бесплатный", "heroText": "Запишите голос в начале и в конце урока и услышьте разницу.", "heroBtn": "Начать бесплатно", "heroBtn2": "Все курсы", "quizText": "Ещё нет своих слов? Попробуйте игры с шестью нашими.", "notes": ["Встретите в уроке полезное слово, сохраните его, и оно появится здесь.", "Сохраните из урока целую фразу, и она появится здесь.", "Запишите голос в уроке, и здесь появятся исправления."]}};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'en', tab: 0 };
+  }
+  renderVals() {
+    const { lang, tab } = this.state;
+    const en = lang === 'en';
+    const t = T[lang];
+    const colors = ['#CDC2F7', '#BFE3CF', '#FFD3C2'];
+    return {
+      t, isEn: en, isRu: !en, isWords: tab === 0, isPhrases: tab === 1, isFixes: tab === 2,
+      enBg: en ? '#5740D1' : 'transparent', enFg: en ? '#FFFFFF' : '#5C5B6B',
+      ruBg: en ? 'transparent' : '#5740D1', ruFg: en ? '#5C5B6B' : '#FFFFFF',
+      setEn: () => this.setState({ lang: 'en' }),
+      setRu: () => this.setState({ lang: 'ru' }),
+      tabs: t.tabs.map((name, i) => ({ name, on: i === tab, z: i === tab ? 2 : 0, bg: i === tab ? '#FFFFFF' : colors[i], edge: i === tab ? '#FFFFFF' : '#1D1A38', pick: () => this.setState({ tab: i }) })),
+      note: t.notes ? t.notes[tab] : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

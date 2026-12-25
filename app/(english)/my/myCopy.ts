@@ -1,31 +1,62 @@
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
+import type { GreetingKind } from "@/lib/myLearning/greeting";
+import { pluralize } from "@/lib/pluralCategory";
 
 /**
  * The learner home's strings (PROG-002, docs/decisions/0120). Both languages:
- * `/my` follows the saved EN/RU choice (owner, 2026-10-11), with no toggle of
- * its own. Imported only by Server Components; keep it out of Client
- * Components (docs/decisions/0079, "Budget").
+ * `/my` follows the saved EN/RU choice, and since docs/decisions/0361 every My
+ * learning page carries the switch in its header (MyHeader). Imported only by
+ * Server Components; keep it out of Client Components (docs/decisions/0079,
+ * "Budget"). NotebookTabs, the one client island on /my, is handed its strings.
  *
- * New copy, pending owner/partner review.
+ * The redesign's strings (docs/decisions/0362) are the owner's spec
+ * (docs/design/my-learning/floyd-my-learning.md, section 10). Notebook, Quiz,
+ * Study, Test, Match, Dino Doors and Keep Talking are names, never translated.
  */
+const wordsRu = (n: number) => pluralize(n, "ru", { one: "слово", few: "слова", many: "слов", other: "слова" });
+const wordsEn = (n: number) => pluralize(n, "en", { one: "word", other: "words" });
 type MyStrings = {
   metaTitle: string;
-  eyebrow: string;
-  title: string;
-  lead: string;
-  backToCatalogue: string;
+  /** The h1 (0362): "Hi" with no course, "Welcome back" with one; the name is left out when unknown. */
+  greeting: (kind: GreetingKind, name: string | null) => string;
+  /** The header's link to the catalogue (0361) and the My courses link. */
+  allCourses: string;
+  /** The header's EN/RU switch, named as the catalogue names it. */
+  languageLabel: string;
+  /** The header's gear link to /my/settings. */
+  settings: string;
   nextCallTitle: string;
   join: string;
-  coursesTitle: string;
-  coursesEmpty: string;
+  /** The main block's button to the catalogue. */
   browseCourses: string;
   /** The landing's own words for the onboarding quiz (0308). */
   startQuiz: string;
-  /** PROG-003: followed by the lesson title (0179). */
+  /** The main block, New (0362). */
+  newTitle: string;
+  newBody: string;
+  lessonOf: (n: number, total: number) => string;
+  continueLesson: string;
+  startCourse: string;
+  chooseNext: string;
+  /** The Notebook block. */
+  notebookBlockText: string;
+  openNotebook: string;
+  emptyVocabulary: string;
+  emptyFixes: string;
+  /** The Quiz block: the learner's playable words. */
+  quizLine: (n: number) => string;
+  openQuiz: string;
+  /** Keep Talking, open (a "Coming soon" block in this run) and locked. */
+  keepTalkingText: string;
+  keepTalkingOpensWith: string;
+  keepTalkingLockedText: string;
+  chooseCourse: string;
+  /** My courses. */
+  myCoursesTitle: string;
+  finished: string;
+  notStarted: string;
+  /** PROG-003: followed by the lesson title (0179). Up next no longer draws the row (0362). */
   continuePrefix: string;
-  attempted: string;
-  of: string;
-  average: string;
   tierBasic: string;
   tierExtended: string;
   feedbackTitle: string;
@@ -36,12 +67,6 @@ type MyStrings = {
   openLesson: string;
   openBeforeAfter: string;
   /** The AI feedback section (PROG-007, docs/decisions/0191). */
-  /** PROG-015: the notebook link under the header. */
-  notebookTitle: string;
-  notebookLead: string;
-  /** SHELL-039 (0251): the editor-only Studio row after the notebook. "Studio" is its name in both languages. */
-  studioTitle: string;
-  studioLead: string;
   aiLead: string;
   aiFirst: string;
   aiFinal: string;
@@ -82,21 +107,36 @@ type MyStrings = {
 
 export const myCopy: Record<SurfaceLang, MyStrings> = {
   ru: {
-    metaTitle: "Кабинет",
-    eyebrow: "Ваш аккаунт",
-    title: "Кабинет",
-    lead: "Ваши курсы, прогресс и отзывы преподавателя в одном месте.",
-    backToCatalogue: "Все курсы",
+    metaTitle: "Моё обучение",
+    greeting: (kind, name) =>
+      kind === "hi" ? (name ? `Привет, ${name}!` : "Привет!") : name ? `С возвращением, ${name}!` : "С возвращением!",
+    allCourses: "Все курсы",
+    languageLabel: "Язык",
+    settings: "Настройки",
     nextCallTitle: "Следующий созвон",
     join: "Подключиться",
-    coursesTitle: "Курсы",
-    coursesEmpty: "Вы ещё не начали ни одного курса.",
-    browseCourses: "Выбрать курс",
+    browseCourses: "Все курсы",
     startQuiz: "Начать бесплатно",
+    newTitle: "Первый урок бесплатный",
+    newBody: "Запишите голос в начале и в конце урока и услышьте разницу.",
+    lessonOf: (n, total) => `Урок ${n} из ${total}`,
+    continueLesson: "Продолжить урок",
+    startCourse: "Начать курс",
+    chooseNext: "Выберите следующий курс",
+    notebookBlockText: "Ваши слова, фразы и исправления из записей",
+    openNotebook: "Открыть Notebook",
+    emptyVocabulary: "Встретите в уроке полезное слово, сохраните его, и оно появится здесь.",
+    emptyFixes: "Запишите голос в уроке, и здесь появятся исправления.",
+    quizLine: (n) => (n === 1 ? "Потренируйте своё слово" : `Потренируйте свои ${n} ${wordsRu(n)}`),
+    openQuiz: "Открыть Quiz",
+    keepTalkingText: "Случайный вопрос вашего уровня, и можно говорить. Заходите, когда захочется потренировать речь.",
+    keepTalkingOpensWith: "Открывается с любым курсом",
+    keepTalkingLockedText: "Случайный вопрос и ваш голос в любое время. Купите любой курс, и Keep Talking сразу откроется.",
+    chooseCourse: "Выбрать курс",
+    myCoursesTitle: "Мои курсы",
+    finished: "Пройден",
+    notStarted: "Не начат",
     continuePrefix: "Продолжить: ",
-    attempted: "пройдено уроков",
-    of: "из",
-    average: "средний результат",
     tierBasic: "Базовый",
     tierExtended: "Расширенный",
     feedbackTitle: "Отзывы",
@@ -106,10 +146,6 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     finalComment: "Итоговый комментарий",
     openLesson: "Открыть урок",
     openBeforeAfter: "До и после",
-    notebookTitle: "Блокнот",
-    notebookLead: "Ваши слова и исправления из ваших записей.",
-    studioTitle: "Studio",
-    studioLead: "Редактируйте свои курсы и отвечайте ученикам.",
     aiLead: "Разбор делается автоматически по расшифровке записи, на английском. Он может ошибаться и не является оценкой.",
     aiFirst: "Запись",
     aiFinal: "Итоговая запись",
@@ -146,20 +182,35 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
   },
   en: {
     metaTitle: "My learning",
-    eyebrow: "Your account",
-    title: "My learning",
-    lead: "Your courses, your progress and your teacher's feedback in one place.",
-    backToCatalogue: "All courses",
+    greeting: (kind, name) =>
+      kind === "hi" ? (name ? `Hi, ${name}!` : "Hi!") : name ? `Welcome back, ${name}!` : "Welcome back!",
+    allCourses: "All courses",
+    languageLabel: "Language",
+    settings: "Settings",
     nextCallTitle: "Next call",
     join: "Join",
-    coursesTitle: "Courses",
-    coursesEmpty: "You haven't started a course yet.",
     browseCourses: "Browse courses",
     startQuiz: "Start for free",
+    newTitle: "Your first lesson is free",
+    newBody: "Record your voice at the start and at the end, and hear the difference in one lesson.",
+    lessonOf: (n, total) => `Lesson ${n} of ${total}`,
+    continueLesson: "Continue the lesson",
+    startCourse: "Start the course",
+    chooseNext: "Choose your next course",
+    notebookBlockText: "Your words, phrases and the fixes from your recordings",
+    openNotebook: "Open Notebook",
+    emptyVocabulary: "See a useful word in a lesson? Save it, and it will be waiting for you here.",
+    emptyFixes: "Record your voice in a lesson, and your fixes will appear here.",
+    quizLine: (n) => `Practise the ${n} ${wordsEn(n)} you saved`,
+    openQuiz: "Open the Quiz",
+    keepTalkingText: "Get a random question for your level and talk about it. Come back any time you want to speak.",
+    keepTalkingOpensWith: "Opens with any course",
+    keepTalkingLockedText: "A random question and your voice, any time you like. Get any course to open Keep Talking.",
+    chooseCourse: "Choose a course",
+    myCoursesTitle: "My courses",
+    finished: "Finished",
+    notStarted: "Not started",
     continuePrefix: "Continue: ",
-    attempted: "lessons completed",
-    of: "of",
-    average: "average score",
     tierBasic: "Basic",
     tierExtended: "Extended",
     feedbackTitle: "Feedback",
@@ -169,10 +220,6 @@ export const myCopy: Record<SurfaceLang, MyStrings> = {
     finalComment: "Final comment",
     openLesson: "Open lesson",
     openBeforeAfter: "Before and after",
-    notebookTitle: "Notebook",
-    notebookLead: "Your words, and the fixes from your recordings.",
-    studioTitle: "Studio",
-    studioLead: "Edit your courses and answer your students.",
     aiLead: "This feedback is made by AI from your recordings. It can make mistakes. It is not a grade.",
     aiFirst: "Recording",
     aiFinal: "Final recording",

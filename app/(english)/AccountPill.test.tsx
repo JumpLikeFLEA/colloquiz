@@ -9,7 +9,7 @@ const account = (props: { email: string | null; username?: string | null; isEdit
   ...props,
 });
 const render = (
-  props: { email: string | null; username?: string | null; unreadMessages?: number },
+  props: { email: string | null; username?: string | null; isEditor?: boolean; unreadMessages?: number },
   lang: "en" | "ru" = "en",
   current = false,
 ) => renderToStaticMarkup(<AccountPill account={account(props)} lang={lang} current={current} />);
@@ -18,8 +18,8 @@ const root = (html: string) => {
   return document.body.firstElementChild as HTMLAnchorElement;
 };
 
-describe("AccountPill (SHELL-040)", () => {
-  it("is one link to /my with the label, and nothing else to open", () => {
+describe("AccountPill (SHELL-040, 0362)", () => {
+  it("is one link to /my with the label, and nothing else to open, for a learner", () => {
     const html = render({ email: "gleb@example.com" });
     const a = root(html);
     expect(a.tagName).toBe("A");
@@ -30,10 +30,10 @@ describe("AccountPill (SHELL-040)", () => {
     expect(document.body.querySelectorAll("a")).toHaveLength(1);
   });
 
-  it("reads Кабинет in Russian", () => {
+  it("reads Моё обучение in Russian (0361)", () => {
     const a = root(render({ email: "gleb@example.com" }, "ru"));
-    expect(a.textContent).toContain("Кабинет");
-    expect(a.getAttribute("aria-label")).toBe("Кабинет");
+    expect(a.textContent).toContain("Моё обучение");
+    expect(a.getAttribute("aria-label")).toBe("Моё обучение");
     expect(a.getAttribute("title")).toBe("Вы вошли как gleb@example.com");
   });
 
@@ -61,13 +61,40 @@ describe("AccountPill (SHELL-040)", () => {
     expect(unread.getAttribute("aria-label")).toBe("My learning. Unread messages: 2");
     expect(unread.querySelector("[data-unread-dot]")).not.toBeNull();
     expect(root(render({ email: "g@x.com", unreadMessages: 3 }, "ru")).getAttribute("aria-label")).toBe(
-      "Кабинет. Непрочитанные сообщения: 3",
+      "Моё обучение. Непрочитанные сообщения: 3",
     );
   });
 
   it("is aria-current only on /my", () => {
     expect(root(render({ email: "g@x.com" })).hasAttribute("aria-current")).toBe(false);
     expect(root(render({ email: "g@x.com" }, "en", true)).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("hides the label below sm and keeps it in the accessible name", () => {
+    const a = root(render({ email: "g@x.com" }));
+    const label = [...a.querySelectorAll("span")].find((s) => s.textContent === "My learning");
+    expect(label?.className).toContain("hidden sm:inline");
+    expect(a.getAttribute("aria-label")).toBe("My learning");
+  });
+
+  it("is a <details> menu with My learning and Studio for an editor, with no client JS", () => {
+    const html = render({ email: "ed@x.com", isEditor: true });
+    document.body.innerHTML = html;
+    const details = document.body.firstElementChild as HTMLDetailsElement;
+    expect(details.tagName).toBe("DETAILS");
+    expect(details.querySelector("summary")?.getAttribute("aria-label")).toBe("My learning");
+    const links = [...details.querySelectorAll("a")].map((a) => [a.getAttribute("href"), a.textContent]);
+    expect(links).toEqual([
+      ["/my", "My learning"],
+      ["/studio", "Studio"],
+    ]);
+    expect(html).not.toContain("<script");
+  });
+
+  it("puts aria-current on the menu's /my link on /my", () => {
+    document.body.innerHTML = renderToStaticMarkup(<AccountPill account={account({ email: "e@x.com", isEditor: true })} lang="en" current />);
+    expect(document.querySelector('a[href="/my"]')?.getAttribute("aria-current")).toBe("page");
+    expect(document.querySelector('a[href="/studio"]')?.hasAttribute("aria-current")).toBe(false);
   });
 
   it("keeps the bar's 44px row height (min-h-11) and links nowhere under /app", () => {

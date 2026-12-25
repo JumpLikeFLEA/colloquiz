@@ -26,8 +26,8 @@ export type MatchStrings = {
 
 export const matchCopy: Record<SurfaceLang, MatchStrings> = {
   ru: {
-    metaTitle: "Пары — Floyd",
-    title: "Пары",
+    metaTitle: "Match — Floyd",
+    title: "Match",
     lead: "Нажмите слово, затем его перевод. Если это пара, плитки соединятся.",
     boardLabel: "Слова и переводы",
     trayLabel: "Найденные пары",

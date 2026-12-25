@@ -8,16 +8,11 @@ import { authUserFrom } from "@/lib/auth";
 import type { OAuthProvider } from "@/lib/authRedirect";
 import { isOAuthProviderAvailable } from "@/lib/inAppBrowser";
 import { getSignedInAccount } from "@/lib/signedInAccount";
-import { failSoft } from "@/lib/failSoft";
-import type { Thread } from "@/lib/messages/messages";
-import { getThreads } from "@/lib/messages/messagesServer";
 import { createClient } from "@/lib/supabase/server";
 import { getThemePreference } from "@/lib/themePreferenceServer";
 // Direct path, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_HEADER_COLUMN_CLASS } from "@/app/components/lesson-player/columnLayout";
-import { AccountPill } from "../../AccountPill";
-import { BandTopBar } from "../../BandTopBar";
-import { MyTabs } from "../MyTabs";
+import { MyHeader } from "../MyHeader";
 import { AccountSection } from "./AccountSection";
 import { SectionHeading } from "../../SectionHeading";
 import { HERO_ENTER_CLASS, PAPER_PILL_HIGHLIGHT_CLASS } from "../../surfaceClasses";
@@ -37,9 +32,9 @@ const OAUTH_PROVIDERS: OAuthProvider[] = ["google", "custom:telegram"];
  * The learner's settings on the English surface (docs/decisions/0181): the
  * theme, sign-in methods, and data export and account deletion, the parts of
  * Colloquiz's `/app/settings` that apply to an Alina Cher learner, reached
- * from the account card's "Settings" without leaving this surface (0062:
+ * from the My learning header's gear (docs/decisions/0362) without leaving this surface (0062:
  * the footer was the only path to /app until it was removed, 2026-12-02). The chrome follows the saved
- * EN/RU choice with no toggle of its own, like `/my` (0120).
+ * EN/RU choice, switched in the header like every My learning page (0361).
  *
  * Everything that decides is elsewhere: the identities come from Supabase
  * Auth, the theme from profiles.theme_preference (the same cached read the
@@ -54,13 +49,11 @@ export default async function MySettingsPage() {
   const [user, signedIn] = await Promise.all([authUserFrom(supabase), getSignedInAccount()]);
   if (!user || !signedIn) redirect(`/login?${new URLSearchParams({ next: "/my/settings" }).toString()}`);
 
-  const [identityResult, themePreference, langCookie, requestHeaders, threads] = await Promise.all([
+  const [identityResult, themePreference, langCookie, requestHeaders] = await Promise.all([
     supabase.auth.getUserIdentities(),
     getThemePreference(),
     cookies(),
     headers(),
-    // SHELL-039 (0251): only decides the Messages tab; a failure hides it.
-    failSoft("/my/settings: message_threads failed", () => getThreads("student"), [] as Thread[]),
   ]);
   // A failure degrades to an empty list with the reason shown, which keeps the
   // last-method guard on rather than off (the Colloquiz page's rule).
@@ -78,12 +71,7 @@ export default async function MySettingsPage() {
     <main className="grid-paper flex-1">
       <section>
         <div className={`${LESSON_HEADER_COLUMN_CLASS} relative flex flex-col gap-8 pb-8 pt-5 sm:pb-10 lg:pt-6`}>
-          <BandTopBar
-            // Sign-out from here returns to `/`: `/my/settings` would only
-            // bounce a signed-out visitor to the sign-in page.
-            account={<AccountPill account={signedIn} lang={lang} />}
-          />
-          <MyTabs current="settings" lang={lang} messages={{ show: threads.length > 0, unread: signedIn.unreadMessages }} />
+          <MyHeader lang={lang} current="settings" />
           <div className={`${HERO_ENTER_CLASS} flex flex-col items-start gap-3`}>
             <span className={PAPER_PILL_HIGHLIGHT_CLASS}>{s.eyebrow}</span>
             <h1 className="text-balance font-display text-3xl font-extrabold leading-tight tracking-tight text-foreground sm:text-4xl">{s.title}</h1>
