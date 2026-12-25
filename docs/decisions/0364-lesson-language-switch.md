@@ -62,6 +62,13 @@ on.
    `formatVoiceDuration(seconds, lang)`). The writing result box is Russian at A2 under either
    choice (0313 D17); at B1/B2 it and its headline follow the choice (`checkResultCopy(level,
    lang)`, `headlineParts(level, h, lang)`; `GET /api/writing/checks/<id>` reads the cookie).
+   The headline is worded on the server, so the card holds it as data seeded once at mount (and
+   by the last poll). After a switch the card takes the headline from the page's new render
+   whenever that render carries the same check with one (`WritingCheck.tsx` `CheckView`), which
+   also covers a check that finished by polling before the switch. Considered and not taken:
+   refetching the status route on every switch, a second request for what the re-render already
+   brings. Round 2 code review found the stale headline; `WritingCheck.test.tsx` "the headline
+   after an EN/RU switch" fails without the fix (2 of its 3 tests).
    Never changes: authored content, titles, the AI's own text, the tab title (`finalMeta`) and
    share cards, the 404 and error boundary, `PreviewBar`, `VisitorBar`, the Visitor view's editor
    cards, the ask-the-teacher attachment card (`attachmentLabelsEn`), `LessonPlayerError`.
@@ -129,7 +136,8 @@ Local stack `http://127.0.0.1:54321`, seeded (copied from printed output):
   recording with AI feedback in Russian in a browser: the analysis panel's strings are covered by
   the twin test and `/runs`'s render test only.
 - A writing check result at B1 in Russian in a browser (no local fixture has a finished check);
-  `WritingCheckResult.lang.test.tsx` and `lib/writing/analysis/headline.test.ts` cover it.
+  `WritingCheckResult.lang.test.tsx`, `lib/writing/analysis/headline.test.ts` and the switch
+  tests in `WritingCheck.test.tsx` cover it.
 - Ask-the-teacher, the Save chip, its panel and the "Add a phrase" dialog in Russian in a browser:
   their strings travel only signed in with the right fixture; covered by the twin and payload
   tests, not driven.
