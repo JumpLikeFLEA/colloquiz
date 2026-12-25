@@ -5624,7 +5624,9 @@ one of them is pointing there.
   - The level row: "Your level", five joined native buttons A2, B1, B1+, B2, C1 in one `ink`
     outline (`aria-pressed`, the chosen one `highlight`, an inset `brand` focus ring), disabled in
     `spin` and `rec`, then "Up to 90 seconds to talk" in `muted-foreground`; at 640px or less the
-    buttons fill the row and the time line wraps under it.
+    buttons fill the row and the time line wraps under it. Pressing another level ends the round
+    (back to `start`, the takes gone); pressing the level that is already pressed, in any phase,
+    keeps the question and the takes (round 2 of the code review, docs/decisions/0366 Decision 4).
   - The scene: Dino Doors' night sky (`DoorsSky`, the same hills scrolling), 2:1, 4:5 at 640px or
     less, `rounded-[24px]`. A white cloud with a `rainbow-6` stroke at the mock-up's place carries
     the question in bold ink (smaller above 52 characters), or "Your question will land here". The

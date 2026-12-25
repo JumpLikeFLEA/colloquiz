@@ -49,6 +49,10 @@ a purchased course, because it is a reason to buy.
    level until then. The server renders the course's level (or B1); the saved pick is read through
    `useSyncExternalStore` and replaces it right after hydration (no hydration mismatch, a one-frame
    change of the pressed button for a returning learner).
+   "Changing the level ends the round" is read literally: tapping the level that is already
+   pressed, in any phase, saves it as the pick and leaves the question and the takes alone (round
+   2 of the code review; the takes live only in memory, so a reset there could not be undone). The
+   e2e presses the pressed level in think and in done and expects the round to stay.
 5. **The flight maths** (`lib/keepTalking/flight.ts`) are the owner's table and the mock-up's
    `drawScene`, `bands`, `takeHtml` and idle. Three readings of the spec:
    - "Steps of 0.06 going up and 0.05 going down" is applied by direction (`target > h`), as the
@@ -57,13 +61,16 @@ a purchased course, because it is a reason to buy.
      quiet stretch that straddles two aligned windows still lowers the floor.
    - Before the first 0.5 s is measured the floor is null and the line is `MIN_RMS` alone, so the
      first words are heard.
-   A consequence of the spec's rule, written down rather than worked around: a learner who talks
-   loudly from the very first tick sets the floor at their own voice, and until a quieter 0.5 s
-   comes (their first breath or pause) their voice reads as silence, which can thin the rainbow's
-   start and, past 1 s, count a long pause. The first unit-test run showed it (a loud start, then
-   0.95 s of quiet, counted as a pause); the tests now start with 0.5 s of quiet, as a learner who
-   presses "Start talking" and then speaks does (an assumption about how people start).
-   `NOISE_K = 2.5`, `MIN_RMS = 0.01` and `VOICE_SPAN = 3` are assumptions on Web Audio's float
+   - The floor is capped at `MAX_FLOOR = 0.006` (round 2 of the code review). The spec's rule alone
+     let a learner who talks from the very first tick set the floor at their own voice, so their
+     voice read as silence until a quieter 0.5 s came; a whole answer in one run of speech would
+     have ended as "We didn't catch any sound". Measured in `lib/keepTalking/flight.test.ts`
+     ("hears speech that starts at tick 0"): before the cap 10 of 100 ticks were voice, after it
+     100 of 100. With the cap the line is at most `0.006 × 2.5 = 0.015`, under the 0.02 assumed
+     for speech near the phone. The cost, also an assumption: a room whose noise is above 0.015
+     reads as voice. The first build's tests started every take with 0.5 s of quiet to avoid the
+     case; the tick-0 test now has none.
+   `NOISE_K = 2.5`, `MIN_RMS = 0.01`, `MAX_FLOOR = 0.006` and `VOICE_SPAN = 3` are assumptions on Web Audio's float
    scale, checked only against the e2e's generated tone and quiet (see Measured), not on a real
    phone in a real room.
 6. **Ticks and frames.** While recording, a `setInterval` of 50 ms reads the `AnalyserNode`
@@ -143,12 +150,12 @@ Copied from printed output, local stack `http://127.0.0.1:54321`:
 - A scratch Edge drive at 1280 and 360 with the same fake microphone: every screen the spec lists,
   saved in `.factory/keep-talking/shots/`, 1280/1280 and 360/360 on each.
 
-Not measured: a real phone, a real room's noise against the three constants in Decision 5, a
+Not measured: a real phone, a real room's noise against the four constants in Decision 5, a
 screen reader, Safari's MediaRecorder and its `audio/mp4` playback.
 
 ## What would make us revisit it
 
 Run 2 ("Get feedback", the bonus words lighting up, the open points in the spec's "Not
-included"); a measured case of the voice line missing real speech or hearing a room (the three
+included"); a measured case of the voice line missing real speech or hearing a room (the four
 constants in Decision 5); a learner who changes device and asks for the used list in the account; a
 measured budget overrun on `/my/keep-talking`.

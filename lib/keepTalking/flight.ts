@@ -25,6 +25,15 @@ export const FLOOR_TICKS = TICKS_PER_SECOND / 2;
  */
 export const NOISE_K = 2.5;
 export const MIN_RMS = 0.01;
+/**
+ * The floor never rises above MAX_FLOOR, so the line never rises above MAX_FLOOR × NOISE_K = 0.015.
+ * Without it a learner who speaks from the first tick sets the floor at their own voice and reads
+ * as silence until a quieter 0.5 s comes (the "tick 0" test in flight.test.ts: 10 of 100 ticks
+ * heard before the cap). 0.006 sits above the quiet room's 0.001 to 0.005 and keeps the line under
+ * speech's 0.02, the same unmeasured Web Audio range as MIN_RMS (docs/decisions/0366 Decision 5).
+ * The cost: a room louder than 0.015 reads as voice.
+ */
+export const MAX_FLOOR = 0.006;
 /** The strength `v` reaches 1 at `(1 + VOICE_SPAN)` times the voice line. */
 export const VOICE_SPAN = 3;
 /** A long pause is a silent run of 1 s or more, with voice before and after it. */
@@ -48,20 +57,23 @@ export function rms(samples: ArrayLike<number>): number {
   return Math.sqrt(sum / samples.length);
 }
 
-/** The noise floor: null until the first 0.5 s is measured, then the lowest 0.5 s mean so far. */
+/**
+ * The noise floor: null until the first 0.5 s is measured, then the lowest 0.5 s mean so far,
+ * never above MAX_FLOOR.
+ */
 export type Floor = { floor: number | null; recent: readonly number[] };
 export const EMPTY_FLOOR: Floor = { floor: null, recent: [] };
 
 /**
  * Add one reading. The floor starts as the mean of the first 0.5 s and drops to any later 0.5 s
- * mean that is lower (a rolling window, so every 0.5 s stretch counts, not only aligned ones). A
- * learner who starts talking at once is heard from their first pause on.
+ * mean that is lower (a rolling window, so every 0.5 s stretch counts, not only aligned ones). It is
+ * capped at MAX_FLOOR, so a learner who starts talking at once is heard from the first tick.
  */
 export function nextFloor(f: Floor, value: number): Floor {
   const recent = f.recent.length < FLOOR_TICKS ? [...f.recent, value] : [...f.recent.slice(1), value];
   if (recent.length < FLOOR_TICKS) return { floor: f.floor, recent };
   const mean = recent.reduce((a, b) => a + b, 0) / recent.length;
-  return { floor: f.floor === null ? mean : Math.min(f.floor, mean), recent };
+  return { floor: Math.min(f.floor ?? MAX_FLOOR, mean, MAX_FLOOR), recent };
 }
 
 /** The line a reading must pass to be voice. Before the first window is measured, MIN_RMS alone. */

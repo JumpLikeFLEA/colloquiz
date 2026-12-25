@@ -320,7 +320,9 @@ export function KeepTalkingPlayer({
     setChosen(next);
     const prog = progress();
     storeProgress({ ...prog, level: next });
-    if (next === level && p === "start") return;
+    // The pressed level is saved as the pick and leaves the round alone, in any phase: the takes
+    // live only in memory, so a tap on the highlighted button must not drop them.
+    if (next === level) return;
     // Changing the level ends the round.
     resetRound();
     setPhase("start");

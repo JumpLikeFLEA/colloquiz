@@ -235,9 +235,13 @@ test.describe("the round, without a microphone", () => {
     expect(TYPE_OF(third)).not.toBe(TYPE_OF(second));
   });
 
-  test("changing the level in think ends the round", async ({ page, baseURL }) => {
+  test("changing the level in think ends the round; pressing the pressed level does not", async ({ page, baseURL }) => {
     await openGame(page, baseURL);
     await spinToThink(page);
+    const id = await questionId(page);
+    await page.getByRole("button", { name: "A2", exact: true }).click();
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "think");
+    expect(await questionId(page)).toBe(id);
     await page.getByRole("button", { name: "B2", exact: true }).click();
     await expect(phase(page)).toHaveAttribute("data-kt-phase", "start");
     await expect(page.locator("[data-kt=question]")).toHaveText("Your question will land here");
@@ -498,6 +502,13 @@ test.describe("recording (Chromium, fake microphone)", () => {
       await expect(phase(page)).toHaveAttribute("data-kt-phase", "done");
       await expect(page.locator("[data-kt=take]")).toHaveCount(1);
     }
+    // Pressing the level that is already pressed keeps the round: the question and the take stay.
+    const kept = await questionId(page);
+    await page.getByRole("button", { name: "A2", exact: true }).click();
+    await expect(page.locator("[data-kt=levels] [aria-pressed=true]")).toHaveText("A2");
+    await expect(phase(page)).toHaveAttribute("data-kt-phase", "done");
+    await expect(page.locator("[data-kt=take]")).toHaveCount(1);
+    expect(await questionId(page)).toBe(kept);
     // Changing the level in done ends the round too: the empty cloud, no takes.
     await page.getByRole("button", { name: "B1", exact: true }).click();
     await expect(phase(page)).toHaveAttribute("data-kt-phase", "start");

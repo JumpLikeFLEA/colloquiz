@@ -9,6 +9,7 @@ import {
   FLOOR_TICKS,
   hillShift,
   hillSpeed,
+  MAX_FLOOR,
   MAX_TICKS,
   MIN_RMS,
   NOISE_K,
@@ -51,15 +52,41 @@ describe("noise floor and voice", () => {
     expect(f.floor).toBeCloseTo(0.001);
   });
 
-  it("hears a learner who starts talking at once after their first pause", () => {
+  it("hears speech that starts at tick 0, with no quiet gap, from the first tick on", () => {
+    // Speech-like: loud, dipping to 0.4 × LOUD every few ticks, never 0.5 s of quiet.
+    const s = startTake(START_POINT);
+    for (let i = 0; i < 5 * TICKS_PER_SECOND; i++) {
+      const value = LOUD * (i % 7 < 2 ? 0.4 : 0.7 + 0.3 * Math.sin(i / 3));
+      takeTick(s, value, s.ticks / TICKS_PER_SECOND);
+    }
+    expect(s.ticks).toBe(5 * TICKS_PER_SECOND);
+    expect(onlySilence(s)).toBe(false);
+    expect(s.voiceTicks).toBe(s.ticks);
+    expect(s.pauses).toBe(0);
+    expect(s.floor.floor).toBeLessThanOrEqual(MAX_FLOOR);
+  });
+
+  it("hears a learner who starts talking at once, through their first pause and after it", () => {
     const s = startTake(START_POINT);
     feed(s, LOUD, 2);
-    expect(s.floor.floor).toBeCloseTo(LOUD);
+    expect(s.floor.floor).toBe(MAX_FLOOR);
+    expect(s.voiceTicks).toBe(2 * TICKS_PER_SECOND);
     feed(s, QUIET, 0.6);
-    expect(s.floor.floor).toBeLessThan(LOUD);
+    expect(s.floor.floor).toBeLessThan(MAX_FLOOR);
     const before = s.voiceTicks;
     feed(s, LOUD, 1);
     expect(s.voiceTicks - before).toBe(TICKS_PER_SECOND);
+    expect(s.pauses).toBe(0);
+  });
+
+  it("caps the floor at MAX_FLOOR, so the line never rises above MAX_FLOOR × k", () => {
+    let f = EMPTY_FLOOR;
+    for (let i = 0; i < FLOOR_TICKS; i++) f = nextFloor(f, LOUD);
+    expect(f.floor).toBe(MAX_FLOOR);
+    expect(voiceLine(f.floor)).toBeCloseTo(MAX_FLOOR * NOISE_K);
+    // A quieter room under the cap still sets the floor as before.
+    for (let i = 0; i < FLOOR_TICKS; i++) f = nextFloor(f, QUIET);
+    expect(f.floor).toBeCloseTo(QUIET);
   });
 
   it("puts the line at floor × k, never under MIN_RMS", () => {
