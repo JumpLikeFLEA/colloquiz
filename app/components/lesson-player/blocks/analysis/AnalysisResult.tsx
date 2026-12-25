@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { ArrowRight, Check, CircleDashed, Pencil, Target, Trophy } from "lucide-react";
-import { voiceAnalysisCopy as copy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { voiceAnalysisCopy } from "@/lib/alliengll/voiceAnalysisCopy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { LessonCopyProvider, useLessonCopy } from "../../LessonCopyContext";
+import type { LessonCopy } from "../../lessonCopy";
 import { voiceOfferCopy } from "@/lib/alliengll/voiceOfferCopy";
 import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import type { AnalysisOffer } from "@/lib/voice/analysis/offer";
@@ -63,9 +66,22 @@ type Props = {
   lang?: SurfaceLang;
   /** Drawn inside the Day 1 disclosure: no second baseline, no count deltas. */
   embedded?: boolean;
+  /** The view's labels from a page that has no lesson string context (/runs, docs/decisions/0364):
+   * plain JSON from the server. A lesson page passes none; its LessonCopyProvider has them. */
+  copy?: LessonCopy["voiceAnalysis"];
 };
 
-export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, lessonTargets, offer, lang, embedded = false }: Props) {
+export function AnalysisResult({ copy, ...props }: Props) {
+  if (!copy) return <AnalysisResultBody {...props} />;
+  return (
+    <LessonCopyProvider lang={props.lang ?? "en"} copy={{ voiceAnalysis: copy }}>
+      <AnalysisResultBody {...props} />
+    </LessonCopyProvider>
+  );
+}
+
+function AnalysisResultBody({ analysis: a, transcript, baseline, listenFor, lessonTargets, offer, lang, embedded = false }: Omit<Props, "copy">) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   const cards = statCards(a, baseline?.analysis ?? null);
   const usedExpressions = new Set(a.expressionsUsed.map((e) => e.expression));
   const unused = (listenFor ?? []).filter((x) => !usedExpressions.has(x));
@@ -237,6 +253,7 @@ export function AnalysisResult({ analysis: a, transcript, baseline, listenFor, l
 
 /** The stored summary under a fixed line chosen from stored fields; a final's is a filled panel. */
 function Headline({ analysis: a }: { analysis: ViewAnalysis }) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   const key = headlineKey(a);
   const title = copy.headlines[key];
 
@@ -267,6 +284,7 @@ function Headline({ analysis: a }: { analysis: ViewAnalysis }) {
 
 /** "One thing to fix", with the other errors behind a disclosure. With no main error, all of them. */
 function Fix({ analysis: a }: { analysis: ViewAnalysis }) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   const main = a.mainError !== null ? (a.errors[a.mainError] ?? null) : null;
   const others = main ? a.errors.filter((_, i) => i !== a.mainError) : a.errors;
   if (!main && others.length === 0) return null;
@@ -274,7 +292,7 @@ function Fix({ analysis: a }: { analysis: ViewAnalysis }) {
   const rest = others.length > 0 && (
     <details className="text-sm">
       <summary className={DISCLOSURE_SUMMARY}>
-        {main ? `${copy.seeMore} ${others.length} ${copy.moreToFix}` : `${copy.allErrors} (${others.length})`}
+        {fillTemplate(main ? copy.seeMore : copy.allErrors, { n: others.length })}
       </summary>
       <ul className="flex flex-col gap-2">
         {others.map((e, i) => (
@@ -318,6 +336,7 @@ const CHIP = "inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1
 
 /** The lesson's phrases as chips: used, almost (with what was said), and not used yet (dashed). */
 function Phrases({ analysis: a, unused }: { analysis: ViewAnalysis; unused: readonly string[] }) {
+  const copy = useLessonCopy("voiceAnalysis", voiceAnalysisCopy);
   // One chip per phrase; an exact use outranks a close one.
   const used = new Map<string, ViewAnalysis["expressionsUsed"][number]>();
   for (const e of a.expressionsUsed) if (!used.get(e.expression)?.exact) used.set(e.expression, e);

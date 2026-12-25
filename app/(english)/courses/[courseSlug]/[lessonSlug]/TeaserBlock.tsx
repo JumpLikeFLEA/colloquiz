@@ -11,6 +11,9 @@ import { ProseBlockView } from "@/app/components/lesson-player/blocks/ProseBlock
 import { TableBlockView } from "@/app/components/lesson-player/blocks/TableBlock";
 import { InlineContentView } from "@/app/components/lesson-player/InlineContent";
 import { buildYouTubeWatchUrl } from "@/lib/lessonPlayer/session";
+import { alliengllCopy } from "@/lib/alliengll/copy";
+import { copyRu } from "@/lib/alliengll/copyRu";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 import { signInCopy } from "./signInCopy";
 
 /**
@@ -29,16 +32,18 @@ import { signInCopy } from "./signInCopy";
  * the embed in place (0104 Decision 2). `self_check` never reaches this
  * component (`lesson_teaser` cuts before it and `parseLessonTeaser` rejects
  * it). Exhaustive via `never`, like `TheoryBlockRenderer`, so a new block
- * type is a `tsc` error here too.
+ * type is a `tsc` error here too. Its few labels are in `lang`, the page's
+ * saved choice (docs/decisions/0364), passed in as props: no client context.
  */
-export function TeaserBlock({ block }: { block: TheoryBlock }) {
+export function TeaserBlock({ block, lang }: { block: TheoryBlock; lang: SurfaceLang }) {
+  const theory = (lang === "ru" ? copyRu : alliengllCopy).theory;
   switch (block.type) {
     case "heading":
       return <HeadingBlockView block={block} />;
     case "prose":
       return <ProseBlockView block={block} />;
     case "example":
-      return <ExampleBlockView block={block} />;
+      return <ExampleBlockView block={block} defaultLabel={theory.exampleLabel} />;
     case "callout":
       return <CalloutBlockView block={block} />;
     case "list":
@@ -46,9 +51,9 @@ export function TeaserBlock({ block }: { block: TheoryBlock }) {
     case "image":
       return <ImageBlockView block={block} />;
     case "table":
-      return <TableBlockView block={block} />;
+      return <TableBlockView block={block} copy={theory} />;
     case "video":
-      return <TeaserVideo block={block} />;
+      return <TeaserVideo block={block} label={signInCopy[lang].watchVideo} />;
     case "self_check":
       return null;
     // lesson_teaser (migration 055) passes on only the types it lists, and
@@ -68,7 +73,7 @@ export function TeaserBlock({ block }: { block: TheoryBlock }) {
  * `<a>` instead of a stateful `<button>`, so it needs no client JS. Like the
  * facade, nothing third-party loads until the visitor taps.
  */
-function TeaserVideo({ block }: { block: z.infer<typeof VideoBlockSchema> }) {
+function TeaserVideo({ block, label }: { block: z.infer<typeof VideoBlockSchema>; label: string }) {
   return (
     <figure className="space-y-1">
       <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-muted">
@@ -81,7 +86,7 @@ function TeaserVideo({ block }: { block: z.infer<typeof VideoBlockSchema> }) {
           <span className="flex size-12 items-center justify-center rounded-full bg-brand text-primary-foreground">
             <Play className="size-6" fill="currentColor" aria-hidden="true" />
           </span>
-          <span className="text-xs font-medium">{signInCopy.watchVideo}</span>
+          <span className="text-xs font-medium">{label}</span>
         </a>
       </div>
       {block.caption && (

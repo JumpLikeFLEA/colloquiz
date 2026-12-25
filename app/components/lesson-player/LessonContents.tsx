@@ -3,8 +3,11 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, Pencil } from "lucide-react";
-import { contentsCopy as c } from "@/lib/alliengll/contentsCopy";
+import { contentsCopy } from "@/lib/alliengll/contentsCopy";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "./LessonCopyContext";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import type { LessonCopy } from "./lessonCopy";
 import { lessonRowProgress, type LessonState } from "@/lib/coursePageProgress";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { chapterAnchorId, openChaptersAround } from "@/lib/lessonPlayer/anchors";
@@ -38,8 +41,9 @@ export default function LessonContents({
   /** The sheet closes itself when a link is followed. */
   onNavigate?: () => void;
 }) {
+  const c = useLessonCopy("contents", contentsCopy);
   const notebook = useNotebookDialog();
-  const p = alliengllCopy.player;
+  const p = useLessonCopy("player", alliengllCopy.player);
   const chapters = progress.chapters;
   const lessons = course && course.lessons.length > 1 ? course.lessons : null;
 
@@ -64,8 +68,7 @@ export default function LessonContents({
               >
                 <h2 className={HEADING_CLASS}>{c.course}</h2>
                 <span className={`${COUNT_CLASS} ml-auto`}>
-                  {p.lessonLabel} {Math.max(1, lessons.findIndex((l) => l.slug === course.lessonSlug) + 1)} {p.lessonOf}{" "}
-                  {lessons.length}
+                  {fillTemplate(p.lesson, { n: Math.max(1, lessons.findIndex((l) => l.slug === course.lessonSlug) + 1), m: lessons.length })}
                   <span className="sr-only">{c.courseToggle}</span>
                 </span>
                 <span
@@ -160,6 +163,7 @@ function Status({ state, label }: { state: "done" | "current" | "todo"; label?: 
 }
 
 function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNavigate?: () => void }) {
+  const c = useLessonCopy("contents", contentsCopy);
   const [current, setCurrent] = useState<string | null>(progress.chapters[0]?.id ?? null);
   const ids = progress.chapters.map((ch) => ch.id).join("|");
   // The chapter the learner just picked here, held until their own wheel, touch or key.
@@ -271,11 +275,9 @@ function ChapterList({ progress, onNavigate }: { progress: LessonProgress; onNav
   );
 }
 
-const STATE_PILL: Partial<Record<LessonState, string>> = {
-  needs_sign_in: c.signIn,
-  needs_entitlement: c.paid,
-  scheduled: c.scheduled,
-};
+function statePill(c: LessonCopy["contents"], state: LessonState): string | undefined {
+  return state === "needs_sign_in" ? c.signIn : state === "needs_entitlement" ? c.paid : state === "scheduled" ? c.scheduled : undefined;
+}
 
 function CourseList({
   course,
@@ -291,13 +293,14 @@ function CourseList({
   currentComplete: boolean;
   onNavigate?: () => void;
 }) {
+  const c = useLessonCopy("contents", contentsCopy);
   const attempts = useCourseAttempts(course);
   return (
     <ol className="mt-0.5 flex flex-col gap-0.5">
       {lessons.map((lesson, index) => {
         const isCurrent = lesson.slug === course.lessonSlug;
         const done = (isCurrent && currentComplete) || lessonRowProgress(lesson.slug, attempts).complete;
-        const pill = STATE_PILL[lesson.state];
+        const pill = statePill(c, lesson.state);
         return (
           <li key={lesson.slug}>
             <RowLink

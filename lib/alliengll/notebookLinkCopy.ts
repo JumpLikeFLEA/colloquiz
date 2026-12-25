@@ -1,7 +1,7 @@
 /**
  * PROG-015 (docs/decisions/0242) — the lesson's two ways into the notebook: under a finished AI
- * feedback, and on the course-complete card. English, like the rest of the lesson chrome
- * (docs/decisions/0080 Decision 5). Its own module so it ships only in those two lazy chunks
+ * feedback, and on the course-complete card. In English; the Russian is ./notebookLinkCopyRu.ts
+ * (docs/decisions/0364). Its own module so it ships only in those two lazy chunks
  * (VoiceAnalysisPanel, CourseAwareCompletion), never in a lesson's first load.
  */
 export const notebookLinkCopy = {

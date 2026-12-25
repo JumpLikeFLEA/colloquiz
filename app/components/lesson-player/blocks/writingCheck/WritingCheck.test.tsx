@@ -6,6 +6,7 @@ import { checkHeadline } from "@/lib/writing/analysis/headlineText";
 import type { StoredWritingCheck } from "@/lib/writing/analysis/schema";
 import type { WritingTaskState } from "@/lib/writing/state";
 import { WritingTaskBlockView } from "../WritingTaskBlock";
+import { LessonCopyProvider } from "../../LessonCopyContext";
 import { WritingCheck } from "./WritingCheck";
 
 /**
@@ -302,5 +303,55 @@ describe("WritingCheck — polling and the result", () => {
     render(<WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={view("done", null)} text="" fetchStatus={vi.fn()} />);
     expect(screen.getByText("We couldn't show this feedback.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+});
+
+describe("WritingCheck — the headline after an EN/RU switch (0364)", () => {
+  // A switch re-renders the page in place: the provider gets the new language and the page hands
+  // the card the same check with its headline worded again on the server (writingCheckContext.ts).
+  const en = checkHeadline("c1", BODY, RESULT, "en");
+  const ru = checkHeadline("c1", BODY, RESULT, "ru");
+  const at = (lang: "en" | "ru", initial: WritingCheckView | null, fetchStatus = vi.fn()) => (
+    <LessonCopyProvider lang={lang}>
+      <WritingCheck blockId="w1" lessonId="lesson-1" signInNext={PATH} initial={initial} text="" fetchStatus={fetchStatus} />
+    </LessonCopyProvider>
+  );
+
+  it("words a stored B1 check's headline again in the new language, both ways", () => {
+    expect(ru.lead).not.toBe(en.lead);
+    const { rerender } = render(at("en", { ...view("done", RESULT), headline: en }));
+    expect(screen.getByText(en.lead)).toBeTruthy();
+    rerender(at("ru", { ...view("done", RESULT), headline: ru }));
+    expect(screen.getByText(ru.lead)).toBeTruthy();
+    expect(screen.queryByText(en.lead)).toBeNull();
+    rerender(at("en", { ...view("done", RESULT), headline: en }));
+    expect(screen.getByText(en.lead)).toBeTruthy();
+    expect(screen.queryByText(ru.lead)).toBeNull();
+  });
+
+  it("takes the new headline for a check that finished by polling before the switch", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchStatus = vi.fn().mockResolvedValue({ ok: true, check: { ...view("done", RESULT), headline: en } });
+    const { rerender } = render(at("en", view("pending"), fetchStatus));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(screen.getByText(en.lead)).toBeTruthy();
+    rerender(at("ru", { ...view("done", RESULT), headline: ru }, fetchStatus));
+    expect(screen.getByText(ru.lead)).toBeTruthy();
+    expect(screen.queryByText(en.lead)).toBeNull();
+  });
+
+  it("keeps the polled headline while the page carries another check or none", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchStatus = vi.fn().mockResolvedValue({ ok: true, check: { ...view("done", RESULT), headline: en } });
+    const { rerender } = render(at("en", view("pending"), fetchStatus));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    rerender(at("en", { ...view("done", RESULT), id: "other", headline: ru }, fetchStatus));
+    expect(screen.getByText(en.lead)).toBeTruthy();
+    rerender(at("en", null, fetchStatus));
+    expect(screen.getByText(en.lead)).toBeTruthy();
   });
 });

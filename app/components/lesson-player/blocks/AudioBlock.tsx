@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { Check } from "lucide-react";
 import type { AudioBlockSchema } from "@/lib/lessons";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { InlineContentView } from "../InlineContent";
 
 /** A lesson's sound clip (docs/decisions/0217): the browser's own controls.
@@ -27,6 +28,7 @@ export function AudioBlockView({
   onListened?: () => void;
   save?: { versionId: string; signedIn: boolean };
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   return (
     <figure className="space-y-1">
       <audio
@@ -56,7 +58,7 @@ export function AudioBlockView({
       {listened && (
         <p data-listened className="inline-flex items-center gap-1 text-xs font-medium text-success">
           <Check className="size-3.5" aria-hidden="true" />
-          {alliengllCopy.player.listened}
+          {player.listened}
         </p>
       )}
     </figure>

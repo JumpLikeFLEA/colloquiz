@@ -3,6 +3,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { formatPoints } from "@/lib/alliengll/formatPoints";
 import type { LessonScoreResult } from "@/lib/items";
 import { exerciseAnchorId, openChaptersAround } from "@/lib/lessonPlayer/anchors";
 import type { ReviewEntry } from "@/lib/lessonPlayer/reviewEntries";
@@ -13,6 +15,7 @@ import type { LessonCourseContext } from "@/lib/courseCompletion";
 import { higherPercent } from "@/lib/lessonPlayer/previousBest";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
 import { READING_WIDTH_CLASS } from "./columnLayout";
+import { useLessonCopy, useLessonLang } from "./LessonCopyContext";
 
 // ANON-012 (docs/decisions/0139): loaded when the offer first shows, after a
 // completed lesson, so its OAuth buttons and provider icons are not in a
@@ -21,15 +24,10 @@ const RegistrationOffer = dynamic(() => import("./RegistrationOffer").then((m) =
   ssr: false,
 });
 
-/** Partial credit makes points fractional ("1.5 of 2"). The lesson page's
- * chrome is English (docs/decisions/0080 Decision 5), so the decimal is a
- * point, not the Russian comma ("1,5") this used before. */
 // PROG-008 (docs/decisions/0209): the course-aware card, loaded once the
 // lesson is complete (see that module for the budget it keeps). React.lazy
 // rather than next/dynamic, so the fallback can be this lesson's own card.
 const CourseAwareCompletion = lazy(() => import("./CourseAwareCompletion"));
-
-const pointsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 /**
  * PLAY-007 — closes the loop after a lesson without ever reading as a
@@ -127,7 +125,10 @@ export function LessonCompletion({
    * Absent: no "Retake lesson" (tests, callers without a player). */
   onRetake?: () => void;
 }) {
-  const c = alliengllCopy.completion;
+  const c = useLessonCopy("completion", alliengllCopy.completion);
+  const player = useLessonCopy("player", alliengllCopy.player);
+  // Points and plurals follow the lesson's language (docs/decisions/0364): "1,5 из 2" in Russian.
+  const lang = useLessonLang();
   const shownPercent = higherPercent(lessonScore.percent, bestPercent);
   const showPoints = lessonScore.percent !== null && lessonScore.percent === shownPercent;
   const score: LessonScoreResult =
@@ -150,8 +151,8 @@ export function LessonCompletion({
   // here; render no empty card.
   const showNeutral = progress.total > 0 || clipsLeft > 0 || nextHref !== null;
   const left = [
-    ...(remaining > 0 ? [`${remaining} ${pluralize(remaining, "en", alliengllCopy.player.exercises)}`] : []),
-    ...(clipsLeft > 0 ? [`${clipsLeft} ${pluralize(clipsLeft, "en", alliengllCopy.player.clips)}`] : []),
+    ...(remaining > 0 ? [`${remaining} ${pluralize(remaining, lang, player.exercises)}`] : []),
+    ...(clipsLeft > 0 ? [`${clipsLeft} ${pluralize(clipsLeft, lang, player.clips)}`] : []),
   ];
 
   // The completed lesson's card. `next` undefined draws it without a CTA (the
@@ -167,7 +168,7 @@ export function LessonCompletion({
         <p className="font-display text-6xl font-extrabold tracking-tight tabular-nums">{score.percent}%</p>
         {showPoints && (
           <p className="text-sm tabular-nums text-highlight-foreground/75">
-            {pointsFormat.format(score.earned)} {c.scoreOf} {pointsFormat.format(score.possible)}
+            {formatPoints(score.earned, lang)} {c.scoreOf} {formatPoints(score.possible, lang)}
           </p>
         )}
         {next === undefined ? null : next ? (
@@ -180,7 +181,7 @@ export function LessonCompletion({
         ) : (
           courseSlug && (
             <Link href={`/courses/${courseSlug}`} className={`${OUTLINE_CTA_CLASS} mt-5`}>
-              {alliengllCopy.player.backToCourse}
+              {player.backToCourse}
             </Link>
           )
         )}
@@ -192,7 +193,7 @@ export function LessonCompletion({
         {left.length > 0 && (
           <>
             <h2 className="text-lg font-semibold text-foreground">
-              {left.join(` ${c.remainingAnd} `)} {c.remainingSuffix}
+              {fillTemplate(c.remaining, { items: left.join(` ${c.remainingAnd} `) })}
             </h2>
             <p className="max-w-sm text-sm text-muted-foreground">
               {clipsLeft === 0 ? c.remainingBody : c.remainingClipsBody}
@@ -240,7 +241,7 @@ export function LessonCompletion({
           className={`${OUTLINE_CTA_CLASS} cursor-pointer self-center`}
         >
           <RotateCcw className="size-4" aria-hidden="true" />
-          {alliengllCopy.player.retakeLesson}
+          {player.retakeLesson}
         </button>
       )}
 

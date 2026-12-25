@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "@/app/components/lesson-player/LessonCopyContext";
 // Direct path, not the lesson-player barrel (docs/decisions/0059).
 import { LESSON_READING_FRAME_CLASS } from "@/app/components/lesson-player/columnLayout";
 import type { LessonProgress } from "@/app/components/lesson-player/LessonPlayer";
@@ -49,6 +50,7 @@ export function LessonProgressStrip({
   action?: ReactNode;
   contents?: ReactNode;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { answered, total } = progress;
   if (!total && !action && !contents) return null;
   const fill = Math.round((answered / total) * 100);
@@ -62,7 +64,7 @@ export function LessonProgressStrip({
           <>
             <div
               role="progressbar"
-              aria-label={alliengllCopy.player.progressLabel}
+              aria-label={player.progressLabel}
               aria-valuemin={0}
               aria-valuemax={total}
               aria-valuenow={answered}

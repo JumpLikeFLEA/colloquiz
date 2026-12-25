@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { ListTree } from "lucide-react";
 import type { LessonCourseContext } from "@/lib/courseCompletion";
+import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "./LessonCopyContext";
 import type { LessonProgress } from "./LessonPlayer";
 
 /**
@@ -38,6 +40,7 @@ export function ContentsRail(props: Props) {
 }
 
 export function ContentsSheetButton(props: Props) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +61,7 @@ export function ContentsSheetButton(props: Props) {
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Contents"
+        aria-label={player.contentsDoor}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => {

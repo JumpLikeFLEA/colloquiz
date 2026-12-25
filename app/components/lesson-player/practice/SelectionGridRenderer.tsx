@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, SelectionGridItem } from "@/lib/items";
@@ -45,6 +46,7 @@ export function SelectionGridRenderer({
   /** PLAY-025 (docs/decisions/0298): start checked, with these answers. */
   restored?: Restored<"selection_grid">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const [answers, setAnswers] = useState<Map<string, boolean>>(() => restored?.state ?? new Map());
   const [result, setResult] = useState<ItemScoreResult | null>(() => restored?.result ?? null);
   const submitted = result !== null;
@@ -97,7 +99,7 @@ export function SelectionGridRenderer({
                     onClick={() => setAnswers((prev) => setGridRowAnswer(prev, row.id, true))}
                     className={choiceClassName(answer === true)}
                   >
-                    {alliengllCopy.player.true}
+                    {player.true}
                   </button>
                   <button
                     type="button"
@@ -106,7 +108,7 @@ export function SelectionGridRenderer({
                     onClick={() => setAnswers((prev) => setGridRowAnswer(prev, row.id, false))}
                     className={choiceClassName(answer === false)}
                   >
-                    {alliengllCopy.player.false}
+                    {player.false}
                   </button>
                   {/* The marker's slot is reserved before Check, so the
                       statement doesn't narrow and re-wrap when ✓/✗ appears
@@ -122,8 +124,8 @@ export function SelectionGridRenderer({
               </div>
               {submitted && !rowCorrect && (
                 <span className="text-xs text-muted-foreground">
-                  {alliengllCopy.player.correctAnswerPrefix}:{" "}
-                  {row.correct ? alliengllCopy.player.true : alliengllCopy.player.false}
+                  {player.correctAnswerPrefix}:{" "}
+                  {row.correct ? player.true : player.false}
                 </span>
               )}
               {explanation && <ExplanationDisclosure explanation={explanation} />}
@@ -137,7 +139,7 @@ export function SelectionGridRenderer({
           onClick={submit}
           className={`mt-4 ${SUBMIT_BUTTON_CLASS}`}
         >
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>

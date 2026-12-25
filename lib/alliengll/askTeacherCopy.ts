@@ -1,6 +1,7 @@
 /**
- * "Ask the teacher" strings (TCH-006, docs/decisions/0153). English, like the
- * rest of the lesson chrome (docs/decisions/0080 Decision 5). Kept out of
+ * "Ask the teacher" strings (TCH-006, docs/decisions/0153), in English; the
+ * Russian is ./askTeacherCopyRu.ts (docs/decisions/0364). The attachment
+ * labels below stay English: they are what the teacher sees in Studio. Kept out of
  * lib/alliengll/copy.ts on purpose: copy.ts ships with every lesson, and this
  * module ships only in the Ask chunk, which a visitor who is not linked to a
  * teacher never downloads (the voiceCopy precedent, 0111).

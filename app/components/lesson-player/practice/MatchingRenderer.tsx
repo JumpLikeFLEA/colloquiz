@@ -12,6 +12,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PRACTICE_TEXT_CLASS, PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, MatchingItem } from "@/lib/items";
@@ -107,6 +108,7 @@ function PairsMatchingRenderer({
   onScore: (result: ItemScoreResult, response: unknown) => void;
   restored?: Restored<"matching">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const leftIds = useMemo(() => item.payload.left.map((element) => element.id), [item]);
   const rightOptions = useMemo(() => shuffleForItem(item.payload.right, attemptId, item.id), [item, attemptId]);
   const rightById = useMemo(() => new Map(item.payload.right.map((element) => [element.id, element])), [item]);
@@ -258,7 +260,7 @@ function PairsMatchingRenderer({
                   )}
                   {subResult && !subResult.correct && scoredPair && rightById.get(scoredPair.right) && (
                     <div className="flex flex-wrap items-baseline gap-1 text-xs text-muted-foreground">
-                      <span>{alliengllCopy.player.correctAnswerPrefix}:</span>
+                      <span>{player.correctAnswerPrefix}:</span>
                       <MatchingContentView
                         content={rightById.get(scoredPair.right)!.content}
                         inline
@@ -288,7 +290,7 @@ function PairsMatchingRenderer({
           onClick={submit}
           className={`mt-4 ${SUBMIT_BUTTON_CLASS}`}
         >
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>
@@ -324,6 +326,7 @@ function SlotTarget({
   onTapToggle: () => void;
   onClear: () => void;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { setNodeRef, isOver } = useDroppable({ id: leftId, disabled: submitted });
   const filled = Boolean(pairedRightId && pairedContent);
 
@@ -340,7 +343,7 @@ function SlotTarget({
           {!submitted && (
             <button
               type="button"
-              aria-label="Clear this answer"
+              aria-label={player.clearAnswer}
               onClick={onClear}
               className="shrink-0 cursor-pointer rounded-sm p-0.5 text-muted-foreground hover:text-destructive-text"
             >
@@ -352,11 +355,11 @@ function SlotTarget({
         <button
           type="button"
           disabled={submitted}
-          aria-label="Empty answer slot — tap to select"
+          aria-label={player.emptySlot}
           onClick={onTapToggle}
           className="flex h-full w-full cursor-pointer items-center justify-center text-xs text-muted-foreground disabled:cursor-not-allowed"
         >
-          {alliengllCopy.player.tapToMatch}
+          {player.tapToMatch}
         </button>
       )}
     </span>

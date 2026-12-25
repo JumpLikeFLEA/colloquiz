@@ -1,4 +1,6 @@
 import type { TheoryBlock } from "@/lib/lessons";
+import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "./LessonCopyContext";
 import { AudioBlockView } from "./blocks/AudioBlock";
 import { CalloutBlockView } from "./blocks/CalloutBlock";
 import { ExampleBlockView } from "./blocks/ExampleBlock";
@@ -14,13 +16,16 @@ import { VideoBlockView } from "./blocks/VideoBlock";
  * `TheoryBlockSchema`'s discriminated union — adding a block type without a
  * case here is a `tsc` error via the `never` fallback, not a silent blank. */
 export function TheoryBlockRenderer({ block }: { block: TheoryBlock }) {
+  // docs/decisions/0364: the two blocks the sign-in teaser also renders on the server take their
+  // labels as props; here they come from the lesson's language.
+  const theory = useLessonCopy("theory", alliengllCopy.theory);
   switch (block.type) {
     case "heading":
       return <HeadingBlockView block={block} />;
     case "prose":
       return <ProseBlockView block={block} />;
     case "example":
-      return <ExampleBlockView block={block} />;
+      return <ExampleBlockView block={block} defaultLabel={theory.exampleLabel} />;
     case "callout":
       return <CalloutBlockView block={block} />;
     case "list":
@@ -34,7 +39,7 @@ export function TheoryBlockRenderer({ block }: { block: TheoryBlock }) {
     case "self_check":
       return <SelfCheckBlockView block={block} />;
     case "table":
-      return <TableBlockView block={block} />;
+      return <TableBlockView block={block} copy={theory} />;
     default: {
       const exhaustive: never = block;
       throw new Error(`unhandled theory block type: ${JSON.stringify(exhaustive)}`);

@@ -5,6 +5,7 @@ import { Play } from "lucide-react";
 import type { z } from "zod";
 import type { VideoBlockSchema } from "@/lib/lessons";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { buildYouTubeEmbedUrl } from "@/lib/lessonPlayer/session";
 import { InlineContentView } from "../InlineContent";
 
@@ -15,6 +16,7 @@ import { InlineContentView } from "../InlineContent";
  * a learner who never clicks still sees the caption and completes the lesson.
  */
 export function VideoBlockView({ block }: { block: z.infer<typeof VideoBlockSchema> }) {
+  const theory = useLessonCopy("theory", alliengllCopy.theory);
   const [loaded, setLoaded] = useState(false);
 
   return (
@@ -23,7 +25,7 @@ export function VideoBlockView({ block }: { block: z.infer<typeof VideoBlockSche
         {loaded ? (
           <iframe
             src={buildYouTubeEmbedUrl(block.youtubeId, { start: block.start, end: block.end })}
-            title={alliengllCopy.theory.videoTitle}
+            title={theory.videoTitle}
             className="absolute inset-0 size-full"
             allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -33,12 +35,12 @@ export function VideoBlockView({ block }: { block: z.infer<typeof VideoBlockSche
             type="button"
             onClick={() => setLoaded(true)}
             className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-brand-text cursor-pointer"
-            aria-label={alliengllCopy.theory.videoPlayAriaLabel}
+            aria-label={theory.videoPlayAriaLabel}
           >
             <span className="flex size-12 items-center justify-center rounded-full bg-brand text-primary-foreground">
               <Play className="size-6" fill="currentColor" aria-hidden="true" />
             </span>
-            <span className="text-xs font-medium">{alliengllCopy.theory.videoClickToPlay}</span>
+            <span className="text-xs font-medium">{theory.videoClickToPlay}</span>
           </button>
         )}
       </div>

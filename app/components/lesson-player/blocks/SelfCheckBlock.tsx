@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { z } from "zod";
 import type { SelfCheckBlockSchema } from "@/lib/lessons";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { THEORY_BODY_TEXT_CLASS } from "../columnLayout";
 import { InlineContentView } from "../InlineContent";
 
@@ -14,6 +15,7 @@ import { InlineContentView } from "../InlineContent";
  * practice block, so `LessonPlayer` never even offers it a scoring slot.
  */
 export function SelfCheckBlockView({ block }: { block: z.infer<typeof SelfCheckBlockSchema> }) {
+  const theory = useLessonCopy("theory", alliengllCopy.theory);
   const [response, setResponse] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [checked, setChecked] = useState<boolean[]>(() => (block.checklist ?? []).map(() => false));
@@ -29,7 +31,7 @@ export function SelfCheckBlockView({ block }: { block: z.infer<typeof SelfCheckB
           type="text"
           value={response}
           onChange={(e) => setResponse(e.target.value)}
-          placeholder={alliengllCopy.theory.selfCheckPlaceholder}
+          placeholder={theory.selfCheckPlaceholder}
           className="w-full rounded-md border border-input-background bg-background px-3 py-2 text-sm"
         />
       )}
@@ -37,7 +39,7 @@ export function SelfCheckBlockView({ block }: { block: z.infer<typeof SelfCheckB
         <textarea
           value={response}
           onChange={(e) => setResponse(e.target.value)}
-          placeholder={alliengllCopy.theory.selfCheckPlaceholder}
+          placeholder={theory.selfCheckPlaceholder}
           rows={4}
           className="w-full rounded-md border border-input-background bg-background px-3 py-2 text-sm"
         />
@@ -66,7 +68,7 @@ export function SelfCheckBlockView({ block }: { block: z.infer<typeof SelfCheckB
 
       {revealed ? (
         <div className={`rounded-md border border-border bg-background px-3 py-2 text-foreground ${THEORY_BODY_TEXT_CLASS}`}>
-          <p className="text-xs font-medium text-muted-foreground mb-1">{alliengllCopy.theory.selfCheckModelAnswerLabel}</p>
+          <p className="text-xs font-medium text-muted-foreground mb-1">{theory.selfCheckModelAnswerLabel}</p>
           <InlineContentView content={block.modelAnswer} />
         </div>
       ) : (
@@ -75,7 +77,7 @@ export function SelfCheckBlockView({ block }: { block: z.infer<typeof SelfCheckB
           onClick={() => setRevealed(true)}
           className="text-sm font-medium text-brand-text underline cursor-pointer"
         >
-          {alliengllCopy.theory.selfCheckShowModelAnswer}
+          {theory.selfCheckShowModelAnswer}
         </button>
       )}
     </div>

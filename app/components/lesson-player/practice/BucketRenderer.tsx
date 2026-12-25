@@ -13,6 +13,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Check, X } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import { PROMPT_TEXT_CLASS, SUBMIT_BUTTON_CLASS } from "./practiceClasses";
 import { resolveExplanations, scoreItem } from "@/lib/items";
 import type { ItemScoreResult, MatchingItem } from "@/lib/items";
@@ -78,6 +79,7 @@ export function BucketRenderer({
   /** PLAY-025 (docs/decisions/0298): start checked, with these placements. */
   restored?: Restored<"matching">;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const statements = useMemo(
     () => shuffleForItem(item.payload.left, attemptId, item.id),
     [item, attemptId],
@@ -193,7 +195,7 @@ export function BucketRenderer({
             }}
             className="mt-3 min-h-11 rounded-md border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors cursor-pointer hover:border-destructive-border"
           >
-            {alliengllCopy.player.returnToPool}
+            {player.returnToPool}
           </button>
         )}
         <DragOverlay>
@@ -206,7 +208,7 @@ export function BucketRenderer({
           onClick={submit}
           className={`mt-4 ${SUBMIT_BUTTON_CLASS}`}
         >
-          {alliengllCopy.player.submit}
+          {player.submit}
         </button>
       )}
     </div>
@@ -296,6 +298,7 @@ function Pool({
   onTapStatement: (id: string) => void;
   feedbackFor: (id: string) => { correct: boolean; note?: string; explanation?: string } | undefined;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { setNodeRef, isOver } = useDroppable({ id: POOL_DROPPABLE_ID, disabled: submitted });
 
   return (
@@ -306,7 +309,7 @@ function Pool({
       }`}
     >
       {statementIds.length === 0 && submitted === false && (
-        <span className="px-1 text-xs text-muted-foreground">{alliengllCopy.player.allStatementsSorted}</span>
+        <span className="px-1 text-xs text-muted-foreground">{player.allStatementsSorted}</span>
       )}
       {statementIds.map((id) => {
         const statement = statementById.get(id);
@@ -348,6 +351,7 @@ function StatementChip({
   feedback: { correct: boolean; note?: string; explanation?: string } | undefined;
   onTap: () => void;
 }) {
+  const player = useLessonCopy("player", alliengllCopy.player);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: statement.id,
     disabled: submitted,
@@ -381,7 +385,7 @@ function StatementChip({
         <div className="flex flex-col gap-0.5 pl-1">
           {feedback.note && (
             <span className="text-xs text-muted-foreground">
-              {alliengllCopy.player.correctAnswerPrefix}: {feedback.note}
+              {player.correctAnswerPrefix}: {feedback.note}
             </span>
           )}
           {feedback.explanation && <ExplanationDisclosure explanation={feedback.explanation} />}

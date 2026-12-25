@@ -31,6 +31,8 @@ function linked(cfg: AskTeacherConfig) {
     <SignedInLessonPageClient
       header={null}
       backLink={null}
+      lang="en"
+      copy={null}
       document={document}
       lessonTitle="Lesson 1"
       attemptId="a1"
@@ -78,6 +80,8 @@ describe("LessonPlayer — Ask the teacher (TCH-006)", () => {
       <LessonPageClient
         header={null}
         backLink={null}
+        lang="en"
+        copy={null}
         document={document}
         lessonTitle="Lesson 1"
         attemptId="a1"

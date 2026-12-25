@@ -1,7 +1,7 @@
 /**
  * VOC-005 (docs/decisions/0338) — the saved panel's strings, in the panel's own chunk (it loads
  * when a selection first becomes saveable), not in selectionSaveCopy, which ships on the signed-in
- * lesson's first load. The wording is the VIS-009 canvas's; English lesson chrome (0080 Decision 5).
+ * lesson's first load. The wording is the VIS-009 canvas's; English; the Russian is ./savedWordCopyRu.ts (0364).
  */
 export const savedWordCopy = {
   saved: "Saved to Vocabulary",
@@ -27,5 +27,5 @@ export const savedWordCopy = {
   undo: "Undo",
   close: "Close",
   /** VOC-004: ▶'s name, as the canvas labels it. */
-  play: (phrase: string) => `Play ${phrase}`,
+  play: "Play {phrase}",
 };

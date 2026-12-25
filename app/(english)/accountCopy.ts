@@ -2,9 +2,9 @@ import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
 
 /**
  * The account pill's strings (SHELL-040, docs/decisions/0252), in both
- * languages because each English page picks its own: the landing, the
- * catalogue, the course page and the My learning pages follow the EN/RU toggle,
- * the lesson page is always English for now (docs/decisions/0080, 0361).
+ * languages because each page picks its own from the saved EN/RU choice: the
+ * landing, the catalogue, the course page, the My learning pages and, since
+ * docs/decisions/0364, the lesson page and /runs.
  *
  * Imported only by Server Components (AccountPill and the pages that render
  * it), so neither language reaches a client bundle; keep it out of Client

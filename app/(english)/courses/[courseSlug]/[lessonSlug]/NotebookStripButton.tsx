@@ -6,6 +6,8 @@ import { NotebookPen } from "lucide-react";
 import { NotebookDialogContext, useNotebookDialog } from "@/app/components/lesson-player/NotebookDialogContext";
 import { notebookHref } from "@/lib/notebook/href";
 import { SelectionSaveChip } from "./SelectionSaveChip";
+import { selectionSaveCopy } from "./selectionSaveCopy";
+import { useLessonCopy } from "@/app/components/lesson-player/LessonCopyContext";
 
 /** Where a phrase added from this lesson is filed (vocab_add's lesson, 136). */
 export type LessonNoteTarget = {
@@ -78,11 +80,12 @@ export function NotebookDialogHost({ target, children }: { target: LessonNoteTar
 /** The strip's door: below `xl` only, since the sidebar rail carries the same button from `xl` up. */
 export function NotebookStripButton() {
   const controls = useNotebookDialog();
+  const t = useLessonCopy("selectionSave", selectionSaveCopy);
   return (
     <button
       ref={controls?.stripButtonRef}
       type="button"
-      aria-label="Add a phrase"
+      aria-label={t.addPhrase}
       aria-haspopup="dialog"
       onClick={(e) => controls?.openAdd(e.currentTarget)}
       className="-mr-2 ml-auto flex size-11 flex-none cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand xl:hidden"

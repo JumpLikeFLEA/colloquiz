@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PenLine } from "lucide-react";
 import { WRITING_ANSWER_MAX_CHARS, type WritingTaskBlock } from "@/lib/lessons";
-import { writingCopy } from "@/lib/alliengll/writingCopy";
+import { writingCopy as writingCopyEn } from "@/lib/alliengll/writingCopy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { useLessonCopy } from "../LessonCopyContext";
 import { createDraftStore } from "@/lib/writing/draftStore";
 import { normaliseWritingBody, WRITING_FALLBACK_ERRORS } from "@/lib/writing/answer";
 import type { WritingTaskState } from "@/lib/writing/state";
@@ -58,6 +60,7 @@ export function WritingCard({
   lessonId?: string;
   check?: WritingCardCheck;
 }) {
+  const writingCopy = useLessonCopy("writing", writingCopyEn);
   const canSend = Boolean(state && state.route !== "practice" && block.sendToTeacher && lessonId);
   const store = useMemo(() => createDraftStore(draftKey), [draftKey]);
   const [mode, setMode] = useState<"send" | "practice">(canSend ? "send" : "practice");
@@ -194,7 +197,7 @@ export function WritingCard({
                   : writingCopy.sendNoteLinked
                 : writingCopy.practiceNote}
             </span>
-            <span className="tabular-nums">{writingCopy.counter(text.length, WRITING_ANSWER_MAX_CHARS)}</span>
+            <span className="tabular-nums">{fillTemplate(writingCopy.counter, { n: text.length, max: WRITING_ANSWER_MAX_CHARS })}</span>
           </div>
           {refusedNotice && <p className={`mt-3 ${NOTICE_CLASS}`}>{writingCopy.refused}</p>}
           {sending && (

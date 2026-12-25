@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { checkResultCopy, writingCopy } from "@/lib/alliengll/writingCopy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { useLessonCopy, useLessonLang } from "../../LessonCopyContext";
 import { writingAnchorId } from "@/lib/writing/cardAnchor";
 import { normaliseWritingBody } from "@/lib/writing/answer";
 import { checkSignInHref, readCheckPost } from "@/lib/writing/analysis/cardRequest";
@@ -33,7 +35,6 @@ import { fetchCheckStatus, useCheckStatus, type CheckFetcher } from "./useCheckS
  * a grade (Decision 5, privacy policy 1.17).
  */
 
-const copy = writingCopy.check;
 const BOX = "rounded-xl border border-border bg-card p-3 sm:p-4";
 const NOTICE = "rounded-xl bg-muted px-3 py-2 text-sm text-muted-foreground";
 const ERROR_NOTICE = "rounded-xl bg-destructive-subtle px-3 py-2 text-sm text-destructive-text";
@@ -63,6 +64,7 @@ function Label({ text }: { text: string }) {
 }
 
 function SignIn({ href }: { href: string }) {
+  const copy = useLessonCopy("writing", writingCopy).check;
   return (
     <div className="flex flex-col items-start gap-2 rounded-xl bg-brand-subtle px-3 py-2.5 text-sm text-brand-text" data-testid="writing-check-sign-in">
       <p className="break-words font-medium">{copy.signInBody}</p>
@@ -80,6 +82,7 @@ function capTime(retryAt: string | null): string | null {
 }
 
 export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fetchStatus = fetchCheckStatus }: Props) {
+  const copy = useLessonCopy("writing", writingCopy).check;
   const [check, setCheck] = useState<{ id: string; initial: WritingCheckView | null } | null>(
     initial ? { id: initial.id, initial } : null,
   );
@@ -124,14 +127,17 @@ export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fet
   if (check) {
     return (
       <div className="mt-4">
-        <CheckView key={check.id} checkId={check.id} initial={check.initial} fetchStatus={fetchStatus} onRetry={request} retrying={requesting} />
+        <CheckView key={check.id} checkId={check.id} initial={check.initial} page={initial} fetchStatus={fetchStatus} onRetry={request} retrying={requesting} />
       </div>
     );
   }
 
   const hasText = normaliseWritingBody(text).length > 0;
   let notice = null;
-  if (refusal?.kind === "daily_cap") notice = <p className={NOTICE}>{copy.dailyCap(capTime(refusal.retryAt))}</p>;
+  if (refusal?.kind === "daily_cap") {
+    const time = capTime(refusal.retryAt);
+    notice = <p className={NOTICE}>{time ? fillTemplate(copy.dailyCap, { time }) : copy.dailyCapLater}</p>;
+  }
   else if (refusal?.kind === "off") notice = <p className={NOTICE}>{copy.off}</p>;
   else if (refusal?.kind === "error") notice = <p className={ERROR_NOTICE}>{copy.error}</p>;
 
@@ -154,25 +160,38 @@ export function WritingCheck({ blockId, lessonId, signInNext, initial, text, fet
 function CheckView({
   checkId,
   initial,
+  page,
   fetchStatus,
   onRetry,
   retrying,
 }: {
   checkId: string;
   initial: WritingCheckView | null;
+  /** The check the latest page render carries for this block, if any (it changes on a switch). */
+  page: WritingCheckView | null;
   fetchStatus: CheckFetcher;
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const copy = useLessonCopy("writing", writingCopy).check;
+  const lang = useLessonLang();
   const { view, stalled } = useCheckStatus(checkId, initial, fetchStatus);
   // Russian for a result checked at A2 (0313 Decision 17); English while there is no result.
-  const box = checkResultCopy(view?.status === "done" ? (view.result?.level ?? null) : null);
+  // At A2 the box is Russian whatever was saved; at B1/B2 it follows the page (0313 D17, 0364).
+  const box = checkResultCopy(view?.status === "done" ? (view.result?.level ?? null) : null, lang);
+  // The headline is worded on the server in the saved language (headlineText.ts), so it reaches the
+  // card as data, and `view` keeps whatever the mount or the last poll brought. A switch re-renders
+  // the page in place with the same check worded in the new language (lib/writingCheckContext.ts):
+  // take that one whenever the page carries this check with a headline, so a B1/B2 headline follows
+  // the choice with the rest of the box (0364). A check finished after the page was drawn is in
+  // the next render's `checks` too, worded from the cookie the switch set.
+  const headline = page?.id === checkId && page.headline ? page.headline : (view?.headline ?? null);
 
   let content;
   if (view?.status === "done" && view.result) {
     content = (
       <>
-        <WritingCheckResult body={view.body} result={view.result} headline={view.headline} />
+        <WritingCheckResult body={view.body} result={view.result} headline={headline} />
         <p className="mt-4 border-t border-border pt-2 text-xs text-muted-foreground">{box.disclaimer}</p>
       </>
     );

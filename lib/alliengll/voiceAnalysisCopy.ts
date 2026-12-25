@@ -1,7 +1,8 @@
 /**
- * The AI voice feedback view's strings (VOICE-014, docs/decisions/0189). English, like the
- * rest of the lesson chrome (docs/decisions/0080 Decision 5) and like the analysis itself
- * (0156 Decision 5). Kept beside voiceCopy.ts and for the same reason: this module ships only
+ * The AI voice feedback view's strings (VOICE-014, docs/decisions/0189), in English; the Russian
+ * is ./voiceAnalysisCopyRu.ts, sent by the server when the saved choice is Russian
+ * (docs/decisions/0364). The analysis itself stays in the language the model writes (0156
+ * Decision 5). Kept beside voiceCopy.ts and for the same reason: this module ships only
  * in the feedback view's own chunk, and a lesson without a voice task, or with the analysis
  * switched off, never downloads it.
  */
@@ -52,9 +53,8 @@ export const voiceAnalysisCopy = {
   mainErrorHeading: "One thing to fix",
   youSaid: "You said",
   better: "Better",
-  allErrors: "All errors",
-  seeMore: "See",
-  moreToFix: "more to fix",
+  allErrors: "All errors ({n})",
+  seeMore: "See {n} more to fix",
   howItSounds: "How it sounds",
   goalHeading: "Your goal for next time",
   goalReachedHeading: "Your goal from the first recording",

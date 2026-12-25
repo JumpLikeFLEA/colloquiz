@@ -2,9 +2,8 @@ import type { SurfaceLang } from "./surfaceLang";
 
 /**
  * Two small pieces of copy around the AI feedback on a free lesson (VOICE-018,
- * docs/decisions/0231), in the saved EN/RU choice (the lesson page's other chrome is English,
- * 0080 Decision 5; these two follow the choice because they are the page speaking to a prospect,
- * not player chrome). Kept in its own module so it ships only in the recorder's lazy chunk.
+ * docs/decisions/0231), in the saved EN/RU choice, like the rest of the lesson chrome since
+ * docs/decisions/0364 (these two followed it first, as the page speaking to a prospect). Kept in its own module so it ships only in the recorder's lazy chunk.
  *
  * Neither says what the course will do for the learner, and neither carries a price: no course
  * column holds one (0231 Decision 2). The model never writes either (0229 Decision 5).

@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { LessonScoreResult } from "@/lib/items";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { LessonCompletion } from "./LessonCompletion";
+import { signupOfferCopy } from "@/lib/alliengll/signupOfferCopy";
+import { courseCompleteCopy } from "@/lib/alliengll/courseCompleteCopy";
 
 /**
  * ANON-004 — the registration offer only ever mounts after a completed
@@ -27,7 +29,7 @@ describe("LessonCompletion — registration offer gating", () => {
     render(
       <LessonCompletion score={unscored} progress={none} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
     );
-    expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
   });
 
   it("shows no offer while exercises remain, even though the lesson is already scored", () => {
@@ -36,7 +38,7 @@ describe("LessonCompletion — registration offer gating", () => {
     render(
       <LessonCompletion score={scored} progress={partial} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
     );
-    expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
   });
 
   it("shows the offer after a completed lesson for an anonymous learner", async () => {
@@ -44,14 +46,14 @@ describe("LessonCompletion — registration offer gating", () => {
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
     );
     // Lazy-loaded (0139), so it arrives a tick later.
-    expect(await screen.findByText(alliengllCopy.signupOffer.title)).toBeDefined();
+    expect(await screen.findByText(signupOfferCopy.title)).toBeDefined();
   });
 
   it("shows no offer for a signed-in learner, even after a completed lesson", () => {
     render(
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={true} />,
     );
-    expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
   });
 
   // docs/decisions/0276: the author's preview draws the visitor's offer, inert.
@@ -59,14 +61,14 @@ describe("LessonCompletion — registration offer gating", () => {
     render(
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} preview />,
     );
-    const inPreview = await screen.findByText(alliengllCopy.signupOffer.title);
+    const inPreview = await screen.findByText(signupOfferCopy.title);
     expect(inPreview.closest("[inert]")).not.toBeNull();
     cleanup();
 
     render(
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
     );
-    const live = await screen.findByText(alliengllCopy.signupOffer.title);
+    const live = await screen.findByText(signupOfferCopy.title);
     expect(live.closest("[inert]")).toBeNull();
   });
 
@@ -79,7 +81,7 @@ describe("LessonCompletion — registration offer gating", () => {
       render(
         <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
       );
-      expect(await screen.findByText(alliengllCopy.signupOffer.title)).toBeDefined();
+      expect(await screen.findByText(signupOfferCopy.title)).toBeDefined();
     });
 
     it("shows no offer while a clip is left (positive control beside it)", async () => {
@@ -87,20 +89,20 @@ describe("LessonCompletion — registration offer gating", () => {
         <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={1} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
       );
       expect(screen.getByText(/1 audio clip/)).toBeDefined();
-      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+      expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
       cleanup();
 
       render(
         <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={false} />,
       );
-      expect(await screen.findByText(alliengllCopy.signupOffer.title)).toBeDefined();
+      expect(await screen.findByText(signupOfferCopy.title)).toBeDefined();
     });
 
     it("shows no offer for a signed-in learner", () => {
       render(
         <LessonCompletion score={unscored} progress={noExercises} clipCount={2} clipsLeft={0} review={[]} courseSlug="c" nextLesson={null} isSignedIn={true} />,
       );
-      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+      expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
     });
 
     it("shows no offer on a theory-only lesson: nothing to carry to an account", () => {
@@ -108,13 +110,13 @@ describe("LessonCompletion — registration offer gating", () => {
         <LessonCompletion score={unscored} progress={noExercises} clipCount={0} clipsLeft={0} review={[]} courseSlug="c" nextLesson={{ slug: "l2", title: "Two" }} isSignedIn={false} />,
       );
       expect(screen.getByText(/Two/)).toBeDefined();
-      expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+      expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
     });
   });
 
   it("defaults to no offer when isSignedIn is not passed (pre-ANON-004 callers)", () => {
     render(<LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} />);
-    expect(screen.queryByText(alliengllCopy.signupOffer.title)).toBeNull();
+    expect(screen.queryByText(signupOfferCopy.title)).toBeNull();
   });
 });
 
@@ -188,7 +190,7 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
     );
     const next = await screen.findByRole("link", { name: /Next lesson: Lesson l2/ });
     expect(next.getAttribute("href")).toBe("/courses/c/l2");
-    expect(screen.queryByText(alliengllCopy.completion.courseComplete)).toBeNull();
+    expect(screen.queryByText(courseCompleteCopy.courseComplete)).toBeNull();
   });
 
   it("reads Course complete with two numbers, the next course and a share button when the lesson finishes the course", async () => {
@@ -202,12 +204,12 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
         course={course({ l1: done, l2: done }, { slug: "other", title: "Other course" })}
       />,
     );
-    expect(await screen.findByText(alliengllCopy.completion.courseComplete)).toBeDefined();
+    expect(await screen.findByText(courseCompleteCopy.courseComplete)).toBeDefined();
     expect(screen.getByText("3 of 3")).toBeDefined();
     // Average over completed lessons: 80, 80 and this session's 50.
     expect(screen.getByText("70%")).toBeDefined();
     expect(screen.getByRole("link", { name: /Next course: Other course/ }).getAttribute("href")).toBe("/courses/other");
-    expect(screen.getByRole("button", { name: alliengllCopy.completion.share })).toBeDefined();
+    expect(screen.getByRole("button", { name: courseCompleteCopy.share })).toBeDefined();
     expect(screen.getByRole("link", { name: alliengllCopy.player.backToCourse }).getAttribute("href")).toBe("/courses/c");
     // PROG-015: a signed-in finisher (attempts from the server) gets the notebook link.
     expect(screen.getByRole("link", { name: /Open notebook/ }).getAttribute("href")).toBe("/my/notebook");
@@ -224,7 +226,7 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
         course={{ ...course({ l1: done, l2: done }, { slug: "other", title: "Other course" }), whatsNextHref: "/courses/c/next" }}
       />,
     );
-    expect(await screen.findByText(alliengllCopy.completion.courseComplete)).toBeDefined();
+    expect(await screen.findByText(courseCompleteCopy.courseComplete)).toBeDefined();
     expect(screen.getByRole("link", { name: "What's next?" }).getAttribute("href")).toBe("/courses/c/next");
     expect(screen.queryByRole("link", { name: /Next course/ })).toBeNull();
   });
@@ -233,7 +235,7 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
     render(
       <LessonCompletion score={scored} progress={all} review={[]} courseSlug="c" nextLesson={null} course={course({ l1: done, l2: done })} />,
     );
-    expect(await screen.findByText(alliengllCopy.completion.courseComplete)).toBeDefined();
+    expect(await screen.findByText(courseCompleteCopy.courseComplete)).toBeDefined();
     expect(screen.queryByRole("link", { name: /Next course/ })).toBeNull();
   });
 
@@ -276,7 +278,7 @@ describe("LessonCompletion — course complete and the next lesson (PROG-008)", 
           course={{ ...course({}), attempts: null }}
         />,
       );
-      expect(await screen.findByText(alliengllCopy.completion.courseComplete)).toBeDefined();
+      expect(await screen.findByText(courseCompleteCopy.courseComplete)).toBeDefined();
       // PROG-015: an anonymous finisher has no notebook; the card is as it was.
       expect(screen.queryByRole("link", { name: /Open notebook/ })).toBeNull();
     } finally {

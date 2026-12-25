@@ -9,6 +9,8 @@ import type { VoiceTasksContext } from "@/lib/voice/taskContext";
 import type { WritingTasksContext } from "@/lib/writing/state";
 import type { WritingCheckContext } from "@/lib/writing/analysis/view";
 import type { RecordedAttempt } from "@/lib/lessonPlayer/restore";
+import type { SurfaceLang } from "@/lib/alliengll/surfaceLang";
+import type { LessonCopyPayload } from "@/app/components/lesson-player/lessonCopy";
 import { ContentsRail, ContentsSheetButton } from "@/app/components/lesson-player/ContentsLoader";
 import { LessonProgressStrip } from "./LessonProgressStrip";
 
@@ -22,6 +24,11 @@ import { LessonProgressStrip } from "./LessonProgressStrip";
 export type LessonPageProps = {
   header: ReactNode;
   backLink: ReactNode;
+  /** docs/decisions/0364 — the saved EN/RU choice, read once by the page. */
+  lang: SurfaceLang;
+  /** docs/decisions/0364 — the Russian strings the page can draw (`lessonCopyPayload`), or null
+   * for English. The two clients put them in `LessonCopyProvider`; LessonFrame never reads them. */
+  copy: LessonCopyPayload | null;
   document: unknown[];
   /** PLAY-014 */
   lessonTitle: string;
@@ -62,6 +69,8 @@ export function LessonFrame({
   backLink,
   stripAction,
   practiceRenderer,
+  lang: _lang,
+  copy: _copy,
   ...player
 }: LessonPageProps & {
   practiceRenderer: (props: PracticeRendererProps) => ReactNode;

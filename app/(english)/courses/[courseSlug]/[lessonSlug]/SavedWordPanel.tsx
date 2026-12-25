@@ -10,7 +10,9 @@ import { VocabPlayButton } from "@/app/components/VocabPlayButton";
 import { PAPER_LINK_INLINE_CLASS } from "../../../surfaceClasses";
 import { CHIP_BUTTON } from "./chipClasses";
 import { editSavedWord, savedWordAudio } from "./selectionSaveAction";
-import { savedWordCopy as t } from "./savedWordCopy";
+import { savedWordCopy } from "./savedWordCopy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
+import { useLessonCopy } from "@/app/components/lesson-player/LessonCopyContext";
 
 /**
  * VOC-005 (docs/decisions/0338) — the Save chip once a word is saved, as the VIS-009 canvas draws
@@ -58,6 +60,7 @@ export function SavedWordPanel({
   /** The note is open: the chip's idle timer waits. */
   onEditing: (editing: boolean) => void;
 }) {
+  const t = useLessonCopy("savedWord", savedWordCopy);
   const uid = useId();
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState(word.note ?? "");
@@ -150,7 +153,7 @@ export function SavedWordPanel({
             </span>
           )}
         </div>
-        <VocabPlayButton audioKey={word.audioKey} label={t.play(word.phrase)} />
+        <VocabPlayButton audioKey={word.audioKey} label={fillTemplate(t.play, { phrase: word.phrase })} />
       </div>
 
       {pending && !noteOpen && (

@@ -7,6 +7,7 @@ import type { LessonBlock, LessonDocument, LessonPracticeBlock } from "@/lib/les
 import { parseLessonDocument } from "@/lib/lessons";
 import type { ItemScoreResult } from "@/lib/items";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { fillTemplate } from "@/lib/alliengll/fillTemplate";
 import { recordAnonOpen } from "@/lib/lessonPlayer/anonOpens";
 import { readListenedBlockIds } from "@/lib/lessonPlayer/listenedAtLoad";
 import { createAttemptStore, uploadPendingAttempts, type AttemptStore, type StoredAttempt } from "@/lib/lessonPlayer/attemptStore";
@@ -47,6 +48,7 @@ import { ChapterSection } from "./ChapterSection";
 import { ImageCarouselView } from "./blocks/ImageCarousel";
 import { AudioBlockView } from "./blocks/AudioBlock";
 import { CarouselStepButton } from "./blocks/CarouselStepButton";
+import { useLessonCopy } from "./LessonCopyContext";
 
 // VOICE-005 (docs/decisions/0111) — the voice block, its recorder and its
 // strings are one chunk, loaded only when a lesson has a voice task. A
@@ -295,26 +297,48 @@ function listensAtLoad(attemptId: string, lessonVersionId: string): readonly str
  * nothing (docs/decisions/0082).
  */
 export function LessonPlayer({
-  document,
-  attemptId,
+  document: documentProp,
+  attemptId: attemptIdProp,
   practiceRenderer,
   courseSlug = "",
   nextLesson = null,
-  course,
+  course: courseProp,
   lessonVersionId = "",
   isSignedIn = false,
   lessonPath = "",
   renderProgress,
   renderAside,
-  previousBestPercent = null,
-  earlierAttempts = NO_RECORDED,
-  earlierListens = NO_IDS,
+  previousBestPercent: previousBestPercentProp = null,
+  earlierAttempts: earlierAttemptsProp = NO_RECORDED,
+  earlierListens: earlierListensProp = NO_IDS,
   voiceTasks,
   writingTasks,
   writingCheck,
   lessonTitle,
   preview = false,
 }: LessonPlayerProps) {
+  // docs/decisions/0364 (Behaviour 6): the EN/RU switch's Server Action re-renders the page in
+  // place, and page.tsx makes a fresh `attemptId` and re-reads the learner's history on every
+  // render. Taken as they come, a switch would fire a second lesson_start and lesson open (the
+  // effect below is keyed on `attemptId`), reshuffle the options it seeds, read the local store
+  // again, show "Your best" for answers given on this very page and remount every answered card
+  // (keyed by its restored answer), losing what was typed and not checked. So the player keeps
+  // the first of each for the life of its mount; a different lesson version (or lesson page)
+  // takes the new ones. Next also remounts a page on a new lesson's URL; this does not rely on it.
+  const live = {
+    key: lessonVersionId || lessonPath,
+    document: documentProp,
+    attemptId: attemptIdProp,
+    course: courseProp,
+    previousBestPercent: previousBestPercentProp,
+    earlierAttempts: earlierAttemptsProp,
+    earlierListens: earlierListensProp,
+  };
+  const [pinned, setPinned] = useState(live);
+  const first = pinned.key === live.key ? pinned : live;
+  if (first !== pinned) setPinned(live);
+  const { document, attemptId, course, previousBestPercent, earlierAttempts, earlierListens } = first;
+
   const parsed = useMemo(() => parseLessonDocument(document), [document]);
 
   // docs/decisions/0088 and 0210. useSyncExternalStore, not a useState
@@ -581,6 +605,8 @@ function LessonPlayerBody({
   writingCheck?: WritingCheckContext;
   preview: boolean;
 }) {
+  const p = useLessonCopy("player", alliengllCopy.player);
+  const theory = useLessonCopy("theory", alliengllCopy.theory);
   // Recomputed from `results` on every score, never accumulated by hand —
   // see lib/lessonPlayer/session.ts for why these stay pure functions over
   // the whole document rather than incremental updates.
@@ -643,7 +669,7 @@ function LessonPlayerBody({
         if (entry.kind === "carousel") {
           return (
             <div key={entry.id} className={READING_WIDTH_CLASS}>
-              <ImageCarouselView images={entry.images} StepButton={CarouselStepButton} />
+              <ImageCarouselView images={entry.images} StepButton={CarouselStepButton} label={theory.carouselLabel} />
             </div>
           );
         }
@@ -741,9 +767,9 @@ function LessonPlayerBody({
           <div className={`${READING_WIDTH_CLASS} rounded-xl bg-brand-subtle px-4 py-3 text-sm text-brand-text`}>
             <p>
               <span className="font-semibold">
-                {alliengllCopy.player.previousBestLabel}: {previousBest}%
+                {p.previousBestLabel}: {previousBest}%
               </span>{" "}
-              {anyVisible ? alliengllCopy.player.previousBestRestoredNote : alliengllCopy.player.previousBestNote}
+              {anyVisible ? p.previousBestRestoredNote : p.previousBestNote}
             </p>
             {anyVisible && <RetakeButton onRetake={onRetake} className="-mb-1 mt-1" />}
           </div>
@@ -796,6 +822,7 @@ function restoredResults(restored: Readonly<Record<string, RestoredAnswer>>): Le
 /** "Retake lesson" in the note at the top: a text button in the note's
  * colour, 44px tall. The completion card draws its own, outlined. */
 function RetakeButton({ onRetake, className = "" }: { onRetake: () => void; className?: string }) {
+  const p = useLessonCopy("player", alliengllCopy.player);
   return (
     <button
       type="button"
@@ -803,7 +830,7 @@ function RetakeButton({ onRetake, className = "" }: { onRetake: () => void; clas
       className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg font-semibold underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand ${className}`}
     >
       <RotateCcw className="size-4" aria-hidden="true" />
-      {alliengllCopy.player.retakeLesson}
+      {p.retakeLesson}
     </button>
   );
 }
@@ -830,6 +857,7 @@ function ExercisePill({
   answered: boolean;
   answeredBefore: boolean;
 }) {
+  const p = useLessonCopy("player", alliengllCopy.player);
   return (
     <div className="mb-3 flex items-center gap-2">
       <p
@@ -838,10 +866,10 @@ function ExercisePill({
         }`}
       >
         {answered && <Check className="size-3.5" aria-hidden="true" />}
-        {alliengllCopy.player.exerciseLabel} {number} {alliengllCopy.player.exerciseOf} {total}
+        {fillTemplate(p.exercise, { n: number, m: total })}
       </p>
       {answeredBefore && !answered && (
-        <span className="min-w-0 truncate text-xs text-muted-foreground">{alliengllCopy.player.answeredBefore}</span>
+        <span className="min-w-0 truncate text-xs text-muted-foreground">{p.answeredBefore}</span>
       )}
     </div>
   );

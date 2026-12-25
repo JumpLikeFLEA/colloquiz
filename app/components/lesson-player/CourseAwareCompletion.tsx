@@ -6,11 +6,14 @@ import { ArrowRight, NotebookPen, Trophy } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
 import { notebookLinkCopy } from "@/lib/alliengll/notebookLinkCopy";
 import { whatsNextLinkCopy } from "@/lib/alliengll/whatsNextLinkCopy";
+import { courseCompleteCopy } from "@/lib/alliengll/courseCompleteCopy";
+import { formatPoints } from "@/lib/alliengll/formatPoints";
 import { NOTEBOOK_PATH } from "@/lib/notebook/href";
 import type { LessonScoreResult } from "@/lib/items";
 import type { CourseProgress } from "@/lib/coursePageProgress";
 import { courseCompletionView, type LessonCourseContext } from "@/lib/courseCompletion";
 import { useCourseAttempts } from "./useCourseAttempts";
+import { useLessonCopy, useLessonLang } from "./LessonCopyContext";
 import type { NextLessonLink } from "@/lib/publicLesson";
 import { ShareLinkButton } from "@/app/components/ShareLinkButton";
 import { OFFSET_CTA_CLASS, OUTLINE_CTA_CLASS } from "@/app/(english)/surfaceClasses";
@@ -50,8 +53,6 @@ export default function CourseAwareCompletion({
   return <CourseCompleteCard course={course} courseSlug={courseSlug} progress={view.progress} lessonScore={lessonScore} />;
 }
 
-const pointsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-
 /** PROG-008 — the finish. The marker-yellow card of a completed lesson, with
  * the two course numbers side by side (never one blended figure), this
  * lesson's own score in a quiet line, the next listed course, and a share
@@ -67,41 +68,46 @@ function CourseCompleteCard({
   progress: CourseProgress;
   lessonScore: LessonScoreResult | null;
 }) {
-  const c = alliengllCopy.completion;
+  const c = useLessonCopy("completion", alliengllCopy.completion);
+  const cc = useLessonCopy("courseComplete", courseCompleteCopy);
+  const player = useLessonCopy("player", alliengllCopy.player);
+  const notebookLink = useLessonCopy("notebookLink", notebookLinkCopy);
+  const whatsNextLink = useLessonCopy("whatsNextLink", whatsNextLinkCopy);
+  const lang = useLessonLang();
   // PROG-028 (docs/decisions/0354 Decision 2): "What's next?" for a course the spec lists,
   // else PROG-008's next listed course.
   const next = course.whatsNextHref
-    ? { href: course.whatsNextHref, label: whatsNextLinkCopy.label }
+    ? { href: course.whatsNextHref, label: whatsNextLink.label }
     : course.nextCourse
-      ? { href: `/courses/${course.nextCourse.slug}`, label: `${c.nextCourse}: ${course.nextCourse.title}` }
+      ? { href: `/courses/${course.nextCourse.slug}`, label: `${cc.nextCourse}: ${course.nextCourse.title}` }
       : null;
   return (
     <section className="flex flex-col items-center gap-2 rounded-3xl border-2 border-ink bg-highlight px-6 py-10 text-center text-highlight-foreground shadow-offset sm:px-10">
       <h2 className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3 py-1 text-sm font-semibold text-foreground">
         <Trophy className="size-4" aria-hidden="true" />
-        {c.courseComplete}
+        {cc.courseComplete}
       </h2>
       <p className="max-w-full break-words pt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-balance">
         {course.title}
       </p>
       <dl className="grid w-full max-w-sm grid-cols-2 gap-3 pt-4">
         <div className="flex flex-col-reverse gap-0.5 rounded-xl border-2 border-ink bg-card px-4 py-3 text-foreground">
-          <dt className="text-xs text-muted-foreground">{c.courseLessons}</dt>
+          <dt className="text-xs text-muted-foreground">{cc.courseLessons}</dt>
           <dd className="font-display text-xl font-extrabold tabular-nums">
             {progress.attempted} {c.scoreOf} {progress.total}
           </dd>
         </div>
         {progress.averagePercent !== null && (
           <div className="flex flex-col-reverse gap-0.5 rounded-xl border-2 border-ink bg-card px-4 py-3 text-foreground">
-            <dt className="text-xs text-muted-foreground">{c.courseAverage}</dt>
+            <dt className="text-xs text-muted-foreground">{cc.courseAverage}</dt>
             <dd className="font-display text-xl font-extrabold tabular-nums">{progress.averagePercent}%</dd>
           </div>
         )}
       </dl>
       {lessonScore?.status === "scored" && (
         <p className="pt-1 text-sm tabular-nums text-highlight-foreground/75">
-          {c.thisLesson}: {lessonScore.percent}% ({pointsFormat.format(lessonScore.earned)} {c.scoreOf}{" "}
-          {pointsFormat.format(lessonScore.possible)})
+          {cc.thisLesson}: {lessonScore.percent}% ({formatPoints(lessonScore.earned, lang)} {c.scoreOf}{" "}
+          {formatPoints(lessonScore.possible, lang)})
         </p>
       )}
       {next && (
@@ -114,26 +120,26 @@ function CourseCompleteCard({
         <ShareLinkButton
           path={`/completed/${courseSlug}`}
           title={course.title}
-          text={c.shareText}
-          label={c.share}
-          copiedLabel={c.shareCopied}
+          text={cc.shareText}
+          label={cc.share}
+          copiedLabel={cc.shareCopied}
           className={OUTLINE_CTA_CLASS}
         />
         <Link href={`/courses/${courseSlug}`} className={OUTLINE_CTA_CLASS}>
-          {alliengllCopy.player.backToCourse}
+          {player.backToCourse}
         </Link>
       </div>
       {/* PROG-015 (docs/decisions/0242): signed in only. `attempts` is null exactly for an
           anonymous visitor, who has no notebook; their card is unchanged. */}
       {course.attempts !== null && (
         <p className="flex max-w-sm flex-wrap items-center justify-center gap-x-2 gap-y-1 pt-4 text-sm text-highlight-foreground/80" data-notebook-link="course">
-          {notebookLinkCopy.afterCourse}
+          {notebookLink.afterCourse}
           <Link
             href={NOTEBOOK_PATH}
             className="inline-flex min-h-11 items-center gap-1 rounded font-semibold text-highlight-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <NotebookPen className="size-4" aria-hidden="true" />
-            {notebookLinkCopy.open}
+            {notebookLink.open}
           </Link>
         </p>
       )}

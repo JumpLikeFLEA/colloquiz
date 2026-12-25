@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { alliengllCopy } from "@/lib/alliengll/copy";
+import { useLessonCopy } from "../LessonCopyContext";
 import type { CarouselStepProps } from "./ImageCarousel";
 
 /**
@@ -13,11 +14,12 @@ import type { CarouselStepProps } from "./ImageCarousel";
 export function CarouselStepButton({ direction }: CarouselStepProps) {
   const next = direction === "next";
   const Icon = next ? ChevronRight : ChevronLeft;
+  const theory = useLessonCopy("theory", alliengllCopy.theory);
   return (
     <button
       type="button"
       data-carousel-step={direction}
-      aria-label={next ? alliengllCopy.theory.carouselNext : alliengllCopy.theory.carouselPrevious}
+      aria-label={next ? theory.carouselNext : theory.carouselPrevious}
       onClick={(event) => {
         const slide = event.currentTarget.closest("[data-carousel-slide]");
         const target = next ? slide?.nextElementSibling : slide?.previousElementSibling;

@@ -1,4 +1,5 @@
 import type { HeadlineKind, WritingHeadline } from "../writing/analysis/headline";
+import type { SurfaceLang } from "./surfaceLang";
 import type { HeadlineParts } from "../writing/analysis/view";
 
 /**
@@ -74,13 +75,14 @@ const RU: Lines = {
   ],
 };
 
-/** Russian for a result checked at A2, English otherwise (as checkResultCopy). */
-export function headlineLines(level: string | null): Lines {
-  return level === "A2" ? RU : EN;
+/** Russian for a result checked at A2, or for a page in Russian (docs/decisions/0364); English
+ * otherwise (as checkResultCopy). */
+export function headlineLines(level: string | null, lang?: SurfaceLang): Lines {
+  return level === "A2" || lang === "ru" ? RU : EN;
 }
 
-export function headlineLine(level: string | null, h: WritingHeadline): string {
-  return headlineLines(level)[h.kind][h.variant];
+export function headlineLine(level: string | null, h: WritingHeadline, lang?: SurfaceLang): string {
+  return headlineLines(level, lang)[h.kind][h.variant];
 }
 
 /**
@@ -93,6 +95,6 @@ export function splitHeadline(line: string): HeadlineParts {
   return m ? { lead: m[1], rest: m[2] } : { lead: line, rest: "" };
 }
 
-export function headlineParts(level: string | null, h: WritingHeadline): HeadlineParts {
-  return splitHeadline(headlineLine(level, h));
+export function headlineParts(level: string | null, h: WritingHeadline, lang?: SurfaceLang): HeadlineParts {
+  return splitHeadline(headlineLine(level, h, lang));
 }

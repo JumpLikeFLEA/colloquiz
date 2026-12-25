@@ -57,9 +57,10 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/completed/future-imperfect", saved)).toBe(saved);
   });
 
-  it.each([["ru"], ["en"]] as const)("is always English on a lesson page, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
-    expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
+  // docs/decisions/0364: a lesson carries the switch and follows the saved choice (0080 D5 reversed).
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a lesson page, with or without a trailing slash", (saved) => {
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice on the checkout and return pages (%s)", (saved) => {
@@ -69,17 +70,18 @@ describe("pageLangForPath by route", () => {
     expect(pageLangForPath("/packages/p1/buy", saved)).toBe(saved);
     expect(pageLangForPath("/packages/p1/purchase", saved)).toBe(saved);
     expect(pageLangForPath("/courses/no-way/next", saved)).toBe(saved);
-    expect(pageLangForPath("/courses/no-way/next-steps", saved)).toBe("en");
-    // Only those two words: a lesson that merely starts with one is still a lesson.
-    expect(pageLangForPath("/courses/future-imperfect/buying-things", saved)).toBe("en");
+    // A lesson that merely starts with one of those words is still a lesson, which also follows
+    // the saved choice since 0364.
+    expect(pageLangForPath("/courses/no-way/next-steps", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/buying-things", saved)).toBe(saved);
   });
 
-  it.each([["ru"], ["en"]] as const)("is always English on the author's lesson preview, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
-    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe("en");
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the author's lesson preview and its Visitor view (0364)", (saved) => {
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe(saved);
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/", saved)).toBe(saved);
     // AUTH-029 (docs/decisions/0324): its Visitor view too.
-    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor", saved)).toBe("en");
-    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor/", saved)).toBe("en");
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor", saved)).toBe(saved);
+    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca/visitor/", saved)).toBe(saved);
     // Only those two pages: anything else under /preview is the 404's Russian.
     expect(pageLangForPath("/preview", saved)).toBe("ru");
     expect(pageLangForPath("/preview/lessons/x/y", saved)).toBe("ru");
@@ -96,15 +98,9 @@ describe("pageLangForPath by route", () => {
     }
   });
 
-  it.each([["ru"], ["en"]] as const)("keeps /runs, a lesson and the preview English after 0363, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe("en");
-    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
-    expect(pageLangForPath("/preview/lessons/2f3ea82e-286c-470d-bcb7-75895b09d9ca", saved)).toBe("en");
-  });
-
-  it.each([["ru"], ["en"]] as const)("is always English on the before/after screen, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe("en");
-    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1/", saved)).toBe("en");
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the before/after screen (0364), with or without a trailing slash", (saved) => {
+    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1", saved)).toBe(saved);
+    expect(pageLangForPath("/runs/c0050000-0000-4000-8000-0000000000e1/", saved)).toBe(saved);
   });
 
   it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on the learner home", (saved) => {
@@ -151,9 +147,10 @@ describe("pageLangForPath", () => {
     expect(pageLangForPath("/courses/future-imperfect/", saved)).toBe(saved);
   });
 
-  it.each([["ru"], ["en"]] as const)("is always English on a lesson page, whatever was saved (%s)", (saved) => {
-    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe("en");
-    expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe("en");
+  // docs/decisions/0364: a lesson carries the switch and follows the saved choice (0080 D5 reversed).
+  it.each([["ru"], ["en"]] as const)("follows the saved choice (%s) on a lesson page, with or without a trailing slash", (saved) => {
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false", saved)).toBe(saved);
+    expect(pageLangForPath("/courses/future-imperfect/true-or-false/", saved)).toBe(saved);
   });
 
   it.each([["/courses/a/b/c"], ["/completed"], ["/completed/a/b"], ["/privacy"], ["/no-such-page"]])(

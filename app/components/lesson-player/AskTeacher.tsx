@@ -4,7 +4,8 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { MessageCircleQuestion } from "lucide-react";
 import type { AskTeacherConfig } from "@/lib/askTeacher/options";
-import { askTeacherCopy } from "@/lib/alliengll/askTeacherCopy";
+import { askTeacherCopy as askTeacherCopyEn } from "@/lib/alliengll/askTeacherCopy";
+import { useLessonCopy } from "./LessonCopyContext";
 
 /**
  * TCH-006 (docs/decisions/0153) — the "Ask the teacher" link at the foot of an
@@ -26,6 +27,7 @@ export function AskTeacher({
   blockId: string;
   response?: unknown;
 }) {
+  const askTeacherCopy = useLessonCopy("askTeacher", askTeacherCopyEn);
   const [open, setOpen] = useState(false);
 
   return (
